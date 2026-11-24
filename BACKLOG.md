@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **19 features**, 4 abiertas y 15 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 4 en Backlog y 15 en Done.
+Resumen: **23 features**, 8 abiertas y 15 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 1 en To do, 7 en Backlog y 15 en Done.
 
 ## Review
 
@@ -23,7 +23,9 @@ _Ninguna feature con la spec lista._
 
 ## To do
 
-_Nada comprometido._
+| # | Feature | Prioridad | Rigor | Rama |
+|---|---|---|---|---|
+| F-020 | Endpoint de dominio para dar de alta un comparativo con sus ofertas | 17 | critico | `feature/F-020-alta-comparativo` |
 
 ## Backlog
 
@@ -33,6 +35,9 @@ _Nada comprometido._
 | F-013 | sql/read aplica timeout_seconds como tope de la consulta, no solo del login | 13 | critico | `feature/F-013-sql-read-timeout` |
 | F-014 | Los dry-run de dominio validan la base contra ALLOWED_DATABASES | 14 | critico | `feature/F-014-dry-run-valida-base` |
 | F-017 | Partidas con el código repetido en la obra: líneas sin contrato de sigrid/proforma | 16 | critico | `feature/F-017-partidas-repetidas` |
+| F-021 | Endpoint de dominio para dar de alta un contrato de compra desde un comparativo, con su PDF | 18 | critico | `feature/F-021-alta-contrato` |
+| F-022 | Endpoint de dominio para cambiar el estado de un contrato de compra | 19 | critico | `feature/F-022-estado-contrato` |
+| F-023 | Endpoint de dominio para escribir el presupuesto de una obra: presupuesto, valorada y master no cerrado | 20 | critico | `feature/F-023-presupuesto-obra` |
 
 ## Done
 
@@ -79,6 +84,30 @@ Alta del 2026-10-18 a petición del humano: residual de F-011 (progress/review_F
 estado **pendiente** · prioridad 16 · rigor `critico` · SDD sí · rama `feature/F-017-partidas-repetidas`
 
 Alta del 2026-10-28 por decisión del humano (V8 de F-007, punto 3). Una línea sin contrato de sigrid/proforma con un código de partida que la obra tiene repetido entre sus imputables da 400 partida_ambigua, y la petición no admite paride. Según el humano «no debería haber». Medido el 2026-10-28 (solo lectura): 4 de las 16 obras con PROF26 — 0677 (40.04.01 y 40.04.02, partidas distintas con compras), 0672 (20.02.05), 0692 (CI.6.1-CI.6.7 en los capítulos CI.6 y CI.06) y 0404 (pruebas, presupuesto cargado 5 veces). Las líneas de contrato no se ven afectadas (llevan el paride del ctrpro). La spec decide entre detectarlo y avisar para que se corrija en Sigrid, admitir paride o una regla de desempate, con Administración.
+
+### F-020 · Endpoint de dominio para dar de alta un comparativo con sus ofertas
+
+estado **to do (comprometida)** · prioridad 17 · rigor `critico` · SDD sí · rama `feature/F-020-alta-comparativo`
+
+Alta del 2026-11-24 a petición del humano y de la app de Compras (correo de Fermín González del 2026-11-20, «Compras: lista inicial de endpoints de escritura en sigrid-api», transmitido por la sesión de datamart-seg-anual). Llamantes: Claude y varias apps (la primera, Compras). Recibe la obra (empresa + código), la actividad, el tipo de contrato y las líneas (partida, unidad, cantidad y precio de referencia); los proveedores invitados, cada uno con su oferta y sus líneas; las ofertas de referencia OFICINA TÉCNICA y OBJETIVO (proveedores ficticios, azure-apps/sigrid_api.md §9.6) y una referencia externa. Escribe con (tip 46), com, comlin, comprv y dco (tip 12) con sus líneas. Devuelve el ide y el código del comparativo. Medido en el datamart (2026-11-24): el proveedor de una oferta es dco.entide, no comprv.prvide. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.
+
+### F-021 · Endpoint de dominio para dar de alta un contrato de compra desde un comparativo, con su PDF
+
+estado **pendiente** · prioridad 18 · rigor `critico` · SDD sí · rama `feature/F-021-alta-contrato`
+
+Alta del 2026-11-24 (humano y correo de Fermín del 2026-11-20). Recibe el comparativo (o varios: ~4.000 de 19.322 contratos vienen de más de uno), la oferta adjudicada, las líneas que se contratan, las condiciones básicas (forma de pago y retención, si la hay), el PDF del contrato y una referencia externa. Escribe con (tip 44), ctr y ctrpro, el doble enlace con el comparativo (ctr.comide y comlin.ctride; el completo es comlin.ctride: 151 contratos tienen un comide que no está en comlin) y los totales recalculados como contrato-lineas. El PDF va a ruesma_rep SOLO por la vía documental de F-004 (concepto-grafico), nunca por sql/write. Abierto para la spec: si marca la oferta como adjudicada (dco con con.est 6) en la misma transacción. Depende de F-020. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.
+
+### F-022 · Endpoint de dominio para cambiar el estado de un contrato de compra
+
+estado **pendiente** · prioridad 19 · rigor `critico` · SDD sí · rama `feature/F-022-estado-contrato`
+
+Alta del 2026-11-24 (correo de Fermín del 2026-11-20). Recibe el contrato, el estado de destino del catálogo conest tip 44 (1 PFP, 3 EPF, 5 RFP, 6 COMD, 7 FIR, 8 TER, 9 RES), el usuario y una referencia externa. Escribe con.est y su paso en el historial de procesos de Sigrid (quién y cuándo), para que se vea igual que hecho desde Sigrid; valida que la transición sea válida. Medido en el datamart: en confir, ord vale siempre 0; fir = 0 es firma pendiente y un rol repite firma con los reenvíos. Fuera, sin alta: firma de escalón (rechazo y vuelta al anterior) y alta de proveedor desde un contacto temporal. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.
+
+### F-023 · Endpoint de dominio para escribir el presupuesto de una obra: presupuesto, valorada y master no cerrado
+
+estado **pendiente** · prioridad 20 · rigor `critico` · SDD sí · rama `feature/F-023-presupuesto-obra`
+
+Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Escribe en un ámbito y fase de una obra (auxobramb): el presupuesto (coste o venta), la valorada (planificación temporal de toda la obra, por cuatrimestres) y el master con la versión NO cerrada (rechaza fases o versiones cerradas). Crea también estructura: capítulos y partidas en obrparpar (árbol común a todos los ámbitos) y sus filas de obrparpre con medición y precio, más la descomposición si la hay. Precedente: la conversión a mano de descompuestos en partidas de la obra 0728 por sql/write (2026-11-24). Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.
 
 ### F-008 · Endpoint de dominio para registrar facturas de compra
 
