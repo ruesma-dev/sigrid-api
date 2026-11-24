@@ -7,6 +7,18 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
+## F-020 · spec escrita (2026-11-24, spec-author)
+
+Spec en `specs/F-020-alta-comparativo/` (requirements 118/150, design 181/250, tasks T0-T19) y mediciones de producción, solo
+lecturas, en `progress/explore_F-020.md` (M78-M85). Hallazgo central: **toda línea de comparativo apunta a una línea de la DNC
+de la obra** (202.493 de 202.493 `comlin`), que sale del presupuesto; la UI no crea comparativos «desde partidas». Ficticios =
+`ref` `tip 40` sin uno canónico. Ningún fichero de código tocado; sin commit (lo hace el líder).
+
+**Decisiones que valida el humano** (tabla de `design.md` §10, con recomendación): D1 líneas desde la DNC (`necesidad` =
+`dncpro.ide`) o crear necesidades; D2 invitar también `ref` sin ficha; D3 ficticios por App Setting (2077512 / 2597879); D4 solo
+OBJETIVO y OFICINA TÉCNICA; D5 ofertas en PDT; D6 solo serie `<dnc.cod>_NNNN`; D7 idempotencia en `dco.synckey`; D8 `dto` por línea
+(F-018); D9 empleado del `usu` o jefe de obra. Si D1 no es (a), la spec se reescribe (y probablemente se parte).
+
 ## Sin feature activa
 
 F-008 cerrada el 2026-11-24 (en `history.md`). **Aviso abierto:** las dos facturas de prueba de F-008,
