@@ -7,17 +7,18 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-020 · spec escrita (2026-11-24, spec-author)
+## F-020 · spec v2 escrita (2026-11-25, spec-author)
 
-Spec en `specs/F-020-alta-comparativo/` (requirements 118/150, design 181/250, tasks T0-T19) y mediciones de producción, solo
-lecturas, en `progress/explore_F-020.md` (M78-M85). Hallazgo central: **toda línea de comparativo apunta a una línea de la DNC
-de la obra** (202.493 de 202.493 `comlin`), que sale del presupuesto; la UI no crea comparativos «desde partidas». Ficticios =
-`ref` `tip 40` sin uno canónico. Ningún fichero de código tocado; sin commit (lo hace el líder).
+v1 en `709e6ec`. v2 en `specs/F-020-alta-comparativo/` (requirements 116/150, design 175/250, tasks T0-T19) tras la respuesta del
+humano: **D1 decidida (a)**, la app manda el id de la necesidad, y principio general «la API registra lo que manda la app y valida
+que existe y es coherente». Mediciones nuevas, solo lecturas, en `progress/explore_F-020.md` (M86: IVA y forma de pago no salen de
+ninguna ficha, el efecto sale de la forma de pago, el mismo ente dos veces se admite, estados por serie). Fuera de la v1:
+`SIGRID_COMPARATIVO_FICTICIOS`, `SIGRID_COMPARATIVO_IVA`, la búsqueda por CIF y los valores por defecto. Sin commit (lo hace el líder).
 
-**Decisiones que valida el humano** (tabla de `design.md` §10, con recomendación): D1 líneas desde la DNC (`necesidad` =
-`dncpro.ide`) o crear necesidades; D2 invitar también `ref` sin ficha; D3 ficticios por App Setting (2077512 / 2597879); D4 solo
-OBJETIVO y OFICINA TÉCNICA; D5 ofertas en PDT; D6 solo serie `<dnc.cod>_NNNN`; D7 idempotencia en `dco.synckey`; D8 `dto` por línea
-(F-018); D9 empleado del `usu` o jefe de obra. Si D1 no es (a), la spec se reescribe (y probablemente se parte).
+**Decisiones abiertas** (tabla de `design.md` §10, con recomendación según el principio): D2 ente por `ide` (`prv` o `ref`); D3-D4
+ficticios = ofertas más, cualquiera; D5 estado inicial de Sigrid; D6 la app elige serie, la API reserva el número; D7
+`dco.synckey`; D8 bruto + `dto`; D9 empleado de la app; D10 cantidad y precio obligatorios; D11 IVA por línea de la app; D12 forma de
+pago de la app; D13 la API copia los datos de ficha como la UI (la que más choca con el principio: decidirla explícitamente).
 
 ## Sin feature activa
 

@@ -151,3 +151,30 @@ Perfil de la muestra (filas con valor de 446):
 - **V3:** si la UI crea `dncpro` al añadir una línea dentro del comparativo (solo importa si el humano elige crear necesidades).
 - **V4:** de dónde sacan la UI `pagide` 23 y `efeide` 7 de las ofertas de referencias (constantes en 901 de 901).
 - **V5:** anular un comparativo de prueba se hace en el escritorio (la API no borra).
+
+---
+
+# v2 · Mediciones para pasar D2-D13 por el principio del humano (2026-11-25)
+
+Mismo método (solo `sql/read`, agregados, `truncated` falso). Motivo: «la API registra lo que manda la app y valida que existe y es
+coherente»; hay que saber qué es mecánica de Sigrid y qué es un valor de negocio.
+
+## M86 · Qué es de la ficha, qué es fijo y qué no sale de ningún sitio
+
+- **IVA de la línea de oferta:** no sale del producto (`pro.ivaide` 0 en todos) y casi nunca del ente: `prv.ivaide` informado solo en
+  los 8 de `I21RCC` (criterio de caja, = el del `prv`); `ref.ivaide` 0 en todas. El resto, `I21` sin ficha que lo dé: es un valor por
+  defecto que no se ve. **46 de 8.000 ofertas de 2026 (0,6 %) mezclan IVA entre líneas**: el IVA es de la línea.
+- **Efecto de pago:** `dco.efeide` = `auxpag.efeide` de su `pagide` en 6.259 de 6.520 líneas de ofertas de `prv` (96 %) y en las
+  8.031 de `ref` (100 %): sale de la forma de pago. La forma de pago de un `ref` no sale de su ficha (`ref.prvpagide` 0 en todas):
+  `P120` (`auxpag` 23, efecto 7) es otro valor por defecto invisible. La de un `prv` es la de su ficha en el 96 %.
+- **Almacén de la línea:** = `obr.almide` en 13.318 de 14.523; 0 en 1.205 sin relación con el ente (ni `prv.almide`). Sin regla.
+- **Mismo ente dos veces en un comparativo:** 223 pares en 204 comparativos de 2026: la UI lo permite (ofertas revisadas).
+- **Estados por serie desde 2025:** `<OBR>` 1 → 152, 2 → 55, 3 → 17, 5 → 4.105, 6 → 4, 7 → 23; `COM` 1 → 13, 5 → 4; `COMINST` 5 → 132,
+  100-103 → 13, 1 y 2 → 1 cada uno. Ninguno en 0. `COMINST` (`sercon.estini` 100) tiene su circuito en 100-107; `<OBR>` y `COM`
+  (`estini` 0) nacen en 1 CURS. Que `COMINST` nazca en 100 es inferencia (V6).
+- **Formato de las otras series:** `COM26/0001`…`COM26/0015` y `COMINST26/0001`…`COMINST26/0065`: prefijo de `sercon` con el año de
+  `con.fec` y 4 cifras, como `OC<aa>/` (M78).
+
+## Verificación del humano (añadida)
+
+- **V6:** con qué estado nace un comparativo de la serie `COMINST<AÑO2>/` en el escritorio (100 CURSINST, por `estini`).
