@@ -27,6 +27,22 @@ hacer `proformas` (detalle en §8):
 
 Lo de `facturas` (§6) se le avisa aparte.
 
+**v1.4** (2026-11-26, **F-025 v1** de sigrid-api, [spec](../F-025-albaran-iva-por-linea/requirements.md), aprobada
+por el humano el 2026-11-26; **pendiente del acuse de `proformas`, de implementación y de despliegue**): las líneas de
+la petición, de mes y a origen, **dejan de heredar columnas de otra `dcapro`**. La proforma comparte el núcleo de
+`sigrid/albaran` y lo hereda sin interruptor (D7). La petición y la respuesta no cambian. Qué tiene que hacer
+`proformas` (detalle en §3 y §8):
+
+1. **Nada en la petición**: sigue sin `iva` (mandarlo da 400 sin código, §2.2). El IVA de cada línea se resuelve
+   como hasta la v1.3.
+2. **Saber que cambian columnas de `dcapro` que no son importes** (§3): las líneas de contrato llevan `natide`,
+   `cueide` y `anexo` de su `ctrpro`, `med` vacío y `canmed` 0 (antes, a veces, la medición desglosada de **otra**
+   proforma); el resto de columnas que la API no pone, a su vacío. Los importes, totales, `existente`, `idempotente` y
+   las arrastradas a origen no cambian.
+3. **Si vuestro conjunto de avisos o de códigos es cerrado**: `producto_sin_historico` ya no sale en las líneas de
+   contrato; `iva_no_valido` e `iva_distinto_del_contrato` (nuevos en `sigrid/albaran`) no pueden salir en la
+   proforma, porque la petición no admite `iva`.
+
 Traspaso de origen: `proformas/docs/referencia/01_traspaso_facturas.md`. Plantilla de hoja propuesta para los jefes de
 obra: [`plantilla_hoja.md`](plantilla_hoja.md).
 
@@ -113,6 +129,11 @@ opcionales como en la v1.1 (`importe_mes` es obligatorio en los dos modos).
 
 **v1.3**: la línea **no tiene campo `dto`** (a diferencia de `sigrid/albaran`); mandarlo da 400 `Solicitud invalida.`
 sin `codigo`, como cualquier clave desconocida. El descuento de una línea de contrato sale de su `ctrpro` (§3).
+
+**v1.4**: la línea **tampoco tiene campo `iva`** (a diferencia de `sigrid/albaran` desde su contrato v8.6); mandarlo da
+400 `Solicitud invalida.` sin `codigo`. El IVA sale como hasta la v1.3: el de su `ctrpro` en una línea de contrato y en
+una nueva con producto del contrato (F-007 R17); en las demás nuevas, el de la última línea del producto del mismo
+proveedor (normalmente, la proforma anterior) o, sin ella, el de la última del producto en la empresa.
 
 ² `ctrpro_ide` y `producto` no van juntos. La API admite, como respaldo para otro llamante, una línea de contrato sin
 `ctrpro_ide`; `proformas` no lo usa. En Sigrid una partida de la proforma se vincula a una línea del contrato por
@@ -221,6 +242,16 @@ ninguna continúa **las arrastra la API** (§3.1): no hay que mandarlas.
   `precio_bruto` (`tar`). Un `ctrpro.dto` en otra forma (cascada, sin `%`) o `tar` 0: la línea es la de la v1.2.
   Ejemplo: `tar` 4,278 al 40 % en un contrato de 36 uds (`tot` 92,40), proforma de 12,5 uds → `tot` 32,09 (con la v1.2,
   32,08).
+- **v1.4, líneas sin herencia de otra `dcapro`** (F-025, de mes y a origen, sin interruptor): cada `dcapro` de una
+  línea de la petición se construye sobre una **base fija** con las 71 columnas de `dcapro` a su vacío del alta a mano
+  (0, `''`, `med` `NULL`), nunca sobre una fila leída. **Línea de contrato**: lo de la v1.3 más `natide`, `cueide` y
+  `anexo` de su `ctrpro` (como la UI), `med` vacío y `canmed` 0; ya no se lee la última `dcapro` del producto, que podía
+  ser **otra proforma** con su medición desglosada (`med` en 6.807 de 16.880 líneas de contrato de `PROF26/`, M110), y ya
+  no sale `producto_sin_historico` en ella. **Línea nueva**: las columnas que la API no pone quedan a su vacío; su IVA,
+  como hasta la v1.3 (§2.2), y con producto del contrato sigue tomando `natide`, `cueide` y `caaide` de su plantilla y
+  el IVA de su `ctrpro` (F-007 R17). **Arrastradas** (a origen): sin cambios, copia de su fila en la anterior (F-016
+  R12). Importes, `totales`, `ivacuo`, `mov`, `existente` e `idempotente`, como en la v1.3; la respuesta no gana claves
+  (las columnas nuevas se ven en `filas.dcapro`). El desglose de la medición sigue siendo cosa de la UI de Sigrid.
 
 Ejemplo (hoja de agosto de `CTSB26/0472`, obra 0719, en `docs/referencia/proforma_ejemplo_bau_siglo_xxi.md`; dos de
 sus seis líneas y BERENJENO): la proforma ya existe en Sigrid (`AC26/25548`, M29), así que la previa da `existente`.
@@ -439,3 +470,13 @@ API): el estado y la cota a origen, que antes decía «hasta un céntimo».
 `existente`, `idempotente` y las arrastradas, sin las claves nuevas. §4: el aviso heredado
 `dto_distinto_del_contrato` (hoy no sale en la proforma) y el efecto en `existente` de reenviar con otra referencia.
 §6: cómo lee `facturas` esas líneas.
+
+**v1.4 (2026-11-26), F-025 (IVA por línea en `sigrid/albaran` y líneas sin herencia de otra `dcapro`), compatible
+hacia atrás en la petición y la respuesta**: la proforma hereda del núcleo de `sigrid/albaran` (contrato de albaranes
+v8.6), sin interruptor (D7), la construcción de la `dcapro` sobre una base fija de 71 columnas (§3): las líneas de
+contrato toman `natide`, `cueide` y `anexo` de su `ctrpro`, con `med` vacío y `canmed` 0, y ya no emiten
+`producto_sin_historico`; las nuevas dejan a su vacío las columnas que antes se copiaban de su plantilla, salvo lo de
+F-007 R17 con producto del contrato. **No** hereda el campo `iva`: la petición sigue sin él (400 sin código, §2.2) y
+`iva_no_valido` e `iva_distinto_del_contrato` no pueden salir. Sin cambios: el IVA y los importes de cada línea,
+`totales`, `existente`, `idempotente`, `cadena` a origen, las arrastradas (F-016 R12) y lo que lee `facturas` (§6).
+**Pendiente del acuse de `proformas`, de implementación y de despliegue.**

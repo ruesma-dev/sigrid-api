@@ -7,7 +7,14 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-025 · spec escrita (2026-11-26), pendiente de aprobación del humano
+## F-025 · in_progress: T0 hecha (2026-11-26), esperando acuses
+
+Spec aprobada por el humano el 2026-11-26 (D1-D10, todas (a)). **T0 hecha** por el implementer: `contrato_albaranes.md`
+v8.6 y `contrato_proformas.md` v1.4, en un commit sin código. Los textos para las sesiones de `albaranes` y `proformas`
+están en `progress/impl_F-025.md`. Faltan los acuses, que recoge el líder, antes de T1. Desviación anotada en el
+informe: también se tocan §3.4 y §4.1 del de albaranes, por coherencia y sin contenido nuevo.
+
+### Antecedente: spec escrita (2026-11-26)
 
 Spec-author en el worktree `sigrid-api-F-025` (rama `feature/F-025-albaran-iva-por-linea`, desde `dev` `8594515`):
 `specs/F-025-albaran-iva-por-linea/` (requirements R1-R26, design, tasks T0-T19) y mediciones M108-M115 en
