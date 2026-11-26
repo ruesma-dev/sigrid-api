@@ -7,24 +7,19 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## Feature activa: F-020 · alta de un comparativo con sus ofertas (`blocked`, 2026-11-26)
+## Feature activa: F-020 · alta de un comparativo con sus ofertas (`in_progress`, 2026-11-26)
 
 Spec **v4 aprobada por el humano el 2026-11-26** (`specs/F-020-alta-comparativo/`, D1-D23 decididas en `design.md` §10). Rama
 `feature/F-020-alta-comparativo`, sin push. Principio del humano: la API registra lo que manda la app, valida formato, existencia,
 cuadre y duplicados, y **no calcula ni elige**. Mediciones en `progress/explore_F-020.md` (M78-M98, solo lecturas).
 
-- Comparativo en el estado inicial de su serie (CURS o CURSINST); ofertas en PDT, SOL o REB (REB deja además `rac` y `log ope 5`,
-  D19); ADEF no se admite en el alta (D20). UTE fuera (D21). Fechas a ±31 días (D22). IVA de línea opcional (D23).
-- **Desbloqueada el 2026-11-26:** el humano mandó lanzar la lectura del esquema; salida en `progress/esquema_F-020.json` (307 columnas: `dco` 145, `dcopro` 71, `com` 20, `con` 19, `rac` 16, `log` 14, `comlin` 12, `comprv` 10). Vuelve a `in_progress`.
-- **Estuvo bloqueada en T0 (2026-11-26, implementer).** Hechas T1, T2, T4, T5, T8 y T10 (puras, un commit cada una).
-  T0 mide el esquema vivo por `sql/read` de la API desplegada, y para eso hace falta la function key de `.env`:
-  **el clasificador de permisos denegó leerla**. No se ha rodeado ni se han tomado las columnas del diccionario de
-  2024. Sin T0 no se escriben T3 (SQL), T6, T7 ni T9 (listas de `dcopro`, `comlin`, `comprv`, `rac`, fichas de `prv` y
-  `ref`). Para desbloquear: o el humano autoriza leer la key para esas lecturas, o lanza él la consulta de
-  `progress/impl_F-020.md` («Qué hace falta para desbloquear») y deja la salida en `progress/`. Después, el
-  implementer sigue por T3.
-- Después: T11-T17 y T21 del implementer; T18-T19 manuales del humano; T20 del reviewer; la grabación de prueba solo
-  con autorización expresa.
+- **Implementer, 2026-11-26:** hechas T0-T14, T16, T17 y T21 (un commit por tarea; informe en `progress/impl_F-020.md`).
+  T0 con `progress/esquema_F-020.json` (lo trajo el humano: `dco` = `DCA_COLUMNAS`, `dcopro` 71, `rac` 16). Ninguna
+  lectura más contra Sigrid, ninguna escritura ni previa contra lo desplegado.
+- `azure-apps/sigrid_api.md` actualizado en commit aparte `19062db` (sin push).
+- **Abierto para la verificación (T18):** V9, si los `ref` llevan la `emp` de la empresa o 0 (el código admite las dos).
+- Siguiente: T20 (reviewer); T15 (mutación) en la pasada de campaña tras el APPROVED; T18-T19 manuales del humano; la
+  grabación de prueba solo con autorización expresa.
 - **F-024** (lanzar las firmas desde la app, `pending`): exploración en `progress/explore_F-024.md` (M99-M107). Correo con diez
   preguntas a quien administra Sigrid enviado el 2026-11-26; su spec espera la respuesta.
 

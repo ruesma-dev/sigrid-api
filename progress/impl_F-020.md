@@ -1,152 +1,146 @@
 <!-- progress/impl_F-020.md -->
-# F-020 · Informe del implementer (rigor `critico`) — BLOQUEADO en T0
+# F-020 · Informe del implementer (rigor `critico`)
 
-Rama `feature/F-020-alta-comparativo`, sin push. Base: `b57a5ae` (spec v4 aprobada, D1-D23 decididas).
+Rama `feature/F-020-alta-comparativo`, sin push. Base `b57a5ae` (spec v4, D1-D23). Hechas **T0-T14, T16, T17 y T21**;
+T15 (mutación) va en la pasada de campaña tras el APPROVED; T18-T19 son del humano y T20 del reviewer.
 
-## T0 · esquema vivo (cerrada el 2026-11-26)
+## Qué cambió
 
-Fuente: `progress/esquema_F-020.json` (`INFORMATION_SCHEMA.COLUMNS`, `truncated` falso, 307 columnas), lectura
-que mandó lanzar el humano (`a420e0d`). Contrastado con un script contra las listas del código:
+`POST /api/sigrid/comparativo`: alta, en **una** transacción, de `con` 46 + `com` + `comlin` y, por oferta, `con` 12
++ `dco` + `dcopro` + `comprv`; para las ofertas en REB, `rac` (1622, 1 → 3) y `log ope 5` «Oferta recibida»; un
+`log ope 1` por `con`. La API copia lo que manda la app y solo **compara** los importes (R24): ningún constructor
+calcula un importe. Previa por defecto; el commit exige `SIGRID_COMPARATIVO_WRITE_ENABLED` (cerrada por defecto).
 
-| Tabla | Columnas | Comprobación | `NOT NULL` |
+## T0 · esquema vivo
+
+Fuente: `progress/esquema_F-020.json` (`INFORMATION_SCHEMA.COLUMNS`, `truncated` falso, 307 columnas; lectura que mandó
+lanzar el humano, `a420e0d`). Un test (`test_f020_t0_listas_blancas_iguales_al_esquema_vivo`) compara las ocho
+listas blancas con ese fichero en cada ejecución.
+
+| Tabla | Col. | Comprobación | `NOT NULL` |
 |---|---|---|---|
-| `dco` | 145 | **= `DCA_COLUMNAS` en orden y nombre**; sus `varchar`/`text` = `_DCA_TEXTO` exactamente | `ide` |
-| `dcopro` | 71 | fijadas como `DCOPRO_COLUMNAS` (≠ `dcfpro`, 73: sin `candes`, `apuide`, `dvfproide`, `serdesdat`, `totimpret`, `nueusa`…; con `ao`, `canant`, `numlin`) | `ide`, `docide` |
-| `con` | 19 | = `CON_COLUMNAS` (F-006) | `ide` |
-| `log` | 14 | = `LOG_COLUMNAS` (F-006); `usu` varchar 48 | `ide` |
-| `com` | 20 | `tex` es `text`; el resto `int` | `ide` |
+| `dco` | 145 | **= `DCA_COLUMNAS`** en orden y nombre; sus `varchar`/`text` = `_DCA_TEXTO` | `ide` |
+| `dcopro` | 71 | `DCOPRO_COLUMNAS` (≠ `dcfpro`, 73) | `ide`, `docide` |
+| `con` / `log` | 19 / 14 | = `CON_COLUMNAS` / `LOG_COLUMNAS` (F-006) | `ide` |
+| `com` | 20 | `tex` `text`, el resto `int` | `ide` |
 | `comlin` | 12 | `can`, `pre`, `canant` `float` | `ide`, `comide`, `dncproide` |
 | `comprv` | 10 | todas `int` | `ide`, `comide` |
-| `rac` | 16 | `res` varchar **48**, `usu` varchar 128, `tex` `text` | `ide`, `conide` |
+| `rac` | 16 | `res` varchar 48, `usu` varchar 128, `tex` `text` | `ide`, `conide` |
 
-Ninguna medida queda contradicha. Vacíos por tipo (design §6): `int`/`float`/`tinyint` 0, `varchar` `''`, `text` e
-`image` `NULL`.
+Ninguna medida queda contradicha. Vacíos: números 0, `varchar` `''`, `text`/`image` `NULL`.
 
-## Estado en una línea
-
-T0 cerrada con el esquema que trajo el humano. Hechas T1, T2, T4, T5, T8 y T10 en la primera pasada; esta pasada,
-ver «Hecho».
-
-## Hecho (una tarea, un commit)
+## Commits (uno por tarea)
 
 | Tarea | Commit | Qué |
 |---|---|---|
-| T1 | `f1b2a9d` | `config/settings.py`: las cinco `SIGRID_COMPARATIVO_*` (llave `False`, prefijos `[]`, topes 400 / 20 / 1.200); `local.settings.sample.json` con las cinco cerradas |
-| T2 | `cb9cce9` | `domain/models/comparativo_models.py`: petición, líneas, ofertas, precios, totales, `ComparativoError`, `ComparativoResultado` y los conjuntos de códigos |
-| T4 | `7a2253c` | `comparativo_statements.py`: `prefijo_comparativo`, `cod_comparativo`, `prefijo_oferta`, `cods_de_ofertas` |
-| T5 | `8e36244` | `estado_valido`, `estado_admitido` (D20 (b)), `fecha_en_margen`, `empresa_en_ute` |
-| T8 | `7cc9a11` | `fallos_de_cuadre`: L1-L3 y T1-T4 de R24 en `Decimal`, `ROUND_HALF_UP` |
-| T10 | `c90e606` | `en_bloques`: `INSERT` de varias filas, ≤ 2.099 parámetros y ≤ 1.000 filas |
+| T1, T2 | `f1b2a9d`, `cb9cce9` | ajustes `SIGRID_COMPARATIVO_*`; modelos, `ComparativoError`, `ComparativoResultado` |
+| T4, T5, T8, T10 | `7a2253c`, `8e36244`, `7cc9a11`, `c90e606` | numeración, estados/fechas/UTE, cuadre en `Decimal`, `en_bloques` |
+| T0 | `860d42d` | tabla de arriba |
+| T6, T7 | `125294a`, `2d3ebcd` | `validar_lineas` (R14-R17); `emparejar_precios` y `validar_ofertas` (R2, R12, R19-R21, R24) |
+| T9 | `82f4c3c` | `construir_con/com/comlin/dco/dcopro/comprv/rac/log` por lista blanca, sin calcular |
+| T3 | `1160e48` | `ComparativoStatements`: LC1-LC16 y EC1-EC12 con `?`, `DatabaseReferenceGuard` |
+| T11, T12 | `73fa7e6`, `bd7d789` | `CreateComparativoUseCase`: previa y transacción |
+| T13 | `3a5ed07` | ruta en `function_app.py` |
+| T14 | `ffc2822` | cobertura del 100 % de lo nuevo, sin código muerto |
+| T16 | `b95299a` (+ `azure-apps` `19062db`) | `docs/ARCHITECTURE.md`, mapa de `CLAUDE.md`; `azure-apps/sigrid_api.md` |
+| T17 | `b7f0088` | `specs/F-020-alta-comparativo/verificacion_manual.md` |
 
 ## Ficheros
 
-- `config/settings.py`, `local.settings.sample.json` (T1).
-- `domain/models/comparativo_models.py` (nuevo, T2).
-- `application/use_cases/comparativo_statements.py` (nuevo; de momento solo la parte pura: T4, T5, T8, T10).
-- `tests/test_f020_settings.py`, `tests/test_f020_models.py`, `tests/test_f020_statements.py` (nuevos).
-- No se ha tocado `infrastructure/security/`, `.env`, `function_app.py`, ni ningún caso de uso existente.
+- Nuevos: `domain/models/comparativo_models.py`, `application/use_cases/comparativo_statements.py`,
+  `application/use_cases/create_comparativo_use_case.py`, `tests/f020_dobles.py`, `tests/test_f020_{settings,models,
+  statements,use_case,transaccion,route}.py`, `specs/F-020-alta-comparativo/verificacion_manual.md`.
+- Modificados: `config/settings.py`, `local.settings.sample.json`, `function_app.py` (solo **añade** la ruta y dos
+  ayudantes: 72 líneas, 0 borradas), `docs/ARCHITECTURE.md`, `CLAUDE.md` (mapa), `specs/.../tasks.md`.
+- **Sin tocar:** `infrastructure/security/`, `.env`, puerto y adaptador, casos de uso y rutas existentes (solo se
+  importan `naturalezas_elegidas`, `sellos_del_alta`, `siguiente_cod`, `texto_de_dto`, `redondear_euros`,
+  `DCA_COLUMNAS`, `CON_COLUMNAS`, `LOG_COLUMNAS`, `hora_local_de_madrid`).
+- **Documento del ecosistema:** `azure-apps/sigrid_api.md` §4 (tres filas), §7.6, tabla de §8, **§8.12 nueva**, §9.6 y
+  §10 (Compras, consumidor previsto). `git pull --rebase` antes (al día, sin conflicto), solo ese documento, commit
+  aparte **`19062db`** en `azure-apps`, **sin push**.
 
-## Decisiones de diseño (y desviaciones, justificadas)
+## Decisiones de diseño y desviaciones (justificadas)
 
-- **Orden de tareas.** Las puras (T4, T5, T8, T10) se hicieron antes que T3, T6 y T7 porque no dependen del
-  esquema; T3 se reduce a su parte SQL, que espera a T0. T6 y T7 operan sobre filas leídas cuya forma la fija el SQL
-  de T3: también esperan.
-- **`.env.example` no existe en el repositorio** (solo `local.settings.sample.json`). No lo he creado: la spec lo
-  nombra como si existiera; anotado para el reviewer.
-- **R2 en el modelo.** Necesidad repetida y precios que no casan **por `necesidad`** (falta, sobra o se repite) se
-  rechazan en el `model_validator`: así salen como el 400 «Solicitud invalida.» sin `codigo` que pide R2.
-- **`precio_neto`** (R19): obligatorio con `dto`; sin `dto`, si viene, igual a `precio`. La propiedad
-  `PrecioOfertaIn.neto` devuelve lo que manda la app (`precio_neto` o `precio`), sin calcular.
-- **Decimales** se miden sobre `repr` del número (lo que se escribió), no sobre su binario. Los `int` de JSON valen
-  como número; `true`/`"1"` no (estricto).
-- **Numeración.** `sercon.cod` se interpreta solo con dos patrones: `<OBR>` → `<dnc.cod>_`, o un único `<AÑO2>`
-  (sin distinguir mayúsculas: `OC<año2>/`) → el año de la `fecha`. Cualquier otro patrón es `ValueError`, que el
-  caso de uso convertirá en `serie_no_valida`. Más allá de 9999, más cifras (`siguiente_cod` de F-009).
-- **Estados (D20 (b)).** Oferta: `{1, 2, 3}`; el 6 ADEF se rechaza. No existe el código `varias_ofertas_adef`.
-  Comparativo: `sercon.estini`, con 0 → 1 CURS.
-- **Cuadre.** `fallos_de_cuadre` devuelve `{regla, campo, necesidad?, esperado, diferencia}`; `diferencia` = enviado
-  − esperado. Añadí `regla` (L1…T4) al fallo para que el diagnóstico diga qué regla no se cumple. Dos casos que la
-  spec no detalla y resolví sin salir de ella:
-  - con `can` 0 y `dto`, el neto «exacto» se compara redondeado a 10 decimales (el máximo que admite R19);
-  - con un IVA que no está en las tasas leídas no se evalúa L3 de esa línea **ni T3**: esa oferta ya cae por
-    `iva_no_valido` (R20) y un T3 sin la tasa sería un falso descuadre (lo cazó un test, traza abajo).
-- **`en_bloques`** recibe además la tabla (la firma de design §6 no la nombra, pero el `INSERT` la necesita) y solo
-  admite las ocho tablas del alta (R32).
+- **Orden de tareas:** las puras (T4, T5, T8, T10) antes que T3/T6/T7, que esperaban el esquema (T0).
+- **`.env.example` no existe** en el repositorio; no lo he creado (la spec lo nombra como si existiera).
+- **R2 en el modelo**: precios que no casan por `necesidad` dan el 400 sin `codigo`; el caso de uso lo repite como
+  segunda barrera (`ofertas_no_validas` con `precios_no_emparejados`, solo alcanzable saltándose el modelo).
+- **SQL sin dato del diccionario no medido**: los ofertantes se leen en `con` (`tip`, `emp`, `fecbaj`, `cod`) y la
+  ficha en `prv` o `ref` con las columnas de F-015 (`raz`, `cif`, `tipcif`, `cifpai`; del `prv` también cuenta,
+  banco y `dir`, como `DCA_CASCADA`). `dncpro.dncide` → `dnc`, y el `cod` de la DNC en su `con` (tip 36, M78).
+  `nivpad` ≠ 0 es «nodo padre» (M81).
+- **V9 (nueva, para T18):** el ente vale si es de la empresa **o** tiene `emp` 0. La spec dice «de la empresa»; no
+  está medido qué `emp` llevan los `ref`. Si la previa con un `ref` invitado da `ente_no_encontrado`, hay que verlo
+  antes de abrir la llave (anotado en `verificacion_manual.md`).
+- **Ficha del ente:** `entres` = `raz` y `diremp1` = `entres` (M83); `NULL` de la ficha pasa al vacío de su tipo.
+  La forma de pago (`pagide`, `pagtex`, `pagfor`, `efeide`) sale de la que manda la app, no de la ficha del `prv`.
+- **`rac.res`** = constante «Oferta recibida» (el nombre del proceso 1622 medido en M96), sin leer `conpro`.
+- **`MAX` del sufijo** sin `LIKE` sobre el prefijo: `LEFT(cod, LEN(?)) = ?`, `LEN(cod) >= LEN(?) + 4` y sufijo
+  `NOT LIKE '%[^0-9]%'` (el patrón va como parámetro). La previa y la transacción usan la misma sentencia; la de
+  dentro, con `UPDLOCK, HOLDLOCK`.
+- **Duración (R8c):** se mide alrededor de `run_in_write_transaction` (los applocks los toma el repositorio antes de
+  `work`, y no se toca); incluye abrir la conexión. `sentencias` cuenta los `INSERT` del último intento.
+- **Relectura (R33):** `con` por rango de `ide` (`tip`, `cod`, `est`), `dco` por `comide` (`synckey` y cuatro
+  totales), cuentas de `com`, `comlin`, `comprv`, `dcopro` (por `docide IN` y `comlinide > 0`), `log` y `rac`.
+- **Idempotente:** `dnc` lleva solo `ide` (sale de `com.dncide`) y `filas` va vacío: no se ha escrito nada.
+- Ruff `--fix` reformateó imports ajenos de `function_app.py`: lo deshice; el diff solo añade.
 
 ## Fase RED (trazas reales)
 
-Comando de todas: `.venv/Scripts/python -m pytest tests/test_f020_<fichero>.py -q`, antes de escribir el código.
+Comando: `.venv/Scripts/python -m pytest tests/<fichero> -q`, antes de escribir el código de cada tarea. Las de T1,
+T2, T4, T5, T8 y T10 (primera pasada) están en el commit `84a1312` de este informe; todas eran `ImportError` /
+`AttributeError` salvo un fallo de lógica real en T8 (T3 contaba un IVA desconocido).
 
-T1 (`test_f020_settings.py`, 6 failed):
 ```
-E   AttributeError: 'Settings' object has no attribute 'sigrid_comparativo_write_enabled'. Did you mean: 'sigrid_domain_write_enabled'?
-E   AttributeError: 'Settings' object has no attribute 'sigrid_comparativo_prefijos_referencia'. Did you mean: 'sigrid_albaran_prefijos_referencia'?
-E   AssertionError: assert set() == {'sigrid_comp...rite_enabled'}
-E   KeyError: 'SIGRID_COMPARATIVO_WRITE_ENABLED'
-6 failed in 4.16s
+T6  E   ImportError: cannot import name 'validar_lineas' from 'application.use_cases.comparativo_statements'
+T7  E   ImportError: cannot import name 'emparejar_precios' from 'application.use_cases.comparativo_statements'
+T9  E   ImportError: cannot import name 'COLUMNAS_DE_ALTA' from 'application.use_cases.comparativo_statements'
+T3  E   ImportError: cannot import name 'ComparativoStatements' from 'application.use_cases.comparativo_statements'
+T11 E   ModuleNotFoundError: No module named 'application.use_cases.create_comparativo_use_case'
+T12       23 failed, 1 passed            23 x  E       NotImplementedError: T12
+T13 14 x  E       AttributeError: <module 'function_app' ...> has no attribute 'CreateComparativoUseCase'
 ```
-T2 (`test_f020_models.py`):
-```
-E   ModuleNotFoundError: No module named 'domain.models.comparativo_models'
-1 error in 2.03s
-```
-T4 (`test_f020_statements.py`):
-```
-E   ModuleNotFoundError: No module named 'application.use_cases.comparativo_statements'
-1 error in 1.30s
-```
-T5:
-```
-E   ImportError: cannot import name 'ESTADOS_OFERTA_ADMITIDOS' from 'application.use_cases.comparativo_statements'
-1 error in 2.18s
-```
-T8 (primero el import; luego, ya con código, un fallo real de lógica que obligó a corregir T3):
-```
-E   ImportError: cannot import name 'fallos_de_cuadre' from 'application.use_cases.comparativo_statements'
----
-FAILED tests/test_f020_statements.py::test_f020_r24_l3_iva_desconocido_no_se_cuadra_aqui
-E   Left contains one more item: {'regla': 'T3', 'campo': 'totales.cuota_iva', 'esperado': 0.0, 'diferencia': 2.1}
-1 failed, 45 passed in 2.64s
-```
-T10:
-```
-E   ImportError: cannot import name 'MAX_FILAS_POR_SENTENCIA' from 'application.use_cases.comparativo_statements'
-```
-Las seis, en verde tras el código: `114 passed in 2.97s` (los tres ficheros de F-020).
 
-## Tests por requisito (lo hecho)
+T11: el caso de uso se escribió junto a sus tests y la traza se sacó apartando el módulo y ejecutándolos (lo de arriba);
+`_escribir` quedó como `NotImplementedError` hasta que los 24 tests de T12 fallaron (traza de arriba). Ya con código,
+T3 cazó un error mío en el test (LC7 lleva un `?` más, el de `ISNULL(prepma, ?)`) y T11 dos expectativas mal puestas
+(margen de 31 días, empleado de otra empresa); las tres eran del test, no del código, y se corrigieron allí.
 
-- R1, R2, R9b, R13, R19, R24 (formato), R34, R35 → `test_f020_models.py` (46): un caso por regla de R2 y R19, más
-  `extra="forbid"` en todos los niveles, números estrictos y fechas de calendario.
-- R4, R6, R8, R37 (ajustes) → `test_f020_settings.py` (6), incluido que no hay ajustes de negocio.
-- R10, R26, R28 → numeración (9); R9b, R9c, R12b, R12c → estados, margen y UTE (20); R24 → cuadre con los ejemplos
-  anónimos de M94 (`can` 31.918,06, 5,43 %, neto 3,3099499155) y de `I21RCC`, y un céntimo de más en cada regla
-  (14); R8b, R32 → bloques (13: 71 columnas → 29 filas, 145 → 14, 19 → 110; `dcopro` al tope, 42 sentencias).
+## Tests por requisito
+
+- `test_f020_statements.py` (149): T0 contra el JSON; R9b, R9c, R10, R12b-c, R14-R17 (todos los fallos juntos,
+  avisos), R2, R12, R19-R21, R24 (M94, `I21RCC`, un céntimo en cada regla), R8b (29/14/110 filas), R12d, R18, R22-R29
+  (cada fila con su lista blanca y lo no nombrado al vacío de su tipo según el JSON), R32 y T3 (cada sentencia: guardia
+  de bases, solo `?`, sin literales, sin `UPDATE`/`DELETE`/tablas de R32, `MAX` con bloqueo).
+- `test_f020_use_case.py` (52): R3, R4-R8, R9-R12c, R31 (idempotente y seis diferencias), R14-R17 y R20 por el caso
+  de uso, D23, R36 (traza sin textos, nombres, CIF ni importes).
+- `test_f020_transaccion.py` (24): R30 (todo en una), orden de applocks y sentencias, R8b con 40 líneas (29 + 11),
+  R18-R25 (enlaces y valores tal cual), R12d, R31 dentro, reintento y `colision_de_clave`, R33 (diez relecturas que no
+  cuadran revierten), R8c, R32.
+- `test_f020_route.py` (14): R1, R2, R35 sin eco, R4 (ninguna otra llave abre), commit, R35, R36.
+- `test_f020_models.py` (46) y `test_f020_settings.py` (6), de la primera pasada.
 
 ## Salida de `init.sh`
 
-`bash harness/init.sh` **en verde** (exit 0) el 2026-11-26 sobre `3cea131`: `6302 passed, 47 skipped in 2339.65s`;
-`PUERTA COBERTURA: 100.0% de 291 líneas cambiadas cubiertas (umbral 90%, nivel critico)`; `PUERTA TAMAÑO` dentro de
-topes; `PUERTA CARRIL: N/A`; `CAPA E2E: N/A`; aviso esperado «features en estado blocked: F-020». Una pasada anterior
-dio rojo en un test del arnés (`test_f059_r7_el_arranque_va_antes_y_se_para_al_terminar`, `nieto.pid` sin escribir),
-ajeno a F-020: solo pasa 98/98 y la repetición completa salió verde. Lo más probable es la carga de un `init.sh`
-previo detenido que seguía corriendo; lo anoto por si vuelve a salir.
+PENDIENTE-INIT
 
-## Pendiente
+## Verificaciones MANUAL pendientes
 
-- **T0** (bloqueo de arriba) y, tras él, en orden: T3 (SQL `LC1`-`LC16`, `EC1`-`EC12` con `DatabaseReferenceGuard`),
-  T6, T7, T9, T11-T17 y T21.
-- Para T12, nota de diseño ya vista: los applocks los toma el repositorio **antes** de llamar a `work`, y no se puede
-  tocar. La duración de R8c se medirá alrededor de `run_in_write_transaction` (incluye abrir la conexión), no desde
-  el primer applock exacto; se dirá así en la traza y en el informe.
-- T18-T19 (humano) y T20 (reviewer), fuera de mi alcance.
+- **T18** (humano): despliegue con la llave cerrada y previas de `verificacion_manual.md` §0-§2, incluida V9.
+- **T19** (humano, con autorización expresa): una grabación fuera de horas, relecturas M80-M84 y M96, duración por
+  sentencia (si al tope pasa de 5 s, bajar topes), V8 en el escritorio, reintento idempotente y en conflicto, anulación.
+- **Push** de la rama y de `azure-apps` (`19062db`): lo hace el humano (`pull` y luego `push` en `azure-apps`).
+
+## Fuera de alcance
+
+Añadir ofertas después, ADEF (D20 (b)), UTE, firmas y procesos (F-024), contrato (F-021), DNC, recargos (`dcorec`).
 
 ## Evidencias
 
 | Evidencia | Valor |
 |---|---|
-| Tests de F-020 | 114 pasan (`test_f020_settings` 6, `test_f020_models` 46, `test_f020_statements` 62), 2,97 s |
-| Suite completa e `init.sh` | 6302 passed, 47 skipped, 2339,65 s; `init.sh` verde |
-| Cobertura de líneas cambiadas | 100,0 % (291/291), umbral 90 % |
-| Mutación | no lanzada: va en la pasada de campaña, tras el APPROVED (y la feature no ha llegado ahí) |
+| Tests de F-020 | 291 pasan en los seis ficheros (statements 149, use_case 52, models 46, transaccion 24, route 14, settings 6) |
+| Cobertura de lo nuevo (medida con `coverage --branch`) | 100 % de líneas y ramas de los tres módulos nuevos |
+| Suite completa e `init.sh` | ver «Salida de `init.sh`» |
+| Mutación | no lanzada: va en la pasada de campaña, tras el APPROVED (T15) |
 | Capa e2e | N/A: sin requisitos `(capa: e2e)` en la spec |
