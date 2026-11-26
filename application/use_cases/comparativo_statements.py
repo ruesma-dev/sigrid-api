@@ -15,8 +15,11 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 from datetime import date
+from decimal import ROUND_HALF_UP, Decimal, localcontext
+from typing import Any
 
-from application.use_cases.albaran_compra_statements import siguiente_cod
+from application.use_cases.albaran_compra_statements import redondear_euros, siguiente_cod
+from domain.models.comparativo_models import OfertaIn
 
 #: `con.tip` del comparativo y de la oferta.
 TIP_COMPARATIVO = 46
@@ -129,3 +132,111 @@ def empresa_en_ute(empresa: int, empstr: Sequence[str | None]) -> bool:
             if trozo.isascii() and trozo.isdigit() and int(trozo) == empresa:
                 return True
     return False
+
+
+
+# --------------------------------------------------------------------------- #
+# T8 · Cuadre (R24): SOLO compara. El `esperado` es diagnostico (D14) y no
+# llega a ningun constructor de filas.
+# --------------------------------------------------------------------------- #
+
+#: R24 (M95): tolerancias medidas en `decimal` sobre 83.013 lineas de 2026.
+#: No son ajustes: son la regla de la UI.
+TOLERANCIA_LINEA = Decimal("0.01")
+TOLERANCIA_NETO = Decimal("0.005")
+#: R19: el neto llega con como mucho 10 decimales; con `can` 0 se compara a ellos.
+_DECIMALES_NETO = Decimal("1E-10")
+_CERO = Decimal(0)
+_CIEN = Decimal(100)
+
+
+def _dec(valor: float | int | Decimal) -> Decimal:
+    """`Decimal` de lo que se escribio (`repr` del float), no de su binario."""
+    return valor if isinstance(valor, Decimal) else Decimal(repr(valor))
+
+
+def _fallo(regla: str, campo: str, enviado: Decimal, esperado: Decimal,
+           necesidad: int | None = None) -> dict[str, Any]:
+    fallo: dict[str, Any] = {"regla": regla, "campo": campo}
+    if necesidad is not None:
+        fallo["necesidad"] = necesidad
+    fallo.update(esperado=float(esperado), diferencia=float(enviado - esperado))
+    return fallo
+
+
+def fallos_de_cuadre(
+    oferta: OfertaIn, cantidades: Mapping[int, Decimal], tasas: Mapping[str, Decimal]
+) -> list[dict[str, Any]]:
+    """R24: las reglas que la oferta NO cumple, cada una con `regla`, `campo`,
+    `necesidad` (si es de linea), `esperado` y `diferencia` (enviado - esperado).
+
+    - L1 `importe` = R(`can`·neto) +- 0,01.
+    - L2 con `dto`: `importe` = R(`can`·`precio`·(1 - `dto`/100)) +- 0,01 y
+      |`can`·neto - `importe`| <= 0,005; con `can` 0, neto = `precio`·(1 - `dto`/100).
+    - L3 `cuota_iva` = R(`importe`·tasa), exacta; sin `iva`, 0 (D23). Un IVA que
+      no esta en `tasas` es `iva_no_valido` (R20) y no se cuadra aqui.
+    - T1 `base` = Σ `importe`; T2 `importe_bruto` = Σ R(`can`·`precio`); T3
+      `cuota_iva` = Σ por IVA de R(base del IVA·tasa); T4 `total` = `base` +
+      `cuota_iva`. Exactas.
+
+    R = al centimo, mitad hacia arriba (`ROUND_HALF_UP`), en `Decimal`. Las
+    `cantidades` son las de las lineas del comparativo, por necesidad.
+    """
+    fallos: list[dict[str, Any]] = []
+    with localcontext() as contexto:
+        contexto.prec = 60
+        base_por_iva: dict[str, Decimal] = {}
+        suma_importes = _CERO
+        suma_brutos = _CERO
+        iva_desconocido = False
+        for precio in oferta.precios:
+            n = precio.necesidad
+            can = _dec(cantidades[n])
+            bruto, neto, importe = _dec(precio.precio), _dec(precio.neto), _dec(precio.importe)
+            cuota = _dec(precio.cuota_iva)
+            suma_importes += importe
+            suma_brutos += redondear_euros(can * bruto)
+            esperado = redondear_euros(can * neto)
+            if abs(importe - esperado) > TOLERANCIA_LINEA:
+                fallos.append(_fallo("L1", "precios.importe", importe, esperado, n))
+            if precio.dto is not None:
+                factor = 1 - _dec(precio.dto) / _CIEN
+                esperado = redondear_euros(can * bruto * factor)
+                if abs(importe - esperado) > TOLERANCIA_LINEA:
+                    fallos.append(_fallo("L2", "precios.importe", importe, esperado, n))
+                if can == 0:
+                    exacto = (bruto * factor).quantize(_DECIMALES_NETO, rounding=ROUND_HALF_UP)
+                    if neto != exacto:
+                        fallos.append(_fallo("L2", "precios.precio_neto", neto, exacto, n))
+                elif abs(can * neto - importe) > TOLERANCIA_NETO:
+                    repartido = (importe / can).quantize(_DECIMALES_NETO, rounding=ROUND_HALF_UP)
+                    fallos.append(_fallo("L2", "precios.precio_neto", neto, repartido, n))
+            if precio.iva is None:
+                if cuota != 0:
+                    fallos.append(_fallo("L3", "precios.cuota_iva", cuota, _CERO, n))
+                continue
+            tasa = tasas.get(precio.iva)
+            if tasa is None:
+                iva_desconocido = True
+                continue
+            base_por_iva[precio.iva] = base_por_iva.get(precio.iva, _CERO) + importe
+            esperado = redondear_euros(importe * _dec(tasa))
+            if cuota != esperado:
+                fallos.append(_fallo("L3", "precios.cuota_iva", cuota, esperado, n))
+        totales = oferta.totales
+        base, bruto_total = _dec(totales.base), _dec(totales.importe_bruto)
+        cuota_total, total = _dec(totales.cuota_iva), _dec(totales.total)
+        cuotas = sum(
+            (redondear_euros(b * _dec(tasas[iva])) for iva, b in base_por_iva.items()), _CERO
+        )
+        for regla, campo, enviado, esperado in (
+            ("T1", "totales.base", base, suma_importes),
+            ("T2", "totales.importe_bruto", bruto_total, suma_brutos),
+            ("T3", "totales.cuota_iva", cuota_total, cuotas),
+            ("T4", "totales.total", total, base + cuota_total),
+        ):
+            if regla == "T3" and iva_desconocido:
+                continue  # sin la tasa no hay cuota que comparar: ya es `iva_no_valido`
+            if enviado != esperado:
+                fallos.append(_fallo(regla, campo, enviado, esperado))
+    return fallos

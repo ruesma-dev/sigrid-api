@@ -6,8 +6,12 @@ ni base. Los casos de cuadre son anonimos (M94, M95).
 from __future__ import annotations
 
 from datetime import date
+from decimal import Decimal
+from typing import Any
 
 import pytest
+
+from domain.models.comparativo_models import OfertaIn
 
 from application.use_cases.comparativo_statements import (
     ESTADOS_OFERTA_ADMITIDOS,
@@ -16,6 +20,7 @@ from application.use_cases.comparativo_statements import (
     empresa_en_ute,
     estado_admitido,
     estado_valido,
+    fallos_de_cuadre,
     fecha_en_margen,
     prefijo_comparativo,
     prefijo_oferta,
@@ -134,3 +139,139 @@ def test_f020_r9c_empresa_en_ute_por_empstr(empresa: int, empstr: list, ute: boo
 def test_f020_r9c_empstr_con_espacios_y_texto_raro() -> None:
     assert empresa_en_ute(27, [" 25 , 27 "]) is True
     assert empresa_en_ute(1, ["x,1a"]) is False
+
+
+# --------------------------------------------------------------------------- #
+# T8 · cuadre (R24): solo compara; casos anonimos de M94-M95
+# --------------------------------------------------------------------------- #
+
+TASAS = {"I21": Decimal("0.21"), "I21RCC": Decimal("0.21"), "I10": Decimal("0.10")}
+
+
+def _oferta(precios: list[dict[str, Any]], **totales: float) -> OfertaIn:
+    return OfertaIn.model_validate({
+        "ente": 1, "forma_pago": "P120", "estado": 1, "fecha": 20261126, "resumen": "x",
+        "totales": totales, "precios": precios,
+    })
+
+
+def _m94() -> tuple[OfertaIn, dict[int, Decimal]]:
+    """`can` 31.918,06, `tar` 3,5, 5,43 % -> `tot` 105.647,18 y `pre` 3,3099499155;
+    y una linea de `I21RCC` de 100 (M94, M95)."""
+    precios = [
+        {"necesidad": 1, "precio": 3.5, "dto": 5.43, "precio_neto": 3.3099499155, "importe": 105647.18,
+         "iva": "I21", "cuota_iva": 22185.91},
+        {"necesidad": 2, "precio": 25.0, "importe": 100.0, "iva": "I21RCC", "cuota_iva": 21.0},
+    ]
+    oferta = _oferta(precios, importe_bruto=111813.21, base=105747.18, cuota_iva=22206.91, total=127954.09)
+    return oferta, {1: Decimal("31918.06"), 2: Decimal("4")}
+
+
+def test_f020_r24_los_ejemplos_de_m94_y_m95_cuadran() -> None:
+    oferta, cantidades = _m94()
+    assert fallos_de_cuadre(oferta, cantidades, TASAS) == []
+
+
+def _con(oferta: OfertaIn, indice: int | None, **cambios: Any) -> OfertaIn:
+    datos = oferta.model_dump(exclude_none=True)
+    if indice is None:
+        datos["totales"].update(cambios)
+    else:
+        datos["precios"][indice].update(cambios)
+    return OfertaIn.model_validate(datos)
+
+
+def _reglas(fallos: list[dict[str, Any]]) -> set[str]:
+    return {f["regla"] for f in fallos}
+
+
+def test_f020_r24_l1_un_centimo_de_tolerancia_y_dos_no() -> None:
+    oferta, cantidades = _m94()
+    # can 4 x 25 = 100: 100,01 cabe en el centimo de L1; 100,02 no.
+    fallos = fallos_de_cuadre(_con(oferta, 1, importe=100.02, cuota_iva=21.0), cantidades, TASAS)
+    l1 = [f for f in fallos if f["regla"] == "L1"]
+    assert l1 == [{"regla": "L1", "campo": "precios.importe", "necesidad": 2,
+                   "esperado": 100.0, "diferencia": 0.02}]
+    ok = fallos_de_cuadre(_con(oferta, 1, importe=100.01, cuota_iva=21.0), cantidades, TASAS)
+    assert "L1" not in _reglas(ok)
+
+
+def test_f020_r24_l2_importe_con_dto_un_centimo_de_mas_falla() -> None:
+    oferta, cantidades = _m94()
+    fallos = fallos_de_cuadre(_con(oferta, 0, importe=105647.20, cuota_iva=22185.91), cantidades, TASAS)
+    assert "L2" in _reglas(fallos)
+
+
+def test_f020_r24_l2_neto_a_medio_centimo_de_la_linea() -> None:
+    oferta, cantidades = _m94()
+    fallos = fallos_de_cuadre(_con(oferta, 0, precio_neto=3.31), cantidades, TASAS)
+    neto = [f for f in fallos if f["campo"] == "precios.precio_neto"]
+    assert neto and neto[0]["regla"] == "L2" and neto[0]["necesidad"] == 1
+
+
+def test_f020_r24_l2_con_can_cero_el_neto_es_exacto() -> None:
+    precios = [{"necesidad": 1, "precio": 10.0, "dto": 10.0, "precio_neto": 9.0, "importe": 0.0,
+                "iva": "I21", "cuota_iva": 0.0}]
+    oferta = _oferta(precios, importe_bruto=0.0, base=0.0, cuota_iva=0.0, total=0.0)
+    assert fallos_de_cuadre(oferta, {1: Decimal(0)}, TASAS) == []
+    mal = _con(oferta, 0, precio_neto=9.01)
+    assert [f["regla"] for f in fallos_de_cuadre(mal, {1: Decimal(0)}, TASAS)] == ["L2"]
+
+
+def test_f020_r24_l3_cuota_exacta_mitad_hacia_arriba() -> None:
+    precios = [{"necesidad": 1, "precio": 0.5, "importe": 0.5, "iva": "I21", "cuota_iva": 0.11}]
+    oferta = _oferta(precios, importe_bruto=0.5, base=0.5, cuota_iva=0.11, total=0.61)
+    # 0,5 x 0,21 = 0,105 -> 0,11 (ROUND_HALF_UP).
+    assert fallos_de_cuadre(oferta, {1: Decimal(1)}, TASAS) == []
+    mal = _con(_con(oferta, 0, cuota_iva=0.10), None, cuota_iva=0.10, total=0.60)
+    assert _reglas(fallos_de_cuadre(mal, {1: Decimal(1)}, TASAS)) == {"L3", "T3"}
+
+
+def test_f020_r24_sin_iva_la_cuota_es_cero_d23() -> None:
+    precios = [{"necesidad": 1, "precio": 10.0, "importe": 10.0, "cuota_iva": 0.0}]
+    oferta = _oferta(precios, importe_bruto=10.0, base=10.0, cuota_iva=0.0, total=10.0)
+    assert fallos_de_cuadre(oferta, {1: Decimal(1)}, TASAS) == []
+    mal = _con(_con(oferta, 0, cuota_iva=2.1), None, cuota_iva=2.1, total=12.1)
+    assert "L3" in _reglas(fallos_de_cuadre(mal, {1: Decimal(1)}, TASAS))
+
+
+def test_f020_r24_l3_iva_desconocido_no_se_cuadra_aqui() -> None:
+    """El IVA que no existe es `iva_no_valido` (R20), no un descuadre."""
+    precios = [{"necesidad": 1, "precio": 10.0, "importe": 10.0, "iva": "IXX", "cuota_iva": 2.1}]
+    oferta = _oferta(precios, importe_bruto=10.0, base=10.0, cuota_iva=2.1, total=12.1)
+    assert fallos_de_cuadre(oferta, {1: Decimal(1)}, TASAS) == []
+
+
+@pytest.mark.parametrize("campo,valor,regla", [
+    ("base", 105747.19, "T1"), ("importe_bruto", 111813.22, "T2"),
+    ("cuota_iva", 22206.92, "T3"), ("total", 127954.10, "T4"),
+])
+def test_f020_r24_totales_exactos_un_centimo_de_mas_falla(campo: str, valor: float, regla: str) -> None:
+    oferta, cantidades = _m94()
+    fallos = fallos_de_cuadre(_con(oferta, None, **{campo: valor}), cantidades, TASAS)
+    assert regla in _reglas(fallos)
+    propio = next(f for f in fallos if f["regla"] == regla)
+    assert propio["campo"] == f"totales.{campo}" and "necesidad" not in propio
+    assert propio["diferencia"] == pytest.approx(0.01)
+
+
+def test_f020_r24_t3_por_iva_no_suma_de_cuotas() -> None:
+    """Dos lineas I21 de 0,05: cuotas 0,01 + 0,01, pero el total es R(0,10 x 0,21) = 0,02."""
+    precios = [
+        {"necesidad": 1, "precio": 0.05, "importe": 0.05, "iva": "I21", "cuota_iva": 0.01},
+        {"necesidad": 2, "precio": 0.05, "importe": 0.05, "iva": "I21", "cuota_iva": 0.01},
+        {"necesidad": 3, "precio": 0.04, "importe": 0.04, "iva": "I10", "cuota_iva": 0.0},
+    ]
+    cantidades = {1: Decimal(1), 2: Decimal(1), 3: Decimal(1)}
+    oferta = _oferta(precios, importe_bruto=0.14, base=0.14, cuota_iva=0.02, total=0.16)
+    assert fallos_de_cuadre(oferta, cantidades, TASAS) == []
+    mal = _con(_con(oferta, None, cuota_iva=0.03, total=0.17), None)
+    t3 = [f for f in fallos_de_cuadre(mal, cantidades, TASAS) if f["regla"] == "T3"]
+    assert t3 and t3[0]["esperado"] == 0.02
+
+
+def test_f020_r24_no_toca_la_oferta() -> None:
+    oferta, cantidades = _m94()
+    antes = oferta.model_dump()
+    fallos_de_cuadre(_con(oferta, None, total=1.0), cantidades, TASAS)
+    assert oferta.model_dump() == antes
