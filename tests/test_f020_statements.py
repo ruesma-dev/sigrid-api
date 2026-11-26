@@ -425,3 +425,127 @@ def test_f020_r17_avisos_sin_rechazar() -> None:
     assert [(a["indice"], a["codigo"]) for a in avisos] == [
         (0, "necesidad_en_otro_comparativo"), (0, "necesidad_adjudicada"), (1, "necesidad_en_otro_comparativo"),
     ]
+
+
+# --------------------------------------------------------------------------- #
+# T7 · emparejar_precios y validar_ofertas (R2, R12, R19-R21)
+# --------------------------------------------------------------------------- #
+
+from application.use_cases.comparativo_statements import emparejar_precios, validar_ofertas  # noqa: E402
+from domain.models.comparativo_models import PrecioOfertaIn  # noqa: E402
+
+HOY = date(2026, 11, 26)
+ENTES = {700: {"ide": 700, "tip": 40, "fecbaj": 0}, 500: {"ide": 500, "tip": 5, "fecbaj": 0},
+         501: {"ide": 501, "tip": 5, "fecbaj": 20250101}, 502: {"ide": 502, "tip": 42, "fecbaj": 0}}
+FORMAS = {"p120": {"ide": 23, "res": "Pagare 120", "formul": "120", "efeide": 7}}
+IVAS = {"i21": (777740, Decimal("0.21")), "i21rcc": (887908, Decimal("0.21"))}
+EMPLEADOS = {"e1": 10, "e2": 20}
+CANTIDADES = {11: Decimal(2), 12: Decimal(1)}
+
+
+def oferta_ok(**cambios: Any) -> OfertaIn:
+    datos: dict[str, Any] = {
+        "ente": 700, "forma_pago": "P120", "estado": 1, "fecha": 20261126, "resumen": "Oferta",
+        "totales": {"importe_bruto": 30.0, "base": 30.0, "cuota_iva": 6.3, "total": 36.3},
+        "precios": [
+            {"necesidad": 12, "precio": 10.0, "importe": 10.0, "iva": "I21", "cuota_iva": 2.1},
+            {"necesidad": 11, "precio": 10.0, "importe": 20.0, "iva": "I21", "cuota_iva": 4.2},
+        ],
+    }
+    datos.update(cambios)
+    return OfertaIn.model_validate(datos)
+
+
+def _ofertas(ofertas: list[OfertaIn]):
+    return validar_ofertas(
+        ofertas, entes=ENTES, formas_pago=FORMAS, ivas=IVAS, conest=CONEST, empleados=EMPLEADOS,
+        empide_comparativo=10, hoy=HOY, cantidades=CANTIDADES,
+    )
+
+
+def test_f020_r2_emparejar_por_necesidad_en_otro_orden() -> None:
+    oferta = oferta_ok()
+    emparejados = emparejar_precios(_lineas(11, 12), oferta.precios)
+    assert emparejados is not None and [emparejados[n].importe for n in (11, 12)] == [20.0, 10.0]
+
+
+def test_f020_r2_emparejar_falta_sobra_o_repite() -> None:
+    p = PrecioOfertaIn(necesidad=11, precio=1.0, importe=2.0, cuota_iva=0.0)
+    q = PrecioOfertaIn(necesidad=13, precio=1.0, importe=1.0, cuota_iva=0.0)
+    assert emparejar_precios(_lineas(11, 12), [p]) is None
+    assert emparejar_precios(_lineas(11), [p, q]) is None
+    assert emparejar_precios(_lineas(11, 12), [p, p]) is None
+
+
+def test_f020_r20_oferta_valida_y_empleado_del_comparativo_por_defecto() -> None:
+    [resuelta] = _ofertas([oferta_ok()])
+    assert resuelta.empide == 10 and resuelta.forma_pago["ide"] == 23
+    assert resuelta.ivaides == {12: 777740, 11: 777740}
+
+
+def test_f020_r12_empleado_propio_de_la_oferta() -> None:
+    [resuelta] = _ofertas([oferta_ok(empleado="E2")])
+    assert resuelta.empide == 20
+
+
+def test_f020_d23_linea_sin_iva_da_ivaide_cero() -> None:
+    oferta = oferta_ok(
+        totales={"importe_bruto": 30.0, "base": 30.0, "cuota_iva": 4.2, "total": 34.2},
+        precios=[{"necesidad": 12, "precio": 10.0, "importe": 10.0, "cuota_iva": 0.0},
+                 {"necesidad": 11, "precio": 10.0, "importe": 20.0, "iva": "I21", "cuota_iva": 4.2}],
+    )
+    [resuelta] = _ofertas([oferta])
+    assert resuelta.ivaides == {12: 0, 11: 777740}
+
+
+def test_f020_r20_fallos_de_cada_oferta_con_su_indice() -> None:
+    malas = [
+        oferta_ok(),
+        oferta_ok(ente=999),
+        oferta_ok(ente=501),
+        oferta_ok(ente=502),
+        oferta_ok(forma_pago="XX"),
+        oferta_ok(fecha=20260101),
+        oferta_ok(empleado="NADIE"),
+        oferta_ok(estado=4),
+        oferta_ok(estado=6),
+        oferta_ok(estado=5),
+    ]
+    with pytest.raises(ComparativoError) as error:
+        _ofertas(malas)
+    assert error.value.codigo == "ofertas_no_validas"
+    assert [(f["indice"], f["codigo"]) for f in error.value.details["ofertas"]] == [
+        (1, "ente_no_encontrado"), (2, "ente_no_encontrado"), (3, "ente_no_encontrado"),
+        (4, "forma_pago_no_valida"), (5, "fecha_fuera_de_margen"), (6, "empleado_no_encontrado"),
+        (7, "estado_no_valido"), (8, "estado_no_admitido"), (9, "estado_no_admitido"),
+    ]
+
+
+def test_f020_r20_iva_no_valido_con_la_necesidad() -> None:
+    oferta = oferta_ok(precios=[
+        {"necesidad": 12, "precio": 10.0, "importe": 10.0, "iva": "IXX", "cuota_iva": 2.1},
+        {"necesidad": 11, "precio": 10.0, "importe": 20.0, "iva": "I21", "cuota_iva": 4.2},
+    ])
+    with pytest.raises(ComparativoError) as error:
+        _ofertas([oferta])
+    assert error.value.details["ofertas"] == [
+        {"indice": 0, "codigo": "iva_no_valido", "necesidad": 12, "mensaje": "El IVA 'IXX' no existe en la empresa."}
+    ]
+
+
+def test_f020_r24_totales_no_cuadran_con_campo_esperado_y_diferencia() -> None:
+    oferta = oferta_ok(totales={"importe_bruto": 30.0, "base": 30.0, "cuota_iva": 6.3, "total": 36.31})
+    with pytest.raises(ComparativoError) as error:
+        _ofertas([oferta])
+    [fallo] = error.value.details["ofertas"]
+    assert fallo["codigo"] == "totales_no_cuadran" and fallo["campo"] == "totales.total"
+    assert fallo["esperado"] == 36.3 and fallo["diferencia"] == pytest.approx(0.01)
+
+
+def test_f020_r20_mismo_ente_dos_veces_se_admite() -> None:
+    assert len(_ofertas([oferta_ok(), oferta_ok()])) == 2
+
+
+def test_f020_r20_un_prv_vale_igual() -> None:
+    [resuelta] = _ofertas([oferta_ok(ente=500)])
+    assert resuelta.ente["tip"] == 5

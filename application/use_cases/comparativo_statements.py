@@ -20,7 +20,12 @@ from decimal import ROUND_HALF_UP, Decimal, localcontext
 from typing import Any
 
 from application.use_cases.albaran_compra_statements import redondear_euros, siguiente_cod
-from domain.models.comparativo_models import ComparativoError, LineaComparativoIn, OfertaIn
+from domain.models.comparativo_models import (
+    ComparativoError,
+    LineaComparativoIn,
+    OfertaIn,
+    PrecioOfertaIn,
+)
 
 #: `con.tip` del comparativo y de la oferta.
 TIP_COMPARATIVO = 46
@@ -400,3 +405,123 @@ def validar_lineas(
             codigo="necesidades_de_varios_documentos",
         )
     return resueltas, avisos
+
+
+
+# --------------------------------------------------------------------------- #
+# T7 · Ofertas (R2, R9b, R12, R12b, R12c, R19-R21, R24)
+# --------------------------------------------------------------------------- #
+
+#: R20: el ente de una oferta es un `prv` (5) o una referencia `ref` (40).
+TIP_PROVEEDOR = 5
+TIP_REFERENCIA = 40
+TIPS_DE_ENTE: frozenset[int] = frozenset({TIP_PROVEEDOR, TIP_REFERENCIA})
+
+
+@dataclass(frozen=True)
+class OfertaResuelta:
+    """Una oferta validada: la de la peticion y lo leido de sus fichas."""
+
+    indice: int
+    oferta: OfertaIn
+    ente: Mapping[str, Any]
+    forma_pago: Mapping[str, Any]
+    empide: int
+    ivaides: dict[int, int]
+
+
+def emparejar_precios(
+    lineas: Sequence[LineaComparativoIn], precios: Sequence[PrecioOfertaIn]
+) -> dict[int, PrecioOfertaIn] | None:
+    """R2: los precios de una oferta por `necesidad`; `None` si falta, sobra o se
+    repite alguna (el modelo ya lo rechaza: esto es la segunda barrera)."""
+    por_necesidad: dict[int, PrecioOfertaIn] = {}
+    for precio in precios:
+        if precio.necesidad in por_necesidad:
+            return None
+        por_necesidad[precio.necesidad] = precio
+    if set(por_necesidad) != {linea.necesidad for linea in lineas}:
+        return None
+    return por_necesidad
+
+
+def _clave(texto: Any) -> str:
+    return str(texto or "").strip().casefold()
+
+
+def validar_ofertas(
+    ofertas: Sequence[OfertaIn],
+    *,
+    entes: Mapping[int, Mapping[str, Any]],
+    formas_pago: Mapping[str, Mapping[str, Any]],
+    ivas: Mapping[str, tuple[int, Decimal]],
+    conest: Sequence[Sequence[int]],
+    empleados: Mapping[str, int],
+    empide_comparativo: int,
+    hoy: date,
+    cantidades: Mapping[int, Decimal],
+) -> list[OfertaResuelta]:
+    """R20: cada oferta con TODOS sus fallos (`ofertas_no_validas`, `details.ofertas`
+    con `{indice, codigo, mensaje[, necesidad][, campo, esperado, diferencia]}`).
+    `entes`: `con.ide` -> fila (`tip`, `fecbaj`) de la empresa; `formas_pago`,
+    `ivas` y `empleados`, por `cod` en `casefold`. El mismo ente dos veces vale (M86).
+    El empleado de la oferta, si no lo trae, es el del comparativo (D9)."""
+    fallos: list[dict[str, Any]] = []
+    resueltas: list[OfertaResuelta] = []
+    for indice, oferta in enumerate(ofertas):
+        propios: list[dict[str, Any]] = []
+
+        def falla(codigo: str, mensaje: str, **extra: Any) -> None:
+            propios.append({"indice": indice, "codigo": codigo, **extra, "mensaje": mensaje})
+
+        ente = entes.get(oferta.ente)
+        if ente is None or _entero(ente["tip"]) not in TIPS_DE_ENTE or _entero(ente["fecbaj"]):
+            falla("ente_no_encontrado",
+                  f"El ente {oferta.ente} no es un proveedor ni una referencia sin baja de la empresa.")
+        forma = formas_pago.get(_clave(oferta.forma_pago))
+        if forma is None:
+            falla("forma_pago_no_valida", f"La forma de pago '{oferta.forma_pago}' no existe.")
+        ivaides: dict[int, int] = {}
+        tasas: dict[str, Decimal] = {}
+        for precio in oferta.precios:
+            if precio.iva is None:
+                ivaides[precio.necesidad] = 0
+                continue
+            iva = ivas.get(_clave(precio.iva))
+            if iva is None:
+                falla("iva_no_valido", f"El IVA '{precio.iva}' no existe en la empresa.",
+                      necesidad=precio.necesidad)
+                continue
+            ivaides[precio.necesidad] = int(iva[0])
+            tasas[precio.iva] = iva[1]
+        if not fecha_en_margen(oferta.fecha, hoy):
+            falla("fecha_fuera_de_margen",
+                  f"La fecha {oferta.fecha} esta a mas de {MARGEN_DIAS} dias de hoy.")
+        empide = empide_comparativo
+        if oferta.empleado is not None:
+            encontrado = empleados.get(_clave(oferta.empleado))
+            if encontrado is None:
+                falla("empleado_no_encontrado",
+                      f"El empleado '{oferta.empleado}' no es un empleado sin baja de la empresa.")
+            else:
+                empide = int(encontrado)
+        if not estado_valido(TIP_OFERTA, oferta.estado, conest):
+            falla("estado_no_valido", f"El estado {oferta.estado} no es de una oferta (conest 12).")
+        elif not estado_admitido(TIP_OFERTA, oferta.estado, None):
+            falla("estado_no_admitido",
+                  f"Una oferta nace en PDT, SOL o REB; no en el estado {oferta.estado}.")
+        for cuadre in fallos_de_cuadre(oferta, cantidades, tasas):
+            falla("totales_no_cuadran", f"No cuadra {cuadre['campo']} (regla {cuadre['regla']}).",
+                  **cuadre)
+        if propios:
+            fallos.extend(propios)
+            continue
+        assert ente is not None and forma is not None
+        resueltas.append(OfertaResuelta(indice=indice, oferta=oferta, ente=ente, forma_pago=forma,
+                                        empide=empide, ivaides=ivaides))
+    if fallos:
+        raise ComparativoError(
+            f"{len({f['indice'] for f in fallos})} oferta(s) no validas: no se ha escrito nada.",
+            codigo="ofertas_no_validas", details={"ofertas": fallos},
+        )
+    return resueltas
