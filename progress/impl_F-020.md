@@ -122,7 +122,10 @@ T3 cazó un error mío en el test (LC7 lleva un `?` más, el de `ISNULL(prepma, 
 
 ## Salida de `init.sh`
 
-PENDIENTE-INIT
+`bash harness/init.sh` **en verde** (exit 0) el 2026-11-26 sobre `9e49e75`: `6479 passed, 47 skipped in 2250.11s`;
+`PUERTA COBERTURA: 100.0% de 1005 líneas cambiadas cubiertas` (umbral 90 %, nivel critico); `PUERTA TAMAÑO` dentro
+(requirements 144/150, design 223/250, impl 146/220); `PUERTA CARRIL: N/A`; `CAPA E2E: N/A`; ruff, 113 avisos de
+deuda previa (no bloquea; los ficheros de F-020 pasan limpios).
 
 ## Verificaciones MANUAL pendientes
 
@@ -141,6 +144,6 @@ Añadir ofertas después, ADEF (D20 (b)), UTE, firmas y procesos (F-024), contra
 |---|---|
 | Tests de F-020 | 291 pasan en los seis ficheros (statements 149, use_case 52, models 46, transaccion 24, route 14, settings 6) |
 | Cobertura de lo nuevo (medida con `coverage --branch`) | 100 % de líneas y ramas de los tres módulos nuevos |
-| Suite completa e `init.sh` | ver «Salida de `init.sh`» |
+| Suite completa e `init.sh` | 6479 passed, 47 skipped, 2250,11 s; `init.sh` verde; cobertura de líneas cambiadas 100 % (1005/1005) |
 | Mutación | no lanzada: va en la pasada de campaña, tras el APPROVED (T15) |
 | Capa e2e | N/A: sin requisitos `(capa: e2e)` en la spec |
