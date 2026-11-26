@@ -15,7 +15,8 @@ cuadre y duplicados, y **no calcula ni elige**. Mediciones en `progress/explore_
 
 - Comparativo en el estado inicial de su serie (CURS o CURSINST); ofertas en PDT, SOL o REB (REB deja además `rac` y `log ope 5`,
   D19); ADEF no se admite en el alta (D20). UTE fuera (D21). Fechas a ±31 días (D22). IVA de línea opcional (D23).
-- **BLOQUEADA en T0 (2026-11-26, implementer).** Hechas T1, T2, T4, T5, T8 y T10 (puras, un commit cada una).
+- **Desbloqueada el 2026-11-26:** el humano mandó lanzar la lectura del esquema; salida en `progress/esquema_F-020.json` (307 columnas: `dco` 145, `dcopro` 71, `com` 20, `con` 19, `rac` 16, `log` 14, `comlin` 12, `comprv` 10). Vuelve a `in_progress`.
+- **Estuvo bloqueada en T0 (2026-11-26, implementer).** Hechas T1, T2, T4, T5, T8 y T10 (puras, un commit cada una).
   T0 mide el esquema vivo por `sql/read` de la API desplegada, y para eso hace falta la function key de `.env`:
   **el clasificador de permisos denegó leerla**. No se ha rodeado ni se han tomado las columnas del diccionario de
   2024. Sin T0 no se escriben T3 (SQL), T6, T7 ni T9 (listas de `dcopro`, `comlin`, `comprv`, `rac`, fichas de `prv` y

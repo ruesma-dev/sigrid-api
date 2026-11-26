@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **24 features**, 9 abiertas y 15 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 8 en Backlog y 15 en Done.
+Resumen: **24 features**, 9 abiertas y 15 terminadas. Por columna: 0 en Review, 0 en Blocked, 1 en In progress, 0 en Spec aprobada, 0 en To do, 8 en Backlog y 15 en Done.
 
 ## Review
 
@@ -11,13 +11,13 @@ _Nada esperando revisión._
 
 ## Blocked
 
-| # | Feature | Prioridad | Rigor | Rama |
-|---|---|---|---|---|
-| F-020 | Endpoint de dominio para dar de alta un comparativo con sus ofertas | 17 | critico | `feature/F-020-alta-comparativo` |
+_Ninguna feature bloqueada._
 
 ## In progress
 
-_Ninguna feature en implementación._
+| # | Feature | La tiene | Prioridad | Rigor | Rama |
+|---|---|---|---|---|---|
+| F-020 | Endpoint de dominio para dar de alta un comparativo con sus ofertas | implementer | 17 | critico | `feature/F-020-alta-comparativo` |
 
 ## Spec aprobada
 
@@ -88,7 +88,7 @@ Alta del 2026-10-28 por decisión del humano (V8 de F-007, punto 3). Una línea 
 
 ### F-020 · Endpoint de dominio para dar de alta un comparativo con sus ofertas
 
-estado **bloqueada** · spec aprobada el 2026-11-26 · prioridad 17 · rigor `critico` · SDD sí · rama `feature/F-020-alta-comparativo`
+estado **en curso** · spec aprobada el 2026-11-26 · prioridad 17 · rigor `critico` · SDD sí · rama `feature/F-020-alta-comparativo`
 
 Alta del 2026-11-24 a petición del humano y de la app de Compras (correo de Fermín González del 2026-11-20, «Compras: lista inicial de endpoints de escritura en sigrid-api», transmitido por la sesión de datamart-seg-anual). Llamantes: Claude y varias apps (la primera, Compras). Recibe la obra (empresa + código), la actividad, el tipo de contrato y las líneas (partida, unidad, cantidad y precio de referencia); los proveedores invitados, cada uno con su oferta y sus líneas; las ofertas de referencia OFICINA TÉCNICA y OBJETIVO (proveedores ficticios, azure-apps/sigrid_api.md §9.6) y una referencia externa. Escribe con (tip 46), com, comlin, comprv y dco (tip 12) con sus líneas. Devuelve el ide y el código del comparativo. Medido en el datamart (2026-11-24): el proveedor de una oferta es dco.entide, no comprv.prvide. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.
 
