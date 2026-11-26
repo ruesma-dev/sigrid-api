@@ -119,6 +119,15 @@ E         At index 3 diff: 6 != 0                                    # F23 (del 
 E         At index 0 diff: (999, 888, 7) != (8101, 8102, 2)          # natide, cueide, anexo de L8, no del ctrpro
 ```
 
+**T10 · R22** — mismo método que T8 (copia aislada del código de T3, con `DCAPRO_COLUMNAS` y `L18_IVAS` pegados):
+`python -m pytest tests/test_f025_use_case.py -k r22 -q` → `2 failed, 1 passed` (el control negativo pasa también
+con el código viejo: es un control). En el worktree: `3 passed`.
+
+```
+E       assert False      # all(sql.startswith(cabecera de 71) and len(p) == 71 ...)
+E       assert [90, 701] == [777750, 777740]
+```
+
 ## Tests existentes que cambian (lista cerrada, cada uno justificado)
 
 | Test | Cambio | Por qué |

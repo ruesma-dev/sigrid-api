@@ -1,7 +1,7 @@
 # tests/test_f025_use_case.py
 """
 F-025 · T6: el IVA mandado por la app en el caso de uso de `sigrid/albaran`
-(R2-R9, R12, R18, R20) con el doble de F-009 SIN modificarlo: una subclase que
+(R2-R9, R12, R18, R20; R22 de T10) con el doble de F-009 SIN modificarlo: una subclase que
 responde L18 con un catalogo de IVA por empresa. R14 (`del_contrato`, solo en
 proformas) va en `test_f025_proforma.py`. Sin red ni base de datos.
 """
@@ -11,10 +11,19 @@ import re
 from typing import Any
 
 import pytest
-from f009_dobles import CTR, OBRA, RepositorioDoble, SettingsDoble, ctrpro, plantilla_dcapro
+from f009_dobles import (
+    CTR,
+    OBRA,
+    IntegrityError,
+    RepositorioDoble,
+    SettingsDoble,
+    ctrpro,
+    plantilla_dcapro,
+)
 from test_f009_use_case import (
     _EXISTENTE,
     _LINEAS_EXISTENTE,
+    _SECUENCIA_COMPLETA,
     avisos,
     dcapro,
     ejecutar,
@@ -25,7 +34,11 @@ from test_f009_use_case import (
 )
 from test_f015_use_case import ctrrec_fila
 
-from application.use_cases.albaran_compra_statements import L18_IVAS
+from application.use_cases.albaran_compra_statements import (
+    DCAPRO_COLUMNAS,
+    L18_IVAS,
+    AlbaranCompraStatements,
+)
 from domain.models.albaran_compra_models import AlbaranCompraError
 
 _IN = re.compile(r"IN \(\?(?:, \?)*\)")
@@ -341,3 +354,58 @@ def test_f025_r20_error_sin_codigos_de_iva(caplog: pytest.LogCaptureFixture) -> 
     assert (trazas[0]["resultado"], trazas[0]["codigos"]) == ("error", ["iva_no_valido"])
     assert "n_lineas_con_iva" not in trazas[0]
     assert "I99" not in caplog.text
+
+
+# =====================================================================================
+# R22 · con `commit:true`, la transaccion unica de F-009
+# =====================================================================================
+
+_IVAIDE = DCAPRO_COLUMNAS.index("ivaide")
+_LINEAS_R22 = [vinculada(iva="I10"), sin_vincular(iva="I21")]
+
+
+def test_f025_r22_commit_con_iva_en_la_transaccion_de_siempre() -> None:
+    respuesta, repo = _ejecutar(_LINEAS_R22, commit=True)
+    assert repo.transacciones == [{
+        "database": "ruesma", "timeout_seconds": 30,
+        "applock_resources": ["SIGRID_REFEXT_14", "SIGRID_SERIE_14", "SIGRID_IDE_con",
+                              "SIGRID_IDE_dcapro", "SIGRID_IDE_ctrprodes", "SIGRID_IDE_mov",
+                              "SIGRID_IDE_dcarec", "SIGRID_IDE_log"],
+        "applock_timeout_ms": 10000, "max_retries": 3,
+    }]
+    assert repo.sentencias() == _SECUENCIA_COMPLETA
+    inserts = [(sql, p) for _i, clave, sql, p in repo.en_transaccion if clave == "insert_dcapro"]
+    cabecera = "INSERT INTO dbo.dcapro (" + ", ".join(f"[{c}]" for c in DCAPRO_COLUMNAS) + ") VALUES ("
+    assert all(sql.startswith(cabecera) and len(p) == 71 for sql, p in inserts)
+    assert [p[_IVAIDE] for _sql, p in inserts] == [777750, 777740]
+    # Lo insertado es lo que se devuelve (relecturas de F-009).
+    assert [p for _sql, p in inserts] == [list(f.values()) for f in respuesta.filas["dcapro"]]
+    assert (respuesta.estado, respuesta.committed) == ("creado", True)
+    assert [avisos(l) for l in respuesta.lineas] == [["sin_partida_en_linea_con_partida",
+                                                      "iva_distinto_del_contrato"], []]
+
+
+def test_f025_r22_el_reintento_es_reentrante_con_las_mismas_filas() -> None:
+    repo = RepositorioConIvas(fallos={"insert_dcapro": lambda i: IntegrityError("2627") if i == 1 else None})
+    respuesta, repo = _ejecutar(_LINEAS_R22, repo=repo, commit=True)
+    assert len(repo.cursores) == 2
+    (primero,) = repo.parametros_en_transaccion("insert_dcapro", intento=1)
+    segundo = repo.parametros_en_transaccion("insert_dcapro", intento=2)
+    assert segundo[0] == primero and len(segundo) == 2
+    assert [p[_IVAIDE] for p in segundo] == [777750, 777740]
+    # L18 una sola vez, fuera: el reintento no relee el catalogo.
+    assert repo.parametros_de("ivas") == [[23, 1, "I10", "I21"]]
+    assert respuesta.committed
+
+
+def test_f025_r22_control_negativo_ninguna_sentencia_nueva_en_la_transaccion() -> None:
+    """Con `iva` o sin el, la transaccion ejecuta el MISMO SQL (texto incluido):
+    ninguna escritura nueva y nada de L18 dentro."""
+    _r, con = _ejecutar(_LINEAS_R22, commit=True)
+    _r, sin = _ejecutar([vinculada(), sin_vincular()], commit=True)
+    assert [(c, sql) for _i, c, sql, _p in con.en_transaccion] == [
+        (c, sql) for _i, c, sql, _p in sin.en_transaccion]
+    escrituras = {sql for _i, _c, sql, _p in con.en_transaccion if sql.startswith(("INSERT", "UPDATE"))}
+    conocidas = set(AlbaranCompraStatements.todas_las_sentencias())
+    assert {sql for sql in escrituras if not sql.startswith("INSERT INTO dbo.dcapro ([")} <= conocidas
+    assert all("dbo.iva" not in sql and "c.fecbaj, i.iva" not in sql for _i, _c, sql, _p in con.en_transaccion)
