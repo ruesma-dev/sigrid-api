@@ -178,3 +178,75 @@ coherente»; hay que saber qué es mecánica de Sigrid y qué es un valor de neg
 ## Verificación del humano (añadida)
 
 - **V6:** con qué estado nace un comparativo de la serie `COMINST<AÑO2>/` en el escritorio (100 CURSINST, por `estini`).
+
+---
+
+# v3 · Estados, firmas, descuento y fechas (2026-11-26)
+
+Mismo método (solo `sql/read`, agregados, `truncated` falso). Motivo: principio reforzado del humano («la API no hace cálculos,
+solo coge la info de la app y la registra») y D5 decidida «el estado lo manda la app»: saber qué estado lanza las firmas y si basta
+con grabarlo. Sin nombres de personas: solo `ide`, códigos y roles. Una lectura que cruzaba `log` con `con` por `cod` para comparar
+`con.fec` con el día del alta la cortó el balanceador y **no se relanzó** (aviso de F-013); M92 se queda con la comparación entre
+documentos.
+
+## M87 · Estados de `conest` y estado inicial de las series
+
+- **`conest` 12 (oferta):** 1 PDT (`edi` 0), 2 SOL (0), 3 REB (1), 5 REJ (1), 6 ADEF (1). `edi` es «Editable 0 sí 1 no».
+- **`conest` 46 (comparativo):** 1 CURS (`edi` 0), 2 VAL, 3 PGER, 4 APCOM, 5 APR (`edi` 1, `compor` `ala=1`), 6 REJG, 7 RECOM; 11-71
+  y 51 de UTE; 100 CURSINST, 101 PROJO, 102 PROJI, 103 PROJG, 104 APRCOM, 105-107 rechazos; 110 APROBADO (`edi` 1); 111-115 y
+  121-161 de UTE con instalaciones. Todos con `edirol` ADM salvo CURS. `conest` **no tiene serie**: la relación con la serie la dan
+  `sercon.estini` y los procesos.
+- **`sercon.estini`:** `OC<año2>/` (112) 0; `COM<AÑO2>/` (114) 0; `<OBR>` (199) 0, con `act` 0 pese a ser la del 96 % (M78);
+  `COMINST<AÑO2>/` (198, `emp` 1) **100**; `COMINSTUTE<AÑO2>/` (205, `emp` 31) 121. `estini` 0 = el primero, 1 CURS / 1 PDT (M86).
+
+## M88 · Procesos (`conpro`): quién mueve los estados
+
+- **Comparativo, `emp` 1:** «Validar comparativo» (ide 1170) 1 → 2, programa `comp_docs` con comprobaciones (`chq_cab_obra`,
+  `chq_can_dco_vs_com`, `chq_lin_com_nat`, `chq_dnc`, `chq_com_dco_est` con `com_dco_est=3` —ofertas en REB—, naturaleza y partida
+  de las líneas de oferta, `grabar_inci_en_tex`); «Aprobación Jefe Grupo» 2 → 3; «Adjudicación compras» 3 → 5; «Adjudicación» 4 → 5;
+  «Adjudicación Directa Compras» 2 → 5; rechazos 2 → 6 y 3 → 7 y vuelta a 1; «CANCELACIÓN FIRMAS» 5 → 1 (`profircancela`).
+  Instalaciones: «Aprobar Jefe Obra» 100 → 101 (`comp_docs`), 101 → 102 → 103 → 104 → 5. UTE (`empstr` 25, 27, 31): 11-71, 111-161.
+- **Oferta:** «Oferta recibida» 1 → 3 (programa `Comp_Docs`: obra, centro, partida, naturaleza, todas las líneas del comparativo);
+  «Oferta para adjudicar» 1/2/3 → 6; «Oferta rechazada» → 5; «Oferta pendiente» 3 → 1.
+- **`log` de noviembre (tip 46):** `ope 5` «Validar comparativo» 226, «Aprobación Jefe Grupo» 198, «Adjudicacion compras» 181;
+  `ope 24` (firma) 516; `ope 30` (deshacer) 43, 37 de ellos de «Validar comparativo».
+
+## M89 · Firmas: definición (`deffir`) y filas (`confir`)
+
+- **`deffir`:** proceso `COMVAL` (y `COAVAL`, igual) con `contip` 0, roles y pesos `JEFO(2),JG(3),DCOM(6)`, `puntot` 6, `estini`
+  `2,3,4` y `estfin` 5; instalaciones `JEFO(1), JEFINST(2), JG(3), DCOM(7)` con `estini` `101,103,104,102`; UTE con 21-31 y 111-161.
+  Ninguna definición para la oferta (`tip 12`) y ninguna con `contip` 46.
+- **`confir` en comparativos desde 2025:** `cod` COMVAL o COAVAL, una fila por rol (JEFO, JG, DCOM; JEFINST en instalaciones), todas
+  con el mismo `idbloque`, `estfin` 5, `amb` −1, `docide` = una **oferta** del comparativo y `totimp` = su `dco.totbas`, `propu` =
+  texto de la propuesta. 2026: 7.434 filas; `docide` es una `dco` en 7.359 y `totimp` = `totbas` en 7.016 (95 %); `propu` en todas.
+  Por la tabla entera: 72.262 filas, 24.351 bloques, 22.086 conceptos (67.950 filas de `tip 46`, 3.516 de 15 y 796 de 42).
+- **La oferta propuesta:** de las 708 ofertas de los comparativos validados en noviembre, las 128 en ADEF (6) están todas en
+  `confir.docide`; 3 REB 264 (73 en `confir`), 5 REJ 311 (19), 1 PDT 5 (0).
+
+## M90 · Grabar VAL no lanza las firmas: las crea el proceso
+
+- **Comparativos de 2026 por estado y bloque de firmas:** 1 CURS 123 (29 con `confir`, los que volvieron atrás); **2 VAL 56, 54 con
+  `confir`**; 3 PGER 16 de 16; 5 APR 2.126 de 2.126; 6 y 7, 22 de 22; 100-103, 5 de 12.
+- **El bloque nace al validar, no al firmar:** 15 bloques de comparativos en VAL **sin ninguna firma** todavía; de los 198 validados
+  en noviembre, 197 tienen `confir` (193 de los de septiembre en adelante, 3,4 filas de media, hasta 3 bloques) y en 178 la primera
+  firma (`log ope 24`) llega en los 5 minutos siguientes; ninguna antes.
+- **El único VAL sin bloque** de los validados en noviembre (`0678.0_0227`, ide 2868854) pasó por «Validar comparativo» y no tiene
+  firmas: un VAL sin circuito existe y se queda atascado. El otro VAL sin `confir` de 2026 es una revisión (`0697.0_0010B`).
+- **Conclusión:** el estado que lanza las firmas es **2 VAL** (101 PROJO en instalaciones), pero **no basta con grabarlo**: lo crea
+  el proceso, que comprueba (M88), exige ofertas en REB y una propuesta (ADEF) y escribe el bloque de `confir` (una fila por rol de
+  `deffir`, `idbloque`, `docide`, `propu`, `totimp`) más la firma del que valida. Quién numera `idbloque` (máximo 73.340 con 24.351
+  bloques) y si avisa por correo (`noenvcor` 0) no se ve leyendo. Decisión nueva D15; lista de estados admitidos, D16.
+
+## M91 · Formato del descuento
+
+- `dcopro.dto` con valor en ofertas de 2026: **11.518, todos `N%`**; ninguno compuesto (`+`) ni con otra forma. Un número basta (D17).
+
+## M92 · Fechas de los documentos
+
+- Ofertas de comparativos desde octubre: 1.611; con la fecha de su comparativo 1.359 (84 %), **posterior 252**, anterior 0. La fecha
+  de la oferta es un dato propio, no una copia (D18).
+
+## Verificación del humano (añadida)
+
+- **V7:** si una oferta dada de alta por la API en 3 REB (no editable, `edi` 1) se puede abrir, corregir y validar en el escritorio
+  como una que pasó por «Oferta recibida», o si conviene darla en PDT y ejecutar el proceso allí (D16).

@@ -20,6 +20,13 @@ ficticios = ofertas más, cualquiera; D5 estado inicial de Sigrid; D6 la app eli
 `dco.synckey`; D8 bruto + `dto`; D9 empleado de la app; D10 cantidad y precio obligatorios; D11 IVA por línea de la app; D12 forma de
 pago de la app; D13 la API copia los datos de ficha como la UI (la que más choca con el principio: decidirla explícitamente).
 
+**v3 escrita (2026-11-26, spec-author)** tras el principio reforzado («la API no hace cálculos»): D1-D13 decididas en `design.md` §10
+(D3 ficticios fijados en la app, D5 estado de la app, D8 neto de la app); la API ya no calcula totales, neto, fecha ni `res` de la
+oferta. Mediciones M87-M92 (solo lecturas; una lectura cortada a 230 s no se relanzó): grabar VAL **no** lanza las firmas, las crea
+el proceso «Validar comparativo» con un bloque de `confir` y la oferta propuesta. **Abiertas:** D14 totales (rec. (a) comprobar que
+cuadran, tolerancia 0,01 €), D15 firmas (rec. (a) no las lanza la API), D16 estados admitidos (rec. (a) inicial de la serie; oferta
+PDT, SOL o REB; V7), D17 `dto` como número (rec. (a)), D18 fecha y resumen de la app (rec. (a)). Sin commit (lo hace el líder).
+
 ## Sin feature activa
 
 F-008 cerrada el 2026-11-24 (en `history.md`). **Aviso abierto:** las dos facturas de prueba de F-008,
