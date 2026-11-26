@@ -440,8 +440,8 @@ class CreateComparativoUseCase:
                             "fecbaj": _entero(f[3]), "cod": str(f[4] or "").strip()}
             for f in leer(cs.entes(ides))
         }
-        # El ente es de la empresa o comun a todas (`emp` 0): V9 de la verificacion.
-        cons = {i: c for i, c in cons.items() if c["emp"] in (0, emp) and c["tip"] in TIPS_DE_ENTE}
+        # R20: el ente es de la empresa (M116: las 8.108 ofertas de 2026, ninguno con `emp` 0).
+        cons = {i: c for i, c in cons.items() if c["emp"] == emp and c["tip"] in TIPS_DE_ENTE}
         fichas = self._fichas(cons, leer, cs)
         entes = {i: c for i, c in cons.items() if i in fichas}
         formas = {

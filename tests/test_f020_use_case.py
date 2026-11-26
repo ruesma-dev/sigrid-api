@@ -235,8 +235,9 @@ def test_f020_r20_ente_de_otra_empresa_o_sin_ficha() -> None:
     mundo = Mundo()
     mundo.entes[703] = (703, 40, 1, 0, "R0004")
     error = fallo(Repositorio(mundo=mundo), ofertas=[oferta(ente=702), oferta(ente=703), oferta(ente=701)])
+    # CR1.4: el 701 tiene `emp` 0, no es de la empresa (R20; M116: ninguna oferta de 2026 lo usa).
     assert [(f["indice"], f["codigo"]) for f in error.details["ofertas"]] == [
-        (0, "ente_no_encontrado"), (1, "ente_no_encontrado")]
+        (0, "ente_no_encontrado"), (1, "ente_no_encontrado"), (2, "ente_no_encontrado")]
 
 
 def test_f020_r20_r24_fallos_de_oferta_por_el_caso_de_uso() -> None:
