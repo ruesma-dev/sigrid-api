@@ -7,7 +7,7 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## Feature activa: F-020 · alta de un comparativo con sus ofertas (`in_progress`, 2026-11-26)
+## Feature activa: F-020 · alta de un comparativo con sus ofertas (`in_progress`: CHANGES_REQUESTED, ciclo 1 de 2, 2026-11-26)
 
 Spec **v4 aprobada por el humano el 2026-11-26** (`specs/F-020-alta-comparativo/`, D1-D23 decididas en `design.md` §10). Rama
 `feature/F-020-alta-comparativo`, sin push. Principio del humano: la API registra lo que manda la app, valida formato, existencia,
@@ -16,10 +16,13 @@ cuadre y duplicados, y **no calcula ni elige**. Mediciones en `progress/explore_
 - **Implementer, 2026-11-26:** hechas T0-T14, T16, T17 y T21 (un commit por tarea; informe en `progress/impl_F-020.md`).
   T0 con `progress/esquema_F-020.json` (lo trajo el humano: `dco` = `DCA_COLUMNAS`, `dcopro` 71, `rac` 16). Ninguna
   lectura más contra Sigrid, ninguna escritura ni previa contra lo desplegado.
-- `azure-apps/sigrid_api.md` actualizado en commit aparte `19062db` (sin push).
-- **Abierto para la verificación (T18):** V9, si los `ref` llevan la `emp` de la empresa o 0 (el código admite las dos).
-- Siguiente: T20 (reviewer); T15 (mutación) en la pasada de campaña tras el APPROVED; T18-T19 manuales del humano; la
-  grabación de prueba solo con autorización expresa.
+- `azure-apps/sigrid_api.md` actualizado en commits aparte (sin push); los SHA, en `progress/impl_F-020.md`.
+- **Revisión 1 (`progress/review_F-020.md`): CHANGES_REQUESTED.** Aplicados los siete cambios CR1.1-CR1.7, uno por commit
+  con su test en rojo antes; detalle en `progress/impl_F-020.md` §«Ciclo de revisión 1». V9 desaparece: el ente es solo
+  de la empresa (R20, M116).
+- Siguiente: segunda pasada del reviewer; T15 (mutación) en la pasada de campaña tras el APPROVED.
+- **MANUAL, del humano:** T18 (despliegue con la llave cerrada y previas) y T19 (grabación de prueba, solo con su
+  autorización expresa). Comandos y consultas en `specs/F-020-alta-comparativo/verificacion_manual.md` §0-§3.
 - **F-024** (lanzar las firmas desde la app, `pending`): exploración en `progress/explore_F-024.md` (M99-M107). Correo con diez
   preguntas a quien administra Sigrid enviado el 2026-11-26; su spec espera la respuesta.
 
@@ -84,6 +87,6 @@ Activa: F-020. Detrás, en `pending`: F-024 (firmas del comparativo), F-021 (con
 
 ## Prompt para retomar
 
-> Lee `CLAUDE.md` y `progress/current.md`. Feature activa: F-020 (`in_progress`, spec v4 aprobada), en la rama
+> Lee `CLAUDE.md` y `progress/current.md`. Feature activa: F-020 (`in_progress` tras CHANGES_REQUESTED, ciclo 1; spec v4 aprobada), en la rama
 > `feature/F-020-alta-comparativo`. Mira `progress/impl_F-020.md` y `tasks.md` para saber por dónde va el implementer. F-024
 > espera la respuesta al correo sobre «Validar comparativo».
