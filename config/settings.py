@@ -186,6 +186,21 @@ class Settings(BaseSettings):
         default_factory=list, alias="SIGRID_FACTURA_CUENTAS_GASTO_PREFIJOS"
     )
 
+    # --- Alta de un comparativo con sus ofertas (F-020) ---
+    # Solo llave, prefijos y topes TECNICOS (R37): ningun ajuste de negocio. La
+    # llave CERRADA (ninguna otra la abre, R4) y los prefijos vacios (toda
+    # referencia se rechaza, tambien en previa, R6). Topes por encima del
+    # maximo medido en 2026 (354 lineas, 19 ofertas, 1.030 lineas de oferta, M93).
+    sigrid_comparativo_write_enabled: bool = Field(False, alias="SIGRID_COMPARATIVO_WRITE_ENABLED")
+    sigrid_comparativo_prefijos_referencia: list[str] = Field(
+        default_factory=list, alias="SIGRID_COMPARATIVO_PREFIJOS_REFERENCIA"
+    )
+    sigrid_comparativo_max_lineas: int = Field(400, alias="SIGRID_COMPARATIVO_MAX_LINEAS")
+    sigrid_comparativo_max_ofertas: int = Field(20, alias="SIGRID_COMPARATIVO_MAX_OFERTAS")
+    sigrid_comparativo_max_lineas_oferta: int = Field(
+        1200, alias="SIGRID_COMPARATIVO_MAX_LINEAS_OFERTA"
+    )
+
     model_config = SettingsConfigDict(
         extra="ignore",
         case_sensitive=False,
@@ -206,6 +221,7 @@ class Settings(BaseSettings):
         "sigrid_factura_productos_sin_origen",
         "sigrid_factura_ivas",
         "sigrid_factura_cuentas_gasto_prefijos",
+        "sigrid_comparativo_prefijos_referencia",
         mode="before",
     )
     @classmethod
