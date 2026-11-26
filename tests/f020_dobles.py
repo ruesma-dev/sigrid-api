@@ -77,7 +77,6 @@ NOMBRES: dict[str, str] = {
         (_S.lineas_existentes(1)[0], "lineas_existentes"),
         (_S.ofertas_existentes(1)[0], "ofertas_existentes"),
         (_S.max_cod(emp=1, tip=46, prefijo="x", bloquear=False)[0], "max_cod"),
-        (_S.idempotencia(1, "x", bloquear=True)[0], "tx_idempotencia"),
         (_S.max_cod(emp=1, tip=46, prefijo="x", bloquear=True)[0], "tx_max_cod"),
         *((_S.max_ide(t)[0], f"tx_ide_{t}") for t in ("con", "comlin", "comprv", "dcopro", "rac", "log")),
         (_S.relectura_con(1, 2)[0], "tx_releer_con"), (_S.relectura_com(1)[0], "tx_releer_com"),
@@ -361,6 +360,8 @@ class Cursor:
         insert = _INSERT.match(sql)
         nombre = f"insertar_{insert.group(1)}" if insert else NOMBRES.get(normalizar(sql), "")
         assert nombre, f"Sentencia desconocida dentro de la transaccion: {sql}"
+        # Dentro de la transaccion todo es `tx_`, aunque la SQL sea la de fuera (EC1 = LC13).
+        nombre = nombre if insert or nombre.startswith("tx_") else f"tx_{nombre}"
         self.repo.sentencias.append((nombre, p))
         if nombre in mundo.antes_de:
             mundo.antes_de.pop(nombre)(mundo)

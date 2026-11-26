@@ -869,3 +869,14 @@ def test_f020_cr1_3_r19_precio_neto_sin_dto_distinto_del_precio() -> None:
         {"necesidad": 11, "precio": 10.0, "importe": 20.0, "iva": "I21", "cuota_iva": 4.2},
     ])
     assert len(_ofertas([igual])) == 1
+
+
+def test_f020_cr1_recomendado_ec1_sin_updlock_y_l15_importadas_de_f008() -> None:
+    """EC1 ya corre bajo el applock de la referencia: sin UPDLOCK, HOLDLOCK sobre `dco`.
+    LC15A y LC15B son las L15D y L15C de F-008, importadas y no copiadas."""
+    from application.use_cases import albaran_compra_statements as f008
+
+    assert ComparativoStatements.EC1_IDEMPOTENCIA == ComparativoStatements.LC13_IDEMPOTENCIA
+    assert "UPDLOCK" not in ComparativoStatements.EC1_IDEMPOTENCIA
+    assert ComparativoStatements.LC15A_NATURALEZA_DE_FICHA is f008.L15D_NATURALEZA_DE_FICHA
+    assert ComparativoStatements.LC15B_CUENTAS is f008.L15C_CUENTAS

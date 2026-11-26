@@ -25,6 +25,8 @@ from typing import Any
 from application.use_cases.albaran_compra_statements import (
     _DCA_TEXTO,
     DCA_COLUMNAS,
+    L15C_CUENTAS,
+    L15D_NATURALEZA_DE_FICHA,
     redondear_euros,
     siguiente_cod,
     texto_de_dto,
@@ -805,19 +807,13 @@ class ComparativoStatements:
         "WHERE c.tip = ? AND c.emp = ? AND c.cod IN {marcadores}"
     )
     LC12_ESTADOS = "SELECT tip, est FROM dbo.conest WHERE tip IN (?, ?)"
-    LC15A_NATURALEZA_DE_FICHA = (
-        "SELECT p.ide, p.natide, n.cod, n.numemp, n.fecbaj, n.caagascod, n.cuacomcod FROM dbo.pro p "
-        "LEFT JOIN dbo.auxpronat n ON n.ide = p.natide WHERE p.ide IN {marcadores}"
-    )
-    LC15B_CUENTAS = (
-        "SELECT c.ide, c.cod FROM dbo.con c JOIN dbo.cua a ON a.ide = c.ide "
-        "WHERE c.emp = ? AND c.cod IN {marcadores}"
-    )
-    _IDEMPOTENCIA = (
-        "SELECT TOP (1) d.comide FROM dbo.dco d{bloqueo} JOIN dbo.con c ON c.ide = d.ide "
+    # Las de F-008 (L15D y L15C), importadas: una sola copia de la SQL.
+    LC15A_NATURALEZA_DE_FICHA = L15D_NATURALEZA_DE_FICHA
+    LC15B_CUENTAS = L15C_CUENTAS
+    LC13_IDEMPOTENCIA = (
+        "SELECT TOP (1) d.comide FROM dbo.dco d JOIN dbo.con c ON c.ide = d.ide "
         "WHERE c.emp = ? AND c.tip = ? AND d.synckey = ? ORDER BY d.ide"
     )
-    LC13_IDEMPOTENCIA = _IDEMPOTENCIA.format(bloqueo="")
     LC13A_COMPARATIVO = (
         "SELECT c.ide, c.cod, c.res, m.obride, m.dncide FROM dbo.con c JOIN dbo.com m ON m.ide = c.ide "
         "WHERE c.ide = ?"
@@ -827,7 +823,9 @@ class ComparativoStatements:
         "SELECT c.ide, c.cod, c.est, d.entide FROM dbo.dco d JOIN dbo.con c ON c.ide = d.ide "
         "WHERE d.comide = ? ORDER BY c.ide"
     )
-    EC1_IDEMPOTENCIA = _IDEMPOTENCIA.format(bloqueo=" WITH (UPDLOCK, HOLDLOCK)")
+    #: EC1 = LC13: corre bajo el applock de la referencia, que ya serializa el alta;
+    #: un UPDLOCK, HOLDLOCK sobre `dco` solo alargaria los bloqueos de otras altas.
+    EC1_IDEMPOTENCIA = LC13_IDEMPOTENCIA
 
     LC14_MAX_COD = (
         "SELECT MAX(TRY_CONVERT(int, SUBSTRING(cod, LEN(?) + 1, 40))) FROM dbo.con "
