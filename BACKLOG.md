@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **23 features**, 8 abiertas y 15 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 1 en Spec aprobada, 0 en To do, 7 en Backlog y 15 en Done.
+Resumen: **24 features**, 9 abiertas y 15 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 1 en Spec aprobada, 0 en To do, 8 en Backlog y 15 en Done.
 
 ## Review
 
@@ -36,6 +36,7 @@ _Nada comprometido._
 | F-014 | Los dry-run de dominio validan la base contra ALLOWED_DATABASES | 14 | critico | `feature/F-014-dry-run-valida-base` |
 | F-017 | Partidas con el código repetido en la obra: líneas sin contrato de sigrid/proforma | 16 | critico | `feature/F-017-partidas-repetidas` |
 | F-021 | Endpoint de dominio para dar de alta un contrato de compra desde un comparativo, con su PDF | 18 | critico | `feature/F-021-alta-contrato` |
+| F-024 | Endpoint de dominio para lanzar las firmas de un comparativo | 18 | critico | `feature/F-024-lanzar-firmas-comparativo` |
 | F-022 | Endpoint de dominio para cambiar el estado de un contrato de compra | 19 | critico | `feature/F-022-estado-contrato` |
 | F-023 | Endpoint de dominio para escribir el presupuesto de una obra: presupuesto, valorada y master no cerrado | 20 | critico | `feature/F-023-presupuesto-obra` |
 
@@ -96,6 +97,12 @@ Alta del 2026-11-24 a petición del humano y de la app de Compras (correo de Fer
 estado **pendiente** · prioridad 18 · rigor `critico` · SDD sí · rama `feature/F-021-alta-contrato`
 
 Alta del 2026-11-24 (humano y correo de Fermín del 2026-11-20). Recibe el comparativo (o varios: ~4.000 de 19.322 contratos vienen de más de uno), la oferta adjudicada, las líneas que se contratan, las condiciones básicas (forma de pago y retención, si la hay), el PDF del contrato y una referencia externa. Escribe con (tip 44), ctr y ctrpro, el doble enlace con el comparativo (ctr.comide y comlin.ctride; el completo es comlin.ctride: 151 contratos tienen un comide que no está en comlin) y los totales recalculados como contrato-lineas. El PDF va a ruesma_rep SOLO por la vía documental de F-004 (concepto-grafico), nunca por sql/write. Abierto para la spec: si marca la oferta como adjudicada (dco con con.est 6) en la misma transacción. Depende de F-020. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.
+
+### F-024 · Endpoint de dominio para lanzar las firmas de un comparativo
+
+estado **pendiente** · prioridad 18 · rigor `critico` · SDD sí · rama `feature/F-024-lanzar-firmas-comparativo`
+
+Alta del 2026-11-26 a petición del humano: Compras lanza las firmas desde su app. Equivale al proceso «Validar comparativo» del escritorio (conpro 1170, programa comp_docs): el comparativo pasa de CURS (1) a VAL (2), o de CURSINST (100) a PROJO (101) en instalaciones, y nace el bloque de firmas en confir (una fila por rol de deffir, con la oferta propuesta y su importe). Medido en F-020 (M87-M90): grabar el estado no basta, un VAL sin bloque de firmas se queda atascado. La spec mide antes en producción (solo lectura) todo lo que escribe ese proceso y pregunta a quien administra Sigrid lo que no se ve leyendo (numeración de idbloque, avisos por correo). UTE fuera de alcance. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide bajo applock; idempotencia; relectura antes del COMMIT.
 
 ### F-022 · Endpoint de dominio para cambiar el estado de un contrato de compra
 

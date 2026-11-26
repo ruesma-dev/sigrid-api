@@ -427,6 +427,25 @@
       "rigor": "critico",
       "priority": 20,
       "branch": "feature/F-023-presupuesto-obra"
+    },
+    {
+      "id": "F-024",
+      "title": "Endpoint de dominio para lanzar las firmas de un comparativo",
+      "description": "Alta del 2026-11-26 a petición del humano: Compras lanza las firmas desde su app. Equivale al proceso «Validar comparativo» del escritorio (conpro 1170, programa comp_docs): el comparativo pasa de CURS (1) a VAL (2), o de CURSINST (100) a PROJO (101) en instalaciones, y nace el bloque de firmas en confir (una fila por rol de deffir, con la oferta propuesta y su importe). Medido en F-020 (M87-M90): grabar el estado no basta, un VAL sin bloque de firmas se queda atascado. La spec mide antes en producción (solo lectura) todo lo que escribe ese proceso y pregunta a quien administra Sigrid lo que no se ve leyendo (numeración de idbloque, avisos por correo). UTE fuera de alcance. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide bajo applock; idempotencia; relectura antes del COMMIT.",
+      "acceptance": [
+        "Spec aprobada por el humano con las filas del proceso medidas en producción (solo lectura)",
+        "Previa por defecto; commit:true con llave propia y autorización expresa",
+        "Comparativo que no cumple las comprobaciones del proceso rechazado con código",
+        "El comparativo lanzado por la API se firma en el escritorio igual que uno validado allí",
+        "Reintentar no crea un segundo bloque de firmas",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
+        "bash harness/init.sh en verde"
+      ],
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "priority": 18,
+      "branch": "feature/F-024-lanzar-firmas-comparativo"
     }
   ]
 }
