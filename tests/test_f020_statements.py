@@ -850,3 +850,22 @@ def test_f020_cr1_2_max_con_substring_que_nunca_da_longitud_negativa() -> None:
                 ComparativoStatements.EC3_MAX_COD):
         assert "RIGHT(" not in sql
         assert f"MAX(TRY_CONVERT(int, {sufijo}))" in sql and f"AND {sufijo} NOT LIKE ?" in sql
+
+
+def test_f020_cr1_3_r19_precio_neto_sin_dto_distinto_del_precio() -> None:
+    from domain.models.comparativo_models import CODIGOS_OFERTA
+
+    assert "precio_neto_sin_dto" in CODIGOS_OFERTA
+    mala = oferta_ok(precios=[
+        {"necesidad": 12, "precio": 10.0, "importe": 10.0, "iva": "I21", "cuota_iva": 2.1},
+        {"necesidad": 11, "precio": 10.0, "precio_neto": 9.5, "importe": 20.0, "iva": "I21", "cuota_iva": 4.2},
+    ])
+    with pytest.raises(ComparativoError) as error:
+        _ofertas([oferta_ok(), mala])
+    neto = [f for f in error.value.details["ofertas"] if f["codigo"] == "precio_neto_sin_dto"]
+    assert [(f["indice"], f["necesidad"]) for f in neto] == [(1, 11)]
+    igual = oferta_ok(precios=[
+        {"necesidad": 12, "precio": 10.0, "precio_neto": 10.0, "importe": 10.0, "iva": "I21", "cuota_iva": 2.1},
+        {"necesidad": 11, "precio": 10.0, "importe": 20.0, "iva": "I21", "cuota_iva": 4.2},
+    ])
+    assert len(_ofertas([igual])) == 1

@@ -501,6 +501,10 @@ def validar_ofertas(
         ivaides: dict[int, int] = {}
         tasas: dict[str, Decimal] = {}
         for precio in oferta.precios:
+            if precio.dto is None and precio.precio_neto is not None and precio.precio_neto != precio.precio:
+                falla("precio_neto_sin_dto",
+                      "Sin dto, el precio neto (si viene) tiene que ser el precio.",
+                      necesidad=precio.necesidad)
             if precio.iva is None:
                 ivaides[precio.necesidad] = 0
                 continue

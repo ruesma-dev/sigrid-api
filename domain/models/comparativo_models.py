@@ -57,6 +57,7 @@ CODIGOS_LINEA: frozenset[str] = frozenset({
 #: Fallos de oferta, dentro de `ofertas_no_validas` (R20, R24). D20 (b): sin ADEF.
 CODIGOS_OFERTA: frozenset[str] = frozenset({
     "ente_no_encontrado",
+    "precio_neto_sin_dto",
     "forma_pago_no_valida",
     "iva_no_valido",
     "fecha_fuera_de_margen",
@@ -141,8 +142,6 @@ class PrecioOfertaIn(_Estricto):
     def _neto_y_dto(self) -> PrecioOfertaIn:
         if self.dto is not None and self.precio_neto is None:
             raise ValueError("Con dto, precio_neto es obligatorio.")
-        if self.dto is None and self.precio_neto is not None and self.precio_neto != self.precio:
-            raise ValueError("Sin dto, precio_neto (si viene) es el precio.")
         return self
 
     @property

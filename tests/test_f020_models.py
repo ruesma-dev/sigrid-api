@@ -206,7 +206,8 @@ def test_f020_r19_sin_dto_el_neto_si_viene_es_el_precio() -> None:
     cuerpo["ofertas"][0]["precios"][0]["precio_neto"] = 10.0
     ComparativoRequest.model_validate(cuerpo)
     cuerpo["ofertas"][0]["precios"][0]["precio_neto"] = 9.99
-    invalida(cuerpo)
+    # CR1.3: el modelo lo admite; lo rechaza `validar_ofertas` con `precio_neto_sin_dto` (R19, T7).
+    ComparativoRequest.model_validate(cuerpo)
 
 
 @pytest.mark.parametrize("campo,valor", [
