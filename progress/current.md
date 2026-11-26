@@ -7,19 +7,21 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-025 · in_progress: T1-T15 hechas (2026-11-26); falta T19 (`init.sh`), luego T16 y T12
+## Feature activa: F-025 · IVA por línea en `sigrid/albaran` y líneas sin herencia de la plantilla
 
-**Estado (implementer, 2026-11-26):** T1-T11 y T13-T15 hechas, un commit por tarea (T8 y T9 juntas: T9 no cambió
-código), detalle en `progress/impl_F-025.md`. Suites acotadas en verde; **`bash harness/init.sh` y la suite completa
-sin lanzar** (la máquina la comparte otro implementer: los lanza T19 cuando el líder lo diga). T12 (mutación) va tras
-el APPROVED del reviewer. `azure-apps`: commit `00c171b` (`sigrid_api.md`), **sin push**, encima de los de F-020 y
-F-064 también sin subir (`main` 5 por delante de `origin`).
+**Estado (2026-11-26): `in_progress`, ciclo de revisión 1 de 2.** Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
+`feature/F-025-albaran-iva-por-linea` (desde `dev`), sin push. Spec aprobada por el humano el 2026-11-26 (D1-D10, todas (a)).
+T0-T11 y T13-T15 hechas, un commit por tarea (`progress/impl_F-025.md`). El reviewer principal dio CHANGES_REQUESTED
+(`progress/review_F-025.md`) **sin pedir cambios de código, tests, spec ni contratos**: CR1 (este fichero, hecho por el líder), CR2
+(«Evidencias» de `impl_F-025.md` con los números reales de `init.sh`) y CR3 (`init.sh` en verde).
 
-**T19 lanzada (2026-11-26, 21:03-21:34): `bash harness/init.sh` en ROJO por UNA comprobación, `[KO] Falta .env —
-copiar de .env.example`** (el worktree no tiene `.env`; por orden del líder no se crea ni se copia). Todo lo demás en
-verde: pytest **6325 passed, 47 skipped** en 1794,43 s; `PUERTA COBERTURA` 100,0 % de 50 líneas cambiadas (umbral 90 %,
-`critico`; diff desde `73d7529103`, merge-base con `dev`); `PUERTA TAMAÑO` dentro (impl 220/220); `PUERTA CARRIL` N/A;
-`CAPA E2E` N/A; ruff, 114 avisos de deuda previa. Decide el líder (T19 sin marcar).
+- **Bloqueo de CR3:** el worktree no tiene `.env` y `init.sh` lo exige. Solo lo pone el humano (ningún agente lo crea ni lo copia).
+  Con él, el implementer repite `bash harness/init.sh`, pone los números en «Evidencias» (CR2) y la feature vuelve al reviewer.
+- `init.sh` del implementer (2026-11-26): rojo solo por `[KO] Falta .env`; pytest 6325 passed, 47 skipped; cobertura 100 % de 50
+  líneas. En la del reviewer cayeron además tests de tiempos del arnés (`test_f059_*`), que pasan sueltos y sin carga.
+- Después: T12 (campaña de mutación, tras el APPROVED), reviewer de evidencias, PARADA 2, y T17-T18 tras el despliegue.
+- `azure-apps`: commit `00c171b` (`sigrid_api.md`), sin push, encima de los de F-020 también sin subir.
+- En el árbol principal (`sigrid-api`, rama `feature/F-020-alta-comparativo`) va en paralelo la F-020, por decisión del humano.
 
 **Verificaciones MANUAL pendientes** (comandos literales en `specs/F-025-albaran-iva-por-linea/verificacion_manual.md`,
 tras el despliegue que lanza el humano):
@@ -43,38 +45,10 @@ tras el despliegue que lanza el humano):
   abierto; no mandan `iva`; solo usan la previa). Piden aviso si cambia `importe_mes_no_cuadra` (R19): la v1.4 no lo toca.
 - Pendiente con las dos: avisarles cuando F-025 esté desplegada (T18).
 
-### Nota anterior (T0 hecha, esperando acuses)
-
-Spec aprobada por el humano el 2026-11-26 (D1-D10, todas (a)). **T0 hecha** por el implementer: `contrato_albaranes.md`
-v8.6 y `contrato_proformas.md` v1.4, en un commit sin código. Los textos para las sesiones de `albaranes` y `proformas`
-están en `progress/impl_F-025.md`. Faltan los acuses, que recoge el líder, antes de T1. Desviación anotada en el
-informe: también se tocan §3.4 y §4.1 del de albaranes, por coherencia y sin contenido nuevo.
-
-### Antecedente: spec escrita (2026-11-26)
-
-Spec-author en el worktree `sigrid-api-F-025` (rama `feature/F-025-albaran-iva-por-linea`, desde `dev` `8594515`):
-`specs/F-025-albaran-iva-por-linea/` (requirements R1-R26, design, tasks T0-T19) y mediciones M108-M115 en
-`progress/explore_F-025.md` (solo lecturas por `sql/read`; una cortada por tiempo y no relanzada, partida en lecturas
-pequeñas). Diagnóstico de albaranes **confirmado** en los dos casos. Hallazgo nuevo: las vinculadas también heredan
-`natide` y `anexo` de la plantilla (la UI los copia del `ctrpro` en el 100 %).
-
-Decisiones abiertas (design §Decisiones, «Decidido» vacío): **D1** forma del campo (recomendado: código del IVA, como
-`sigrid/factura`; por tasa es ambiguo en toda tasa usada), **D2** sin lista blanca de IVA, **D3** aviso
-`iva_distinto_del_contrato`, **D4** sin `iva` como hoy, **D5** `dcapro` sobre base fija de 71 columnas, **D6**
-`producto_sin_historico` solo en sin vincular sin `iva`, **D7** la proforma lo hereda, **D8** no corregir lo grabado
-(`AC26/34206`, 5 líneas al 0 %; 80 líneas vinculadas en 40 albaranes con `med`/`canmed`/`natide`/`anexo` ajenos, una
-de ellas el albarán de prueba `AC26/30670`), **D9** respuesta sin claves nuevas, **D10** clásico y `albaran-directo`
-intactos. Toca los contratos con albaranes (v8.6) y proformas (v1.4): T0 los escribe y el líder avisa antes de
-implementar.
-
-## Sin feature activa
-
-F-008 cerrada el 2026-11-24 (en `history.md`). **Aviso abierto:** las dos facturas de prueba de F-008,
-`FR26/11425` y `FRGG26/2772`, tienen pagos en PDT a **2026-12-02** (82,84 y 12,1). Financiero las anula en el escritorio
-o bloquea los pagos; desde la API no se puede (anular borra filas).
-
 ## Llaves y avisos que esperan al humano
 
+- **Facturas de prueba de F-008** (`FR26/11425` y `FRGG26/2772`): pagos en PDT a **2026-12-02** (82,84 y 12,1). Lo lleva
+  negocio: Financiero las anula en el escritorio o bloquea los pagos; desde la API no se puede (anular borra filas).
 - **F-009** (`sigrid/albaran`): llave `SIGRID_ALBARAN_WRITE_ENABLED=true` desde el 2026-10-07. Queda **T24**, en solo
   lectura cuando F-053 de albaranes esté en real: `prepma` de la primera alta y stock/PMP/`canser` de la primera
   devolución (consultas en `progress/spec_F-009.md` §Manuales). Sin respuesta aún del director de Administración y
@@ -124,12 +98,12 @@ o bloquea los pagos; desde la API no se puede (anular borra filas).
 
 ## Lo siguiente en el backlog
 
-Ninguna feature activa ni en `todo`. En `pending`, por prioridad: F-001 (calentamiento), F-013 (tope real de
-`sql/read`), F-014 (dry-run de dominio) y F-017 (partidas con código repetido en `sigrid/proforma`). Comprometer
-cualquiera es decisión del humano.
+Activa en esta rama: F-025 (prioridad 1). En `pending`: F-001 (calentamiento), F-013 (tope real de `sql/read`), F-014 (dry-run de
+dominio) y F-017 (partidas con código repetido en `sigrid/proforma`). Las F-020 a F-024 (comparativos, contrato, presupuesto y
+firmas) están dadas de alta en la rama `feature/F-020-alta-comparativo` y entran en `dev` con su merge.
 
 ## Prompt para retomar
 
-> Lee `CLAUDE.md` y `progress/current.md`. No hay feature activa. Aviso abierto: los pagos de `FR26/11425` y
-> `FRGG26/2772` vencen el 2026-12-02 y los tiene que anular o bloquear Financiero. En `pending`: F-001, F-013, F-014 y
-> F-017.
+> Lee `CLAUDE.md` y `progress/current.md`. Feature activa en este worktree: F-025 (`in_progress`, ciclo de revisión 1 de 2). Falta
+> que el humano ponga `.env` en el worktree; después el implementer repite `bash harness/init.sh` y actualiza «Evidencias»
+> (CR2, CR3 de `progress/review_F-025.md`) y vuelve al reviewer. En el árbol principal va la F-020.
