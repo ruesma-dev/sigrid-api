@@ -1,140 +1,122 @@
 <!-- progress/review_F-020.md -->
-Revisión completa (pasada 1, principal) · `dev...HEAD` = `b57a5ae`..`ef90dcf` (rama `feature/F-020-alta-comparativo`)
+Revisión incremental desde `674b33e` (pasada 2, principal) · delta `c72048e`..`27eea2c` (13 ficheros, +316/−111)
 
-**F-020 · Veredicto: CHANGES_REQUESTED** (ciclo 1 de 2).
+**F-020 · Veredicto: APPROVED** (ciclo 2 de 2). SHA aprobado: **`27eea2c`**. La pasada de evidencias revisa desde aquí.
 
-**Nivel de rigor:** `critico`, declarado en `harness/features.json` (sin capa local `rigor.local.json`). Exige fase RED,
-cobertura ≥ 90 % de lo cambiado, mutación exigida (uno por línea, 60 % acotado a [100, 300], 0 supervivientes sin OK del
-humano), e2e informativa y verificaciones `MANUAL (humano)` con su comando.
+Pasada 1 (`b57a5ae`..`ef90dcf`): CHANGES_REQUESTED con siete cambios y cuatro recomendados; lo demás quedó dado por bueno
+y no se relee, salvo lo que el delta toca (abajo, «Lo que el delta no invalida»).
 
-**`ARNES_SIN_CACHE=1 bash harness/init.sh`: ROJO** (exit 1) sobre `ef90dcf`: `1 failed, 5484 passed` con `-x`, en
-`test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo` (arnés, F-059; no lo toca F-020). Suelto pasa (`98 passed`): tiempo
-bajo carga. Los 291 de F-020 pasan. La pasada siguiente necesita init.sh entero en verde. Puertas: cobertura 100 %.
+**Nivel de rigor:** `critico`, declarado en `harness/features.json` (sin `rigor.local.json`; el delta no la toca). Exige
+fase RED, cobertura ≥ 90 % de lo cambiado, mutación exigida (uno por línea, 60 % en [100, 300], cero supervivientes sin
+OK del humano), e2e informativa y `MANUAL (humano)` con su comando.
 
-Leído en el código: módulos nuevos, ruta, ajustes, dobles y tests, contra la spec v4, M78-M98, el esquema de T0 y el adaptador.
+**`ARNES_SIN_CACHE=1 bash harness/init.sh`: VERDE** (exit 0) sobre `27eea2c`, una sola ejecución: `6485 passed, 47 skipped`
+en 29 min 58 s (con carga de otra carpeta), `PUERTA COBERTURA` 100 % de 1.031 líneas (umbral 90 %), TAMAÑO, CARRIL y
+`CAPA E2E: N/A` en `[OK]`, «ENTORNO LISTO». El test inestable de F-059 pasó esta vez: no hizo falta repetir.
 
-## Cambios requeridos
+## Cambios requeridos del ciclo 1, comprobados en el código (no en el informe)
 
-1. **R31/R34 rotos en producción: una repetición idempotente da 500.** `LC13A_COMPARATIVO`
-   (`application/use_cases/comparativo_statements.py:816-818`) selecciona 4 columnas (`c.ide, c.cod, c.res, m.obride`)
-   y `create_comparativo_use_case.py:520` lee `cabecera[0][4]` (`dnc.ide`). El doble (`tests/f020_dobles.py:198-200`)
-   devuelve 5 columnas, así que la suite pasa en verde falso. **Reproducido** en el scratchpad con un doble que devuelve
-   las columnas de la SQL: `IndexError: tuple index out of range` en la previa repetida (y igual en EC1, dentro de la
-   transacción). T19 §3.5 lo habría cazado ya en producción. Arreglo: `m.dncide` en LC13A y que el doble conteste
-   exactamente las columnas de cada sentencia (mejor con un `assert` de aridad, ver «Automejora»).
-2. **`RIGHT(cod, LEN(cod) - LEN(?))` puede fallar según el plan** (`comparativo_statements.py:826-830`, LC14 = EC2 =
-   EC3, en el `SELECT` y en el `WHERE`). SQL Server da el error 536 con longitud negativa y no garantiza el orden de
-   evaluación de los predicados: con un `con` de esa empresa y `tip` más corto que el prefijo, la previa o el alta pueden
-   romper (500) sin cambiar el código. Usar `SUBSTRING(cod, LEN(?) + 1, 40)`, que nunca falla, como F-008 y F-009
-   (`factura_statements.py:429`, `albaran_compra_statements.py:258`), también dentro del `NOT LIKE`.
-3. **`precio_neto_sin_dto` (R19, T7) no existe y la desviación no está declarada.** R19: «sin `dto`, si viene, igual a
-   `precio`, si no `precio_neto_sin_dto`»; T7 lo pone en `validar_ofertas` «con su índice». El código lo rechaza en el
-   modelo (`domain/models/comparativo_models.py:144-145`) como 400 sin `codigo`. O se implementa como fallo de oferta
-   (con `necesidad`, en `CODIGOS_OFERTA` y en §8.12 de `sigrid_api.md`), o consta el OK escrito del humano a la
-   desviación y se enmiendan R19/T7.
-4. **V9 relaja R20 sin medir ni preguntar.** `create_comparativo_use_case.py:443-444` admite entes con `emp` 0; R20 y
-   §8.12 dicen «sin baja de la empresa». O se sigue la spec, o se mide (una lectura: `emp` de los `con` 5/40 de los
-   `dco.entide` de 2026) y el humano aprueba enmendar R20 y §8.12. No se deja para T18 con la llave ya desplegada.
-5. **`entres` (y `diremp1`) salen de `raz` contra la medición.** M83: en las ofertas `entres` = `con.res` del ente
-   (93 %); el `prv.raz` 100 % es de F-015 (albaranes sin contrato), no de ofertas, y de `ref.raz` no hay medida. El 58 %
-   de las ofertas son `ref` (ficticios incluidos) y el datamart reconoce los ficticios y nombra al proveedor por
-   `dco.entres` (`datamart-seg-anual/etl_sigrid/infrastructure/postgres/sql/compras/08_comparativos.sql:84,123`): un
-   `entres` vacío o distinto rompe OBJETIVO/OFICINA TÉCNICA aguas abajo. Medir (solo lectura) `dco.entres` frente a
-   `con.res` y a `prv.raz`/`ref.raz`, separando `prv`, `ref` y ficticios, y copiar la que reproduce la UI (D13),
-   dejando la medida en `progress/`.
-6. **R8c: la traza no permite la extrapolación de T19.** (a) `sentencias` cuenta solo los `INSERT`
-   (`create_comparativo_use_case.py:573`); R8c pide las sentencias de la transacción, y dentro hay además EC1, EC2-EC8
-   y 7-8 relecturas. (b) La duración (`:578-598`) incluye abrir la conexión y esperar los applocks. Como **cota
-   superior** vale para «< ½ `APPLOCK_TIMEOUT_MS`» (el adaptador toma los applocks y no se toca), pero la regla de
-   `verificacion_manual.md` §3.3 (duración / sentencias × 60) aplicada a una grabación de 8 `INSERT` multiplica por 60
-   la conexión, los applocks y las lecturas: falsa alarma casi segura. Pedido: trazar también la duración de `work`
-   (de tras los applocks a antes del COMMIT), contar todas las sentencias (y los `INSERT` aparte), reescribir §3.3
-   para extrapolar solo lo que crece con el tamaño, y decir en §8.12 qué incluye cada cifra.
-7. **`progress/current.md`:** el título dice `in_progress` (la feature está `in_review`) y las MANUAL T18-T19 no
-   apuntan a sus comandos (`specs/F-020-alta-comparativo/verificacion_manual.md` §0-§3), que C4 exige allí.
+| # | Qué pedí | Qué hay ahora | Juicio |
+|---|---|---|---|
+| 1 | LC13A con `dnc.ide`; dobles con aridad | `LC13A` = `c.ide, c.cod, c.res, m.obride, m.dncide` (5 col.; el caso de uso lee `[4]`). `tests/f020_dobles.py`: `aridad(sql)` (comas de primer nivel antes del `FROM`) y `_con_aridad` con `assert` en **los dos** caminos de lectura: `Repositorio.execute_read_query` y `Cursor.execute` (que sirve `fetchall` y `fetchone`); `responder` sin nombre conocido da `AttributeError` | ✓ **Real y no saltable**: lo **reproduje** quitando en proceso `m.dncide` (8 rojos con el `assert`) y `res` de LC9 (47 rojos). Las 30 SELECT constantes de `ComparativoStatements` dan la aridad correcta (sin subconsultas ni `*`; `COUNT(*)` = 1). El override `Truncado` de `test_f020_route.py` llama a `super()` y también pasa por él |
+| 2 | `SUBSTRING` en vez de `RIGHT` | LC14 = LC15 y EC2 = EC3: `SUBSTRING(cod, LEN(?) + 1, 40)` en el `MAX` y en el `NOT LIKE`; sin `RIGHT(` | ✓ Nunca da longitud negativa; 40 ≥ `con.cod` (24, `sigrid_tablas.md`). Los 9 `?` y su orden en `max_cod` no cambian |
+| 3 | `precio_neto_sin_dto` como fallo de oferta | `validar_ofertas` lo emite con `indice` y `necesidad`; en `CODIGOS_OFERTA`; el modelo ya no lo corta (`_neto_y_dto` solo exige neto con `dto`); §8.12 lo cita (`azure-apps` `96f023e`) | ✓ Es R19 al pie de la letra; también en la previa |
+| 4 | V9 (`emp` 0) | `c["emp"] == emp` (`create_comparativo_use_case.py:446`); V9 fuera de `verificacion_manual.md`; §8.12 «de la empresa» | ✓ Es R20 tal cual. M116 (líder, 8.108 ofertas de 2026: ningún ente con `emp` 0) confirma que no hacía falta relajarla |
+| 5 | `entres` según la medida | LC9 lee `res`; `_fichas`: `entres` = `raz` de la ficha si no está vacía (tras `strip`), si no `con.res` del ente (`None` → `''`); `diremp1` = `entres` | ✓ **Desviación de R25 aceptada** (abajo) |
+| 6 | Traza R8c útil para T19 | `_Contado` envuelve el cursor dentro de `work` y cuenta **todas** las sentencias (EC1, `MAX`, `max_ide`, `INSERT`, relecturas) e `INSERT` aparte; `duracion_trabajo_ms` de tras los applocks a antes del COMMIT (el repositorio llama a `work` con los applocks tomados); `duracion_transaccion_ms` sigue siendo la cota superior. §3.3 reescrita; §8.12 dice qué incluye cada cifra | ✓ El test ata `sentencias` a lo que ejecutó el doble (23 = `len(repo.sentencias)`, 7 `INSERT`) |
+| 7 | `current.md` | MANUAL T18-T19 apuntan a `verificacion_manual.md` §0-§3; V9 fuera | ✓ con una observación (abajo) |
 
-## Recomendado (no bloquea; si se toca lo de arriba, conviene aprovechar)
+**Recomendados:** EC1 = LC13, sin `UPDLOCK, HOLDLOCK` (comentado: corre bajo `SIGRID_REFEXT_46`) ✓ · LC15A/LC15B **son**
+L15D/L15C de F-008 (test con `is`) ✓ · T3 agrupa por `ivaide` (`ide_de_iva` de `validar_ofertas`; `tasa_de` por grupo;
+`I21`/`i21` = un solo redondeo) ✓ · `LIKE ... ESCAPE` no aplicado y anotado para decidirlo con la duración de T19:
+aceptable (era recomendado; con el applock de serie el `HOLDLOCK` amplio solo frena, no rompe).
 
-- EC1 con `UPDLOCK, HOLDLOCK` sobre `dco` (`comparativo_statements.py:824`) no está en el diseño (F-009: E1 = L11 sin
-  pista; ya serializa `SIGRID_REFEXT_46`); sin índice en `synckey` retiene todo `dco` mientras dura el alta. Quitarla.
-- EC2/EC3 con `LEFT(...) = ?` no son sargables: el `HOLDLOCK` cubre todo el `tip` de la empresa; un `LIKE` con el
-  prefijo escapado (`ESCAPE`) acota el rango. T3 agrupa por el texto del `iva` (`:242`), no por `ivaide`.
-- LC15A/LC15B copian L15D/L15C en vez de importarlas (design §2). §8.12 no cita `regla` ni el 400 sin `codigo` de R2.
-- Para T18-T19: `bantipide` de un `ref` (UI 1, M83; API 0 por la spec); `actividad` sin filtrar `numemp`; primer
-  `INSERT` multifila con `text`/`image` que mezcla `NULL` y valor entre filas (`dirdir1` de `ref` y `prv`).
+## Desviación nueva: R25, `entres` (CR1.5). Juicio: aceptable
 
-## Desviaciones declaradas por el implementer
+R25 dice «de la ficha del ente `entres` … `diremp1`»; el código añade la caída a `con.res` cuando la `raz` está vacía.
+**La medida la respalda de sobra** (M117, solo lectura, 8.108 ofertas de 2026):
 
-| Desviación | Juicio |
-|---|---|
-| `.env.example` no existe y no se creó | Aceptable: no existe ni ha existido (`git log --all`); los cinco ajustes están en `local.settings.sample.json` |
-| R2 en el modelo (400 sin `codigo`) y segunda barrera `precios_no_emparejados` | Aceptable: es lo que dice R2; la barrera solo se alcanza saltándose el modelo |
-| `en_bloques(tabla, …)` solo con las ocho tablas · `regla` en cada fallo de cuadre | Aceptables: endurece R32; `regla` es diagnóstico sin importes |
-| IVA no leído ⇒ sin T3 ni L3 de esa oferta | Aceptable: ya cae por `iva_no_valido` y sin tasa no hay qué comparar |
-| Duración alrededor de `run_in_write_transaction` | Cota superior válida para el umbral; insuficiente para T19 (cambio 6) |
-| V9 (`emp` 0) · `entres` = `raz` | No aceptables sin medida ni OK (cambios 4 y 5) |
-| `rac.res` constante «Oferta recibida» (design: el de `conpro`) | Aceptable: valor medido en M96; anotado |
+- `prv`: `entres` = `raz` en el 99,1 % (`raz` nunca vacía); `con.res` solo daría el 86 %.
+- `ref`: `raz` vacía en 4.076 de 4.712 y ahí `entres` = `con.res`; con `raz`, `entres` = `raz` en 620 de 636. La regla
+  reproduce ~98,5 %; solo `raz` dejaría vacío el 87 % de las ofertas de `ref`, ficticios incluidos, que el datamart
+  reconoce y nombra por `dco.entres` (`08_comparativos.sql:84,123`). `diremp1` = `entres` en el 100 % de los dos.
+- No es un cálculo ni una elección de negocio: es copiar lo que copia la UI de los registros del ente (D13 (a), decisión
+  del humano), igual que `entcod` ya sale del `con` del ente. Longitudes: `con.res`, `prv.raz`, `ref.raz`, `dco.entres`
+  y `dco.diremp1` son todos texto de 128 (`sigrid_tablas.md`): sin truncado posible.
+- **Para el humano (en el resumen de la spec al cerrar):** enmendar R25 y design §6 (v5) con esta regla y M117. Hoy
+  solo la dicen §8.12 de `sigrid_api.md` y el informe del implementer.
 
-## Puntos del humano, comprobados en el código
+## Lo que el delta no invalida
 
-- **No calcula ni elige:** ningún constructor calcula un importe (`construir_dcopro`: `tar`=precio, `pre`=neto de la
-  app, `tot`=importe, `ivacuo`=cuota; `construir_dco`: totales tal cual). `fallos_de_cuadre` solo compara y su
-  `esperado` no sale de `validar_ofertas`. Defectos solo los decididos (empleado D9, `cocide` 0, `ivaide` 0 D23). ✓
-- **D20 (b)** ADEF ⇒ `estado_no_admitido` ✓ · **D19 (a)** REB ⇒ `rac` 1622 1→3 + `log ope 5` ✓ · **D21**
-  `empresa_en_ute` antes de leer la obra ✓ · **D22** ±31 días en comparativo y ofertas ✓ · **D23** ✓.
-- **Precios por `necesidad`** (modelo, `emparejar_precios`, `numerar`) ✓; conflicto ✓; idempotente roto (cambio 1).
-- **Transacción:** applocks en el orden de design §7 (compatible con F-008/F-009/F-006: `con` antes, `log` el último),
-  bloques ≤ 2.099 parámetros y ≤ 1.000 filas, relectura antes del COMMIT, ni `UPDATE` ni `DELETE` ✓.
-- **Trazas** sin textos, nombres, CIF ni importes ✓ (el `logger.exception` de la ruta es el de F-008). **Errores**:
-  solo `totales_no_cuadran` lleva importes ✓. `infrastructure/security/`, puerto y adaptador sin tocar; `function_app.py`
-  solo añade (72+/0−) ✓.
-- **`azure-apps` `19062db`:** solo `sigrid_api.md`, commit aparte, sin push (`main` ahead 2: el otro es F-084 ajeno);
-  dice lo que hace y lo que no (no calcula, no lanza firmas, no toca la DNC) ✓.
+- `work` → `_trabajo`: mismo orden EC1 → EC2-EC8 → `INSERT` → relectura (R33) → vuelta (COMMIT); el `timeout` se pone
+  en el cursor real. Las RM7 de abajo siguen valiendo tal cual.
+- Sin tocar en el delta: `function_app.py`, `config/`, `infrastructure/` (incluido `security/`), `docs/`, `CLAUDE.md`.
+- `azure-apps` `96f023e`: solo `sigrid_api.md`, commit aparte, sin push. `main` va 4 por delante: `19062db` y `96f023e`
+  son de F-020; `e09fd49` (F-084) y `71aab54` (F-064) son de otros. El humano hace `pull` antes del `push`.
+- Fase RED del ciclo: una traza real por cambio en el informe (§«Ciclo de revisión 1»); cotejé tres con sus salidas en
+  el scratchpad (`8 failed` de CR1.1, igual que mi reproducción; `25 failed` de CR1.5; `KeyError` de CR1.6).
 
-## Checkpoints
+## Observaciones (no bloquean)
 
-- **C1** [ ] init.sh en rojo por un test inestable de F-059 (arriba) · [x] ficheros. **C2** [x] una activa · [x] prioridad · [x] rama ·
-  [x] `current.md` de la sesión (título: cambio 7) · [x] `history.md`.
-- **C3** [x] hexagonal (application importa el guardia como F-008/F-009) · [x] primera línea · [x] sin prints, TODOs,
-  secretos ni dependencias · [x] base `ruesma` · [x] `cod/res/fec/tip/est` en `con` · [x] nada a medias (alta
-  completa, sin stock ni `canser`) · [x] estados contra `conest` (R12b); la lista admitida es D16/D20 · [x] SQL con `?`,
-  `truncated` comprobado.
-- **C3 bis** N/A: no toca `docs/referencia/`. **C3 ter** [x]: las decisiones D1-D23 llevan «humano, 2026-11-26» y
-  separan recomendado y decidido. **C3 quater** [x] ×4 (ver arriba).
-- **C4** [x] trazabilidad (tabla abajo) · [x] sin red ni BBDD · [ ] MANUAL en `current.md` con su comando (cambio 7) ·
-  [ ] **dobles fieles al original**: la fila de LC13A trae una columna que la SQL no selecciona (cambio 1); métodos y
-  firmas del doble sí cuadran con `SqlServerRepository` (no hay comprobación automática en este repo: cruzado a mano).
-- **C4 bis** [x] rigor `critico` declarado · [x] fase RED: trazas reales de T1-T13 (`84a1312` y el informe actual;
-  T12 con 23 `NotImplementedError`, T8 con un fallo de lógica) · [x] cobertura: `PUERTA COBERTURA` 100 % de 1.005 líneas (umbral 90 %) · [x] «Evidencias»
-  con tests, cobertura y tiempo; la fila de mutación, por fase · **pendiente: pasada de evidencias**: totales de
-  mutación verificados, reejecución o recálculo, coste por mutante y workers, cabecera de campaña válida, RM1-RM7 y
-  análisis de supervivientes · capa e2e N/A: `CAPA E2E: N/A` y ningún requisito `(capa: e2e)`.
-- **C4 ter** N/A: no hay `harness/rutas_sensibles.json`. **C5** [x] un commit `F-020 Tn:` por tarea hecha · [x] árbol limpio · [x] `features.json` · `tasks.md`: T15 y T20
-  pendientes por fase, T18-T19 MANUAL tras el despliegue (el choque C4/C5 de F-010, pendiente del humano).
+- **`progress/current.md`:** el título y el «Prompt para retomar» dicen `in_progress` (tras CHANGES_REQUESTED), y
+  `features.json` dice `in_review` desde `27eea2c`, el commit del líder que no lo tocó. C2 mira que describa solo la
+  sesión activa, y lo hace; el líder lo pone al día en el próximo cambio de estado.
+- **§3.3 es una cota alta:** `por_insert` = trabajo / `INSERT` carga las ~16 lecturas fijas a los `INSERT`. Con una
+  grabación pequeña puede sobrestimar el tope (la alarma solo haría bajar los topes, el lado seguro). Si `al_tope` sale
+  justo por encima de 5 s, conviene restar antes las lecturas.
+- `duracion_trabajo_ms` y los contadores son del **último** intento (ante colisión se sobrescriben). Está dicho en §3.3 y
+  en §8.12.
+- Siguen abiertos para T18-T19 (del ciclo 1, anotados por el implementer): `bantipide` de un `ref`; `actividad` sin
+  `numemp`; primer `INSERT` multifila con `text`/`image` que mezcla `NULL` y valor.
 
-## Para el reviewer de evidencias (tras el APPROVED y la campaña)
+## Checkpoints (estado tras la pasada 2)
 
-RM7 aplica (orden como requisito central): bajar un paso cada puerta y exigir rojo con tests de F-020 — R4 en la ruta
-antes del caso de uso; R6/R8 antes de la primera lectura; R9c antes de LC2; LC13 antes de leer líneas y ofertas; EC1
-antes de EC2/INSERT; relectura (R33) antes de volver de `work` (COMMIT). Más RM1 (SHA), RM2, RM5 (uno), RM6.
+- **C1** [x] init.sh entero y sin caché en verde · [x] ficheros previstos. **C2** [x] una activa · [x] prioridad · [x] rama `feature/F-020-alta-comparativo`
+  · [x] `current.md` de la sesión activa (título desfasado: observación) · [x] `history.md`.
+- **C3** [x] hexagonal (el delta no cruza capas) · [x] primera línea · [x] sin prints, TODOs, secretos ni dependencias ·
+  [x] SQL con `?`, sin literales de valor (la excepción del test es `LEN(?) + 1, 40`, estructural) · [x] lo demás, como
+  en la pasada 1. **C3 bis** N/A: no toca `docs/referencia/`. **C3 ter** [x]. **C3 quater** [x] (`96f023e`).
+- **C4** [x] trazabilidad (tabla) · [x] sin red ni BBDD · [x] MANUAL T18-T19 en `current.md` con su comando
+  (`verificacion_manual.md` §0-§3) · [x] **dobles fieles**: aridad comprobada por `assert` en cada lectura; métodos y
+  firmas, como en la pasada 1.
+- **C4 bis** [x] rigor declarado · [x] fase RED (T1-T13 en la pasada 1; CR1.1-CR1.6 y recomendados ahora) · [x]
+  cobertura: `PUERTA COBERTURA` 100 % de 1.031 líneas · **pendiente: pasada de evidencias**: mutación (totales, recálculo o
+  reejecución, coste por mutante, cabecera válida), RM1-RM7 y supervivientes · capa e2e N/A: `CAPA E2E: N/A` y ningún
+  requisito `(capa: e2e)`.
+- **C4 ter** N/A: no hay `harness/rutas_sensibles.json`. **C5** [x] un commit `F-020 CR1.n` por cambio · [x] árbol
+  limpio · [x] `features.json` · `tasks.md`: T15 (mutación) y T20 por fase; T18-T19 MANUAL tras el despliegue.
 
-## Cobertura: requisito → test (todos pasan; nombres `test_f020_<r>_*`)
+## Para el reviewer de evidencias (tras la campaña, desde `27eea2c`)
+
+RM7 (orden como requisito central): bajar un paso cada puerta y exigir rojo con tests de F-020 — R4 en la ruta antes del
+caso de uso; R6/R8 antes de la primera lectura; R9c antes de LC2; LC13 antes de leer líneas y ofertas; EC1 antes de
+EC2/`INSERT`; relectura (R33) antes de volver de `work`. Más RM1 (SHA = `27eea2c` o posterior sin tocar el alcance),
+RM2, RM5 (uno) y **RM6** en lo nuevo: la caída `cons[ide]["res"] or ""`, `ivaides.get(...) if ivaides else` y la guarda
+`precio.precio_neto is not None` de `precio_neto_sin_dto`. Mutantes que deben morir: `inserts += …startswith("INSERT ")`
+y `sentencias += 1` de `_Contado` (los ata `test_f020_r8c_*`).
+
+## Cobertura: requisito → test (nombres `test_f020_<r>_*`; todos PASAN en el init.sh de arriba)
 
 | Requisitos | Tests |
 |---|---|
-| R1, R2, R13, R19, R24 (formato), R34, R35 | `test_f020_models.py` (46) y `test_f020_route.py` (`r1_r2_r35_*`, `r35_*`) |
-| R3, R4, R5, R6, R7, R8, R37 | `test_f020_use_case.py` (`r3_r34_*`, `r4_r5_*`, `r5_*`, `r6_*`, `r7_*`, `r8_*`), `test_f020_route.py` (`r4_*`), `test_f020_settings.py` |
-| R8b, R30, R32, R33, R8c | `test_f020_statements.py` (`r8b_*`, `r32_*`), `test_f020_transaccion.py` (`r8b_*`, `r30_*`, `r32_*`, `r33_*` ×10, `r8c_*` ×2) |
-| R9, R9b, R9c, R10, R11, R12, R12b, R12c, R12d | `test_f020_statements.py` (`r9b_*`, `r9c_*`, `r10_*`, `r12b_*`, `r12c_*` con D20 (b), `r12d_*`) y `test_f020_use_case.py` |
-| R14-R17, R20, R21 | `test_f020_statements.py` (`r14_*`, `r15_*`, `r16_r23_*`, `r17_*`, `r20_*`), `test_f020_use_case.py`; R21: `r18_r21_r22_r23_*` |
-| R18, R22-R29 | `test_f020_statements.py` (`r18_*`, `r22_*`, `r24b_r25_*`, `r26_*`, `r27_*`, `r28_*`, `r29_*`, `t0_*`) y `test_f020_transaccion.py` |
-| R24 (cuadre) | `test_f020_statements.py` (`r24_*` ×14: M94/M95, `I21RCC`, un céntimo por regla, T3 por IVA) |
-| R31 | `test_f020_use_case.py` (`r31_*` ×5), `test_f020_transaccion.py` (`r31_*`): **verde falso** en el idempotente (cambio 1) |
-| R36 | `test_f020_use_case.py` (`r36_*` ×3), `test_f020_route.py` (`r36_*`) |
-| R38 (documentación) | Sin test: revisado a mano (§4, §7.6, §8.12, §9.6, §10; `ARCHITECTURE.md`, mapa de `CLAUDE.md`) |
+| R1, R2, R13, R19, R24 (formato), R34, R35 | `test_f020_models.py` (R19: el modelo ya admite el neto distinto) y `test_f020_route.py` |
+| R3-R8, R37 | `test_f020_use_case.py`, `test_f020_route.py` (`r4_*`), `test_f020_settings.py` |
+| R8b, R30, R32, R33 | `test_f020_statements.py` (`r8b_*`, `r32_*`, `cr1_2_*`), `test_f020_transaccion.py` (`r30_*`, `r32_*`, `r33_*`) |
+| R8c | `test_f020_transaccion.py` (`r8c_duracion_y_sentencias_en_la_traza`, `r8c_duracion_tambien_si_falla`) |
+| R9-R12d | `test_f020_statements.py` y `test_f020_use_case.py` (sin cambios en el delta) |
+| R14-R17, R21 | `test_f020_statements.py`, `test_f020_use_case.py` |
+| R19 (`precio_neto_sin_dto`) | `test_f020_statements.py::test_f020_cr1_3_r19_precio_neto_sin_dto_distinto_del_precio` |
+| R20 | `test_f020_use_case.py::test_f020_r20_ente_de_otra_empresa_o_sin_ficha` (`emp` 0, otra empresa, sin ficha) |
+| R18, R22-R29 | `test_f020_statements.py`, `test_f020_transaccion.py::test_f020_cr1_5_entres_es_la_razon_de_la_ficha_o_el_res_del_ente` (R25) |
+| R24 (cuadre) | `test_f020_statements.py` (`r24_*` ×14 y `cr1_recomendado_t3_agrupa_por_ivaide_*`) |
+| R31 | `test_f020_use_case.py` (`r31_*` ×5), `test_f020_transaccion.py` (`r31_*`): ya no es verde falso (aridad) |
+| R36 | `test_f020_use_case.py` (`r36_*`), `test_f020_route.py` (`r36_*`); las cifras nuevas de la traza no llevan datos |
+| R38 | Sin test: revisado a mano (§8.12 de `96f023e` y `verificacion_manual.md` §1 y §3.3) |
 
 ## Automejora (propuesta, no aplicada)
 
-- **C4 (dobles), vale para `arnes-base`:** «(d) un doble que contesta por SQL devuelve tantas columnas como selecciona
-  la sentencia» (`assert` de aridad en el `execute_read_query` y el `Cursor` dobles). Aquí era un 500 en el idempotente.
-- **reviewer.md:** cruzar con la SQL del código la columna de origen que mide cada `Mxx` (caso `entres`, cambio 5).
+- **C4 (dobles), para `arnes-base`:** «(d) un doble que contesta por SQL devuelve exactamente las columnas que selecciona
+  la sentencia, con `assert`». Aquí ya existe (`aridad`) y cazó un 500 real; falta la regla general.
+- **leader.md:** el commit que cambia el `status` en `features.json` actualiza en el mismo commit el título de
+  `current.md` (el desfase del cambio 7 volvió por el commit de estado).
+- **reviewer.md:** cruzar con la SQL del código la columna de origen que mide cada `Mxx` (caso `entres`).
