@@ -61,6 +61,11 @@ para las líneas sin `iva`. `iva_distinto_del_contrato` al final de los avisos d
 `run`: `n_lineas_con_iva` de la petición, solo en las que terminan bien (como `n_lineas_con_dto`, F-018 R18).
 Verificación de T7: **1094 passed**; y `test_f007_*`, `test_f016_*`, `test_f008_naturaleza_albaran.py`: **695 passed**.
 
+## T9 · proforma
+
+Ningún ajuste: T8 pasa con el código de T7. `create_proforma_use_case.py`, `proforma_*_statements.py`,
+`proforma_models.py` y los dobles, con `git diff dev` vacío. Verificación: **680 passed**.
+
 ## Fase RED (trazas reales, antes del código de cada tarea)
 
 **T2 · R1, R19** — `python -m pytest tests/test_f025_models.py -q` → `25 failed, 1 passed` (el que pasa es R16: la
@@ -97,6 +102,21 @@ E       AssertionError: assert ['precio_dist...del_contrato'] == ['precio_dist..
 E         Right contains one more item: 'iva_distinto_del_contrato'
 E       AssertionError: assert ['producto_sin_historico'] == []
 E       KeyError: 'n_lineas_con_iva'
+```
+
+**T8 · R14, R16** — los tests se escriben tras T5/T7, que ya dan a la proforma la base fija (la hereda por
+`super()._construir`); el ROJO se mide en una **copia aislada** del código de T3 (`git archive e06a2cd` en el scratchpad,
+sin tocar ningún árbol) con el `DCAPRO_COLUMNAS` del test pegado en lugar del import. `python -m pytest
+tests/test_f025_proforma.py -q` → `6 failed, 4 passed` (pasan: los `INSERT` de las arrastradas, `iva` → 400 ×2 y la
+del contrato sin plantilla, que ya eran así). Primero por el orden de columnas; quitando esas aserciones en la copia, por
+`med` y, quitando también la de `med`, por `natide`:
+
+```
+E             At index 2 diff: 'pos' != 'proide'
+E             Right contains 31 more items, first extra item: 'canoriant'
+E             At index 0 diff: b'medicion ajena' != None
+E         At index 3 diff: 6 != 0                                    # F23 (del contrato): envide de la plantilla
+E         At index 0 diff: (999, 888, 7) != (8101, 8102, 2)          # natide, cueide, anexo de L8, no del ctrpro
 ```
 
 ## Tests existentes que cambian (lista cerrada, cada uno justificado)
