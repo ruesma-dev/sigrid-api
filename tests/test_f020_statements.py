@@ -11,16 +11,14 @@ from typing import Any
 
 import pytest
 
-from domain.models.comparativo_models import OfertaIn
-
 from application.use_cases.comparativo_statements import (
     ESTADOS_OFERTA_ADMITIDOS,
-    cod_comparativo,
     MAX_FILAS_POR_SENTENCIA,
     MAX_PARAMETROS,
+    cod_comparativo,
     cods_de_ofertas,
-    en_bloques,
     empresa_en_ute,
+    en_bloques,
     estado_admitido,
     estado_valido,
     fallos_de_cuadre,
@@ -28,6 +26,7 @@ from application.use_cases.comparativo_statements import (
     prefijo_comparativo,
     prefijo_oferta,
 )
+from domain.models.comparativo_models import OfertaIn
 
 # --------------------------------------------------------------------------- #
 # T4 · numeracion (R10, R26, R28)
@@ -167,7 +166,7 @@ def _m94() -> tuple[OfertaIn, dict[int, Decimal]]:
         {"necesidad": 2, "precio": 25.0, "importe": 100.0, "iva": "I21RCC", "cuota_iva": 21.0},
     ]
     oferta = _oferta(precios, importe_bruto=111813.21, base=105747.18, cuota_iva=22206.91, total=127954.09)
-    return oferta, {1: Decimal("31918.06"), 2: Decimal("4")}
+    return oferta, {1: Decimal("31918.06"), 2: Decimal(4)}
 
 
 def test_f020_r24_los_ejemplos_de_m94_y_m95_cuadran() -> None:
@@ -350,8 +349,11 @@ def test_f020_r8b_columnas_que_no_caben_en_una_sentencia() -> None:
 # T6 · validar_lineas (R14-R17)
 # --------------------------------------------------------------------------- #
 
-from application.use_cases.comparativo_statements import validar_lineas  # noqa: E402
-from domain.models.comparativo_models import ComparativoError, LineaComparativoIn  # noqa: E402
+from application.use_cases.comparativo_statements import validar_lineas
+from domain.models.comparativo_models import (
+    ComparativoError,
+    LineaComparativoIn,
+)
 
 OBRA = 4040
 
@@ -431,8 +433,11 @@ def test_f020_r17_avisos_sin_rechazar() -> None:
 # T7 · emparejar_precios y validar_ofertas (R2, R12, R19-R21)
 # --------------------------------------------------------------------------- #
 
-from application.use_cases.comparativo_statements import emparejar_precios, validar_ofertas  # noqa: E402
-from domain.models.comparativo_models import PrecioOfertaIn  # noqa: E402
+from application.use_cases.comparativo_statements import (
+    emparejar_precios,
+    validar_ofertas,
+)
+from domain.models.comparativo_models import PrecioOfertaIn
 
 HOY = date(2026, 11, 26)
 ENTES = {700: {"ide": 700, "tip": 40, "fecbaj": 0}, 500: {"ide": 500, "tip": 5, "fecbaj": 0},
@@ -549,3 +554,177 @@ def test_f020_r20_mismo_ente_dos_veces_se_admite() -> None:
 def test_f020_r20_un_prv_vale_igual() -> None:
     [resuelta] = _ofertas([oferta_ok(ente=500)])
     assert resuelta.ente["tip"] == 5
+
+
+# --------------------------------------------------------------------------- #
+# T9 · constructores de filas (R12d, R18, R22-R29): copian, no calculan
+# --------------------------------------------------------------------------- #
+
+import json as _json
+from pathlib import Path as _Path
+
+from application.use_cases.albaran_compra_statements import DCA_COLUMNAS
+from application.use_cases.comparativo_statements import (
+    COLUMNAS_DE_ALTA,
+    LineaResuelta,
+    construir_com,
+    construir_comlin,
+    construir_comprv,
+    construir_con,
+    construir_dco,
+    construir_dcopro,
+    construir_log,
+    construir_rac,
+)
+
+_ESQUEMA = _json.loads((_Path(__file__).resolve().parents[1] / "progress" / "esquema_F-020.json")
+                       .read_text(encoding="utf-8"))["rows"]
+
+
+def _vivas(tabla: str) -> tuple[str, ...]:
+    return tuple(r[2] for r in sorted((r for r in _ESQUEMA if r[0] == tabla), key=lambda r: r[1]))
+
+
+@pytest.mark.parametrize("tabla", ["con", "com", "comlin", "comprv", "dco", "dcopro", "rac", "log"])
+def test_f020_t0_listas_blancas_iguales_al_esquema_vivo(tabla: str) -> None:
+    assert COLUMNAS_DE_ALTA[tabla] == _vivas(tabla)
+
+
+def test_f020_t0_dco_son_las_columnas_de_dca() -> None:
+    assert COLUMNAS_DE_ALTA["dco"] == DCA_COLUMNAS
+
+
+def _vacio_del_tipo(tabla: str, columna: str) -> Any:
+    tipo = next(r[3] for r in _ESQUEMA if r[0] == tabla and r[2] == columna)
+    return None if tipo in ("text", "image") else "" if tipo == "varchar" else 0
+
+
+def _resto_vacio(tabla: str, fila: dict[str, Any], nombradas: set[str]) -> None:
+    for columna in COLUMNAS_DE_ALTA[tabla]:
+        if columna not in nombradas:
+            assert fila[columna] == _vacio_del_tipo(tabla, columna), (tabla, columna, fila[columna])
+
+
+def test_f020_r26_r28_con_del_comparativo_y_de_la_oferta() -> None:
+    fila = construir_con(tip=46, emp=1, res="Hormigon", fec=20261126, est=1, tiemod=46000.5)
+    assert tuple(fila) == COLUMNAS_DE_ALTA["con"]
+    assert (fila["tip"], fila["res"], fila["fec"], fila["est"], fila["tiemod"]) == (
+        46, "Hormigon", 20261126, 1, 46000.5)
+    assert fila["ide"] is None and fila["cod"] is None
+    _resto_vacio("con", fila, {"ide", "cod", "emp", "tip", "res", "fec", "est", "tiemod"})
+
+
+def test_f020_r29_com() -> None:
+    fila = construir_com(dncide=900, obride=4040, empide=10, natide=50, cocide=0)
+    assert tuple(fila) == COLUMNAS_DE_ALTA["com"]
+    assert (fila["dncide"], fila["obride"], fila["empide"], fila["natide"], fila["cocide"]) == (
+        900, 4040, 10, 50, 0)
+    _resto_vacio("com", fila, {"ide", "dncide", "obride", "empide", "natide", "cocide"})
+
+
+def test_f020_r18_comlin_en_orden_con_pos_64k_y_sin_calcular() -> None:
+    fila = construir_comlin(k=3, dncproide=11, dncide=900, can=1234.567891, pre=0.123457)
+    assert tuple(fila) == COLUMNAS_DE_ALTA["comlin"]
+    assert (fila["pos"], fila["numlin"], fila["can"], fila["pre"]) == (192, 3, 1234.567891, 0.123457)
+    assert fila["comide"] is None and fila["dncproide"] == 11 and fila["dncide"] == 900
+    _resto_vacio("comlin", fila, {"ide", "comide", "dncproide", "dncide", "pos", "numlin", "can", "pre"})
+
+
+FICHA_PRV = {"entcod": "P500", "entres": "PROVEEDOR UNO SL", "entcif": "B00000001", "entciftip": "01",
+             "entcifpai": "ES", "diremp1": "PROVEEDOR UNO SL", "cueide": 4001, "eioide": 0, "banban": 1111,
+             "bansuc": 2222, "bandig": "33", "bancue": "4444444444", "ban": "ES11", "bantipide": 1,
+             "dirdir1": "Calle 1"}
+TOTALES_RAROS = TOTALES = {"importe_bruto": 123.45, "base": 111.11, "cuota_iva": 23.33, "total": 134.44}
+
+
+def test_f020_r24b_r25_dco_por_lista_blanca_con_los_totales_tal_cual() -> None:
+    fila = construir_dco(
+        entide=500, entref="REF-9", pago={"ide": 23, "res": "Pagare 120", "formul": "120", "efeide": 7},
+        empide=20, ficha=FICHA_PRV, obride=4040, cenide=80, almide=70, cocide=5, hor=101500,
+        synckey="CMP-1", totales=TOTALES_RAROS,
+    )
+    assert tuple(fila) == DCA_COLUMNAS
+    assert (fila["impbru"], fila["totbas"], fila["impnet"], fila["totiva"]) == (123.45, 111.11, 111.11, 23.33)
+    assert fila["totdoc"] == fila["tot"] == fila["totpag"] == 134.44
+    assert (fila["pagide"], fila["pagtex"], fila["pagfor"], fila["efeide"]) == (23, "Pagare 120", "120", 7)
+    assert (fila["cla"], fila["tipgar"], fila["synckey"], fila["hor"]) == (0, -1, "CMP-1", 101500)
+    assert (fila["obride"], fila["cenide"], fila["almide"], fila["cocide"], fila["empide"]) == (
+        4040, 80, 70, 5, 20)
+    assert fila["entref"] == "REF-9" and fila["ban"] == "ES11" and fila["dirdir1"] == "Calle 1"
+    nombradas = {"ide", "comide", "entide", "entref", "pagide", "pagtex", "pagfor", "efeide", "empide",
+                 "obride", "cenide", "almide", "cocide", "hor", "synckey", "cla", "tipgar", "impbru",
+                 "impnet", "totbas", "totiva", "totdoc", "tot", "totpag", *FICHA_PRV}
+    _resto_vacio("dco", fila, nombradas)
+
+
+def test_f020_r25_dco_rechaza_lo_que_la_ficha_no_puede_traer() -> None:
+    with pytest.raises(ValueError):
+        construir_dco(entide=1, entref="", pago={"ide": 1, "res": "", "formul": "", "efeide": 0}, empide=1,
+                      ficha={"totbas": 1.0}, obride=1, cenide=1, almide=1, cocide=0, hor=1, synckey="x",
+                      totales=TOTALES_RAROS)
+
+
+def _linea_resuelta(**cambios: Any) -> LineaResuelta:
+    datos: dict[str, Any] = {
+        "indice": 0, "necesidad": 11, "cantidad": 31918.06, "precio_referencia": 3.4, "dncide": 900,
+        "obride": 4040, "natide": 50, "cueide": 600, "prepma": 1.5,
+        "copia": {"proide": 300, "paride": 355, "cenide": 80, "caaide": 191, "unimed": "M3", "res": "Horm",
+                  "tex": None, "cod2": "D01"},
+    }
+    datos.update(cambios)
+    return LineaResuelta(**datos)
+
+
+def test_f020_r22_r23_dcopro_sin_recalcular() -> None:
+    precio = PrecioOfertaIn(necesidad=11, precio=3.5, dto=5.43, precio_neto=3.3099499155,
+                            importe=105647.18, iva="I21", cuota_iva=22185.91)
+    fila = construir_dcopro(linea=_linea_resuelta(), precio=precio, ivaide=777740, almide=70, k=2)
+    assert tuple(fila) == COLUMNAS_DE_ALTA["dcopro"]
+    assert (fila["can"], fila["tar"], fila["pre"], fila["dto"]) == (31918.06, 3.5, 3.3099499155, "5,43%")
+    assert (fila["tot"], fila["ivacuo"], fila["ivaide"]) == (105647.18, 22185.91, 777740)
+    assert (fila["pos"], fila["numlin"], fila["dncproide"], fila["dncide"], fila["obride"]) == (
+        128, 2, 11, 900, 4040)
+    assert (fila["natide"], fila["cueide"], fila["prepma"], fila["almide"]) == (50, 600, 1.5, 70)
+    assert fila["proide"] == 300 and fila["cod2"] == "D01" and fila["unimed"] == "M3"
+    nombradas = {"ide", "docide", "comide", "comlinide", "can", "tar", "pre", "dto", "tot", "ivacuo",
+                 "ivaide", "pos", "numlin", "dncproide", "dncide", "obride", "natide", "cueide", "prepma",
+                 "almide", "proide", "paride", "cenide", "caaide", "unimed", "res", "tex", "cod2"}
+    _resto_vacio("dcopro", fila, nombradas)
+
+
+def test_f020_r22_dcopro_sin_dto_y_sin_iva() -> None:
+    precio = PrecioOfertaIn(necesidad=11, precio=7.77, importe=1.23, cuota_iva=0.0)
+    fila = construir_dcopro(linea=_linea_resuelta(), precio=precio, ivaide=0, almide=70, k=1)
+    assert (fila["tar"], fila["pre"], fila["dto"], fila["tot"], fila["ivaide"]) == (7.77, 7.77, "", 1.23, 0)
+
+
+@pytest.mark.parametrize("tip,prvide,refide", [(5, 500, 0), (40, 0, 500)])
+def test_f020_r27_comprv_prv_o_ref(tip: int, prvide: int, refide: int) -> None:
+    fila = construir_comprv(tip_ente=tip, entide=500, k=2)
+    assert tuple(fila) == COLUMNAS_DE_ALTA["comprv"]
+    assert (fila["prvide"], fila["refide"], fila["pos"]) == (prvide, refide, 128)
+    _resto_vacio("comprv", fila, {"ide", "comide", "docide", "prvide", "refide", "pos"})
+
+
+def test_f020_r27_comprv_de_otro_tip_falla() -> None:
+    with pytest.raises(ValueError):
+        construir_comprv(tip_ente=42, entide=500, k=1)
+
+
+def test_f020_r12d_rac_de_oferta_recibida() -> None:
+    fila = construir_rac(conproide=1622, res="Oferta recibida", est1=1, est2=3, usu="prueba",
+                         fec=20261126, hor=101500)
+    assert tuple(fila) == COLUMNAS_DE_ALTA["rac"]
+    assert (fila["conproide"], fila["res"], fila["est1"], fila["est2"], fila["usu"]) == (
+        1622, "Oferta recibida", 1, 3, "prueba")
+    _resto_vacio("rac", fila, {"ide", "conide", "conproide", "res", "est1", "est2", "usu", "fec", "hor"})
+
+
+def test_f020_r30_r12d_log_de_alta_y_de_proceso() -> None:
+    alta = construir_log(emp=1, tip=12, usu="prueba", fec=20261126, hor=101500)
+    assert tuple(alta) == COLUMNAS_DE_ALTA["log"]
+    assert (alta["ope"], alta["tab"], alta["est"], alta["ori"], alta["res"], alta["tex"]) == (
+        1, "con", 1, 0, "", None)
+    proceso = construir_log(emp=1, tip=12, usu="prueba", fec=20261126, hor=101500, ope=5,
+                            tex="Oferta recibida")
+    assert (proceso["ope"], proceso["tex"]) == (5, "Oferta recibida")

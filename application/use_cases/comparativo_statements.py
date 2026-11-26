@@ -19,7 +19,17 @@ from datetime import date
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 from typing import Any
 
-from application.use_cases.albaran_compra_statements import redondear_euros, siguiente_cod
+from application.use_cases.albaran_compra_statements import (
+    _DCA_TEXTO,
+    DCA_COLUMNAS,
+    redondear_euros,
+    siguiente_cod,
+    texto_de_dto,
+)
+from application.use_cases.parte_reclamacion_statements import (
+    CON_COLUMNAS,
+    LOG_COLUMNAS,
+)
 from domain.models.comparativo_models import (
     ComparativoError,
     LineaComparativoIn,
@@ -156,7 +166,7 @@ _CERO = Decimal(0)
 _CIEN = Decimal(100)
 
 
-def _dec(valor: float | int | Decimal) -> Decimal:
+def _dec(valor: float | Decimal) -> Decimal:
     """`Decimal` de lo que se escribio (`repr` del float), no de su binario."""
     return valor if isinstance(valor, Decimal) else Decimal(repr(valor))
 
@@ -471,8 +481,11 @@ def validar_ofertas(
     for indice, oferta in enumerate(ofertas):
         propios: list[dict[str, Any]] = []
 
-        def falla(codigo: str, mensaje: str, **extra: Any) -> None:
-            propios.append({"indice": indice, "codigo": codigo, **extra, "mensaje": mensaje})
+        def falla(
+            codigo: str, mensaje: str, *, _propios: list[dict[str, Any]] = propios, _indice: int = indice,
+            **extra: Any,
+        ) -> None:
+            _propios.append({"indice": _indice, "codigo": codigo, **extra, "mensaje": mensaje})
 
         ente = entes.get(oferta.ente)
         if ente is None or _entero(ente["tip"]) not in TIPS_DE_ENTE or _entero(ente["fecbaj"]):
@@ -525,3 +538,181 @@ def validar_ofertas(
             codigo="ofertas_no_validas", details={"ofertas": fallos},
         )
     return resueltas
+
+
+# --------------------------------------------------------------------------- #
+# T9 · Filas por lista blanca (R12d, R18, R22-R29). Copian lo que llega: ninguna
+# calcula un importe. Lo no nombrado, el vacio de su tipo segun T0 (0, `''` o
+# NULL en `text`/`image`). Sin `ide`, `cod` ni enlaces: los pone `numerar`.
+# --------------------------------------------------------------------------- #
+
+#: R18, R22, R27 (M80): paso de `pos` entre lineas.
+POS_PASO = 64
+
+#: T0 (`progress/esquema_F-020.json`): columnas en su orden fisico.
+COM_COLUMNAS: tuple[str, ...] = (
+    "ide", "dncide", "obride", "empide", "natide", "cocide", "tex", "comide", "fecent", "feclim",
+    "fecsum", "feccon", "prmide", "horlim", "pexide", "tipsub", "fecdiv", "ppoide", "fecinirec",
+    "fecfinrec",
+)
+COMLIN_COLUMNAS: tuple[str, ...] = (
+    "ide", "comide", "dncproide", "pos", "dncide", "ctride", "can", "pre", "rqsproide", "dcoproide",
+    "canant", "numlin",
+)
+COMPRV_COLUMNAS: tuple[str, ...] = (
+    "ide", "comide", "prvide", "refide", "pos", "docide", "shrlst", "tabtec", "fecndaenv", "fecndarec",
+)
+DCOPRO_COLUMNAS: tuple[str, ...] = (
+    "ide", "docide", "proide", "pos", "pre", "can", "tar", "dto", "tot", "fec", "pla", "res", "tex",
+    "cueide", "envide", "almide", "ivaide", "ivacuo", "reqcuo", "prepma", "lintip", "cenide", "caaide",
+    "anades", "tardiv", "totdiv", "cod2", "refent", "garfec", "gardes", "unimed", "docoritip",
+    "docoricod", "docoriide", "linoriide", "canser", "canfac", "cancan", "canorilin", "canoriant",
+    "canoriori", "imporiant", "imporiori", "taride", "dncide", "dncproide", "comide", "comlinide",
+    "obride", "paride", "natide", "parcandes", "med", "canmed", "pac", "item", "desesp", "nueusa",
+    "edilin", "texcom", "anexo", "fecimp", "canped", "imporiantdiv", "imporioridiv", "ico", "ivaope",
+    "vmg", "ao", "canant", "numlin",
+)
+RAC_COLUMNAS: tuple[str, ...] = (
+    "ide", "conide", "asiide", "res", "est1", "est2", "usu", "fec", "hor", "fir", "nodesa", "tex",
+    "datpro", "conproide", "conaccide", "dogide",
+)
+
+#: R30: cada tabla del alta con su lista blanca.
+COLUMNAS_DE_ALTA: dict[str, tuple[str, ...]] = {
+    "con": CON_COLUMNAS, "com": COM_COLUMNAS, "comlin": COMLIN_COLUMNAS, "dco": DCA_COLUMNAS,
+    "dcopro": DCOPRO_COLUMNAS, "comprv": COMPRV_COLUMNAS, "rac": RAC_COLUMNAS, "log": LOG_COLUMNAS,
+}
+
+#: T0: columnas `text`/`image` (vacio NULL) y `varchar` (vacio `''`) de cada tabla.
+_NULAS: dict[str, frozenset[str]] = {
+    "con": frozenset({"tex"}), "com": frozenset({"tex"}), "comlin": frozenset(), "comprv": frozenset(),
+    "dco": frozenset({"eiotex", "eittra", "pagtex", "pagfor", "tex", "dircon1", "dirdir1", "dircon2",
+                      "dirdir2", "dircon3", "dirdir3", "emptex", "texent"}),
+    "dcopro": frozenset({"tex", "med", "desesp", "texcom"}),
+    "rac": frozenset({"tex"}), "log": frozenset({"tex", "err"}),
+}
+_TEXTOS: dict[str, frozenset[str]] = {
+    "con": frozenset({"cod", "res", "ico", "delo", "del", "obr", "doc"}),
+    "com": frozenset(), "comlin": frozenset(), "comprv": frozenset(),
+    "dco": _DCA_TEXTO - _NULAS["dco"],
+    "dcopro": frozenset({"dto", "res", "cod2", "refent", "unimed", "docoricod", "pac", "ico", "ao"}),
+    "rac": frozenset({"res", "usu"}), "log": frozenset({"usu", "tab", "cod", "res"}),
+}
+
+#: R12d: proceso «Oferta recibida» (M96: `conpro` 1622, 1 PDT -> 3 REB).
+CONPRO_OFERTA_RECIBIDA = 1622
+EST_OFERTA_PENDIENTE = 1
+LOG_OPE_ALTA = 1
+LOG_OPE_PROCESO = 5
+LOG_TEX_OFERTA_RECIBIDA = "Oferta recibida"
+#: R25 (M83): fijas del alta de la oferta.
+DCO_CLA = 0
+DCO_TIPGAR = -1
+
+#: R25 (D13): lo que la `dco` copia de la ficha del ente (y del `prv`, su cuenta,
+#: banco y direccion). Nada mas.
+FICHA_DEL_ENTE: frozenset[str] = frozenset({
+    "entcod", "entres", "entcif", "entciftip", "entcifpai", "diremp1", "cueide", "eioide",
+    "banban", "bansuc", "bandig", "bancue", "ban", "bantipide", "dirdir1",
+})
+
+
+def _vacia(tabla: str) -> dict[str, Any]:
+    nulas, textos = _NULAS[tabla], _TEXTOS[tabla]
+    return {
+        columna: None if columna in nulas else "" if columna in textos else 0
+        for columna in COLUMNAS_DE_ALTA[tabla]
+    }
+
+
+def _con_valores(tabla: str, **valores: Any) -> dict[str, Any]:
+    fila = _vacia(tabla)
+    ajenas = set(valores) - set(fila)
+    if ajenas:
+        raise ValueError(f"{tabla} no tiene las columnas {sorted(ajenas)}.")
+    fila.update(valores)
+    return fila
+
+
+def construir_con(*, tip: int, emp: int, res: str, fec: int, est: int, tiemod: float) -> dict[str, Any]:
+    """R26, R28: `con` del comparativo (46) o de la oferta (12); `cod` al numerar."""
+    return _con_valores("con", ide=None, emp=emp, tip=tip, cod=None, res=res, fec=fec, est=est,
+                        tiemod=tiemod)
+
+
+def construir_com(*, dncide: int, obride: int, empide: int, natide: int, cocide: int) -> dict[str, Any]:
+    """R29: `com` con la DNC, la obra, el empleado, la actividad y el tipo de contrato."""
+    return _con_valores("com", ide=None, dncide=dncide, obride=obride, empide=empide, natide=natide,
+                        cocide=cocide)
+
+
+def construir_comlin(*, k: int, dncproide: int, dncide: int, can: float, pre: float) -> dict[str, Any]:
+    """R18: la linea k (1..N) del comparativo: `pos` 64·k, `numlin` k, `can` y `pre` tal cual."""
+    return _con_valores("comlin", ide=None, comide=None, dncproide=dncproide, dncide=dncide,
+                        pos=POS_PASO * k, numlin=k, can=can, pre=pre)
+
+
+def construir_dco(
+    *, entide: int, entref: str, pago: Mapping[str, Any], empide: int, ficha: Mapping[str, Any],
+    obride: int, cenide: int, almide: int, cocide: int, hor: int, synckey: str,
+    totales: Mapping[str, float],
+) -> dict[str, Any]:
+    """R24b, R25: la cabecera de la oferta por lista blanca. Los totales, TAL COMO
+    LLEGAN (`impbru`, `totbas` = `impnet`, `totiva`, `totdoc` = `tot` = `totpag`)."""
+    ajenas = set(ficha) - FICHA_DEL_ENTE
+    if ajenas:
+        raise ValueError(f"La ficha del ente no aporta {sorted(ajenas)}.")
+    fila = _con_valores("dco", **dict(ficha))
+    fila.update(
+        ide=None, comide=None, cla=DCO_CLA, tipgar=DCO_TIPGAR, entide=entide, entref=entref,
+        pagide=pago["ide"], pagtex=pago["res"], pagfor=pago["formul"], efeide=pago["efeide"],
+        empide=empide, obride=obride, cenide=cenide, almide=almide, cocide=cocide, hor=hor,
+        synckey=synckey, impbru=totales["importe_bruto"], totbas=totales["base"],
+        impnet=totales["base"], totiva=totales["cuota_iva"], totdoc=totales["total"],
+        tot=totales["total"], totpag=totales["total"],
+    )
+    return fila
+
+
+def construir_dcopro(
+    *, linea: LineaResuelta, precio: PrecioOfertaIn, ivaide: int, almide: int, k: int
+) -> dict[str, Any]:
+    """R22, R23: la linea de la oferta para la linea k del comparativo, sin
+    recalcular: `can` de la `comlin`, `tar` el bruto, `pre` el neto que manda la
+    app, `dto` en texto de Sigrid, `tot` el importe y `ivacuo` la cuota."""
+    return _con_valores(
+        "dcopro", ide=None, docide=None, comide=None, comlinide=None, **linea.copia,
+        can=linea.cantidad, tar=precio.precio, pre=precio.neto,
+        dto=texto_de_dto(precio.dto) if precio.dto is not None else "", tot=precio.importe,
+        ivacuo=precio.cuota_iva, ivaide=ivaide, natide=linea.natide, cueide=linea.cueide,
+        prepma=linea.prepma, almide=almide, obride=linea.obride, dncide=linea.dncide,
+        dncproide=linea.necesidad, pos=POS_PASO * k, numlin=k,
+    )
+
+
+def construir_comprv(*, tip_ente: int, entide: int, k: int) -> dict[str, Any]:
+    """R27: el ente k-esimo del comparativo: `prvide` (un `prv`) o `refide` (un `ref`)."""
+    if tip_ente not in TIPS_DE_ENTE:
+        raise ValueError(f"El ente es de tip {tip_ente}: ni prv ni ref.")
+    return _con_valores(
+        "comprv", ide=None, comide=None, docide=None, pos=POS_PASO * k,
+        prvide=entide if tip_ente == TIP_PROVEEDOR else 0,
+        refide=entide if tip_ente == TIP_REFERENCIA else 0,
+    )
+
+
+def construir_rac(
+    *, conproide: int, res: str, est1: int, est2: int, usu: str, fec: int, hor: int
+) -> dict[str, Any]:
+    """R12d (D19 (a), M96): lo que deja el proceso que pone el estado."""
+    return _con_valores("rac", ide=None, conide=None, conproide=conproide, res=res, est1=est1,
+                        est2=est2, usu=usu, fec=fec, hor=hor)
+
+
+def construir_log(
+    *, emp: int, tip: int, usu: str, fec: int, hor: int, ope: int = LOG_OPE_ALTA, tex: str | None = None
+) -> dict[str, Any]:
+    """R30, R12d (M79, M96): `ope 1` por cada `con`, `ope 5` por proceso; `tab` `con`,
+    `ori` 0, `est` 1, `res` vacio. `cod` al numerar."""
+    return _con_valores("log", ide=None, emp=emp, ori=0, ope=ope, fec=fec, hor=hor, usu=usu,
+                        tab="con", tip=tip, cod=None, tex=tex, est=1)
