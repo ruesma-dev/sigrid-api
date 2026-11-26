@@ -79,9 +79,9 @@ perfil (comparte el núcleo, `super()._construir`); sus líneas arrastradas (F-0
 `iva` (`LineaProformaIn`, `extra="forbid"`: 400 sin código). (capa: unit)
 
 R17. Sin `iva` en ninguna línea, una petición de hoy (F-009, F-015, F-018 y las de proforma de F-007 y F-016) debe
-producir las mismas filas salvo, en `dcapro`, las columnas de R11, R13 y R15, cada una solo cuando la plantilla de hoy
-traía un valor distinto del nuevo; el mismo SQL salvo L8 de las vinculadas (R12); la misma respuesta salvo los avisos de
-R12; y la misma traza. (capa: unit)
+producir las mismas filas salvo, en `dcapro`, las columnas de R10, R11, R13 y R15, cada una solo cuando la plantilla
+de hoy traía un valor distinto del nuevo; el mismo SQL salvo L8 de las vinculadas (R12); la misma respuesta salvo los
+avisos de R12; y la misma traza. (capa: unit)
 
 R18. (D9) La respuesta no debe ganar claves: el IVA escrito ya va en `filas.dcapro[].ivaide` e `iva_cuota`. En
 `idempotente`, todo como hoy (L11 no cambia). (capa: unit)

@@ -2,8 +2,8 @@
 # F-025 · Informe del implementer
 
 Spec v1 aprobada por el humano el 2026-11-26 (D1-D10, todas (a)). Worktree `sigrid-api-F-025`, rama
-`feature/F-025-albaran-iva-por-linea`. Rigor `critico`. **Hechas T0-T11 y T13-T15** (acuses de T0 recibidos);
-faltan T19 (`init.sh`, cuando lo diga el líder), T16, T12 y T17-T18.
+`feature/F-025-albaran-iva-por-linea`. Rigor `critico`. **Hechas T0-T11 y T13-T15** (acuses de T0 recibidos); T19
+lanzada, roja solo por `.env` (CR3 del ciclo 1); faltan T19 en verde, T16, T12 y T17-T18.
 
 ## T0 · Contratos (sin código)
 
@@ -63,8 +63,7 @@ Verificación de T7: **1094 passed**; y `test_f007_*`, `test_f016_*`, `test_f008
 
 ## T9 · proforma
 
-Ningún ajuste: T8 pasa con el código de T7. `create_proforma_use_case.py`, `proforma_*_statements.py`,
-`proforma_models.py` y los dobles, con `git diff dev` vacío. Verificación: **680 passed**.
+Ningún ajuste: T8 pasa con el código de T7 (proforma: caso de uso, sentencias, modelos y dobles, `git diff dev` vacío). **680 passed**.
 
 ## T11 · compatibilidad (R17, R23)
 
@@ -87,15 +86,13 @@ copia la UI, M111). Commit aparte **`00c171b`** en `azure-apps`, sin push (queda
 
 ## T14 · `docs/ARCHITECTURE.md` y `function_app.py` (R25)
 
-ARCHITECTURE: la viñeta F-025 del modo extendido (L18, `resolver_iva`, `base_dcapro`, `ORIGEN_DCAPRO_*`, L8 solo
-donde hace falta) y la de la proforma; corregida la frase «solo `dcapro` se sigue clonando». Docstring de
-`sigrid_albaran`: el campo `iva`, sus dos códigos y la base fija.
+ARCHITECTURE: viñeta F-025 del modo extendido (L18, `resolver_iva`, `base_dcapro`, `ORIGEN_DCAPRO_*`, L8 solo donde
+hace falta) y la de la proforma; corregida «solo `dcapro` se sigue clonando». Docstring: `iva`, dos códigos, base fija.
 
 ## T15 · `verificacion_manual.md`
 
 V0 (setup, sin secretos), V1 (tres lecturas con `?`), V2-V4 (cuerpos `commit:false` literales) y V5 (grabación,
-`idempotente`, anulación desde la UI y lecturas de comprobación), con lo que se mira en cada una. Listadas en
-`progress/current.md`.
+`idempotente`, anulación desde la UI y lecturas de comprobación), cada una con lo que se mira; listadas en `current.md`.
 
 ## Fase RED (trazas reales, antes del código de cada tarea)
 
@@ -201,12 +198,14 @@ E           AssertionError: ('proforma/mes_previa dcapro[0]', 'envide', <object 
 - La RED de T8, T10 y T11 se mide en copias aisladas (`git archive` en el scratchpad): las de T8/T10, sobre el código de
   T3, porque T5/T7 ya implementan lo que prueban; la de T11, la que pide la tarea. Ningún árbol tocado.
 - T8 y T9 van en un solo commit (`fda02d2`): T9 no cambia código.
+- `ivaide` de una vinculada cuyo `ctrpro.ivaide` es NULL: con la base fija pasa de NULL (`ctrpro.get`) a **0**
+  (`_entero`), el vacío del alta a mano, que L9 ya trataba como 0. No estaba entre las excepciones de R17 (R-a).
+- R17 de `requirements.md` cita ya R10 junto a R11, R13 y R15 (R-b): las 28 `fija` de la vinculada cambian por R10.
 
 ## Pendiente
 
-- **T19**: `bash harness/init.sh` (y con ella la suite completa y la `PUERTA COBERTURA`), cuando lo diga el líder.
-- **T16** (reviewer), **T12** (mutación, tras el APPROVED), **T17-T18** (MANUAL, `verificacion_manual.md` V1-V5).
-- `azure-apps` `00c171b`, sin push (lo hace el humano: `pull` y después `push`).
+- **CR3 · T19 en verde**: `bash harness/init.sh` cuando el humano ponga el `.env` del worktree (ningún agente lo crea).
+- **T16** (reviewer, ciclo 2), **T12** (mutación, tras el APPROVED), **T17-T18** (MANUAL); `azure-apps` `00c171b` sin push.
 
 ## Evidencias
 
@@ -214,7 +213,8 @@ E           AssertionError: ('proforma/mes_previa dcapro[0]', 'envide', <object 
 |---|---|
 | Tests acotados (`test_f007_*`, `test_f008_naturaleza_albaran`, `test_f009_*`, `test_f015_*`, `test_f016_*`, `test_f018_*`, `test_f025_*`) | **1890 passed**, 24,98 s |
 | Tests nuevos de F-025 | `test_f025_models` 26 · `_statements` 29 · `_use_case` 38 · `_proforma` 10 · `_compatibilidad` 33 |
-| Cobertura de líneas cambiadas | **PENDIENTE de T19** (`PUERTA COBERTURA` de `init.sh`, sin lanzar por orden del líder) |
+| Suite completa (`bash harness/init.sh`, T19, 2026-11-26 21:03-21:34) | **6325 passed, 47 skipped**, 1 warning, **1794,43 s** |
+| Cobertura de líneas cambiadas | **`PUERTA COBERTURA` 100,0 % de 50** (50/50; umbral 90 %, `critico`; diff desde `73d7529103`, merge-base con `dev`) |
+| Resto de `init.sh` (T19) | rojo **solo** por `[KO] Falta .env` (CR3); `PUERTA TAMAÑO` OK, `PUERTA CARRIL` N/A; ruff, 114 avisos de deuda previa |
 | Mutantes generados / supervivientes | **PENDIENTE de T12** (pasada de campaña tras el APPROVED) |
-| Suite completa y su tiempo | **PENDIENTE de T19** |
-| Capa e2e | N/A: ningún requisito `(capa: e2e)`; se confirma con la línea `CAPA E2E` de T19 |
+| Capa e2e | N/A: ningún requisito `(capa: e2e)` y `CAPA E2E: N/A (sin harness/servicios.json)` en T19 |
