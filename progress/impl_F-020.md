@@ -159,7 +159,10 @@ entre filas (`dirdir1` de `ref` y `prv`).
 
 ## Salida de `init.sh`
 
-`bash harness/init.sh` **en verde** (exit 0) el 2026-11-26 sobre `9e49e75`: `6479 passed, 47 skipped in 2250.11s`;
+**Ciclo 1:** `bash harness/init.sh` **en verde** (exit 0) sobre `3250038`, entero y sin nada más corriendo, a la
+primera (el flaky `test_f059_r9_*` no falló): `6485 passed, 47 skipped in 1891.90s`; `PUERTA COBERTURA: 100.0% de
+1031 líneas cambiadas` (umbral 90 %); `PUERTA TAMAÑO` impl 186/220, review 140/140; `PUERTA CARRIL` y `CAPA E2E` N/A.
+Primera pasada: en verde (exit 0) el 2026-11-26 sobre `9e49e75`: `6479 passed, 47 skipped in 2250.11s`;
 `PUERTA COBERTURA: 100.0% de 1005 líneas cambiadas cubiertas` (umbral 90 %, nivel critico); `PUERTA TAMAÑO` dentro
 (requirements 144/150, design 223/250, impl 146/220); `PUERTA CARRIL: N/A`; `CAPA E2E: N/A`; ruff, 113 avisos de
 deuda previa (no bloquea; los ficheros de F-020 pasan limpios).
@@ -181,6 +184,6 @@ Añadir ofertas después, ADEF (D20 (b)), UTE, firmas y procesos (F-024), contra
 |---|---|
 | Tests de F-020 | 297 pasan en los seis ficheros (statements 153, use_case 53, models 46, transaccion 25, route 14, settings 6) |
 | Cobertura de lo nuevo (medida con `coverage --branch`) | 100 % de líneas y ramas de los tres módulos nuevos |
-| Suite completa e `init.sh` | 6479 passed, 47 skipped, 2250,11 s; `init.sh` verde; cobertura de líneas cambiadas 100 % (1005/1005) |
+| Suite completa e `init.sh` | ciclo 1: 6485 passed, 47 skipped, 1891,90 s; verde; cobertura de líneas cambiadas 100 % (1031/1031) |
 | Mutación | no lanzada: va en la pasada de campaña, tras el APPROVED (T15) |
 | Capa e2e | N/A: sin requisitos `(capa: e2e)` en la spec |
