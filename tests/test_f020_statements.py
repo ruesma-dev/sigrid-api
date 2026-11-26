@@ -828,3 +828,17 @@ def test_f020_t3_cada_metodo_cuadra_marcadores_y_parametros() -> None:
         s.contar_rango("com", 1, 2)
     with pytest.raises(KeyError):
         s.max_ide("dco")
+
+
+def test_f020_r23_copia_con_una_columna_ajena_falla() -> None:
+    precio = PrecioOfertaIn(necesidad=11, precio=1.0, importe=1.0, cuota_iva=0.0)
+    linea = _linea_resuelta(copia={"proide": 300, "inventada": 1})
+    with pytest.raises(ValueError):
+        construir_dcopro(linea=linea, precio=precio, ivaide=0, almide=0, k=1)
+
+
+def test_f020_valor_vacio_por_tipo() -> None:
+    from application.use_cases.comparativo_statements import valor_vacio
+
+    assert (valor_vacio("dco", "entciftip"), valor_vacio("dco", "dirdir1"), valor_vacio("dco", "cueide")) == (
+        "", None, 0)

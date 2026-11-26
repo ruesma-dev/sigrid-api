@@ -308,3 +308,26 @@ def test_f020_lectura_truncada_no_da_de_alta() -> None:
 
     with pytest.raises(ValueError):
         ejecutar(Truncado())
+
+
+def test_f020_r31_dco_con_synckey_sin_su_comparativo_es_conflicto() -> None:
+    mundo = Mundo()
+    mundo.existentes[8000] = _existente(sin_com=True)
+    error = fallo(Repositorio(mundo=mundo))
+    assert error.codigo == "referencia_en_conflicto" and error.details["diferencias"][0] == "comparativo"
+
+
+def test_f020_r2_segunda_barrera_de_emparejado() -> None:
+    request = ComparativoRequest.model_validate(peticion())
+    request.ofertas[1].precios.pop()
+    caso = CreateComparativoUseCase(Repositorio(), AjustesComparativo(), ahora_utc=lambda: AHORA)
+    with pytest.raises(ComparativoError) as error:
+        caso.run(request)
+    assert error.value.codigo == "ofertas_no_validas"
+    assert error.value.details["ofertas"][0]["indice"] == 1
+
+
+def test_f020_reloj_por_defecto_en_utc() -> None:
+    from application.use_cases.create_comparativo_use_case import _ahora_utc
+
+    assert _ahora_utc().utcoffset() is not None

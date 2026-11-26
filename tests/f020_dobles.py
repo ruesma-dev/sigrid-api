@@ -197,7 +197,7 @@ class Mundo:
 
     def _r_comparativo_existente(self, p: list[Any]) -> list[tuple[Any, ...]]:
         c = self.existentes.get(p[0])
-        return [(p[0], c["cod"], c["res"], c["obride"], c["dncide"])] if c else []
+        return [(p[0], c["cod"], c["res"], c["obride"], c["dncide"])] if c and not c.get("sin_com") else []
 
     def _r_lineas_existentes(self, p: list[Any]) -> list[tuple[Any, ...]]:
         return [(n,) for n in self.existentes[p[0]]["lineas"]]

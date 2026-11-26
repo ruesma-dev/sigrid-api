@@ -140,10 +140,6 @@ class _Contexto:
     def prefijos_oc(self) -> list[str]:
         return [prefijo_oferta(o.oferta.fecha) for o in self.ofertas]
 
-    @property
-    def recibidas(self) -> list[OfertaResuelta]:
-        return [o for o in self.ofertas if o.oferta.estado == ESTADO_OFERTA_RECIBIDA]
-
 
 @dataclass
 class Numeradas:
