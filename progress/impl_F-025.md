@@ -91,6 +91,12 @@ ARCHITECTURE: la viñeta F-025 del modo extendido (L18, `resolver_iva`, `base_dc
 donde hace falta) y la de la proforma; corregida la frase «solo `dcapro` se sigue clonando». Docstring de
 `sigrid_albaran`: el campo `iva`, sus dos códigos y la base fija.
 
+## T15 · `verificacion_manual.md`
+
+V0 (setup, sin secretos), V1 (tres lecturas con `?`), V2-V4 (cuerpos `commit:false` literales) y V5 (grabación,
+`idempotente`, anulación desde la UI y lecturas de comprobación), con lo que se mira en cada una. Listadas en
+`progress/current.md`.
+
 ## Fase RED (trazas reales, antes del código de cada tarea)
 
 **T2 · R1, R19** — `python -m pytest tests/test_f025_models.py -q` → `25 failed, 1 passed` (el que pasa es R16: la

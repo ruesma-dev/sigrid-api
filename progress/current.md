@@ -7,7 +7,25 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-025 · in_progress: T0 cerrada con los dos acuses (2026-11-26); sigue T1
+## F-025 · in_progress: T1-T15 hechas (2026-11-26); falta T19 (`init.sh`), luego T16 y T12
+
+**Estado (implementer, 2026-11-26):** T1-T11 y T13-T15 hechas, un commit por tarea (T8 y T9 juntas: T9 no cambió
+código), detalle en `progress/impl_F-025.md`. Suites acotadas en verde; **`bash harness/init.sh` y la suite completa
+sin lanzar** (la máquina la comparte otro implementer: los lanza T19 cuando el líder lo diga). T12 (mutación) va tras
+el APPROVED del reviewer. `azure-apps`: commit `00c171b` (`sigrid_api.md`), **sin push**, encima de los de F-020 y
+F-064 también sin subir (`main` 5 por delante de `origin`).
+
+**Verificaciones MANUAL pendientes** (comandos literales en `specs/F-025-albaran-iva-por-linea/verificacion_manual.md`,
+tras el despliegue que lanza el humano):
+- **V1** (T17, líder): lecturas `sql/read` del catálogo de IVA de la empresa 1 y de `AC26/34206` y `AC26/34110`.
+- **V2** (T17): previas sin vincular del proveedor de `AC26/34206`: con `I21` (ivaide 777740, 21 %), sin `iva` (como hoy)
+  y con `I99` (`iva_no_valido`).
+- **V3** (T17): previas vinculadas del contrato de `AC26/34110`: base fija (`med` vacío, `natide`/`cueide`/`anexo` del
+  `ctrpro`) y con `I10` el aviso `iva_distinto_del_contrato`.
+- **V4** (T17): previa de proforma de mes de la 0678 con vinculadas con `med`: ninguna con `med`.
+- **V5** (T18, humano, con autorización expresa para esa escritura): grabación, `idempotente`, anulación desde la UI y
+  lecturas de que no queda nada; luego aviso a albaranes y proformas.
+
 
 **Acuses de T0 (2026-11-26, recogidos por el líder):**
 - **albaranes** acepta la v8.6 sin cambios (aprobada por el humano en su sesión). La traducción tasa → código es suya: 21 % → `I21`
