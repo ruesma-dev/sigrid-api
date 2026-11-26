@@ -138,7 +138,12 @@ Las seis, en verde tras el código: `114 passed in 2.97s` (los tres ficheros de 
 
 ## Salida de `init.sh`
 
-Ver la sección «Evidencias» (se rellena con la ejecución final de esta pasada).
+`bash harness/init.sh` **en verde** (exit 0) el 2026-11-26 sobre `3cea131`: `6302 passed, 47 skipped in 2339.65s`;
+`PUERTA COBERTURA: 100.0% de 291 líneas cambiadas cubiertas (umbral 90%, nivel critico)`; `PUERTA TAMAÑO` dentro de
+topes; `PUERTA CARRIL: N/A`; `CAPA E2E: N/A`; aviso esperado «features en estado blocked: F-020». Una pasada anterior
+dio rojo en un test del arnés (`test_f059_r7_el_arranque_va_antes_y_se_para_al_terminar`, `nieto.pid` sin escribir),
+ajeno a F-020: solo pasa 98/98 y la repetición completa salió verde. Lo más probable es la carga de un `init.sh`
+previo detenido que seguía corriendo; lo anoto por si vuelve a salir.
 
 ## Pendiente
 
@@ -154,7 +159,7 @@ Ver la sección «Evidencias» (se rellena con la ejecución final de esta pasad
 | Evidencia | Valor |
 |---|---|
 | Tests de F-020 | 114 pasan (`test_f020_settings` 6, `test_f020_models` 46, `test_f020_statements` 62), 2,97 s |
-| Suite completa e `init.sh` | ver la línea de abajo |
-| Cobertura de líneas cambiadas | la línea `PUERTA COBERTURA` de `init.sh` (abajo) |
+| Suite completa e `init.sh` | 6302 passed, 47 skipped, 2339,65 s; `init.sh` verde |
+| Cobertura de líneas cambiadas | 100,0 % (291/291), umbral 90 % |
 | Mutación | no lanzada: va en la pasada de campaña, tras el APPROVED (y la feature no ha llegado ahí) |
 | Capa e2e | N/A: sin requisitos `(capa: e2e)` en la spec |
