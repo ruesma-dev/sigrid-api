@@ -27,6 +27,8 @@ el proceso «Validar comparativo» con un bloque de `confir` y la oferta propues
 cuadran, tolerancia 0,01 €), D15 firmas (rec. (a) no las lanza la API), D16 estados admitidos (rec. (a) inicial de la serie; oferta
 PDT, SOL o REB; V7), D17 `dto` como número (rec. (a)), D18 fecha y resumen de la app (rec. (a)). Sin commit (lo hace el líder).
 
+**v4 escrita (2026-11-26, spec-author)** tras la respuesta del humano: D1-D18 decididas y nueve correcciones aplicadas (precios por necesidad, cuadre, bloques y topes 400/20/1.200, idempotencia por contenido, empleado por oferta, fechas, T18-T19 manuales); mediciones M93-M98 (el cuadre de la UI es exacto en `decimal`: los descuadres de M84 eran del `float`). **Abiertas:** D19 `rac` + `log ope 5` en REB/ADEF (rec. (a)), D20 ADEF en el alta (rec. (b) no: llega tras adjudicar), D21 UTE por `conpro.empstr` (rec. (a)), D22 fechas ±31 días (rec. (a)), D23 IVA opcional (rec. (a)). Exploración de F-024 en `progress/explore_F-024.md` (M99-M107, 14 preguntas para el administrador de Sigrid). Sin commit (lo hace el líder).
+
 ## Sin feature activa
 
 F-008 cerrada el 2026-11-24 (en `history.md`). **Aviso abierto:** las dos facturas de prueba de F-008,

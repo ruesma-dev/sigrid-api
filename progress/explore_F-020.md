@@ -250,3 +250,97 @@ documentos.
 
 - **V7:** si una oferta dada de alta por la API en 3 REB (no editable, `edi` 1) se puede abrir, corregir y validar en el escritorio
   como una que pasó por «Oferta recibida», o si conviene darla en PDT y ejecutar el proceso allí (D16).
+
+---
+
+# v4 · Cuadre, tamaño, estados por proceso, UTE y fechas (2026-11-26, tarde)
+
+Mismo método (solo `sql/read`, agregados, `truncated` falso en todas; ninguna cortada por el balanceador). Motivo: respuesta del
+humano a la revisión de la v3 (D14-D18 y nueve correcciones). «2026» = comparativos `tip 46`, `emp 1`, `fec` ≥ 20260101 (2.356) y
+sus ofertas **distintas** (7.628, 83.013 líneas): una revisión comparte ofertas con su original y contarlas dos veces descuadra.
+Importes en `decimal`, no en `float`: **M84 midió en `float` y de ahí salían sus «descuadres de la UI»** (ver M95).
+
+## M93 · Tamaño de un comparativo (corrección 4)
+
+| Por comparativo (2026) | Mediana | p95 | p99 | Máximo | Historia |
+|---|---|---|---|---|---|
+| Líneas (`comlin`) | 4 | 40 | 104 | 354 | 954 (2023); 8 con 440 o más |
+| Ofertas (`comprv`) | 3 | 7 | 9 | 19 | 27 (2017) |
+| Líneas de oferta (`dcopro`) | 12 | 144 | 430 | 1.030 | — |
+
+28 comparativos de 2026 con más de 100 líneas, 9 con más de 10 ofertas, 1 con más de 1.000 `dcopro`. Columnas por fila: `con` 19,
+`dco` 145, `dcopro` 71: con el límite de 2.100 parámetros caben 110, 14 y 29 filas por sentencia. Los otros casos de uso esperan un
+applock hasta `APPLOCK_TIMEOUT_MS` (10.000 ms por defecto, `config/settings.py`): es el techo de lo que puede durar la transacción.
+
+## M94 · Precio neto con descuento (corrección 2)
+
+Líneas de oferta 2026 con `dto` (11.063; 10.978 con `can` ≠ 0, todas `N%` legibles):
+
+- `pre` = `tot`/`can` **sin redondear** en 10.978 de 10.978 (como albaranes, M46 de F-018): por eso `pre` no casa con
+  `ROUND(tar·(1 − d/100), k)` para ningún `k` (2.597 exactos a 6 decimales). Ejemplo anónimo: `can` 31.918,06, `tar` 3,5, 5,43 % →
+  `tot` 105.647,18 y `pre` 3,3099499155….
+- `tot` = ROUND(`can`·`tar`·(1 − d/100), 2) en 10.977; a un céntimo, 10.978. |`pre` − `tar`·(1 − d/100)|·|`can`| ≤ 0,005 € en las
+  10.978 (máximo 0,005000000003, error de `float`): la diferencia es el redondeo del importe repartido por la cantidad.
+- `can` 0 (85): `tot` 0 y `pre` = `tar`·(1 − d/100) exacto en las 85.
+- **Regla que se puede comprobar:** con `dto`, el importe es el bruto con descuento redondeado al céntimo y el neto es importe /
+  cantidad; la tolerancia natural es el medio céntimo de la línea, no un número de decimales del unitario.
+
+## M95 · Cuadre de líneas y totales, en `decimal` (corrección 3)
+
+| Regla (2026) | Cumple | Tolerancia que hace falta |
+|---|---|---|
+| línea: `tot` = ROUND(`can`·`pre`, 2) | 83.011 de 83.013 | 0,01 (las 2 restantes, a un céntimo) |
+| línea: `ivacuo` = ROUND(`tot`·tasa, 2), con `ivaide` ≠ 0 | 82.048 de 82.048 | 0 |
+| línea: `ivaide` 0 → `ivacuo` 0 | 965 de 965 | — (solo en ofertas de `prv`: 189 de 3.181; 147 con todas las líneas sin IVA; ninguna de `ref`) |
+| `totbas` = Σ `tot` (al céntimo) | 7.628 de 7.628 | 0 (los 178 «descuadres» sin redondear son restos de `float` < 0,01) |
+| `impnet` = `totbas` | 7.628 de 7.628 | 0 |
+| `impbru` = Σ ROUND(`can`·`tar`, 2) | 7.628 de 7.628 | 0 |
+| `totiva` = Σ por IVA de ROUND(base del IVA · tasa, 2) | 7.628 de 7.628 | 0 (Σ `ivacuo` solo 5.500: no es la regla) |
+| `totdoc` = `totbas` + `totiva` | 7.628 de 7.628 | 0 |
+| `tot` = `totdoc` | 7.490 de 7.490 sin recargos | 0; las 138 con `dcorec` (1,8 %) suman el recargo, fuera de alcance (R32) |
+
+- **IVA en 2026:** 777740 `I21` (0,21) 81.877 líneas; **887908 `I21RCC` (0,21, criterio de caja) 76 líneas, cuota = ROUND(`tot` ·
+  0,21, 2) en las 76** (8 con `tot` 0); 496341 (0,16) 10; 777742 (0,10) 3; 790408 (0,00) 82; sin IVA (`ivaide` 0) 965. 42 ofertas
+  mezclan IVA. `I21RCC` se cuadra como cualquier otro: tasa de `iva.iva`.
+- **De dónde salían los descuadres de M84** (`tot` 99,1 %, `ivacuo` 97,6 %, `impbru` 94 %): de redondear en `float` (el
+  `ROUND` de SQL Server sobre `float` falla en los ,5) y de comparar sin redondear al céntimo. Ni líneas editadas ni redondeos de la
+  UI: en `decimal` la UI cuadra siempre salvo 2 líneas a un céntimo. La regla de R24 **no es más estricta que la UI**.
+
+## M96 · Estados que pone un proceso: «Oferta recibida», «Oferta para adjudicar» y `rac` (D16)
+
+- **`rac` («Contabilización de documentos», un registro por proceso ejecutado):** cada proceso deja una fila con `conide`,
+  `conproide`, `res` (el nombre del proceso), `est1`, `est2`, `usu`, `fec`, `hor` y a 0 `asiide`, `dogide`, `conaccide`, `fir`,
+  `nodesa`, `datpro`, `tex` (noviembre: 1622 «Oferta recibida» 805, 1623 516, 1624 202, 1702 87; 1170 199, 1052 194, 1652 180).
+- **«Oferta para adjudicar»** (1624 3 → 6; 1689 2 → 6 y 1690 1 → 6 sin uso en noviembre): **sin programa** (`jav` vacío). Escribe
+  `con.est` 6, una fila de `rac` (1624, 3, 6) y un `log ope 5` «Proceso ejecutado (Oferta para adjudicar)»; nada más se ve
+  (`dco`, `comprv`, `com` iguales). «Oferta recibida» (1622, programa `Comp_Docs`) deja igual `rac` y `log ope 5` «Oferta recibida».
+- **Cuándo se pone ADEF:** las 202 de noviembre, **todas después de validar y después de adjudicar** el comparativo (3 → 5), todas
+  la oferta propuesta del bloque de firmas (`confir.docide`), ninguna por el mismo usuario que adjudica. **ADEF por comparativo:
+  como mucho una** (2026: 2.067 APR con una, 59 con ninguna; 0 con dos o más).
+- **Deshacer borra el `rac`:** tras «DESHACER proceso (Validar comparativo)» el `rac` 1170 desaparece y `est` vuelve (M101 de
+  F-024). Un estado grabado sin `rac` no se puede deshacer en el escritorio (inferencia: V8).
+- **Validar exige ofertas recibidas:** «La Oferta … no se encuentra en estado Recibida» aparece en 385 intentos y en **ninguna**
+  validación que salga bien en ese mismo intento (M103 de F-024). Una oferta dada en ADEF (6) o PDT (1) podría impedir
+  validar el comparativo en el escritorio; la regla exacta no se ve leyendo (pregunta al administrador en `explore_F-024.md`).
+
+## M97 · Cómo se reconoce la UTE (alcance)
+
+- `auxemp` no marca las UTE (`tipemp`, `empdom`, `niv` vacíos o 0 en las 38 empresas). Lo que sí las distingue: **los procesos
+  de su circuito llevan la empresa en `conpro.empstr`** (`25,27` para 11-71 y `31` para 111-161; los de `emp 1` lo dejan vacío) y
+  sus series (`COMINSTUTE<AÑO2>/`, ide 205, `emp 31`).
+- `obr.tipute` = 1 en la obra propia de cada UTE (25, 27, 31) **y en 12 obras de `emp 1`**, entre ellas la **0694** (obr 2403576),
+  con 87 comparativos en 2026 por el circuito normal (1, 5, 7). Rechazar por `tipute` dejaría fuera una obra que hoy funciona.
+- Últimos comparativos de las UTE: `emp 25` 2019, `27` 2018, `31` 2021.
+
+## M98 · Fecha de los documentos frente al día del alta (corrección 8)
+
+- Altas de octubre y noviembre por `log ope 1`: `con.fec` = el día del alta en **1.758 de 1.759 ofertas** y **450 de 455
+  comparativos**; ninguna anterior; como mucho 5 días después; **ninguna en otro año**. Ningún `con` 12 o 46 con fecha futura.
+- Por año: `tip 12` 8.517 (2024), 7.660 (2025), 8.111 (2026); `tip 46` 2.503, 2.172, 2.356.
+- Margen que cubre todo lo medido con holgura: **±31 días de hoy en Madrid** (D22). Con él, un alta del 3 de enero puede llevar
+  fecha de diciembre (y su serie `OC<aa>/` del año anterior), pero no un año equivocado.
+
+## Verificación del humano (añadida)
+
+- **V8:** si en el escritorio se puede deshacer o mover una oferta que la API dio en REB (o ADEF) con su fila de `rac` (D19 (a)) y
+  sin ella (D19 (b)); y si «Validar comparativo» admite una oferta en ADEF o en PDT.
