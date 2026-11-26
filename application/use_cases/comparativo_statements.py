@@ -7,8 +7,10 @@ Principio del humano: la API registra lo que manda la app. Nada de este modulo
 calcula un valor que se escriba: `fallos_de_cuadre` solo COMPARA y su
 `esperado` es diagnostico (R24, D14). Sin E/S.
 
-Pendiente de T0 (medicion del esquema vivo): el SQL constante `LC1`-`LC16` y
-`EC1`-`EC12` (T3) y los constructores de filas (T9).
+Tambien: validacion de lineas y ofertas contra lo leido (T6, T7), las filas por
+lista blanca del esquema vivo de T0 (T9) y el SQL constante `LC*`/`EC*` (T3),
+solo con marcadores `?` y validado con `DatabaseReferenceGuard`. Ninguna
+sentencia lleva `UPDATE` ni `DELETE` ni nombra las tablas de R32.
 """
 from __future__ import annotations
 
@@ -17,6 +19,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal, localcontext
+from types import MappingProxyType
 from typing import Any
 
 from application.use_cases.albaran_compra_statements import (
@@ -36,6 +39,7 @@ from domain.models.comparativo_models import (
     OfertaIn,
     PrecioOfertaIn,
 )
+from infrastructure.security.database_reference_guard import DatabaseReferenceGuard
 
 #: `con.tip` del comparativo y de la oferta.
 TIP_COMPARATIVO = 46
@@ -716,3 +720,263 @@ def construir_log(
     `ori` 0, `est` 1, `res` vacio. `cod` al numerar."""
     return _con_valores("log", ide=None, emp=emp, ori=0, ope=ope, fec=fec, hor=hor, usu=usu,
                         tab="con", tip=tip, cod=None, tex=tex, est=1)
+
+
+# --------------------------------------------------------------------------- #
+# T3 · SQL (design §6-§7). Solo marcadores `?`; ningun literal. Lecturas LC* (en
+# previa y antes de la transaccion) y EC* (dentro, con UPDLOCK, HOLDLOCK). Sin
+# UPDATE ni DELETE: el alta solo inserta (EC9, `en_bloques`).
+# --------------------------------------------------------------------------- #
+
+TIP_DNC = 36
+TIP_OBRA = 42
+TIP_EMPLEADO = 43
+TIP_IVA = 23
+#: R28: `LEFT(cod, LEN(prefijo)) = prefijo` y el sufijo, solo cifras (sin `LIKE`
+#: sobre el `cod` de la DNC, que puede traer `_` o `%`).
+SUFIJO_NO_NUMERICO = "%[^0-9]%"
+#: EC4-EC8: las tablas con su propio `MAX(ide)` (`com` y `dco` usan el `ide` del `con`).
+TABLAS_CON_IDE: tuple[str, ...] = ("con", "comlin", "comprv", "dcopro", "rac", "log")
+
+#: Columnas de cada necesidad (LC7), en orden: R14-R16, R23 y la DNC.
+NECESIDAD: tuple[str, ...] = (
+    "ide", "dncide", "obride", "dnc_cod", "proide", "pro_cod", "paride", "nivpad", "adjctride",
+    "cenide", "caaide", "unimed", "res", "tex", "cod2", "prepma",
+)
+#: Ficha del ente (LC9P y LC9R) -> columna de la `dco` (R25, D13). Mismas columnas
+#: que F-015 (`DCA_IDENTIDAD`): `raz`, `cif`, `tipcif`, `cifpai`.
+FICHA_COMUN: dict[str, str] = {
+    "entres": "raz", "entcif": "cif", "entciftip": "tipcif", "entcifpai": "cifpai",
+}
+#: Solo del `prv` (R25): cuenta, IVA intracomunitario, banco y direccion (`prv.dir`).
+FICHA_DEL_PRV: dict[str, str] = {
+    "cueide": "cueide", "eioide": "eioide", "banban": "banban", "bansuc": "bansuc",
+    "bandig": "bandig", "bancue": "bancue", "ban": "ban", "bantipide": "bantipide", "dirdir1": "dir",
+}
+
+
+def _marcadores(n: int) -> str:
+    return "(" + ", ".join(["?"] * n) + ")"
+
+
+def _lista(columnas: Sequence[str], alias: str) -> str:
+    return ", ".join(f"{alias}.{columna}" for columna in columnas)
+
+
+class ComparativoStatements:
+    """El SQL de `sigrid/comparativo`: cada metodo devuelve `(sql, params)`."""
+
+    LC1_USUARIO = "SELECT TOP (1) cod FROM dbo.usu WHERE cod = ?"
+    LC16_UTE = "SELECT ide, empstr FROM dbo.conpro WHERE tip = ? AND ISNULL(empstr, ?) <> ?"
+    LC2_OBRA = (
+        "SELECT c.ide, o.cenide, o.almide FROM dbo.con c JOIN dbo.obr o ON o.ide = c.ide "
+        "WHERE c.tip = ? AND c.emp = ? AND c.cod = ? AND c.fecbaj = ?"
+    )
+    LC3_SERIE = "SELECT ide, tip, emp, cod, estini FROM dbo.sercon WHERE ide = ?"
+    LC4_ACTIVIDAD = "SELECT ide, cod, fecbaj FROM dbo.auxpronat WHERE cod = ?"
+    LC5_TIPO_CONTRATO = "SELECT ide, cod FROM dbo.auxobrcoc WHERE cod = ?"
+    LC6_EMPLEADOS = (
+        "SELECT ide, cod FROM dbo.con WHERE tip = ? AND emp = ? AND fecbaj = ? AND cod IN {marcadores}"
+    )
+    LC7_NECESIDADES = (
+        "SELECT p.ide, p.dncide, d.obride, dc.cod, p.proide, pc.cod, p.paride, p.nivpad, p.adjctride, "
+        "p.cenide, p.caaide, p.unimed, p.res, p.tex, p.cod2, ISNULL(r.prepma, ?) "
+        "FROM dbo.dncpro p JOIN dbo.dnc d ON d.ide = p.dncide JOIN dbo.con dc ON dc.ide = d.ide "
+        "LEFT JOIN dbo.pro r ON r.ide = p.proide LEFT JOIN dbo.con pc ON pc.ide = p.proide "
+        "WHERE p.ide IN {marcadores}"
+    )
+    LC8_EN_OTRO_COMPARATIVO = "SELECT DISTINCT dncproide FROM dbo.comlin WHERE dncproide IN {marcadores}"
+    LC9_ENTES = "SELECT ide, tip, emp, fecbaj, cod FROM dbo.con WHERE ide IN {marcadores}"
+    LC9P_PROVEEDORES = (
+        f"SELECT v.ide, {_lista([*FICHA_COMUN.values(), *FICHA_DEL_PRV.values()], 'v')} "
+        "FROM dbo.prv v WHERE v.ide IN {marcadores}"
+    )
+    LC9R_REFERENCIAS = (
+        f"SELECT r.ide, {_lista(list(FICHA_COMUN.values()), 'r')} FROM dbo.ref r WHERE r.ide IN {{marcadores}}"
+    )
+    LC10_FORMAS_PAGO = "SELECT ide, cod, res, formul, efeide FROM dbo.auxpag WHERE cod IN {marcadores}"
+    LC11_IVAS = (
+        "SELECT c.ide, c.cod, i.iva FROM dbo.con c JOIN dbo.iva i ON i.ide = c.ide "
+        "WHERE c.tip = ? AND c.emp = ? AND c.cod IN {marcadores}"
+    )
+    LC12_ESTADOS = "SELECT tip, est FROM dbo.conest WHERE tip IN (?, ?)"
+    LC15A_NATURALEZA_DE_FICHA = (
+        "SELECT p.ide, p.natide, n.cod, n.numemp, n.fecbaj, n.caagascod, n.cuacomcod FROM dbo.pro p "
+        "LEFT JOIN dbo.auxpronat n ON n.ide = p.natide WHERE p.ide IN {marcadores}"
+    )
+    LC15B_CUENTAS = (
+        "SELECT c.ide, c.cod FROM dbo.con c JOIN dbo.cua a ON a.ide = c.ide "
+        "WHERE c.emp = ? AND c.cod IN {marcadores}"
+    )
+    _IDEMPOTENCIA = (
+        "SELECT TOP (1) d.comide FROM dbo.dco d{bloqueo} JOIN dbo.con c ON c.ide = d.ide "
+        "WHERE c.emp = ? AND c.tip = ? AND d.synckey = ? ORDER BY d.ide"
+    )
+    LC13_IDEMPOTENCIA = _IDEMPOTENCIA.format(bloqueo="")
+    LC13A_COMPARATIVO = (
+        "SELECT c.ide, c.cod, c.res, m.obride FROM dbo.con c JOIN dbo.com m ON m.ide = c.ide WHERE c.ide = ?"
+    )
+    LC13B_LINEAS = "SELECT dncproide FROM dbo.comlin WHERE comide = ? ORDER BY pos, ide"
+    LC13C_OFERTAS = (
+        "SELECT c.ide, c.cod, c.est, d.entide FROM dbo.dco d JOIN dbo.con c ON c.ide = d.ide "
+        "WHERE d.comide = ? ORDER BY c.ide"
+    )
+    EC1_IDEMPOTENCIA = _IDEMPOTENCIA.format(bloqueo=" WITH (UPDLOCK, HOLDLOCK)")
+
+    LC14_MAX_COD = (
+        "SELECT MAX(TRY_CONVERT(int, RIGHT(cod, LEN(cod) - LEN(?)))) FROM dbo.con "
+        "WHERE emp = ? AND tip = ? AND LEFT(cod, LEN(?)) = ? AND LEN(cod) >= LEN(?) + ? "
+        "AND RIGHT(cod, LEN(cod) - LEN(?)) NOT LIKE ?"
+    )
+    LC15_MAX_COD = LC14_MAX_COD
+    EC2_MAX_COD = LC14_MAX_COD.replace("FROM dbo.con ", "FROM dbo.con WITH (UPDLOCK, HOLDLOCK) ")
+    EC3_MAX_COD = EC2_MAX_COD
+    EC_IDE: Mapping[str, str] = MappingProxyType({
+        tabla: f"SELECT ISNULL(MAX(ide), 0) + 1 FROM dbo.{tabla} WITH (UPDLOCK, HOLDLOCK)"
+        for tabla in TABLAS_CON_IDE
+    })
+    EC10_CON = "SELECT ide, tip, cod, est FROM dbo.con WHERE ide BETWEEN ? AND ? ORDER BY ide"
+    EC10_COM = "SELECT COUNT(*) FROM dbo.com WHERE ide = ?"
+    EC11_POR_COMIDE: Mapping[str, str] = MappingProxyType({
+        tabla: f"SELECT COUNT(*) FROM dbo.{tabla} WHERE comide = ?" for tabla in ("comlin", "comprv")
+    })
+    EC11_DCO = (
+        "SELECT ide, synckey, impbru, totbas, totiva, totdoc FROM dbo.dco WHERE comide = ? ORDER BY ide"
+    )
+    EC11_DCOPRO = (
+        "SELECT COUNT(*) FROM dbo.dcopro WHERE comide = ? AND comlinide > ? AND docide IN {marcadores}"
+    )
+    EC12_RANGO: Mapping[str, str] = MappingProxyType({
+        tabla: f"SELECT COUNT(*) FROM dbo.{tabla} WHERE ide BETWEEN ? AND ?" for tabla in ("rac", "log")
+    })
+
+    def __init__(self, *, database: str) -> None:
+        self.database = database.strip()
+        for sql in self.todas_las_sentencias():
+            self._validar(sql)
+
+    def _validar(self, sql: str) -> str:
+        DatabaseReferenceGuard.validate(sql, allowed=[self.database], contexto="escritura")
+        return sql
+
+    def _con_lista(self, plantilla: str, valores: Sequence[Any]) -> str:
+        if not valores:
+            raise ValueError("Lista vacia: no hay nada que buscar con IN.")
+        return self._validar(plantilla.format(marcadores=_marcadores(len(valores))))
+
+    @classmethod
+    def todas_las_sentencias(cls) -> tuple[str, ...]:
+        """Todas las constantes, las de `IN` con un solo marcador (T3, T15)."""
+        uno = _marcadores(1)
+        con_lista = (
+            cls.LC6_EMPLEADOS, cls.LC7_NECESIDADES, cls.LC8_EN_OTRO_COMPARATIVO, cls.LC9_ENTES,
+            cls.LC9P_PROVEEDORES, cls.LC9R_REFERENCIAS, cls.LC10_FORMAS_PAGO, cls.LC11_IVAS,
+            cls.LC15A_NATURALEZA_DE_FICHA, cls.LC15B_CUENTAS, cls.EC11_DCOPRO,
+        )
+        return (
+            cls.LC1_USUARIO, cls.LC16_UTE, cls.LC2_OBRA, cls.LC3_SERIE, cls.LC4_ACTIVIDAD,
+            cls.LC5_TIPO_CONTRATO, cls.LC12_ESTADOS, cls.LC13_IDEMPOTENCIA, cls.LC13A_COMPARATIVO,
+            cls.LC13B_LINEAS, cls.LC13C_OFERTAS, cls.LC14_MAX_COD, cls.EC1_IDEMPOTENCIA, cls.EC2_MAX_COD,
+            *cls.EC_IDE.values(), cls.EC10_CON, cls.EC10_COM, *cls.EC11_POR_COMIDE.values(),
+            cls.EC11_DCO, *cls.EC12_RANGO.values(),
+            *(plantilla.format(marcadores=uno) for plantilla in con_lista),
+        )
+
+    # --- Lecturas --------------------------------------------------------------------
+
+    def usuario(self, usu: str) -> tuple[str, list[Any]]:
+        return self.LC1_USUARIO, [usu]
+
+    def ute(self) -> tuple[str, list[Any]]:
+        return self.LC16_UTE, [TIP_COMPARATIVO, "", ""]
+
+    def obra(self, emp: int, cod: str) -> tuple[str, list[Any]]:
+        return self.LC2_OBRA, [TIP_OBRA, emp, cod, 0]
+
+    def serie(self, ide: int) -> tuple[str, list[Any]]:
+        return self.LC3_SERIE, [ide]
+
+    def actividad(self, cod: str) -> tuple[str, list[Any]]:
+        return self.LC4_ACTIVIDAD, [cod]
+
+    def tipo_contrato(self, cod: str) -> tuple[str, list[Any]]:
+        return self.LC5_TIPO_CONTRATO, [cod]
+
+    def empleados(self, emp: int, cods: Sequence[str]) -> tuple[str, list[Any]]:
+        return self._con_lista(self.LC6_EMPLEADOS, cods), [TIP_EMPLEADO, emp, 0, *cods]
+
+    def necesidades(self, ides: Sequence[int]) -> tuple[str, list[Any]]:
+        return self._con_lista(self.LC7_NECESIDADES, ides), [0, *ides]
+
+    def en_otro_comparativo(self, ides: Sequence[int]) -> tuple[str, list[Any]]:
+        return self._con_lista(self.LC8_EN_OTRO_COMPARATIVO, ides), list(ides)
+
+    def naturalezas_de_ficha(self, proides: Sequence[int]) -> tuple[str, list[Any]]:
+        return self._con_lista(self.LC15A_NATURALEZA_DE_FICHA, proides), list(proides)
+
+    def cuentas(self, emp: int, cods: Sequence[str]) -> tuple[str, list[Any]]:
+        return self._con_lista(self.LC15B_CUENTAS, cods), [emp, *cods]
+
+    def entes(self, ides: Sequence[int]) -> tuple[str, list[Any]]:
+        return self._con_lista(self.LC9_ENTES, ides), list(ides)
+
+    def proveedores(self, ides: Sequence[int]) -> tuple[str, list[Any]]:
+        return self._con_lista(self.LC9P_PROVEEDORES, ides), list(ides)
+
+    def referencias(self, ides: Sequence[int]) -> tuple[str, list[Any]]:
+        return self._con_lista(self.LC9R_REFERENCIAS, ides), list(ides)
+
+    def formas_pago(self, cods: Sequence[str]) -> tuple[str, list[Any]]:
+        return self._con_lista(self.LC10_FORMAS_PAGO, cods), list(cods)
+
+    def ivas(self, emp: int, cods: Sequence[str]) -> tuple[str, list[Any]]:
+        return self._con_lista(self.LC11_IVAS, cods), [TIP_IVA, emp, *cods]
+
+    def estados(self) -> tuple[str, list[Any]]:
+        return self.LC12_ESTADOS, [TIP_COMPARATIVO, TIP_OFERTA]
+
+    def idempotencia(self, emp: int, synckey: str, *, bloquear: bool) -> tuple[str, list[Any]]:
+        sql = self.EC1_IDEMPOTENCIA if bloquear else self.LC13_IDEMPOTENCIA
+        return sql, [emp, TIP_OFERTA, synckey]
+
+    def comparativo_existente(self, ide: int) -> tuple[str, list[Any]]:
+        return self.LC13A_COMPARATIVO, [ide]
+
+    def lineas_existentes(self, comide: int) -> tuple[str, list[Any]]:
+        return self.LC13B_LINEAS, [comide]
+
+    def ofertas_existentes(self, comide: int) -> tuple[str, list[Any]]:
+        return self.LC13C_OFERTAS, [comide]
+
+    def max_cod(self, *, emp: int, tip: int, prefijo: str, bloquear: bool) -> tuple[str, list[Any]]:
+        """LC14/LC15 (previa) y EC2/EC3 (dentro): el mayor sufijo numerico de
+        `prefijo` + al menos `CIFRAS_SERIE` cifras en la empresa y el `tip`."""
+        sql = self.EC2_MAX_COD if bloquear else self.LC14_MAX_COD
+        return sql, [prefijo, emp, tip, prefijo, prefijo, prefijo, CIFRAS_SERIE, prefijo, SUFIJO_NO_NUMERICO]
+
+    # --- Dentro de la transaccion ----------------------------------------------------
+
+    def max_ide(self, tabla: str) -> tuple[str, list[Any]]:
+        return self.EC_IDE[tabla], []
+
+    def relectura_con(self, desde: int, hasta: int) -> tuple[str, list[Any]]:
+        return self.EC10_CON, [desde, hasta]
+
+    def relectura_com(self, ide: int) -> tuple[str, list[Any]]:
+        return self.EC10_COM, [ide]
+
+    def contar_por_comide(self, tabla: str, comide: int) -> tuple[str, list[Any]]:
+        if tabla not in self.EC11_POR_COMIDE:
+            raise ValueError(f"{tabla} no se cuenta por comide.")
+        return self.EC11_POR_COMIDE[tabla], [comide]
+
+    def relectura_dco(self, comide: int) -> tuple[str, list[Any]]:
+        return self.EC11_DCO, [comide]
+
+    def contar_dcopro(self, comide: int, docides: Sequence[int]) -> tuple[str, list[Any]]:
+        return self._con_lista(self.EC11_DCOPRO, docides), [comide, 0, *docides]
+
+    def contar_rango(self, tabla: str, desde: int, hasta: int) -> tuple[str, list[Any]]:
+        if tabla not in self.EC12_RANGO:
+            raise ValueError(f"{tabla} no se cuenta por rango de ide.")
+        return self.EC12_RANGO[tabla], [desde, hasta]

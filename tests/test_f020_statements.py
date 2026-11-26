@@ -728,3 +728,103 @@ def test_f020_r30_r12d_log_de_alta_y_de_proceso() -> None:
     proceso = construir_log(emp=1, tip=12, usu="prueba", fec=20261126, hor=101500, ope=5,
                             tex="Oferta recibida")
     assert (proceso["ope"], proceso["tex"]) == (5, "Oferta recibida")
+
+
+# --------------------------------------------------------------------------- #
+# T3 · SQL constante (design §6-§7): solo `?`, guardia de bases, sin LIKE sobre
+# el `cod` de la DNC, sin UPDATE/DELETE, MAX con UPDLOCK, HOLDLOCK
+# --------------------------------------------------------------------------- #
+
+import re as _re
+
+from application.use_cases.comparativo_statements import (
+    ComparativoStatements,
+)
+
+_SENTENCIAS = ComparativoStatements.todas_las_sentencias()
+
+
+def test_f020_t3_todas_pasan_el_guardia_de_bases() -> None:
+    ComparativoStatements(database="ruesma")
+    assert len(_SENTENCIAS) >= 28
+
+
+def test_f020_t3_otra_base_nombrada_se_rechaza() -> None:
+    from infrastructure.security.database_reference_guard import (
+        DatabaseReferenceError,
+        DatabaseReferenceGuard,
+    )
+
+    with pytest.raises(DatabaseReferenceError):
+        DatabaseReferenceGuard.validate(
+            "SELECT 1 FROM otra.dbo.con WHERE ide = ?", allowed=["ruesma"], contexto="escritura")
+
+
+@pytest.mark.parametrize("sql", _SENTENCIAS)
+def test_f020_t3_solo_marcadores_sin_literales_ni_borrados(sql: str) -> None:
+    assert "'" not in sql and '"' not in sql
+    assert not _re.search(r"\b(UPDATE|DELETE|MERGE|TRUNCATE|EXEC|DROP)\b", sql, _re.IGNORECASE)
+    sin_max = sql.replace("ISNULL(MAX(ide), 0) + 1", "").replace("TOP (1)", "")
+    assert not _re.search(r"(?<![A-Za-z_])\d", sin_max), sql
+    for nombre in ("confir", "conext", "comlinpar", "dcorec", "dcopropar", "dcoproana", "dcoprodes", "rcg"):
+        assert not _re.search(rf"\bdbo\.{nombre}\b", sql)
+
+
+def test_f020_t3_max_del_comparativo_sin_like_sobre_el_prefijo() -> None:
+    for sql in (ComparativoStatements.LC14_MAX_COD, ComparativoStatements.EC2_MAX_COD):
+        assert "LEFT(cod, LEN(?)) = ?" in sql and "cod LIKE" not in sql
+        assert "NOT LIKE ?" in sql
+    assert "WITH (UPDLOCK, HOLDLOCK)" in ComparativoStatements.EC2_MAX_COD
+    assert "UPDLOCK" not in ComparativoStatements.LC14_MAX_COD
+
+
+def test_f020_t3_parametros_del_max_por_serie() -> None:
+    s = ComparativoStatements(database="ruesma")
+    sql, params = s.max_cod(emp=1, tip=46, prefijo="0730.0_", bloquear=True)
+    assert sql == s.EC2_MAX_COD
+    assert params == ["0730.0_", 1, 46, "0730.0_", "0730.0_", "0730.0_", 4, "0730.0_", "%[^0-9]%"]
+    sql, _ = s.max_cod(emp=1, tip=12, prefijo="OC26/", bloquear=False)
+    assert sql == s.LC14_MAX_COD and sql.count("?") == 9
+
+
+@pytest.mark.parametrize("tabla", ["con", "comlin", "comprv", "dcopro", "rac", "log"])
+def test_f020_t3_un_max_de_ide_por_tabla_con_bloqueo(tabla: str) -> None:
+    sql = ComparativoStatements.EC_IDE[tabla]
+    assert sql == f"SELECT ISNULL(MAX(ide), 0) + 1 FROM dbo.{tabla} WITH (UPDLOCK, HOLDLOCK)"
+
+
+def test_f020_t3_listas_in_y_vacias() -> None:
+    s = ComparativoStatements(database="ruesma")
+    sql, params = s.necesidades([11, 12])
+    assert sql.count("?") == 3 and params == [0, 11, 12] and "IN (?, ?)" in sql
+    with pytest.raises(ValueError):
+        s.necesidades([])
+    sql, params = s.ivas(1, ["I21", "I21RCC"])
+    assert params == [23, 1, "I21", "I21RCC"]
+    sql, params = s.empleados(1, ["E1"])
+    assert params == [43, 1, 0, "E1"]
+
+
+def test_f020_t3_cada_metodo_cuadra_marcadores_y_parametros() -> None:
+    s = ComparativoStatements(database="ruesma")
+    llamadas = [
+        s.usuario("prueba"), s.ute(), s.obra(1, "0730"), s.serie(5), s.actividad("SM99"),
+        s.tipo_contrato("SM"), s.empleados(1, ["E1", "E2"]), s.necesidades([1]), s.en_otro_comparativo([1, 2]),
+        s.naturalezas_de_ficha([3]), s.cuentas(1, ["600"]), s.entes([7, 8]), s.proveedores([7]),
+        s.referencias([8]), s.formas_pago(["P120"]), s.ivas(1, ["I21"]), s.estados(),
+        s.idempotencia(1, "CMP-1", bloquear=False), s.idempotencia(1, "CMP-1", bloquear=True),
+        s.comparativo_existente(9), s.lineas_existentes(9), s.ofertas_existentes(9),
+        s.max_cod(emp=1, tip=46, prefijo="X_", bloquear=False), s.max_ide("con"),
+        s.relectura_con(10, 12), s.relectura_com(10), s.contar_por_comide("comlin", 10),
+        s.contar_por_comide("comprv", 10), s.relectura_dco(10), s.contar_dcopro(10, [11, 12]),
+        s.contar_rango("rac", 5, 6), s.contar_rango("log", 5, 9),
+    ]
+    for sql, params in llamadas:
+        assert sql.count("?") == len(params), sql
+    assert s.idempotencia(1, "x", bloquear=True)[0] == s.EC1_IDEMPOTENCIA
+    with pytest.raises(ValueError):
+        s.contar_por_comide("dco", 1)
+    with pytest.raises(ValueError):
+        s.contar_rango("com", 1, 2)
+    with pytest.raises(KeyError):
+        s.max_ide("dco")
