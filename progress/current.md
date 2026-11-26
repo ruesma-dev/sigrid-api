@@ -7,7 +7,19 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-025 · in_progress: T0 hecha (2026-11-26), esperando acuses
+## F-025 · in_progress: T0 cerrada con los dos acuses (2026-11-26); sigue T1
+
+**Acuses de T0 (2026-11-26, recogidos por el líder):**
+- **albaranes** acepta la v8.6 sin cambios (aprobada por el humano en su sesión). La traducción tasa → código es suya: 21 % → `I21`
+  (proveedor con criterio de caja → `I21RCC`), 10 % → `I10`, 4 % → `i4`, exento → `i0`, inversión del sujeto pasivo → `ISP21`. `iva`
+  en toda línea desde el bloque B de su F-128, tras el interruptor `ALTA_SIGRID_ENVIAR_IVA` de sv9 (apagado hasta nuestro aviso de
+  despliegue). `iva_no_valido` → `error`; `iva_distinto_del_contrato` → informativo; `producto_sin_historico` sigue en
+  `ALTA_SIGRID_AVISOS_BLOQUEANTES`. Sus columnas del contrato las ponen al día ellos al implementar.
+- **proformas**: acuse técnico de la v1.4, sin dependencias (no leen `med`, `canmed`, `natide` ni `anexo`; avisos como conjunto
+  abierto; no mandan `iva`; solo usan la previa). Piden aviso si cambia `importe_mes_no_cuadra` (R19): la v1.4 no lo toca.
+- Pendiente con las dos: avisarles cuando F-025 esté desplegada (T18).
+
+### Nota anterior (T0 hecha, esperando acuses)
 
 Spec aprobada por el humano el 2026-11-26 (D1-D10, todas (a)). **T0 hecha** por el implementer: `contrato_albaranes.md`
 v8.6 y `contrato_proformas.md` v1.4, en un commit sin código. Los textos para las sesiones de `albaranes` y `proformas`
