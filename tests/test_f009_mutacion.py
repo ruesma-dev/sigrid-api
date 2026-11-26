@@ -142,8 +142,10 @@ def _vinculada_pura(ctrpro_fila: dict[str, Any], **cambios: Any) -> dict[str, An
         "indice": 0, "ctrpro": ctrpro_fila, "referencia_linea": "L1", "cantidad": 2.0,
         "precio": 0.0, "descripcion": None, "unidad": None, "cod_contrato": "C", "ctride": 1,
         "obride": 2, "almide": 3, "cenide": 4, "paride": 0, "iva": 0.21, "prepma": 0.0,
+        # F-025 R10: sin plantilla (antes `None` posicional) y con el `ivaide` del caso de uso.
+        "ivaide": 0,
     }
-    return construir_dcapro_vinculada(None, **{**argumentos, **cambios})
+    return construir_dcapro_vinculada(**{**argumentos, **cambios})
 
 
 def test_f009_r17_precio_null_del_ctrpro_es_cero_y_coincide_con_precio_cero() -> None:

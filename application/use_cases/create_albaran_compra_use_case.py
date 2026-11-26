@@ -32,7 +32,6 @@ from decimal import Decimal
 from typing import Any
 
 from application.use_cases.albaran_compra_statements import (
-    _DCAPRO_SIN_PLANTILLA,
     APPLOCKS,
     EFECTOS_CON_BANCO,
     GRUPO_BANCO,
@@ -986,9 +985,9 @@ class CreateAlbaranCompraUseCase:
             dto = datos.dto if datos.con_dto else None
             if linea.vinculada:
                 fila = construir_dcapro_vinculada(
-                    linea.plantilla,
                     indice=linea.indice,
                     ctrpro=linea.ctrpro,
+                    ivaide=_entero(linea.ivaide),
                     referencia_linea=datos.referencia_linea,
                     cantidad=datos.cantidad,
                     precio=datos.precio,
@@ -1010,8 +1009,8 @@ class CreateAlbaranCompraUseCase:
                 )
             else:
                 fila = construir_dcapro_sin_vincular(
-                    linea.plantilla,
                     indice=linea.indice,
+                    ivaide=_entero(linea.ivaide),
                     proide=linea.proide,
                     referencia_linea=datos.referencia_linea,
                     cantidad=datos.cantidad,
@@ -1690,12 +1689,10 @@ class _Catalogo:
         plantilla = linea.plantilla
         if plantilla is None:
             linea.natide = linea.cueide = linea.caaide = 0
-            linea.plantilla = {**dict.fromkeys(_DCAPRO_SIN_PLANTILLA, 0), "ivaide": linea.ivaide}
             return
         linea.natide = _entero(plantilla.get("natide"))
         linea.cueide = _entero(plantilla.get("cueide"))
         linea.caaide = _entero(plantilla.get("caaide"))
-        linea.plantilla = {**plantilla, "ivaide": linea.ivaide}
 
     def _avisos_de_contrato(self, lineas: Sequence[_Linea]) -> None:
         """R16, R17 y el seguimiento del `ctrpro`, en el orden de las lineas.

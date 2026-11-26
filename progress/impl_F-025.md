@@ -41,6 +41,17 @@ importados de sus tests, más cinco con los mismos dobles: dto, vinculada sin pl
 y sin ninguna) y `tests/fixtures/f025_instantanea_hoy.json`, **generada con el código de `bc1769f`, antes de tocar
 nada** (32 fotos: respuesta, lecturas, transacción y trazas). Regenerarla dos veces da el mismo fichero (`cmp`).
 
+## T5 · base fija y L18 (`albaran_compra_statements.py`)
+
+`DCAPRO_COLUMNAS` (las 71 de M112), `_DCAPRO_TEXTO`, `base_dcapro`, `ORIGEN_DCAPRO_VINCULADA`/`_SIN_VINCULAR`
+(`_origenes_dcapro`: lo no dicho es `fija`), `TIP_IVA`, `L18_IVAS` y `leer_ivas`. Los constructores, sin `plantilla` y
+con `ivaide`; la vinculada añade `natide`, `cueide` y `anexo` del `ctrpro` (`or 0`) y `unimed` cae a `''`. Fuera
+`_RESETEO_SIN_VINCULAR`, `_DCAPRO_SIN_PLANTILLA` y `_base_de_linea`. `_SEGUIMIENTO_A_CERO` se queda: lo usa
+`proforma_origen_statements.py` (intocable). En el caso de uso, solo lo mecánico para que siga importando: las dos
+llamadas con `ivaide=_entero(linea.ivaide)` y la F-007 R17 sin plantilla sin la base de `_DCAPRO_SIN_PLANTILLA` (ya no
+hace falta: la base es la de todas). El flujo nuevo es T7. Verificación de T5 (y `test_f009_mutacion.py`,
+`test_f008_naturaleza_albaran.py`): **462 passed**.
+
 ## Fase RED (trazas reales, antes del código de cada tarea)
 
 **T2 · R1, R19** — `python -m pytest tests/test_f025_models.py -q` → `25 failed, 1 passed` (el que pasa es R16: la
@@ -71,6 +82,13 @@ E       AttributeError: module 'application.use_cases.albaran_compra_statements'
 |---|---|---|
 | `test_f009_models.py::test_f009_r9_codigos_cerrados_de_design` | +1 línea en `CODIGOS_LINEA` (`iva_no_valido`) y +1 en `CODIGOS_AVISO` (`iva_distinto_del_contrato`) | R19: fija el conjunto cerrado; precedente F-018 D12 |
 | `test_f016_models.py` (`_LINEA_F007`, `_AVISO_F007`) | +1 línea en cada conjunto literal | R19: la proforma amplía los del albarán (costura 5); lo usan dos tests |
+| `test_f009_statements.py::test_f009_r31_sin_delete_merge_ni_ddl` y `test_f015_statements.py::test_f015_r24_control_negativo_…` | 48 → 49 sentencias, con su comentario | R21: L18 entra en `todas_las_sentencias()` (precedente: L15D de F-008 enm. 1, 47 → 48) |
+| `test_f009_statements.py` `_vinculada`/`_sin_vincular` (ayudantes; los importa también `test_f018_statements.py`, que no cambia) | `"plantilla": …` → `"ivaide": 3` | R10: los constructores ya no reciben plantilla; el `ivaide` es el que daban el `ctrpro` y la plantilla del doble |
+| `…::test_f009_r12_dcapro_vinculada_desde_su_plantilla_y_su_ctrpro` → `…_desde_la_base_y_su_ctrpro` y `…::test_f009_r13_dcapro_sin_vincular_con_reseteo` | lo esperado parte de `base_dcapro(i)`, no de `_plantilla_dcapro()` | R10, R11, R13 (D5): ninguna columna de otra `dcapro`; el resto de lo esperado, igual |
+| `…::test_f009_r12_sin_unidad_en_el_ctrpro_queda_la_de_la_plantilla` → `…_queda_vacia` | `"kg"` → `""` | R10: sin plantilla, el vacío de la base. Cambia lo que fija porque R10 cambia la regla |
+| `…::test_f009_r12_sin_plantilla_minimo_del_clasico` y `…::test_f009_r13_iva_de_su_plantilla_y_sin_plantilla_a_0` | `plantilla=None`/`plantilla=…` → sin argumento o `ivaide=4`/`ivaide=0` | R9, R10: el IVA de la plantilla lo pasa el caso de uso; las aserciones, iguales |
+| `…::test_f009_r13_la_plantilla_no_se_toca` → `…::test_f009_r13_las_entradas_no_se_tocan` | el `ctrpro` no se toca y cada fila es nueva | R10: ya no hay plantilla que mutar; se conserva la intención (no tocar las entradas) |
+| `test_f009_mutacion.py::_vinculada_pura` | sin el `None` posicional, con `"ivaide": 0` | R10: firma nueva; los dos tests que la usan matan los mismos mutantes (`or 0` → `or 1`) |
 
 ## Pendiente
 
