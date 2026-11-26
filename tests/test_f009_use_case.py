@@ -253,7 +253,8 @@ def test_f009_r12_vinculada_toma_del_ctrpro_y_no_de_la_plantilla() -> None:
     assert (fila["proide"], fila["ivaide"], fila["caaide"], fila["cod2"], fila["dncide"],
             fila["dncproide"], fila["res"], fila["unimed"], fila["linoriide"]) == (
         55, 3, 90, "PLAN-7", 41, 42, "Hormigon HA-25", "m3", 9001)
-    assert repo.parametros_de("plantilla_linea") == [[55]]
+    # F-025 R12: la vinculada ya no lee su plantilla L8.
+    assert repo.parametros_de("plantilla_linea") == []
     linea = respuesta.lineas[0]
     assert (linea.tipo, linea.ctrpro_ide, linea.linoriide, linea.proide) == ("vinculada", 9001, 9001, 55)
 
@@ -269,8 +270,8 @@ def test_f009_r12_varias_al_mismo_ctrpro_no_se_suman() -> None:
     assert [f["can"] for f in respuesta.filas["ctrprodes"]] == [2.0, 3.0]
     assert [f["canent"] for f in respuesta.filas["mov"]] == [2.0, 3.0]
     assert [f["lindeside"] for f in respuesta.filas["ctrprodes"]] == [8000001, 8000002]
-    # La plantilla de línea se lee una vez por producto.
-    assert repo.parametros_de("plantilla_linea") == [[55]]
+    # F-025 R12: ninguna vinculada lee plantilla de línea (antes, una vez por producto).
+    assert repo.parametros_de("plantilla_linea") == []
 
 
 def test_f009_r12_supera_pendiente_con_lo_acumulado_en_el_albaran() -> None:

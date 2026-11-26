@@ -356,6 +356,7 @@ def test_f018_r23_las_sentencias_son_las_de_dev() -> None:
 
     from application.use_cases.albaran_compra_statements import (
         L15D_NATURALEZA_DE_FICHA,
+        L18_IVAS,
         AlbaranCompraStatements,
     )
     from application.use_cases.proforma_origen_statements import (
@@ -365,9 +366,11 @@ def test_f018_r23_las_sentencias_son_las_de_dev() -> None:
 
     #: F-008 enmienda 1 (R49) añade L15D, solo lectura y ajena a F-018: fuera de la huella.
     l15d = L15D_NATURALEZA_DE_FICHA.format(marcadores="(?)")
+    #: F-025 R21 añade L18, solo lectura y ajena a F-018: fuera de la huella, como L15D.
+    l18 = L18_IVAS.format(marcadores="(?)")
     for nombre, clase in (("albaran", AlbaranCompraStatements), ("proforma", ProformaStatements),
                           ("origen", ProformaOrigenStatements)):
-        sentencias = [sql for sql in clase.todas_las_sentencias() if sql != l15d]
+        sentencias = [sql for sql in clase.todas_las_sentencias() if sql not in (l15d, l18)]
         huella = hashlib.sha256("\n".join(sentencias).encode()).hexdigest()
         assert (len(sentencias), huella) == _SQL_DE_DEV[nombre], nombre
 

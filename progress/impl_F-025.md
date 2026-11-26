@@ -52,6 +52,15 @@ llamadas con `ivaide=_entero(linea.ivaide)` y la F-007 R17 sin plantilla sin la 
 hace falta: la base es la de todas). El flujo nuevo es T7. Verificación de T5 (y `test_f009_mutacion.py`,
 `test_f008_naturaleza_albaran.py`): **462 passed**.
 
+## T7 · el flujo (`create_albaran_compra_use_case.py`)
+
+`_Linea.iva_pedido`; `_Catalogo.__init__` lee L18 (`_agrupar` por `_clave`, columna 1) solo si alguna línea trae `iva`;
+`resolver_iva` da `(ivaide, tasa)` o `iva_no_valido` (inexistente o `fecbaj` ≠ 0), que `_resolver_lineas` acumula tras la
+partida y antes de `precio_negativo`. `completar`: plantilla solo para sin vincular sin `iva` y `del_contrato`; L9 solo
+para las líneas sin `iva`. `iva_distinto_del_contrato` al final de los avisos de contrato (decisión: tras los de hoy).
+`run`: `n_lineas_con_iva` de la petición, solo en las que terminan bien (como `n_lineas_con_dto`, F-018 R18).
+Verificación de T7: **1094 passed**; y `test_f007_*`, `test_f016_*`, `test_f008_naturaleza_albaran.py`: **695 passed**.
+
 ## Fase RED (trazas reales, antes del código de cada tarea)
 
 **T2 · R1, R19** — `python -m pytest tests/test_f025_models.py -q` → `25 failed, 1 passed` (el que pasa es R16: la
@@ -103,6 +112,11 @@ E       KeyError: 'n_lineas_con_iva'
 | `…::test_f009_r12_sin_plantilla_minimo_del_clasico` y `…::test_f009_r13_iva_de_su_plantilla_y_sin_plantilla_a_0` | `plantilla=None`/`plantilla=…` → sin argumento o `ivaide=4`/`ivaide=0` | R9, R10: el IVA de la plantilla lo pasa el caso de uso; las aserciones, iguales |
 | `…::test_f009_r13_la_plantilla_no_se_toca` → `…::test_f009_r13_las_entradas_no_se_tocan` | el `ctrpro` no se toca y cada fila es nueva | R10: ya no hay plantilla que mutar; se conserva la intención (no tocar las entradas) |
 | `test_f009_mutacion.py::_vinculada_pura` | sin el `None` posicional, con `"ivaide": 0` | R10: firma nueva; los dos tests que la usan matan los mismos mutantes (`or 0` → `or 1`) |
+| `test_f009_use_case.py::test_f009_r12_vinculada_toma_del_ctrpro_y_no_de_la_plantilla` y `…::test_f009_r12_varias_al_mismo_ctrpro_no_se_suman` | `parametros_de("plantilla_linea") == [[55]]` → `== []` | R12: la vinculada ya no lee L8; el resto de cada test, igual |
+| `test_f009_mutacion.py::test_f009_r16_los_avisos_del_contrato_van_delante_de_los_de_la_plantilla` → `…_los_avisos_de_una_vinculada_son_solo_los_del_contrato` | sustituido (design §Riesgos) | R12: sin avisos previos en una vinculada, el mutante `avisos[:0]`→`[:1]` era equivalente; `[:0] =` pasa a `extend` y el test fija el orden de los avisos de contrato en dos líneas y que no se lee L8 |
+| `test_f009_equivalencia.py` (`DECLARADAS["dcapro"]`, `_filas_del_clasico`, lo esperado de `…_mismas_filas_que_el_clasico_salvo_las_declaradas`) | `DECLARADAS` + las `fija` de `ORIGEN_DCAPRO_VINCULADA` y `natide`/`cueide`/`anexo`; la L8 del clásico, con las 71 columnas en orden (`_plantilla_completa`: lo del doble y el resto a su vacío); lo esperado gana `natide`, `cueide`, `med`, con sus valores | R10, R11, como F-015 R26 en `dca`. La plantilla de 35 columnas del doble no es la de Sigrid (`SELECT *` da las 71) y rompía `_diferencias` (mismo orden de columnas) |
+| `test_f018_use_case.py::test_f018_r23_las_sentencias_son_las_de_dev` | L18 fuera de la huella, como L15D | R21: solo lectura y ajena a F-018 (precedente: F-008 enm. 1) |
+| `test_f007_perfil.py` (import y `…_t32_sin_historico_…`) | `_DCAPRO_SIN_PLANTILLA` → la lista literal de sus cinco columnas | R10: la constante desaparece (design); el test sigue comprobando las mismas cinco a 0. **Desviación**: no estaba en la tabla de design |
 
 ## Pendiente
 
