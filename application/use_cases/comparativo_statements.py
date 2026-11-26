@@ -77,3 +77,55 @@ def cods_de_ofertas(fechas: Sequence[int], maximos: Mapping[str, int | None]) ->
         cods.append(siguiente_cod(prefijo, actual, cifras=CIFRAS_SERIE))
         siguientes[prefijo] = actual + 1
     return cods
+
+
+# --------------------------------------------------------------------------- #
+# T5 · Estados, fechas y UTE (R9b, R9c, R12b, R12c)
+# --------------------------------------------------------------------------- #
+
+#: R12c con D20 (b): una oferta nace en 1 PDT, 2 SOL o 3 REB; ADEF (6) no.
+ESTADOS_OFERTA_ADMITIDOS: frozenset[int] = frozenset({1, 2, 3})
+#: R12d: el estado que deja ademas su `rac` y su `log ope 5` («Oferta recibida»).
+ESTADO_OFERTA_RECIBIDA = 3
+#: R12c: `sercon.estini` 0 es el primero del circuito, 1 CURS (M87).
+ESTADO_INICIAL_POR_DEFECTO = 1
+#: R9b, D22: dias de margen de la `fecha` frente a hoy en Madrid. No es un ajuste.
+MARGEN_DIAS = 31
+
+
+def estado_valido(tip: int, est: int, conest: Sequence[Sequence[int]]) -> bool:
+    """R12b: `est` es un `conest.est` de ese `tip` (filas `(tip, est)`)."""
+    return any(int(fila[0]) == tip and int(fila[1]) == est for fila in conest)
+
+
+def estado_admitido(tip: int, est: int, serie: Mapping[str, int] | None) -> bool:
+    """R12c (D16, D20 (b)): el comparativo, en el inicial de su serie
+    (`sercon.estini`; 0 -> 1 CURS); la oferta, en PDT, SOL o REB."""
+    if tip == TIP_COMPARATIVO:
+        if serie is None:
+            return False
+        inicial = int(serie.get("estini") or 0) or ESTADO_INICIAL_POR_DEFECTO
+        return est == inicial
+    if tip == TIP_OFERTA:
+        return est in ESTADOS_OFERTA_ADMITIDOS
+    return False
+
+
+def fecha_de(valor: int) -> date:
+    return date(valor // 10000, valor // 100 % 100, valor % 100)
+
+
+def fecha_en_margen(fecha: int, hoy: date) -> bool:
+    """R9b (D22): |`fecha` - hoy| <= 31 dias, `hoy` inyectado (Madrid)."""
+    return abs((fecha_de(fecha) - hoy).days) <= MARGEN_DIAS
+
+
+def empresa_en_ute(empresa: int, empstr: Sequence[str | None]) -> bool:
+    """R9c (D21): la empresa figura en el `conpro.empstr` (lista de empresas
+    separadas por comas) de algun proceso `tip 46`."""
+    for texto in empstr:
+        for trozo in str(texto or "").split(","):
+            trozo = trozo.strip()
+            if trozo.isascii() and trozo.isdigit() and int(trozo) == empresa:
+                return True
+    return False

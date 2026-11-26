@@ -10,8 +10,13 @@ from datetime import date
 import pytest
 
 from application.use_cases.comparativo_statements import (
+    ESTADOS_OFERTA_ADMITIDOS,
     cod_comparativo,
     cods_de_ofertas,
+    empresa_en_ute,
+    estado_admitido,
+    estado_valido,
+    fecha_en_margen,
     prefijo_comparativo,
     prefijo_oferta,
 )
@@ -70,4 +75,62 @@ def test_f020_r26_sin_maximo_leido_para_un_anio_falla() -> None:
         cods_de_ofertas([20261126], {})
 
 
-_ = date  # usado en las secciones siguientes
+# --------------------------------------------------------------------------- #
+# T5 · estados, fechas y UTE (R9b, R9c, R12b, R12c)
+# --------------------------------------------------------------------------- #
+
+CONEST = [(46, 1), (46, 2), (46, 5), (46, 100), (46, 101), (12, 1), (12, 2), (12, 3), (12, 5), (12, 6)]
+
+
+def test_f020_r12b_estado_que_no_es_de_conest_de_su_tip() -> None:
+    assert estado_valido(46, 1, CONEST) is True
+    assert estado_valido(46, 3, CONEST) is False
+    assert estado_valido(12, 100, CONEST) is False
+    assert estado_valido(12, 6, CONEST) is True
+
+
+def test_f020_r12c_comparativo_en_el_inicial_de_su_serie() -> None:
+    assert estado_admitido(46, 1, {"estini": 0}) is True
+    assert estado_admitido(46, 2, {"estini": 0}) is False
+    assert estado_admitido(46, 100, {"estini": 100}) is True
+    assert estado_admitido(46, 1, {"estini": 100}) is False
+    assert estado_admitido(46, 1, None) is False
+
+
+def test_f020_r12c_d20b_oferta_solo_pdt_sol_reb() -> None:
+    assert ESTADOS_OFERTA_ADMITIDOS == frozenset({1, 2, 3})
+    for est in (1, 2, 3):
+        assert estado_admitido(12, est, None) is True
+    for est in (0, 5, 6, 7):
+        assert estado_admitido(12, est, None) is False
+
+
+def test_f020_r12c_otro_tip_no_se_admite() -> None:
+    assert estado_admitido(14, 1, {"estini": 0}) is False
+
+
+@pytest.mark.parametrize("fecha,dentro", [
+    (20261126, True), (20261026, True), (20261025, False), (20261227, True), (20261228, False),
+])
+def test_f020_r9b_margen_de_31_dias(fecha: int, dentro: bool) -> None:
+    assert fecha_en_margen(fecha, date(2026, 11, 26)) is dentro
+
+
+def test_f020_r9b_margen_que_cruza_el_anio() -> None:
+    hoy = date(2027, 1, 3)
+    assert fecha_en_margen(20261203, hoy) is True
+    assert fecha_en_margen(20261202, hoy) is False
+    assert fecha_en_margen(20270203, hoy) is True
+
+
+@pytest.mark.parametrize("empresa,empstr,ute", [
+    (25, ["25,27"], True), (27, ["25,27", ""], True), (31, ["", "31"], True), (1, ["", "25,27", "31"], False),
+    (2, [" 25 , 27 "], False), (3, [None, ""], False), (1, [], False), (5, ["15"], False),
+])
+def test_f020_r9c_empresa_en_ute_por_empstr(empresa: int, empstr: list, ute: bool) -> None:
+    assert empresa_en_ute(empresa, empstr) is ute
+
+
+def test_f020_r9c_empstr_con_espacios_y_texto_raro() -> None:
+    assert empresa_en_ute(27, [" 25 , 27 "]) is True
+    assert empresa_en_ute(1, ["x,1a"]) is False
