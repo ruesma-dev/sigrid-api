@@ -35,6 +35,27 @@ def normalizar(sql: str) -> str:
     return _IN.sub("IN (?)", sql)
 
 
+def aridad(sql: str) -> int:
+    """Columnas que devuelve un `SELECT` (comas de primer nivel antes del `FROM`):
+    el doble contesta EXACTAMENTE esas, para que un indice de mas en el caso de
+    uso rompa aqui y no en produccion (CR1.1)."""
+    cuerpo = sql.split(" FROM ", 1)[0].removeprefix("SELECT ").removeprefix("DISTINCT ")
+    cuerpo = cuerpo.removeprefix("TOP (1) ")
+    nivel, columnas = 0, 1
+    for caracter in cuerpo:
+        nivel += caracter == "("
+        nivel -= caracter == ")"
+        columnas += caracter == "," and nivel == 0
+    return columnas
+
+
+def _con_aridad(sql: str, filas: list[tuple[Any, ...]]) -> list[tuple[Any, ...]]:
+    esperadas = aridad(sql)
+    for fila in filas:
+        assert len(fila) == esperadas, f"El doble devuelve {len(fila)} columnas y la SQL pide {esperadas}: {sql}"
+    return filas
+
+
 def _c(texto: Any) -> str:
     return str(texto or "").strip().casefold()
 
@@ -300,7 +321,7 @@ class Repositorio:
         assert request.database == BD
         params = list(request.parameters)
         self.lecturas.append((nombre, params))
-        return [], self.mundo.responder(nombre, params), False
+        return [], _con_aridad(request.sql, self.mundo.responder(nombre, params)), False
 
     def peek_next_ide(self, *, database: str, table: str) -> int:
         self.peeks.append(table)
@@ -353,7 +374,7 @@ class Cursor:
                 mundo.insertadas.setdefault(tabla, []).append(dict(zip(columnas, p[i:i + len(columnas)])))
             self._resultado = []
         else:
-            self._resultado = mundo.responder(nombre, p)
+            self._resultado = _con_aridad(sql, mundo.responder(nombre, p))
 
     def fetchall(self) -> list[tuple[Any, ...]]:
         return list(self._resultado)

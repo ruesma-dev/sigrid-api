@@ -331,3 +331,11 @@ def test_f020_reloj_por_defecto_en_utc() -> None:
     from application.use_cases.create_comparativo_use_case import _ahora_utc
 
     assert _ahora_utc().utcoffset() is not None
+
+
+def test_f020_cr1_1_el_doble_contesta_las_columnas_de_cada_sentencia() -> None:
+    from tests.f020_dobles import aridad
+
+    assert aridad("SELECT a, MAX(TRY_CONVERT(int, SUBSTRING(cod, LEN(?) + 1, 40))) FROM dbo.con") == 2
+    assert aridad("SELECT TOP (1) d.comide FROM dbo.dco d") == 1
+    assert aridad("SELECT DISTINCT x FROM dbo.comlin") == 1

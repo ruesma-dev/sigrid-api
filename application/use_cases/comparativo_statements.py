@@ -814,7 +814,8 @@ class ComparativoStatements:
     )
     LC13_IDEMPOTENCIA = _IDEMPOTENCIA.format(bloqueo="")
     LC13A_COMPARATIVO = (
-        "SELECT c.ide, c.cod, c.res, m.obride FROM dbo.con c JOIN dbo.com m ON m.ide = c.ide WHERE c.ide = ?"
+        "SELECT c.ide, c.cod, c.res, m.obride, m.dncide FROM dbo.con c JOIN dbo.com m ON m.ide = c.ide "
+        "WHERE c.ide = ?"
     )
     LC13B_LINEAS = "SELECT dncproide FROM dbo.comlin WHERE comide = ? ORDER BY pos, ide"
     LC13C_OFERTAS = (
