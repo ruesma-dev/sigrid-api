@@ -66,6 +66,17 @@ Verificación de T7: **1094 passed**; y `test_f007_*`, `test_f016_*`, `test_f008
 Ningún ajuste: T8 pasa con el código de T7. `create_proforma_use_case.py`, `proforma_*_statements.py`,
 `proforma_models.py` y los dobles, con `git diff dev` vacío. Verificación: **680 passed**.
 
+## T11 · compatibilidad (R17, R23)
+
+Por caso: la respuesta igual salvo `filas.dcapro` y `producto_sin_historico` de las vinculadas (también en `warnings`
+y en los `codigos` de la traza, que salen de los avisos: **R17 dice «la misma traza»; la traza pierde ese código
+cuando la respuesta lo pierde**); en `dcapro` y en su `INSERT`, solo columnas `fija` de `ORIGEN_DCAPRO_*` (más
+`natide`/`cueide`/`anexo` en vinculadas) y siempre hacia el vacío de M112, definido en el test y no tomado de
+`base_dcapro`; las arrastradas de F-016, idénticas; las lecturas, las de hoy sin L8 de productos de vinculadas; el
+resto de sentencias, idénticas. Un control comprueba que las diferencias declaradas existen. **33 passed**. R23: `git
+diff dev` de `create_purchase_albaran_use_case.py`, `create_direct_albaran_use_case.py`, `albaran_domain_models.py` y
+`albaran_directo_models.py` → **0 líneas**.
+
 ## Fase RED (trazas reales, antes del código de cada tarea)
 
 **T2 · R1, R19** — `python -m pytest tests/test_f025_models.py -q` → `25 failed, 1 passed` (el que pasa es R16: la
@@ -126,6 +137,16 @@ con el código viejo: es un control). En el worktree: `3 passed`.
 ```
 E       assert False      # all(sql.startswith(cabecera de 71) and len(p) == 71 ...)
 E       assert [90, 701] == [777750, 777740]
+```
+
+**T11 · R17** — `test_f025_compatibilidad.py` compara los 32 casos con la foto de T1. ROJO en una copia aislada del
+código de T10 (`git archive HEAD`) cuya `base_dcapro` lleva valores de «otra `dcapro`» (`med`, `natide` 999, `cueide`
+888, `envide` 6, `tex`, `cod2` de la plantilla sucia): `31 failed, 2 passed` (pasan `mes_existente`, sin `dcapro`, y el
+control). Extracto:
+
+```
+E           AssertionError: ('albaran/vinculada_sin_plantilla/previa dcapro[0]', 'envide', 0, 6)
+E           AssertionError: ('proforma/mes_previa dcapro[0]', 'envide', <object object at 0x…>, 6)
 ```
 
 ## Tests existentes que cambian (lista cerrada, cada uno justificado)
