@@ -3,6 +3,7 @@
 
 Rama `feature/F-020-alta-comparativo`, sin push. Base `b57a5ae` (spec v4, D1-D23). Hechas **T0-T14, T16, T17 y T21**;
 T15 (mutación) va en la pasada de campaña tras el APPROVED; T18-T19 son del humano y T20 del reviewer.
+**Ciclo de revisión 1** (CHANGES_REQUESTED, `progress/review_F-020.md`): siete cambios y tres recomendados, abajo.
 
 ## Qué cambió
 
@@ -69,17 +70,23 @@ Ninguna medida queda contradicha. Vacíos: números 0, `varchar` `''`, `text`/`i
   ficha en `prv` o `ref` con las columnas de F-015 (`raz`, `cif`, `tipcif`, `cifpai`; del `prv` también cuenta,
   banco y `dir`, como `DCA_CASCADA`). `dncpro.dncide` → `dnc`, y el `cod` de la DNC en su `con` (tip 36, M78).
   `nivpad` ≠ 0 es «nodo padre» (M81).
-- **V9 (nueva, para T18):** el ente vale si es de la empresa **o** tiene `emp` 0. La spec dice «de la empresa»; no
-  está medido qué `emp` llevan los `ref`. Si la previa con un `ref` invitado da `ente_no_encontrado`, hay que verlo
-  antes de abrir la llave (anotado en `verificacion_manual.md`).
-- **Ficha del ente:** `entres` = `raz` y `diremp1` = `entres` (M83); `NULL` de la ficha pasa al vacío de su tipo.
+- **Ente solo de la empresa (R20, CR1.4):** la V9 de la primera pasada (admitir `emp` 0) se quitó; M116 mide que
+  ninguna oferta de 2026 usa un ente con `emp` 0.
+- **Desviación de R25 (CR1.5, M117):** `entres` = `raz` de la ficha (`prv`/`ref`) si no está vacía y, si lo está, el
+  `con.res` del ente (LC9 lee ahora `res`); `diremp1` = `entres`. R25 dice solo «`raz`»: M117 mide que la UI cae a
+  `con.res` cuando la `raz` está vacía (ficticios), y el datamart nombra al ofertante por `dco.entres`.
+  `NULL` de la ficha pasa al vacío de su tipo.
   La forma de pago (`pagide`, `pagtex`, `pagfor`, `efeide`) sale de la que manda la app, no de la ficha del `prv`.
 - **`rac.res`** = constante «Oferta recibida» (el nombre del proceso 1622 medido en M96), sin leer `conpro`.
-- **`MAX` del sufijo** sin `LIKE` sobre el prefijo: `LEFT(cod, LEN(?)) = ?`, `LEN(cod) >= LEN(?) + 4` y sufijo
-  `NOT LIKE '%[^0-9]%'` (el patrón va como parámetro). La previa y la transacción usan la misma sentencia; la de
-  dentro, con `UPDLOCK, HOLDLOCK`.
-- **Duración (R8c):** se mide alrededor de `run_in_write_transaction` (los applocks los toma el repositorio antes de
-  `work`, y no se toca); incluye abrir la conexión. `sentencias` cuenta los `INSERT` del último intento.
+- **`MAX` del sufijo:** `SUBSTRING(cod, LEN(?) + 1, 40)` como F-008/F-009 (CR1.2), `LEFT(cod, LEN(?)) = ?`,
+  `LEN(cod) >= LEN(?) + 4` y sufijo `NOT LIKE '%[^0-9]%'` (patrón como parámetro); dentro, `UPDLOCK, HOLDLOCK`.
+  **`LIKE ... ESCAPE` no aplicado (anotado):** acotaría el rango que cubre el `HOLDLOCK`, pero su semántica (prefijo
+  con `_` escapado) solo la prueba SQL Server, y los dobles no la cubren; se decide con la duración de T19.
+- **Duración (R8c, CR1.6):** `duracion_transaccion_ms` alrededor de `run_in_write_transaction` (conexión, applocks,
+  COMMIT, reintentos); `duracion_trabajo_ms` dentro de `work` (tras los applocks, antes del COMMIT); `sentencias` y
+  `sentencias_insert` los cuenta un envoltorio del cursor (`_Contado`) en el último intento. El adaptador no se toca.
+- **EC1 = LC13** (recomendado): sin `UPDLOCK, HOLDLOCK` sobre `dco`; el applock `SIGRID_REFEXT_46` ya serializa.
+  LC15A/LC15B son `L15D`/`L15C` de F-008 importadas. T3 agrupa la base por `ivaide` (`I21` e `i21` son uno).
 - **Relectura (R33):** `con` por rango de `ide` (`tip`, `cod`, `est`), `dco` por `comide` (`synckey` y cuatro
   totales), cuentas de `com`, `comlin`, `comprv`, `dcopro` (por `docide IN` y `comlinide > 0`), `log` y `rac`.
 - **Idempotente:** `dnc` lleva solo `ide` (sale de `com.dncide`) y `filas` va vacío: no se ha escrito nada.
@@ -106,15 +113,45 @@ T11: el caso de uso se escribió junto a sus tests y la traza se sacó apartando
 T3 cazó un error mío en el test (LC7 lleva un `?` más, el de `ISNULL(prepma, ?)`) y T11 dos expectativas mal puestas
 (margen de 31 días, empleado de otra empresa); las tres eran del test, no del código, y se corrigieron allí.
 
+## Ciclo de revisión 1 (commits y fase RED)
+
+Comando de cada RED: `.venv/Scripts/python -m pytest tests/<fichero> -q -p no:cacheprovider`, con el test nuevo y
+antes del arreglo. Salida real (líneas `E` y resumen):
+
+| Cambio | Commit | Traza RED |
+|---|---|---|
+| CR1.1 LC13A con `m.dncide`; dobles con aridad exacta | `c72048e` | `8 failed` · `El doble devuelve 5 columnas y la SQL pide 4: SELECT c.ide, c.cod, c.res, m.obride FROM dbo.con c JOIN dbo.com m ...` |
+| CR1.2 `SUBSTRING` en LC14/EC2/EC3 | `1ce002c` | `AssertionError: assert 'RIGHT(' not in 'SELECT MAX(...) NOT LIKE ?'` |
+| CR1.3 `precio_neto_sin_dto` (oferta, con `indice` y `necesidad`) | `db96dec` | `ValidationError ... Value error, Sin dto, precio_neto (si viene) es el precio.` (el modelo lo cortaba como 400) |
+| CR1.4 ente solo de la empresa | `194be02` | `assert [(0, 'ente_no..._encontrado')] == ...` · `Right contains one more item: (2, 'ente_no_encontrado')` |
+| CR1.5 `entres` con `con.res` (M117) | `7b0b75b` | `25 failed` · `El doble devuelve 6 columnas y la SQL pide 5: SELECT ide, tip, emp, fecbaj, cod FROM dbo.con ...` |
+| CR1.6 traza R8c | `12b042a` | `KeyError: 'duracion_trabajo_ms'` · `assert (100.0 == 500.0)` · `2 failed` |
+| CR1.7 `progress/current.md` | `426440d` | (documental) |
+| Rec. EC1 sin bloqueo; L15 importadas | `1433117` | `assert 'SELECT TOP (...RDER BY d.ide' == ...` (EC1 aún con `WITH (UPDLOCK, HOLDLOCK)`) |
+| Rec. T3 por `ivaide` | `d64094a` | `ComparativoError: 1 oferta(s) no validas` (T3 con 0,00 + 0,00 en vez de 0,01); `1 failed` |
+
+CR1.1 no destapó más lecturas mal emparejadas: con la aridad comprobada en todos los dobles, solo LC13A fallaba;
+CR1.5 la volvió a usar como red al añadir `res`. `verificacion_manual.md` §3.3 reescrita (CR1.6): fijo = transacción −
+trabajo; por `INSERT` = trabajo / `sentencias_insert` (cota alta); al tope ≈ 53 `INSERT` (design §5). V9 quitada.
+`azure-apps/sigrid_api.md` §8.12: commit aparte **`96f023e`** (sin push): `precio_neto_sin_dto`, `regla`, el 400 sin
+`codigo` de R2, ente de la empresa, `entres` (M117), T3 por `ivaide` y qué incluye cada cifra de la traza. El
+`git pull --rebase` no pudo correr porque `azure-apps` tiene un cambio ajeno sin commit en `postventa_incidencias.md`
+(no lo toqué); un `git fetch` confirmó `origin/main` sin commits nuevos (rama 2 por delante, 0 por detrás), así que
+el rebase no tenía nada que traer. **Al hacer push, el humano hace antes `pull`** (ese cambio ajeno sigue sin commit).
+
+**Para T18-T19 (anotado, sin tocar):** `bantipide` de un `ref` (UI 1 en M83; la API pone 0 según la spec);
+`actividad` sin filtrar por `numemp`; el primer `INSERT` multifila con `text`/`image` que mezcla `NULL` y valor
+entre filas (`dirdir1` de `ref` y `prv`).
+
 ## Tests por requisito
 
-- `test_f020_statements.py` (149): T0 contra el JSON; R9b, R9c, R10, R12b-c, R14-R17 (todos los fallos juntos,
+- `test_f020_statements.py` (153): T0 contra el JSON; R9b, R9c, R10, R12b-c, R14-R17 (todos los fallos juntos,
   avisos), R2, R12, R19-R21, R24 (M94, `I21RCC`, un céntimo en cada regla), R8b (29/14/110 filas), R12d, R18, R22-R29
   (cada fila con su lista blanca y lo no nombrado al vacío de su tipo según el JSON), R32 y T3 (cada sentencia: guardia
   de bases, solo `?`, sin literales, sin `UPDATE`/`DELETE`/tablas de R32, `MAX` con bloqueo).
-- `test_f020_use_case.py` (52): R3, R4-R8, R9-R12c, R31 (idempotente y seis diferencias), R14-R17 y R20 por el caso
+- `test_f020_use_case.py` (53): R3, R4-R8, R9-R12c, R31 (idempotente y seis diferencias), R14-R17 y R20 por el caso
   de uso, D23, R36 (traza sin textos, nombres, CIF ni importes).
-- `test_f020_transaccion.py` (24): R30 (todo en una), orden de applocks y sentencias, R8b con 40 líneas (29 + 11),
+- `test_f020_transaccion.py` (25): R30 (todo en una), orden de applocks y sentencias, R8b con 40 líneas (29 + 11),
   R18-R25 (enlaces y valores tal cual), R12d, R31 dentro, reintento y `colision_de_clave`, R33 (diez relecturas que no
   cuadran revierten), R8c, R32.
 - `test_f020_route.py` (14): R1, R2, R35 sin eco, R4 (ninguna otra llave abre), commit, R35, R36.
@@ -129,10 +166,10 @@ deuda previa (no bloquea; los ficheros de F-020 pasan limpios).
 
 ## Verificaciones MANUAL pendientes
 
-- **T18** (humano): despliegue con la llave cerrada y previas de `verificacion_manual.md` §0-§2, incluida V9.
-- **T19** (humano, con autorización expresa): una grabación fuera de horas, relecturas M80-M84 y M96, duración por
-  sentencia (si al tope pasa de 5 s, bajar topes), V8 en el escritorio, reintento idempotente y en conflicto, anulación.
-- **Push** de la rama y de `azure-apps` (`19062db`): lo hace el humano (`pull` y luego `push` en `azure-apps`).
+- **T18** (humano): despliegue con la llave cerrada y previas de `verificacion_manual.md` §0-§2.
+- **T19** (humano, con autorización expresa): una grabación fuera de horas, relecturas M80-M84 y M96, extrapolación de §3.3
+  (si al tope pasa de 5 s, bajar topes), V8 en el escritorio, reintento idempotente y en conflicto, anulación.
+- **Push** de la rama y de `azure-apps` (`19062db`, `96f023e`): lo hace el humano (`pull` y luego `push` en `azure-apps`).
 
 ## Fuera de alcance
 
@@ -142,7 +179,7 @@ Añadir ofertas después, ADEF (D20 (b)), UTE, firmas y procesos (F-024), contra
 
 | Evidencia | Valor |
 |---|---|
-| Tests de F-020 | 291 pasan en los seis ficheros (statements 149, use_case 52, models 46, transaccion 24, route 14, settings 6) |
+| Tests de F-020 | 297 pasan en los seis ficheros (statements 153, use_case 53, models 46, transaccion 25, route 14, settings 6) |
 | Cobertura de lo nuevo (medida con `coverage --branch`) | 100 % de líneas y ramas de los tres módulos nuevos |
 | Suite completa e `init.sh` | 6479 passed, 47 skipped, 2250,11 s; `init.sh` verde; cobertura de líneas cambiadas 100 % (1005/1005) |
 | Mutación | no lanzada: va en la pasada de campaña, tras el APPROVED (T15) |
