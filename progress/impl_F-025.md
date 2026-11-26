@@ -77,6 +77,20 @@ resto de sentencias, idénticas. Un control comprueba que las diferencias declar
 diff dev` de `create_purchase_albaran_use_case.py`, `create_direct_albaran_use_case.py`, `albaran_domain_models.py` y
 `albaran_directo_models.py` → **0 líneas**.
 
+## T13 · `azure-apps/sigrid_api.md` (R25)
+
+`git -C ../azure-apps pull --rebase` → «Current branch main is up to date», sin conflicto; encima de `19062db` y
+`96f023e` (F-020) y `71aab54` (F-064), sin tocarlos. Solo `sigrid_api.md`: §8.6 (viñeta F-025: `iva`, L18,
+`iva_no_valido`, `iva_distinto_del_contrato`, base fija, `producto_sin_historico` solo en sin vincular sin `iva`, lo ya
+grabado), §8.7 (D10, el defecto latente de `albaran-directo`), §8.10 (la proforma hereda la base fija) y §9.5 (lo que
+copia la UI, M111). Commit aparte **`00c171b`** en `azure-apps`, sin push (queda `main` 5 por delante de `origin`).
+
+## T14 · `docs/ARCHITECTURE.md` y `function_app.py` (R25)
+
+ARCHITECTURE: la viñeta F-025 del modo extendido (L18, `resolver_iva`, `base_dcapro`, `ORIGEN_DCAPRO_*`, L8 solo
+donde hace falta) y la de la proforma; corregida la frase «solo `dcapro` se sigue clonando». Docstring de
+`sigrid_albaran`: el campo `iva`, sus dos códigos y la base fija.
+
 ## Fase RED (trazas reales, antes del código de cada tarea)
 
 **T2 · R1, R19** — `python -m pytest tests/test_f025_models.py -q` → `25 failed, 1 passed` (el que pasa es R16: la
