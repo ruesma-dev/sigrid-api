@@ -28,7 +28,8 @@ cuadre y duplicados, y **no calcula ni elige**. Mediciones en `progress/explore_
   2. Con `--con-seleccion --workers 2 --timeout 2400`: Claude Code la **mató por falta de memoria del sistema** mientras
      medía el mapa línea → tests (suite entera bajo coverage en dos worktrees). Ningún fichero quedó mutado
      (`--restaurar`: centinela sin fichero vivo; árbol limpio); quité los dos worktrees huérfanos de `%TEMP%`.
-  No la relanzo por mi cuenta. Opciones para el humano: relanzar con memoria libre y `--workers 1 --con-seleccion
+  **Bloqueo levantado por el líder (2026-11-26):** vuelve a `in_review` y se relanza con UN worker y selección
+  (`--workers 1 --con-seleccion --timeout 2400`), sin tocar configuración. Opciones que quedaban: relanzar con memoria libre y `--workers 1 --con-seleccion
   --timeout 2400` (un solo mapa bajo coverage), o subir el suelo `mutacion.timeout_por_mutante_s` en
   `harness/rigor.local.json` (necesita su OK). Sin selección, cada mutante corre la suite entera (~30 min).
 - **MANUAL, del humano:** T18 (despliegue con la llave cerrada y previas) y T19 (grabación de prueba, solo con su
