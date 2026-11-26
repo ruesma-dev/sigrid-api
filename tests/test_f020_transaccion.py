@@ -222,3 +222,11 @@ def test_f020_otra_excepcion_se_propaga_sin_disfrazar() -> None:
     repo.mundo.antes_de["tx_max_cod"] = rompe
     with pytest.raises(RuntimeError):
         grabar(repo)
+
+
+def test_f020_cr1_5_entres_es_la_razon_de_la_ficha_o_el_res_del_ente() -> None:
+    """M117: `entres` = `raz` de la ficha si no esta vacia; si lo esta, `con.res`; `diremp1` = `entres`."""
+    _r, repo = grabar(ofertas=[oferta(), oferta(ente=704, resumen="OT"), oferta(ente=500, resumen="P")])
+    assert [(d["entide"], d["entres"], d["diremp1"]) for d in _filas(repo, "dco")] == [
+        (700, "OBJETIVO", "OBJETIVO"), (704, "OFICINA TECNICA", "OFICINA TECNICA"),
+        (500, "PROVEEDOR UNO", "PROVEEDOR UNO")]

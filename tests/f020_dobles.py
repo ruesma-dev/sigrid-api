@@ -126,16 +126,17 @@ class Mundo:
         300: (300, 50, "SM99", 0, 0, "MOD.SM", "6000000000")})
     #: (ide, emp, cod) de `cua`
     cuentas: list[tuple[Any, ...]] = field(default_factory=lambda: [(600, 1, "6000000000")])
-    #: ide -> (ide, tip, emp, fecbaj, cod)
+    #: ide -> (ide, tip, emp, fecbaj, cod, res)
     entes: dict[int, tuple[Any, ...]] = field(default_factory=lambda: {
-        700: (700, 40, 1, 0, "R0001"), 500: (500, 5, 1, 0, "P0500"), 701: (701, 40, 0, 0, "R0002"),
-        702: (702, 40, 2, 0, "R0003")})
+        700: (700, 40, 1, 0, "R0001", "Objetivo de la obra"), 500: (500, 5, 1, 0, "P0500", "Proveedor 1"),
+        701: (701, 40, 0, 0, "R0002", "Invitado"), 702: (702, 40, 2, 0, "R0003", "Otra"),
+        704: (704, 40, 1, 0, "R0004", "OFICINA TECNICA")})
     prv: dict[int, tuple[Any, ...]] = field(default_factory=lambda: {
         500: (500, "PROVEEDOR UNO", "B00000000", "01", "ES", 4001, 0, 1111, 2222, "33", "4444", "ES11", 1,
               "Calle Uno")})
     ref: dict[int, tuple[Any, ...]] = field(default_factory=lambda: {
         700: (700, "OBJETIVO", "", None, "ES"), 701: (701, "INVITADO", "B00000001", "", "ES"),
-        702: (702, "OTRA EMPRESA", "", "", "ES")})
+        702: (702, "OTRA EMPRESA", "", "", "ES"), 704: (704, "  ", "", "", "ES")})
     formas_pago: list[tuple[Any, ...]] = field(default_factory=lambda: [(23, "P120", "Pagare 120", "120", 7)])
     #: (ide, emp, cod, tasa)
     ivas: list[tuple[Any, ...]] = field(default_factory=lambda: [

@@ -748,7 +748,8 @@ NECESIDAD: tuple[str, ...] = (
     "cenide", "caaide", "unimed", "res", "tex", "cod2", "prepma",
 )
 #: Ficha del ente (LC9P y LC9R) -> columna de la `dco` (R25, D13). Mismas columnas
-#: que F-015 (`DCA_IDENTIDAD`): `raz`, `cif`, `tipcif`, `cifpai`.
+#: que F-015 (`DCA_IDENTIDAD`): `raz`, `cif`, `tipcif`, `cifpai`. `entres` es la
+#: `raz` si no esta vacia y, si lo esta, el `con.res` del ente (M117, CR1.5).
 FICHA_COMUN: dict[str, str] = {
     "entres": "raz", "entcif": "cif", "entciftip": "tipcif", "entcifpai": "cifpai",
 }
@@ -790,7 +791,7 @@ class ComparativoStatements:
         "WHERE p.ide IN {marcadores}"
     )
     LC8_EN_OTRO_COMPARATIVO = "SELECT DISTINCT dncproide FROM dbo.comlin WHERE dncproide IN {marcadores}"
-    LC9_ENTES = "SELECT ide, tip, emp, fecbaj, cod FROM dbo.con WHERE ide IN {marcadores}"
+    LC9_ENTES = "SELECT ide, tip, emp, fecbaj, cod, res FROM dbo.con WHERE ide IN {marcadores}"
     LC9P_PROVEEDORES = (
         f"SELECT v.ide, {_lista([*FICHA_COMUN.values(), *FICHA_DEL_PRV.values()], 'v')} "
         "FROM dbo.prv v WHERE v.ide IN {marcadores}"

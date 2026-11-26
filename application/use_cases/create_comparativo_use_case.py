@@ -437,7 +437,7 @@ class CreateComparativoUseCase:
         ides = _unicos([o.ente for o in request.ofertas])
         cons = {
             _entero(f[0]): {"ide": _entero(f[0]), "tip": _entero(f[1]), "emp": _entero(f[2]),
-                            "fecbaj": _entero(f[3]), "cod": str(f[4] or "").strip()}
+                            "fecbaj": _entero(f[3]), "cod": str(f[4] or "").strip(), "res": f[5]}
             for f in leer(cs.entes(ides))
         }
         # R20: el ente es de la empresa (M116: las 8.108 ofertas de 2026, ninguno con `emp` 0).
@@ -475,6 +475,9 @@ class CreateComparativoUseCase:
                 ide = _entero(fila[0])
                 ficha = {col: valor_vacio("dco", col) if v is None else v for col, v in zip(columnas, fila[1:])}
                 ficha["entcod"] = cons[ide]["cod"]
+                # M117: la `raz` de la ficha si no esta vacia; si lo esta, el `con.res` del ente.
+                if not str(ficha["entres"] or "").strip():
+                    ficha["entres"] = cons[ide]["res"] or ""
                 ficha["diremp1"] = ficha["entres"]
                 fichas[ide] = ficha
         return fichas
