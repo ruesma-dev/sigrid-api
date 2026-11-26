@@ -764,7 +764,7 @@ def test_f020_t3_otra_base_nombrada_se_rechaza() -> None:
 def test_f020_t3_solo_marcadores_sin_literales_ni_borrados(sql: str) -> None:
     assert "'" not in sql and '"' not in sql
     assert not _re.search(r"\b(UPDATE|DELETE|MERGE|TRUNCATE|EXEC|DROP)\b", sql, _re.IGNORECASE)
-    sin_max = sql.replace("ISNULL(MAX(ide), 0) + 1", "").replace("TOP (1)", "")
+    sin_max = sql.replace("ISNULL(MAX(ide), 0) + 1", "").replace("TOP (1)", "").replace("LEN(?) + 1, 40", "")
     assert not _re.search(r"(?<![A-Za-z_])\d", sin_max), sql
     for nombre in ("confir", "conext", "comlinpar", "dcorec", "dcopropar", "dcoproana", "dcoprodes", "rcg"):
         assert not _re.search(rf"\bdbo\.{nombre}\b", sql)
@@ -842,3 +842,11 @@ def test_f020_valor_vacio_por_tipo() -> None:
 
     assert (valor_vacio("dco", "entciftip"), valor_vacio("dco", "dirdir1"), valor_vacio("dco", "cueide")) == (
         "", None, 0)
+
+
+def test_f020_cr1_2_max_con_substring_que_nunca_da_longitud_negativa() -> None:
+    sufijo = "SUBSTRING(cod, LEN(?) + 1, 40)"
+    for sql in (ComparativoStatements.LC14_MAX_COD, ComparativoStatements.EC2_MAX_COD,
+                ComparativoStatements.EC3_MAX_COD):
+        assert "RIGHT(" not in sql
+        assert f"MAX(TRY_CONVERT(int, {sufijo}))" in sql and f"AND {sufijo} NOT LIKE ?" in sql

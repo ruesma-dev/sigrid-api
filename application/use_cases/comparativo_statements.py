@@ -825,9 +825,9 @@ class ComparativoStatements:
     EC1_IDEMPOTENCIA = _IDEMPOTENCIA.format(bloqueo=" WITH (UPDLOCK, HOLDLOCK)")
 
     LC14_MAX_COD = (
-        "SELECT MAX(TRY_CONVERT(int, RIGHT(cod, LEN(cod) - LEN(?)))) FROM dbo.con "
+        "SELECT MAX(TRY_CONVERT(int, SUBSTRING(cod, LEN(?) + 1, 40))) FROM dbo.con "
         "WHERE emp = ? AND tip = ? AND LEFT(cod, LEN(?)) = ? AND LEN(cod) >= LEN(?) + ? "
-        "AND RIGHT(cod, LEN(cod) - LEN(?)) NOT LIKE ?"
+        "AND SUBSTRING(cod, LEN(?) + 1, 40) NOT LIKE ?"
     )
     LC15_MAX_COD = LC14_MAX_COD
     EC2_MAX_COD = LC14_MAX_COD.replace("FROM dbo.con ", "FROM dbo.con WITH (UPDLOCK, HOLDLOCK) ")
