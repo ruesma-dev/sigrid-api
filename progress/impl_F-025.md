@@ -76,6 +76,20 @@ E           AssertionError: _RESETEO_SIN_VINCULAR
 E       AttributeError: module 'application.use_cases.albaran_compra_statements' has no attribute 'L18_IVAS'
 ```
 
+**T6 · R2-R9, R12, R18, R20** — `python -m pytest tests/test_f025_use_case.py -q` → `26 failed, 9 passed` (pasan
+ya los de «como hoy»: R2 sin `iva`, R9 ×3, R18 ×3, R20 sin `iva`, y R11, que cerró T5). Extracto:
+
+```
+E       assert (3, 8.03, 1.69) == (777750, 8.03, 0.8)
+E       Failed: DID NOT RAISE AlbaranCompraError
+E       AssertionError: assert [] == [[23, 1, 'I21', 'I10']]
+E         At index 2 diff: (1, 'L2', 'producto_no_permitido') != (0, 'L1', 'iva_no_valido')
+E       AssertionError: assert ['precio_dist...del_contrato'] == ['precio_dist...del_contrato']
+E         Right contains one more item: 'iva_distinto_del_contrato'
+E       AssertionError: assert ['producto_sin_historico'] == []
+E       KeyError: 'n_lineas_con_iva'
+```
+
 ## Tests existentes que cambian (lista cerrada, cada uno justificado)
 
 | Test | Cambio | Por qué |
