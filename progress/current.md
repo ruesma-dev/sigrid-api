@@ -20,7 +20,17 @@ cuadre y duplicados, y **no calcula ni elige**. Mediciones en `progress/explore_
 - **Revisión 1 (`progress/review_F-020.md`): CHANGES_REQUESTED.** Aplicados los siete cambios CR1.1-CR1.7, uno por commit
   con su test en rojo antes; detalle en `progress/impl_F-020.md` §«Ciclo de revisión 1». V9 desaparece: el ente es solo
   de la empresa (R20, M116).
-- Siguiente: segunda pasada del reviewer; T15 (mutación) en la pasada de campaña tras el APPROVED.
+- **APPROVED** del reviewer principal sobre `27eea2c` (`d4e85b5`). **`blocked` en la pasada de campaña (T15),
+  2026-11-26:** la mutación no ha llegado a evaluar ningún mutante.
+  1. `python -m harness.mutacion --feature F-020 --rama feature/F-020-alta-comparativo` (4 workers por defecto, 22
+     núcleos): `exit 3`, LÍNEA BASE SIN TERMINAR: la suite limpia (~1.890 s sola) agotó los 2.400 s de base (suelo 120 ×
+     holgura 5 × 4 workers).
+  2. Con `--con-seleccion --workers 2 --timeout 2400`: Claude Code la **mató por falta de memoria del sistema** mientras
+     medía el mapa línea → tests (suite entera bajo coverage en dos worktrees). Ningún fichero quedó mutado
+     (`--restaurar`: centinela sin fichero vivo; árbol limpio); quité los dos worktrees huérfanos de `%TEMP%`.
+  No la relanzo por mi cuenta. Opciones para el humano: relanzar con memoria libre y `--workers 1 --con-seleccion
+  --timeout 2400` (un solo mapa bajo coverage), o subir el suelo `mutacion.timeout_por_mutante_s` en
+  `harness/rigor.local.json` (necesita su OK). Sin selección, cada mutante corre la suite entera (~30 min).
 - **MANUAL, del humano:** T18 (despliegue con la llave cerrada y previas) y T19 (grabación de prueba, solo con su
   autorización expresa). Comandos y consultas en `specs/F-020-alta-comparativo/verificacion_manual.md` §0-§3.
 - **F-024** (lanzar las firmas desde la app, `pending`): exploración en `progress/explore_F-024.md` (M99-M107). Correo con diez
