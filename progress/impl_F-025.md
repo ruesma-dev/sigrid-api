@@ -54,6 +54,17 @@ E       iva
 E         Extra inputs are not permitted [type=extra_forbidden, input_value=' i0 ', input_type=str]
 ```
 
+**T4 · R10, R11, R13, R15, R21** — `python -m pytest tests/test_f025_statements.py -q` → `29 failed`. Extracto:
+
+```
+E       AttributeError: module 'application.use_cases.albaran_compra_statements' has no attribute 'DCAPRO_COLUMNAS'. Did you mean: 'DCAREC_COLUMNAS'?
+E       AttributeError: module 'application.use_cases.albaran_compra_statements' has no attribute 'base_dcapro'
+E       TypeError: construir_dcapro_vinculada() got an unexpected keyword argument 'ivaide'
+E       assert 'plantilla' not in mappingproxy(OrderedDict({'plantilla': <Parameter "plantilla: 'Mapping[str, Any] | None'">, ...
+E           AssertionError: _RESETEO_SIN_VINCULAR
+E       AttributeError: module 'application.use_cases.albaran_compra_statements' has no attribute 'L18_IVAS'
+```
+
 ## Tests existentes que cambian (lista cerrada, cada uno justificado)
 
 | Test | Cambio | Por qué |
