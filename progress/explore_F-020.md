@@ -344,3 +344,23 @@ Líneas de oferta 2026 con `dto` (11.063; 10.978 con `can` ≠ 0, todas `N%` leg
 
 - **V8:** si en el escritorio se puede deshacer o mover una oferta que la API dio en REB (o ADEF) con su fila de `rac` (D19 (a)) y
   sin ella (D19 (b)); y si «Validar comparativo» admite una oferta en ADEF o en PDT.
+
+## M116 · Empresa del ente de las ofertas (revisión, cambio 4; líder, 2026-11-26, solo lectura)
+
+Ofertas de 2026 de `emp 1` (`con.tip 12` con su `dco.entide`): 3.396 de `prv` (`tip 5`) y 4.712 de `ref` (`tip 40`). **El ente es de
+la misma empresa en las 8.108; ninguno con `emp 0`** ni de otra empresa. Hoy de baja, 3 (`prv`). R20 («de la empresa») queda como
+está: no hace falta admitir `emp 0`.
+
+## M117 · De dónde sale `dco.entres` (revisión, cambio 5; líder, 2026-11-26, solo lectura)
+
+| Ente | Ofertas | `entres` = `con.res` | `entres` = `raz` | `raz` vacía | `entres` vacío | `diremp1` = `entres` |
+|---|---|---|---|---|---|---|
+| `prv` (`tip 5`) | 3.396 | 2.924 (86 %) | **3.367 (99,1 %)** | 0 | 0 | 3.396 |
+| `ref` (`tip 40`) | 4.712 | **4.418 (93,8 %)** | 620 (13 %) | 4.076 | 4 | 4.712 |
+
+- Donde `con.res` y `raz` difieren: `prv` 458 → `raz` 450, `con.res` 7; `ref` 4.313 → `con.res` 4.020, `raz` 222.
+- `ref` con `raz` no vacía (636): `entres` = `raz` en 620. Con `raz` vacía (4.076): `entres` = `con.res`.
+- **Regla que reproduce la UI en los dos tipos:** `entres` = `raz` de la ficha (`prv.raz` o `ref.raz`) si no está vacía; si lo está,
+  `con.res` del ente. Cubre el 99,1 % de `prv` y ~98,5 % de `ref`. `diremp1` = `entres` en el 100 %.
+- Copiar solo `raz` dejaría `entres` vacío en el 87 % de las ofertas de `ref` (ficticios incluidos), y el datamart nombra al
+  proveedor y reconoce los ficticios por `dco.entres`.
