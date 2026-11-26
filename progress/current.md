@@ -15,6 +15,12 @@ sin lanzar** (la máquina la comparte otro implementer: los lanza T19 cuando el 
 el APPROVED del reviewer. `azure-apps`: commit `00c171b` (`sigrid_api.md`), **sin push**, encima de los de F-020 y
 F-064 también sin subir (`main` 5 por delante de `origin`).
 
+**T19 lanzada (2026-11-26, 21:03-21:34): `bash harness/init.sh` en ROJO por UNA comprobación, `[KO] Falta .env —
+copiar de .env.example`** (el worktree no tiene `.env`; por orden del líder no se crea ni se copia). Todo lo demás en
+verde: pytest **6325 passed, 47 skipped** en 1794,43 s; `PUERTA COBERTURA` 100,0 % de 50 líneas cambiadas (umbral 90 %,
+`critico`; diff desde `73d7529103`, merge-base con `dev`); `PUERTA TAMAÑO` dentro (impl 220/220); `PUERTA CARRIL` N/A;
+`CAPA E2E` N/A; ruff, 114 avisos de deuda previa. Decide el líder (T19 sin marcar).
+
 **Verificaciones MANUAL pendientes** (comandos literales en `specs/F-025-albaran-iva-por-linea/verificacion_manual.md`,
 tras el despliegue que lanza el humano):
 - **V1** (T17, líder): lecturas `sql/read` del catálogo de IVA de la empresa 1 y de `AC26/34206` y `AC26/34110`.
