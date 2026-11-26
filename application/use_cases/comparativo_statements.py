@@ -980,3 +980,17 @@ class ComparativoStatements:
         if tabla not in self.EC12_RANGO:
             raise ValueError(f"{tabla} no se cuenta por rango de ide.")
         return self.EC12_RANGO[tabla], [desde, hasta]
+
+
+#: Design §7: applocks en orden fijo, compatible con F-008/F-009 (`con` antes que
+#: las lineas y `log` el ultimo).
+APPLOCKS_COMPARATIVO: tuple[str, ...] = (
+    "SIGRID_REFEXT_46", "SIGRID_SERIE_46", "SIGRID_SERIE_12", "SIGRID_IDE_con", "SIGRID_IDE_comlin",
+    "SIGRID_IDE_comprv", "SIGRID_IDE_dcopro", "SIGRID_IDE_rac", "SIGRID_IDE_log",
+)
+
+
+def valor_vacio(tabla: str, columna: str) -> Any:
+    """El vacio del tipo de `columna` segun T0: `NULL` en `text`/`image`, `''` en
+    `varchar` y 0 en los numeros. Para un dato de ficha que llega `NULL`."""
+    return _vacia(tabla)[columna]
