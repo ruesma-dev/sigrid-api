@@ -16,7 +16,10 @@ from domain.models.comparativo_models import OfertaIn
 from application.use_cases.comparativo_statements import (
     ESTADOS_OFERTA_ADMITIDOS,
     cod_comparativo,
+    MAX_FILAS_POR_SENTENCIA,
+    MAX_PARAMETROS,
     cods_de_ofertas,
+    en_bloques,
     empresa_en_ute,
     estado_admitido,
     estado_valido,
@@ -275,3 +278,69 @@ def test_f020_r24_no_toca_la_oferta() -> None:
     antes = oferta.model_dump()
     fallos_de_cuadre(_con(oferta, None, total=1.0), cantidades, TASAS)
     assert oferta.model_dump() == antes
+
+
+# --------------------------------------------------------------------------- #
+# T10 · INSERT por bloques (R8b)
+# --------------------------------------------------------------------------- #
+
+
+def _filas(columnas: tuple[str, ...], n: int) -> list[dict[str, Any]]:
+    return [{c: f"{c}{i}" for c in columnas} for i in range(n)]
+
+
+def test_f020_r8b_topes_de_sigrid() -> None:
+    assert MAX_PARAMETROS == 2099 and MAX_FILAS_POR_SENTENCIA == 1000
+
+
+@pytest.mark.parametrize("ncols,por_sentencia", [(71, 29), (145, 14), (19, 110), (2, 1000)])
+def test_f020_r8b_filas_por_sentencia(ncols: int, por_sentencia: int) -> None:
+    columnas = tuple(f"c{i}" for i in range(ncols))
+    bloques = en_bloques("dcopro", columnas, _filas(columnas, 1200))
+    tamanos = [len(params) // ncols for _sql, params in bloques]
+    assert tamanos[0] == por_sentencia
+    assert sum(tamanos) == 1200
+    assert all(len(params) <= MAX_PARAMETROS for _sql, params in bloques)
+    assert all(t <= MAX_FILAS_POR_SENTENCIA for t in tamanos)
+
+
+def test_f020_r8b_dcopro_al_tope_son_42_sentencias() -> None:
+    columnas = tuple(f"c{i}" for i in range(71))
+    assert len(en_bloques("dcopro", columnas, _filas(columnas, 1200))) == 42
+
+
+def test_f020_r8b_sql_con_marcadores_y_parametros_en_orden() -> None:
+    columnas = ("ide", "can", "pre")
+    filas = [{"pre": 3, "ide": 1, "can": 2}, {"can": 5, "pre": 6, "ide": 4}]
+    [(sql, params)] = en_bloques("comlin", columnas, filas)
+    assert sql == "INSERT INTO dbo.comlin (ide, can, pre) VALUES (?, ?, ?), (?, ?, ?)"
+    assert params == [1, 2, 3, 4, 5, 6]
+
+
+def test_f020_r8b_el_orden_de_las_filas_se_mantiene_entre_bloques() -> None:
+    columnas = tuple(f"c{i}" for i in range(145))
+    filas = _filas(columnas, 30)
+    params = [p for _s, ps in en_bloques("dco", columnas, filas) for p in ps]
+    assert params == [fila[c] for fila in filas for c in columnas]
+
+
+def test_f020_r8b_fila_con_columnas_de_mas_o_de_menos() -> None:
+    with pytest.raises(ValueError):
+        en_bloques("comlin", ("ide", "can"), [{"ide": 1}])
+    with pytest.raises(ValueError):
+        en_bloques("comlin", ("ide",), [{"ide": 1, "sobra": 2}])
+
+
+def test_f020_r8b_sin_filas_no_hay_sentencias() -> None:
+    assert en_bloques("rac", ("ide",), []) == []
+
+
+@pytest.mark.parametrize("tabla", ["dnc", "dncpro", "confir", "con; DROP", "dbo.con"])
+def test_f020_r32_solo_las_tablas_del_alta(tabla: str) -> None:
+    with pytest.raises(ValueError):
+        en_bloques(tabla, ("ide",), [{"ide": 1}])
+
+
+def test_f020_r8b_columnas_que_no_caben_en_una_sentencia() -> None:
+    with pytest.raises(ValueError):
+        en_bloques("dco", tuple(f"c{i}" for i in range(2100)), [])

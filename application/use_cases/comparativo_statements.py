@@ -240,3 +240,46 @@ def fallos_de_cuadre(
             if enviado != esperado:
                 fallos.append(_fallo(regla, campo, enviado, esperado))
     return fallos
+
+
+# --------------------------------------------------------------------------- #
+# T10 · INSERT de varias filas por bloques (R8b)
+# --------------------------------------------------------------------------- #
+
+#: Topes de SQL Server por sentencia: 2.100 parametros (uno se deja de margen) y
+#: 1.000 filas en un `VALUES` (M93).
+MAX_PARAMETROS = 2099
+MAX_FILAS_POR_SENTENCIA = 1000
+#: R30, R32: las UNICAS tablas que escribe el alta, en su orden de insercion.
+TABLAS_DEL_ALTA: tuple[str, ...] = ("con", "com", "comlin", "dco", "dcopro", "comprv", "rac", "log")
+
+
+def en_bloques(
+    tabla: str, columnas: Sequence[str], filas: Sequence[Mapping[str, Any]]
+) -> list[tuple[str, list[Any]]]:
+    """R8b: `INSERT INTO dbo.<tabla> (cols) VALUES (?, ...), (?, ...)` con
+    `floor(2099 / ncols)` filas (y como mucho 1.000) por sentencia, en el orden
+    de `filas` y con los parametros en el de `columnas`. Cada fila trae
+    EXACTAMENTE `columnas` (lista blanca): ni una mas ni una menos."""
+    if tabla not in TABLAS_DEL_ALTA:
+        raise ValueError(f"El alta no escribe en dbo.{tabla}.")
+    por_sentencia = min(MAX_FILAS_POR_SENTENCIA, MAX_PARAMETROS // len(columnas)) if columnas else 0
+    if por_sentencia < 1:
+        raise ValueError(f"{len(columnas)} columnas no caben en una sentencia.")
+    esperadas = set(columnas)
+    for fila in filas:
+        if set(fila) != esperadas:
+            raise ValueError(
+                f"Una fila de {tabla} no trae sus columnas: sobran {sorted(set(fila) - esperadas)}, "
+                f"faltan {sorted(esperadas - set(fila))}."
+            )
+    cabecera = f"INSERT INTO dbo.{tabla} ({', '.join(columnas)}) VALUES "
+    marcador = "(" + ", ".join(["?"] * len(columnas)) + ")"
+    bloques: list[tuple[str, list[Any]]] = []
+    for desde in range(0, len(filas), por_sentencia):
+        trozo = filas[desde:desde + por_sentencia]
+        bloques.append((
+            cabecera + ", ".join([marcador] * len(trozo)),
+            [fila[columna] for fila in trozo for columna in columnas],
+        ))
+    return bloques
