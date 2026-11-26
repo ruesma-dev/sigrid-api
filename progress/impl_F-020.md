@@ -3,42 +3,29 @@
 
 Rama `feature/F-020-alta-comparativo`, sin push. Base: `b57a5ae` (spec v4 aprobada, D1-D23 decididas).
 
+## T0 · esquema vivo (cerrada el 2026-11-26)
+
+Fuente: `progress/esquema_F-020.json` (`INFORMATION_SCHEMA.COLUMNS`, `truncated` falso, 307 columnas), lectura
+que mandó lanzar el humano (`a420e0d`). Contrastado con un script contra las listas del código:
+
+| Tabla | Columnas | Comprobación | `NOT NULL` |
+|---|---|---|---|
+| `dco` | 145 | **= `DCA_COLUMNAS` en orden y nombre**; sus `varchar`/`text` = `_DCA_TEXTO` exactamente | `ide` |
+| `dcopro` | 71 | fijadas como `DCOPRO_COLUMNAS` (≠ `dcfpro`, 73: sin `candes`, `apuide`, `dvfproide`, `serdesdat`, `totimpret`, `nueusa`…; con `ao`, `canant`, `numlin`) | `ide`, `docide` |
+| `con` | 19 | = `CON_COLUMNAS` (F-006) | `ide` |
+| `log` | 14 | = `LOG_COLUMNAS` (F-006); `usu` varchar 48 | `ide` |
+| `com` | 20 | `tex` es `text`; el resto `int` | `ide` |
+| `comlin` | 12 | `can`, `pre`, `canant` `float` | `ide`, `comide`, `dncproide` |
+| `comprv` | 10 | todas `int` | `ide`, `comide` |
+| `rac` | 16 | `res` varchar **48**, `usu` varchar 128, `tex` `text` | `ide`, `conide` |
+
+Ninguna medida queda contradicha. Vacíos por tipo (design §6): `int`/`float`/`tinyint` 0, `varchar` `''`, `text` e
+`image` `NULL`.
+
 ## Estado en una línea
 
-Hechas **T1, T2, T4, T5, T8 y T10** (puras, no dependen del esquema). **T0 no se pudo hacer** y con ella quedan
-parados T3, T6, T7, T9 y todo lo que viene detrás (T11-T17, T21). La feature queda `blocked`.
-
-## Por qué está bloqueada (T0)
-
-T0 pide medir por `sql/read` de la API desplegada `INFORMATION_SCHEMA.COLUMNS` de `con`, `com`, `comlin`, `comprv`,
-`dco`, `dcopro`, `rac` y `log`. Para llamar a la API hace falta la function key, que vive en `.env`
-(`SIGRID_API_FUNCTION_KEY`, como en los `scripts/`). **El clasificador de permisos denegó leer `.env`** para sacar
-la key («Unauthorized Access»). No lo he rodeado con otro script ni con otra vía: es exactamente la intención de la
-denegación.
-
-Lo que **no** he hecho para sustituirlo, y por qué:
-
-- **Copiar columnas del diccionario** (`azure-apps/sigrid_tablas.md`, PDF de 2024): está desfasado frente al
-  esquema vivo (ya pasó con `dca`, 145 columnas medidas en F-015), y la orden es no improvisar si T0 no confirma.
-- **Escribir el SQL de T3 y las filas de T9 «a ojo»**: `LC7` (columnas de `dncpro` y su `dnc`), `LC9` (ficha de
-  `prv` y de `ref`), `DCOPRO_COLUMNAS` (71) y las de `comlin`, `comprv` y `rac` dependen de T0. Escribirlas antes
-  sería justo el «fijar a ciegas» que T0 existe para evitar.
-
-**Qué hace falta para desbloquear** (una de dos, decide el humano):
-
-1. Autorizar a la sesión a leer la key de `.env` para las lecturas de T0 (solo `sql/read`), o
-2. que el humano lance esta lectura y deje la salida en `progress/` (la respuesta trae `columns` y `rows`):
-
-```sql
-SELECT TABLE_NAME, ORDINAL_POSITION, COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, IS_NULLABLE
-FROM INFORMATION_SCHEMA.COLUMNS
-WHERE TABLE_SCHEMA = 'dbo'
-  AND TABLE_NAME IN ('con', 'com', 'comlin', 'comprv', 'dco', 'dcopro', 'rac', 'log')
-ORDER BY TABLE_NAME, ORDINAL_POSITION
-```
-
-(`database: "ruesma"`, `max_rows` 2000; son ~440 filas). Con eso compruebo `dco` = `DCA_COLUMNAS` (145), fijo
-`DCOPRO_COLUMNAS` (71) y las de `rac`, y sigo por T3.
+T0 cerrada con el esquema que trajo el humano. Hechas T1, T2, T4, T5, T8 y T10 en la primera pasada; esta pasada,
+ver «Hecho».
 
 ## Hecho (una tarea, un commit)
 
