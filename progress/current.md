@@ -7,33 +7,23 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-020 · spec v2 escrita (2026-11-25, spec-author)
+## Feature activa: F-020 · alta de un comparativo con sus ofertas (`in_progress`)
 
-v1 en `709e6ec`. v2 en `specs/F-020-alta-comparativo/` (requirements 116/150, design 175/250, tasks T0-T19) tras la respuesta del
-humano: **D1 decidida (a)**, la app manda el id de la necesidad, y principio general «la API registra lo que manda la app y valida
-que existe y es coherente». Mediciones nuevas, solo lecturas, en `progress/explore_F-020.md` (M86: IVA y forma de pago no salen de
-ninguna ficha, el efecto sale de la forma de pago, el mismo ente dos veces se admite, estados por serie). Fuera de la v1:
-`SIGRID_COMPARATIVO_FICTICIOS`, `SIGRID_COMPARATIVO_IVA`, la búsqueda por CIF y los valores por defecto. Sin commit (lo hace el líder).
+Spec **v4 aprobada por el humano el 2026-11-26** (`specs/F-020-alta-comparativo/`, D1-D23 decididas en `design.md` §10). Rama
+`feature/F-020-alta-comparativo`, sin push. Principio del humano: la API registra lo que manda la app, valida formato, existencia,
+cuadre y duplicados, y **no calcula ni elige**. Mediciones en `progress/explore_F-020.md` (M78-M98, solo lecturas).
 
-**Decisiones abiertas** (tabla de `design.md` §10, con recomendación según el principio): D2 ente por `ide` (`prv` o `ref`); D3-D4
-ficticios = ofertas más, cualquiera; D5 estado inicial de Sigrid; D6 la app elige serie, la API reserva el número; D7
-`dco.synckey`; D8 bruto + `dto`; D9 empleado de la app; D10 cantidad y precio obligatorios; D11 IVA por línea de la app; D12 forma de
-pago de la app; D13 la API copia los datos de ficha como la UI (la que más choca con el principio: decidirla explícitamente).
+- Comparativo en el estado inicial de su serie (CURS o CURSINST); ofertas en PDT, SOL o REB (REB deja además `rac` y `log ope 5`,
+  D19); ADEF no se admite en el alta (D20). UTE fuera (D21). Fechas a ±31 días (D22). IVA de línea opcional (D23).
+- **Siguiente paso:** implementer con `tasks.md` (T0-T17 y T21 suyas; T18-T19 manuales del humano; T20 del reviewer; la grabación de prueba solo
+  con autorización expresa).
+- **F-024** (lanzar las firmas desde la app, `pending`): exploración en `progress/explore_F-024.md` (M99-M107). Correo con diez
+  preguntas a quien administra Sigrid enviado el 2026-11-26; su spec espera la respuesta.
 
-**v3 escrita (2026-11-26, spec-author)** tras el principio reforzado («la API no hace cálculos»): D1-D13 decididas en `design.md` §10
-(D3 ficticios fijados en la app, D5 estado de la app, D8 neto de la app); la API ya no calcula totales, neto, fecha ni `res` de la
-oferta. Mediciones M87-M92 (solo lecturas; una lectura cortada a 230 s no se relanzó): grabar VAL **no** lanza las firmas, las crea
-el proceso «Validar comparativo» con un bloque de `confir` y la oferta propuesta. **Abiertas:** D14 totales (rec. (a) comprobar que
-cuadran, tolerancia 0,01 €), D15 firmas (rec. (a) no las lanza la API), D16 estados admitidos (rec. (a) inicial de la serie; oferta
-PDT, SOL o REB; V7), D17 `dto` como número (rec. (a)), D18 fecha y resumen de la app (rec. (a)). Sin commit (lo hace el líder).
+## Avisos abiertos
 
-**v4 escrita (2026-11-26, spec-author)** tras la respuesta del humano: D1-D18 decididas y nueve correcciones aplicadas (precios por necesidad, cuadre, bloques y topes 400/20/1.200, idempotencia por contenido, empleado por oferta, fechas, T18-T19 manuales); mediciones M93-M98 (el cuadre de la UI es exacto en `decimal`: los descuadres de M84 eran del `float`). **Abiertas:** D19 `rac` + `log ope 5` en REB/ADEF (rec. (a)), D20 ADEF en el alta (rec. (b) no: llega tras adjudicar), D21 UTE por `conpro.empstr` (rec. (a)), D22 fechas ±31 días (rec. (a)), D23 IVA opcional (rec. (a)). Exploración de F-024 en `progress/explore_F-024.md` (M99-M107, 14 preguntas para el administrador de Sigrid). Sin commit (lo hace el líder).
-
-## Sin feature activa
-
-F-008 cerrada el 2026-11-24 (en `history.md`). **Aviso abierto:** las dos facturas de prueba de F-008,
-`FR26/11425` y `FRGG26/2772`, tienen pagos en PDT a **2026-12-02** (82,84 y 12,1). Financiero las anula en el escritorio
-o bloquea los pagos; desde la API no se puede (anular borra filas).
+Las dos facturas de prueba de F-008, `FR26/11425` y `FRGG26/2772`, tienen pagos en PDT a **2026-12-02** (82,84 y 12,1). Lo lleva
+negocio (Financiero las anula en el escritorio o bloquea los pagos); desde la API no se puede (anular borra filas).
 
 ## Llaves y avisos que esperan al humano
 
@@ -86,12 +76,11 @@ o bloquea los pagos; desde la API no se puede (anular borra filas).
 
 ## Lo siguiente en el backlog
 
-Ninguna feature activa ni en `todo`. En `pending`, por prioridad: F-001 (calentamiento), F-013 (tope real de
-`sql/read`), F-014 (dry-run de dominio) y F-017 (partidas con código repetido en `sigrid/proforma`). Comprometer
-cualquiera es decisión del humano.
+Activa: F-020. Detrás, en `pending`: F-024 (firmas del comparativo), F-021 (contrato con PDF), F-022 (estado del contrato), F-023
+(presupuesto, valorada y master), y F-001, F-013, F-014 y F-017. Comprometer cualquiera es decisión del humano.
 
 ## Prompt para retomar
 
-> Lee `CLAUDE.md` y `progress/current.md`. No hay feature activa. Aviso abierto: los pagos de `FR26/11425` y
-> `FRGG26/2772` vencen el 2026-12-02 y los tiene que anular o bloquear Financiero. En `pending`: F-001, F-013, F-014 y
-> F-017.
+> Lee `CLAUDE.md` y `progress/current.md`. Feature activa: F-020 (`in_progress`, spec v4 aprobada), en la rama
+> `feature/F-020-alta-comparativo`. Mira `progress/impl_F-020.md` y `tasks.md` para saber por dónde va el implementer. F-024
+> espera la respuesta al correo sobre «Validar comparativo».
