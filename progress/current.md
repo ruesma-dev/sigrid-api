@@ -7,6 +7,23 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
+## F-025 · spec escrita (2026-11-26), pendiente de aprobación del humano
+
+Spec-author en el worktree `sigrid-api-F-025` (rama `feature/F-025-albaran-iva-por-linea`, desde `dev` `8594515`):
+`specs/F-025-albaran-iva-por-linea/` (requirements R1-R26, design, tasks T0-T19) y mediciones M108-M115 en
+`progress/explore_F-025.md` (solo lecturas por `sql/read`; una cortada por tiempo y no relanzada, partida en lecturas
+pequeñas). Diagnóstico de albaranes **confirmado** en los dos casos. Hallazgo nuevo: las vinculadas también heredan
+`natide` y `anexo` de la plantilla (la UI los copia del `ctrpro` en el 100 %).
+
+Decisiones abiertas (design §Decisiones, «Decidido» vacío): **D1** forma del campo (recomendado: código del IVA, como
+`sigrid/factura`; por tasa es ambiguo en toda tasa usada), **D2** sin lista blanca de IVA, **D3** aviso
+`iva_distinto_del_contrato`, **D4** sin `iva` como hoy, **D5** `dcapro` sobre base fija de 71 columnas, **D6**
+`producto_sin_historico` solo en sin vincular sin `iva`, **D7** la proforma lo hereda, **D8** no corregir lo grabado
+(`AC26/34206`, 5 líneas al 0 %; 80 líneas vinculadas en 40 albaranes con `med`/`canmed`/`natide`/`anexo` ajenos, una
+de ellas el albarán de prueba `AC26/30670`), **D9** respuesta sin claves nuevas, **D10** clásico y `albaran-directo`
+intactos. Toca los contratos con albaranes (v8.6) y proformas (v1.4): T0 los escribe y el líder avisa antes de
+implementar.
+
 ## Sin feature activa
 
 F-008 cerrada el 2026-11-24 (en `history.md`). **Aviso abierto:** las dos facturas de prueba de F-008,
