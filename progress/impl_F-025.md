@@ -2,8 +2,8 @@
 # F-025 · Informe del implementer
 
 Spec v1 aprobada por el humano el 2026-11-26 (D1-D10, todas (a)). Worktree `sigrid-api-F-025`, rama
-`feature/F-025-albaran-iva-por-linea`. Rigor `critico`. **Hecha la T0 (contratos)**. Faltan los acuses de las dos
-sesiones, que recoge el líder, y T1-T19.
+`feature/F-025-albaran-iva-por-linea`. Rigor `critico`. **Hechas T0-T11 y T13-T15** (acuses de T0 recibidos);
+faltan T19 (`init.sh`, cuando lo diga el líder), T16, T12 y T17-T18.
 
 ## T0 · Contratos (sin código)
 
@@ -188,13 +188,33 @@ E           AssertionError: ('proforma/mes_previa dcapro[0]', 'envide', <object 
 | `test_f018_use_case.py::test_f018_r23_las_sentencias_son_las_de_dev` | L18 fuera de la huella, como L15D | R21: solo lectura y ajena a F-018 (precedente: F-008 enm. 1) |
 | `test_f007_perfil.py` (import y `…_t32_sin_historico_…`) | `_DCAPRO_SIN_PLANTILLA` → la lista literal de sus cinco columnas | R10: la constante desaparece (design); el test sigue comprobando las mismas cinco a 0. **Desviación**: no estaba en la tabla de design |
 
+## Desviaciones y decisiones (justificadas)
+
+- `test_f007_perfil.py` cambia sin estar en la tabla de design (importaba `_DCAPRO_SIN_PLANTILLA`, que design quita):
+  la lista literal de sus cinco columnas, misma intención.
+- `linea.avisos[:0] = propios` → `extend(propios)` (design §Riesgos): sin avisos previos en una vinculada, el
+  mutante era equivalente; se quita en vez de dejarlo vivo.
+- `iva_no_valido` se acumula tras la partida y antes de `precio_negativo`; `iva_distinto_del_contrato`, tras los
+  demás avisos de contrato. La spec no fija el orden.
+- `n_lineas_con_iva` solo en las peticiones que terminan bien y contado de la petición (la respuesta no lleva `iva`),
+  como `n_lineas_con_dto`; la traza pierde `producto_sin_historico` en `codigos` cuando la respuesta lo pierde (R12).
+- La RED de T8, T10 y T11 se mide en copias aisladas (`git archive` en el scratchpad): las de T8/T10, sobre el código de
+  T3, porque T5/T7 ya implementan lo que prueban; la de T11, la que pide la tarea. Ningún árbol tocado.
+- T8 y T9 van en un solo commit (`fda02d2`): T9 no cambia código.
+
 ## Pendiente
 
-- Acuses de `albaranes` y `proformas` (los recoge el líder; T0 los exige antes de T1).
-- T1-T19. Fase RED y lista cerrada de tests existentes que cambian: en las tareas que los producen.
+- **T19**: `bash harness/init.sh` (y con ella la suite completa y la `PUERTA COBERTURA`), cuando lo diga el líder.
+- **T16** (reviewer), **T12** (mutación, tras el APPROVED), **T17-T18** (MANUAL, `verificacion_manual.md` V1-V5).
+- `azure-apps` `00c171b`, sin push (lo hace el humano: `pull` y después `push`).
 
 ## Evidencias
 
-T0 no lleva código ni tests: no hay suite, cobertura ni mutación que medir. No se ha ejecutado `bash harness/init.sh`
-ni la suite, por orden del líder: otro agente mide en la misma máquina. Esta sección se completa con números reales en
-T1-T12 y en la pasada de campaña.
+| Evidencia | Valor |
+|---|---|
+| Tests acotados (`test_f007_*`, `test_f008_naturaleza_albaran`, `test_f009_*`, `test_f015_*`, `test_f016_*`, `test_f018_*`, `test_f025_*`) | **1890 passed**, 24,98 s |
+| Tests nuevos de F-025 | `test_f025_models` 26 · `_statements` 29 · `_use_case` 38 · `_proforma` 10 · `_compatibilidad` 33 |
+| Cobertura de líneas cambiadas | **PENDIENTE de T19** (`PUERTA COBERTURA` de `init.sh`, sin lanzar por orden del líder) |
+| Mutantes generados / supervivientes | **PENDIENTE de T12** (pasada de campaña tras el APPROVED) |
+| Suite completa y su tiempo | **PENDIENTE de T19** |
+| Capa e2e | N/A: ningún requisito `(capa: e2e)`; se confirma con la línea `CAPA E2E` de T19 |
