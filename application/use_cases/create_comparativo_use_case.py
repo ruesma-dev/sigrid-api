@@ -546,7 +546,98 @@ class CreateComparativoUseCase:
         return _resultado(ctx, numeradas, estado="previsto", avisos=avisos)
 
     def _escribir(self, ctx: _Contexto, cs: ComparativoStatements, traza: dict[str, Any]) -> ComparativoResultado:
-        raise NotImplementedError("T12")
+        request, settings = ctx.request, self._settings
+        timeout = settings.default_write_timeout_seconds
+
+        def work(cursor: Any) -> ComparativoResultado:
+            # Reentrante: el repositorio repite `work` entero ante una clave
+            # duplicada (R30). Cada intento relee, reserva y numera desde cero; el
+            # instante de la peticion ya viene fijado en `ctx.sellos`.
+            cursor.connection.timeout = timeout
+
+            def leer(sentencia: tuple[str, list[Any]]) -> list[tuple[Any, ...]]:
+                _ejecutar_sql(cursor, sentencia)
+                return [tuple(fila) for fila in cursor.fetchall()]
+
+            # EC1: R31 otra vez, bajo el applock de la referencia.
+            idempotente = self._idempotencia(request, ctx.obra, leer, cs, bloquear=True)
+            if idempotente is not None:
+                return idempotente
+
+            # EC2-EC8: un MAX por serie y por tabla, con UPDLOCK, HOLDLOCK.
+            def maximo(tip: int, prefijo: str) -> int | None:
+                filas = leer(cs.max_cod(emp=request.empresa, tip=tip, prefijo=prefijo, bloquear=True))
+                return filas[0][0] if filas else None
+
+            numeradas = numerar(ctx, maximo, lambda tabla: _contar(cursor, cs.max_ide(tabla)))
+            # EC9: INSERT por bloques en el orden de R30.
+            sentencias = sentencias_del_alta(numeradas)
+            for sentencia in sentencias:
+                _ejecutar_sql(cursor, sentencia)
+            traza["sentencias"] = len(sentencias)
+            # EC10-EC12: relectura antes del COMMIT (R33).
+            _releer(cursor, leer, cs, numeradas)
+            return _resultado(ctx, numeradas, estado="creado", avisos=list(ctx.avisos))
+
+        inicio = self._reloj()
+        try:
+            return self._repo.run_in_write_transaction(
+                database=request.database,
+                timeout_seconds=timeout,
+                applock_resources=list(APPLOCKS_COMPARATIVO),
+                applock_timeout_ms=settings.applock_timeout_ms,
+                max_retries=settings.domain_write_max_retries,
+                work=work,
+            )
+        except Exception as exc:
+            if _es_colision_de_clave(exc):
+                raise ComparativoError(
+                    "Colision de clave repetida tras los reintentos (alta simultanea con el "
+                    "escritorio): no se ha escrito nada. Reenvia la peticion.",
+                    codigo="colision_de_clave",
+                ) from exc
+            raise
+        finally:
+            # R8c: del primer applock (lo toma el repositorio) al COMMIT o ROLLBACK.
+            traza["duracion_transaccion_ms"] = round((self._reloj() - inicio) * 1000, 1)
+
+
+def _ejecutar_sql(cursor: Any, sentencia: tuple[str, list[Any]]) -> None:
+    cursor.execute(sentencia[0], *sentencia[1])
+
+
+def _contar(cursor: Any, sentencia: tuple[str, list[Any]]) -> int:
+    """Las reservas (`ISNULL(MAX) + 1`) y las cuentas (`COUNT`) son agregados sin
+    GROUP BY: siempre UNA fila y nunca NULL."""
+    _ejecutar_sql(cursor, sentencia)
+    return int(cursor.fetchone()[0])
+
+
+def _releer(cursor: Any, leer: Lector, cs: ComparativoStatements, n: Numeradas) -> None:
+    """R33: cuenta por tabla y columnas clave, sin fiarse de `rowcount`."""
+    filas = n.filas
+    desde, hasta = n.ides["con"]
+    esperadas_con = [(f["ide"], f["tip"], f["cod"], f["est"]) for f in filas["con"]]
+    leidas_con = [(_entero(f[0]), _entero(f[1]), str(f[2] or "").strip(), _entero(f[3]))
+                  for f in leer(cs.relectura_con(desde, hasta))]
+    esperadas_dco = [(f["ide"], f["synckey"], f["impbru"], f["totbas"], f["totiva"], f["totdoc"])
+                     for f in filas["dco"]]
+    leidas_dco = [(_entero(f[0]), str(f[1] or ""), *(float(v or 0) for v in f[2:6]))
+                  for f in leer(cs.relectura_dco(n.con_ide))]
+    cuentas = [
+        (_contar(cursor, cs.relectura_com(n.con_ide)), 1),
+        (_contar(cursor, cs.contar_por_comide("comlin", n.con_ide)), len(filas["comlin"])),
+        (_contar(cursor, cs.contar_por_comide("comprv", n.con_ide)), len(filas["comprv"])),
+        (_contar(cursor, cs.contar_dcopro(n.con_ide, n.ides_oc)), len(filas["dcopro"])),
+        (_contar(cursor, cs.contar_rango("log", *n.ides["log"])), len(filas["log"])),
+    ]
+    if filas["rac"]:
+        cuentas.append((_contar(cursor, cs.contar_rango("rac", *n.ides["rac"])), len(filas["rac"])))
+    if leidas_con != esperadas_con or leidas_dco != esperadas_dco or any(a != b for a, b in cuentas):
+        raise ComparativoError(
+            "La relectura antes del COMMIT no cuadra con lo escrito: se revierte todo.",
+            codigo="filas_afectadas_inesperadas",
+        )
 
 
 # ---------------------------------------------------------------------- #
