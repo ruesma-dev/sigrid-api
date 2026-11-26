@@ -41,6 +41,19 @@ importados de sus tests, más cinco con los mismos dobles: dto, vinculada sin pl
 y sin ninguna) y `tests/fixtures/f025_instantanea_hoy.json`, **generada con el código de `bc1769f`, antes de tocar
 nada** (32 fotos: respuesta, lecturas, transacción y trazas). Regenerarla dos veces da el mismo fichero (`cmp`).
 
+## Fase RED (trazas reales, antes del código de cada tarea)
+
+**T2 · R1, R19** — `python -m pytest tests/test_f025_models.py -q` → `25 failed, 1 passed` (el que pasa es R16: la
+proforma ya rechaza `iva`, guarda de regresión). Extracto:
+
+```
+FAILED tests/test_f025_models.py::test_f025_r1_iva_no_valido_da_400_sin_codigo[tasa]
+E       AssertionError: assert 'extra_forbidden' not in {'extra_forbidden'}
+E       AssertionError: assert 'iva_no_valido' in frozenset({'analitica_no_resuelta', 'linea_no_es_del_contrato', ...})
+E       iva
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=' i0 ', input_type=str]
+```
+
 ## Pendiente
 
 - Acuses de `albaranes` y `proformas` (los recoge el líder; T0 los exige antes de T1).
