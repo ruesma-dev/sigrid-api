@@ -188,23 +188,28 @@ def test_f020_r33_relectura_que_no_cuadra_revierte(sentencia: str, retoque: Any)
 
 
 def test_f020_r8c_duracion_y_sentencias_en_la_traza(caplog: pytest.LogCaptureFixture) -> None:
+    """CR1.6: la transaccion entera (con conexion y applocks), el trabajo (de tras los
+    applocks a antes del COMMIT), todas las sentencias y los INSERT aparte."""
     caplog.set_level(logging.INFO, logger="application.use_cases.create_comparativo_use_case")
-    instantes = iter([0.0, 1.0, 1.25, 2.0])
-    grabar(reloj=lambda: next(instantes))
+    instantes = iter([0.0, 1.0, 1.1, 1.3, 1.5, 2.0])
+    _r, repo = grabar(reloj=lambda: next(instantes))
     traza = json.loads(caplog.records[-1].getMessage())
-    assert traza["duracion_transaccion_ms"] == 250.0 and traza["duracion_ms"] == 2000.0
-    assert traza["sentencias"] == 7 and traza["estado"] == "creado"
+    assert (traza["duracion_ms"], traza["duracion_transaccion_ms"], traza["duracion_trabajo_ms"]) == (
+        2000.0, 500.0, 200.0)
+    assert traza["sentencias"] == len(repo.sentencias) == 23 and traza["sentencias_insert"] == 7
+    assert traza["estado"] == "creado"
 
 
 def test_f020_r8c_duracion_tambien_si_falla(caplog: pytest.LogCaptureFixture) -> None:
     caplog.set_level(logging.INFO, logger="application.use_cases.create_comparativo_use_case")
     repo = Repositorio()
     repo.mundo.colisiones = 9
-    instantes = iter([0.0, 1.0, 1.5, 2.0])
+    instantes = iter([0.0, 1.0, *[1.1, 1.2] * 4, 1.5, 2.0])
     with pytest.raises(ComparativoError):
         grabar(repo, reloj=lambda: next(instantes))
     traza = json.loads(caplog.records[-1].getMessage())
     assert traza["duracion_transaccion_ms"] == 500.0 and traza["codigo"] == "colision_de_clave"
+    assert traza["duracion_trabajo_ms"] == 100.0 and traza["sentencias_insert"] == 1
 
 
 def test_f020_r32_ni_update_ni_delete_ni_tablas_prohibidas() -> None:

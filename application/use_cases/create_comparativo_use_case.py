@@ -188,7 +188,9 @@ class CreateComparativoUseCase:
             "n_lineas": len(request.lineas),
             "n_ofertas": len(request.ofertas),
             "duracion_transaccion_ms": None,
+            "duracion_trabajo_ms": None,
             "sentencias": None,
+            "sentencias_insert": None,
         }
         try:
             resultado = self._ejecutar(request, traza)
@@ -544,39 +546,51 @@ class CreateComparativoUseCase:
         avisos = [*ctx.avisos, {"codigo": "cod_provisional", "mensaje": _AVISO_PROVISIONAL}]
         return _resultado(ctx, numeradas, estado="previsto", avisos=avisos)
 
+    def _trabajo(self, ctx: _Contexto, cs: ComparativoStatements, cursor: Any) -> ComparativoResultado:
+        """Dentro de la transaccion: EC1, EC2-EC8, EC9 y EC10-EC12 (design §7)."""
+        request = ctx.request
+
+        def leer(sentencia: tuple[str, list[Any]]) -> list[tuple[Any, ...]]:
+            _ejecutar_sql(cursor, sentencia)
+            return [tuple(fila) for fila in cursor.fetchall()]
+
+        # EC1: R31 otra vez, bajo el applock de la referencia.
+        idempotente = self._idempotencia(request, ctx.obra, leer, cs, bloquear=True)
+        if idempotente is not None:
+            return idempotente
+
+        # EC2-EC8: un MAX por serie y por tabla, con UPDLOCK, HOLDLOCK.
+        def maximo(tip: int, prefijo: str) -> int | None:
+            filas = leer(cs.max_cod(emp=request.empresa, tip=tip, prefijo=prefijo, bloquear=True))
+            return filas[0][0] if filas else None
+
+        numeradas = numerar(ctx, maximo, lambda tabla: _contar(cursor, cs.max_ide(tabla)))
+        # EC9: INSERT por bloques en el orden de R30.
+        for sentencia in sentencias_del_alta(numeradas):
+            _ejecutar_sql(cursor, sentencia)
+        # EC10-EC12: relectura antes del COMMIT (R33).
+        _releer(cursor, leer, cs, numeradas)
+        return _resultado(ctx, numeradas, estado="creado", avisos=list(ctx.avisos))
+
     def _escribir(self, ctx: _Contexto, cs: ComparativoStatements, traza: dict[str, Any]) -> ComparativoResultado:
         request, settings = ctx.request, self._settings
         timeout = settings.default_write_timeout_seconds
 
-        def work(cursor: Any) -> ComparativoResultado:
+        def work(cursor_real: Any) -> ComparativoResultado:
             # Reentrante: el repositorio repite `work` entero ante una clave
             # duplicada (R30). Cada intento relee, reserva y numera desde cero; el
-            # instante de la peticion ya viene fijado en `ctx.sellos`.
-            cursor.connection.timeout = timeout
-
-            def leer(sentencia: tuple[str, list[Any]]) -> list[tuple[Any, ...]]:
-                _ejecutar_sql(cursor, sentencia)
-                return [tuple(fila) for fila in cursor.fetchall()]
-
-            # EC1: R31 otra vez, bajo el applock de la referencia.
-            idempotente = self._idempotencia(request, ctx.obra, leer, cs, bloquear=True)
-            if idempotente is not None:
-                return idempotente
-
-            # EC2-EC8: un MAX por serie y por tabla, con UPDLOCK, HOLDLOCK.
-            def maximo(tip: int, prefijo: str) -> int | None:
-                filas = leer(cs.max_cod(emp=request.empresa, tip=tip, prefijo=prefijo, bloquear=True))
-                return filas[0][0] if filas else None
-
-            numeradas = numerar(ctx, maximo, lambda tabla: _contar(cursor, cs.max_ide(tabla)))
-            # EC9: INSERT por bloques en el orden de R30.
-            sentencias = sentencias_del_alta(numeradas)
-            for sentencia in sentencias:
-                _ejecutar_sql(cursor, sentencia)
-            traza["sentencias"] = len(sentencias)
-            # EC10-EC12: relectura antes del COMMIT (R33).
-            _releer(cursor, leer, cs, numeradas)
-            return _resultado(ctx, numeradas, estado="creado", avisos=list(ctx.avisos))
+            # instante de la peticion ya viene fijado en `ctx.sellos`. El repositorio
+            # llama a `work` con los applocks ya tomados y hace el COMMIT al volver.
+            cursor_real.connection.timeout = timeout
+            cursor = _Contado(cursor_real)
+            arranque_trabajo = self._reloj()
+            try:
+                return self._trabajo(ctx, cs, cursor)
+            finally:
+                # R8c (CR1.6): lo que crece con el tamaño, sin conexion ni applocks.
+                traza["duracion_trabajo_ms"] = round((self._reloj() - arranque_trabajo) * 1000, 1)
+                traza["sentencias"] = cursor.sentencias
+                traza["sentencias_insert"] = cursor.inserts
 
         inicio = self._reloj()
         try:
@@ -599,6 +613,26 @@ class CreateComparativoUseCase:
         finally:
             # R8c: del primer applock (lo toma el repositorio) al COMMIT o ROLLBACK.
             traza["duracion_transaccion_ms"] = round((self._reloj() - inicio) * 1000, 1)
+
+
+class _Contado:
+    """El cursor de la transaccion, contando sentencias e `INSERT` (R8c)."""
+
+    def __init__(self, cursor: Any) -> None:
+        self._cursor = cursor
+        self.sentencias = 0
+        self.inserts = 0
+
+    def execute(self, sql: str, *params: Any) -> Any:
+        self.sentencias += 1
+        self.inserts += sql.startswith("INSERT ")
+        return self._cursor.execute(sql, *params)
+
+    def fetchall(self) -> Any:
+        return self._cursor.fetchall()
+
+    def fetchone(self) -> Any:
+        return self._cursor.fetchone()
 
 
 def _ejecutar_sql(cursor: Any, sentencia: tuple[str, list[Any]]) -> None:

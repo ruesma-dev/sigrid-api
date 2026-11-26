@@ -49,9 +49,9 @@ SELECT ide, cod FROM dbo.con WHERE tip = ? AND emp = ? AND fecbaj = ? AND cod = 
 SELECT c.ide, c.cod, i.iva FROM dbo.con c JOIN dbo.iva i ON i.ide = c.ide WHERE c.tip = ? AND c.emp = ?; -- [23, 1]
 ```
 
-**V9 (a verificar en la primera previa con un `ref`):** el caso de uso admite como ente un
-`con` 5 o 40 de la empresa **o** con `emp` 0. Si el `ref` invitado tiene otra `emp`, la
-previa da `ente_no_encontrado`: anotarlo y avisar antes de abrir la llave.
+**Entes (R20, CR1.4):** el ente de cada oferta es un `con` 5 o 40 **de la empresa** del
+comparativo (M116: ninguna oferta de 2026 usa uno con `emp` 0). Un `ref` de otra `emp` da
+`ente_no_encontrado`.
 
 ## 2. Previas (T18)
 
@@ -94,7 +94,7 @@ curl -s -X POST "$SIGRID_API_BASE_URL/api/sigrid/comparativo?code=$SIGRID_API_KE
 Esperado: 200, `estado` `previsto`, `committed` false, `cod` `<dnc.cod>_NNNN`, tres `OC<aa>/`,
 `filas` con `rac` 1 y `log` 5 (4 `ope 1` + 1 `ope 5`), aviso `cod_provisional`. Repetir con:
 
-- la segunda obra, con un `ref` invitado (V9) y otra serie si aplica;
+- la segunda obra, con un `ref` invitado de la empresa y otra serie si aplica;
 - `"total": 160.51` en la primera oferta → `ofertas_no_validas`, `totales_no_cuadran`,
   `campo` `totales.total`, `esperado` 160.5, `diferencia` 0.01;
 - `"empresa": 31` → `empresa_en_ute`;
@@ -121,10 +121,28 @@ Después, el recuento del paso 0.2 debe ser **idéntico**.
    SELECT ope, tip, cod, tex, usu FROM dbo.log WHERE tab = ? AND cod IN (?, ?, ?, ?);      -- M79, M96
    ```
 
-3. Duración: en la traza de Application Insights de la petición, `duracion_transaccion_ms`
-   y `sentencias`. Tiempo por sentencia = duración / sentencias; extrapolado a ~60
-   sentencias del tope, **si pasa de 5 s, se bajan los topes antes de dejar la llave
-   abierta** (design §7).
+3. Duración (R8c, CR1.6). La traza de Application Insights de la petición trae cuatro cifras:
+   - `duracion_transaccion_ms`: toda la llamada a `run_in_write_transaction` (conexión,
+     applocks, trabajo, COMMIT y, si los hay, reintentos);
+   - `duracion_trabajo_ms`: el último intento del trabajo, de tras los applocks a antes del
+     COMMIT;
+   - `sentencias`: todas las del trabajo (EC1, los MAX de EC2-EC8, `max_ide`, los INSERT y las
+     relecturas de EC10-EC12);
+   - `sentencias_insert`: solo los INSERT.
+
+   Con el tamaño **solo crecen los INSERT** (más bloques de `dcopro` y `comlin`). Las lecturas
+   del trabajo son un número fijo de sentencias, y conexión, applocks y COMMIT no dependen del
+   tamaño. Extrapolación:
+
+   ```
+   fijo       = duracion_transaccion_ms - duracion_trabajo_ms
+   por_insert = duracion_trabajo_ms / sentencias_insert     -- cota alta: carga las lecturas a los INSERT
+   al_tope    = fijo + por_insert × INSERT_al_tope            -- design §5: dcopro 42, comlin 3, el resto 1-2 (~53)
+   ```
+
+   **Si `al_tope` pasa de 5 s, se bajan los topes de R8 antes de dejar la llave abierta**
+   (design §7). Si el trabajo se reintentó (colisión de clave), se repite la prueba: la cifra
+   de la transacción incluye los intentos fallidos.
 4. Escritorio: abrir el comparativo (cuadro comparativo, totales de cada oferta), la oferta
    en REB (V8: ¿se puede deshacer «Oferta recibida»?), y probar «Validar comparativo» sin
    terminarlo.
