@@ -187,7 +187,10 @@ def _fallo(regla: str, campo: str, enviado: Decimal, esperado: Decimal,
 
 
 def fallos_de_cuadre(
-    oferta: OfertaIn, cantidades: Mapping[int, Decimal], tasas: Mapping[str, Decimal]
+    oferta: OfertaIn,
+    cantidades: Mapping[int, Decimal],
+    tasas: Mapping[str, Decimal],
+    ivaides: Mapping[str, int] | None = None,
 ) -> list[dict[str, Any]]:
     """R24: las reglas que la oferta NO cumple, cada una con `regla`, `campo`,
     `necesidad` (si es de linea), `esperado` y `diferencia` (enviado - esperado).
@@ -198,7 +201,8 @@ def fallos_de_cuadre(
     - L3 `cuota_iva` = R(`importe`·tasa), exacta; sin `iva`, 0 (D23). Un IVA que
       no esta en `tasas` es `iva_no_valido` (R20) y no se cuadra aqui.
     - T1 `base` = Σ `importe`; T2 `importe_bruto` = Σ R(`can`·`precio`); T3
-      `cuota_iva` = Σ por IVA de R(base del IVA·tasa); T4 `total` = `base` +
+      `cuota_iva` = Σ por IVA de R(base del IVA·tasa), agrupando por `ivaide`
+      cuando llega `ivaides` (el `cod` tal como se escribio -> `ide`); T4 `total` = `base` +
       `cuota_iva`. Exactas.
 
     R = al centimo, mitad hacia arriba (`ROUND_HALF_UP`), en `Decimal`. Las
@@ -207,7 +211,8 @@ def fallos_de_cuadre(
     fallos: list[dict[str, Any]] = []
     with localcontext() as contexto:
         contexto.prec = 60
-        base_por_iva: dict[str, Decimal] = {}
+        base_por_iva: dict[Any, Decimal] = {}
+        tasa_de: dict[Any, Decimal] = {}
         suma_importes = _CERO
         suma_brutos = _CERO
         iva_desconocido = False
@@ -241,7 +246,9 @@ def fallos_de_cuadre(
             if tasa is None:
                 iva_desconocido = True
                 continue
-            base_por_iva[precio.iva] = base_por_iva.get(precio.iva, _CERO) + importe
+            grupo = ivaides.get(precio.iva, precio.iva) if ivaides else precio.iva
+            base_por_iva[grupo] = base_por_iva.get(grupo, _CERO) + importe
+            tasa_de[grupo] = _dec(tasa)
             esperado = redondear_euros(importe * _dec(tasa))
             if cuota != esperado:
                 fallos.append(_fallo("L3", "precios.cuota_iva", cuota, esperado, n))
@@ -249,7 +256,7 @@ def fallos_de_cuadre(
         base, bruto_total = _dec(totales.base), _dec(totales.importe_bruto)
         cuota_total, total = _dec(totales.cuota_iva), _dec(totales.total)
         cuotas = sum(
-            (redondear_euros(b * _dec(tasas[iva])) for iva, b in base_por_iva.items()), _CERO
+            (redondear_euros(b * tasa_de[grupo]) for grupo, b in base_por_iva.items()), _CERO
         )
         for regla, campo, enviado, esperado in (
             ("T1", "totales.base", base, suma_importes),
@@ -502,6 +509,7 @@ def validar_ofertas(
             falla("forma_pago_no_valida", f"La forma de pago '{oferta.forma_pago}' no existe.")
         ivaides: dict[int, int] = {}
         tasas: dict[str, Decimal] = {}
+        ide_de_iva: dict[str, int] = {}
         for precio in oferta.precios:
             if precio.dto is None and precio.precio_neto is not None and precio.precio_neto != precio.precio:
                 falla("precio_neto_sin_dto",
@@ -517,6 +525,7 @@ def validar_ofertas(
                 continue
             ivaides[precio.necesidad] = int(iva[0])
             tasas[precio.iva] = iva[1]
+            ide_de_iva[precio.iva] = int(iva[0])
         if not fecha_en_margen(oferta.fecha, hoy):
             falla("fecha_fuera_de_margen",
                   f"La fecha {oferta.fecha} esta a mas de {MARGEN_DIAS} dias de hoy.")
@@ -533,7 +542,7 @@ def validar_ofertas(
         elif not estado_admitido(TIP_OFERTA, oferta.estado, None):
             falla("estado_no_admitido",
                   f"Una oferta nace en PDT, SOL o REB; no en el estado {oferta.estado}.")
-        for cuadre in fallos_de_cuadre(oferta, cantidades, tasas):
+        for cuadre in fallos_de_cuadre(oferta, cantidades, tasas, ide_de_iva):
             falla("totales_no_cuadran", f"No cuadra {cuadre['campo']} (regla {cuadre['regla']}).",
                   **cuadre)
         if propios:

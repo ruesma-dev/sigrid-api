@@ -880,3 +880,14 @@ def test_f020_cr1_recomendado_ec1_sin_updlock_y_l15_importadas_de_f008() -> None
     assert "UPDLOCK" not in ComparativoStatements.EC1_IDEMPOTENCIA
     assert ComparativoStatements.LC15A_NATURALEZA_DE_FICHA is f008.L15D_NATURALEZA_DE_FICHA
     assert ComparativoStatements.LC15B_CUENTAS is f008.L15C_CUENTAS
+
+
+def test_f020_cr1_recomendado_t3_agrupa_por_ivaide_no_por_como_se_escribe() -> None:
+    """`I21` e `i21` son el mismo IVA (777740): T3 redondea una sola base de 0,04."""
+    oferta = oferta_ok(
+        precios=[{"necesidad": 11, "precio": 0.01, "importe": 0.02, "iva": "I21", "cuota_iva": 0.0},
+                 {"necesidad": 12, "precio": 0.02, "importe": 0.02, "iva": "i21", "cuota_iva": 0.0}],
+        totales={"importe_bruto": 0.04, "base": 0.04, "cuota_iva": 0.01, "total": 0.05})
+    assert len(_ofertas([oferta])) == 1
+    sueltos = fallos_de_cuadre(oferta, CANTIDADES, {"I21": Decimal("0.21"), "i21": Decimal("0.21")})
+    assert [f["regla"] for f in sueltos] == ["T3"]  # sin `ivaides`, por `cod`: 0,00 + 0,00
