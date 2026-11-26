@@ -54,6 +54,13 @@ E       iva
 E         Extra inputs are not permitted [type=extra_forbidden, input_value=' i0 ', input_type=str]
 ```
 
+## Tests existentes que cambian (lista cerrada, cada uno justificado)
+
+| Test | Cambio | Por qué |
+|---|---|---|
+| `test_f009_models.py::test_f009_r9_codigos_cerrados_de_design` | +1 línea en `CODIGOS_LINEA` (`iva_no_valido`) y +1 en `CODIGOS_AVISO` (`iva_distinto_del_contrato`) | R19: fija el conjunto cerrado; precedente F-018 D12 |
+| `test_f016_models.py` (`_LINEA_F007`, `_AVISO_F007`) | +1 línea en cada conjunto literal | R19: la proforma amplía los del albarán (costura 5); lo usan dos tests |
+
 ## Pendiente
 
 - Acuses de `albaranes` y `proformas` (los recoge el líder; T0 los exige antes de T1).
