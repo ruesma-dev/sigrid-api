@@ -344,3 +344,84 @@ def test_f020_r32_solo_las_tablas_del_alta(tabla: str) -> None:
 def test_f020_r8b_columnas_que_no_caben_en_una_sentencia() -> None:
     with pytest.raises(ValueError):
         en_bloques("dco", tuple(f"c{i}" for i in range(2100)), [])
+
+
+# --------------------------------------------------------------------------- #
+# T6 · validar_lineas (R14-R17)
+# --------------------------------------------------------------------------- #
+
+from application.use_cases.comparativo_statements import validar_lineas  # noqa: E402
+from domain.models.comparativo_models import ComparativoError, LineaComparativoIn  # noqa: E402
+
+OBRA = 4040
+
+
+def necesidad(ide: int, **cambios: Any) -> dict[str, Any]:
+    base = {
+        "ide": ide, "dncide": 900, "obride": OBRA, "proide": 300, "pro_cod": "SM9999", "paride": 355,
+        "nivpad": 0, "adjctride": 0, "cenide": 80, "caaide": 191, "unimed": "M3", "res": "Hormigon",
+        "tex": None, "cod2": "D01", "prepma": 0.0,
+    }
+    base.update(cambios)
+    return base
+
+
+#: proide -> fila L15A valida (ide, cod, numemp, fecbaj, caagascod, cuacomcod) o None.
+NATURALEZAS = {300: (50, "SM99", 0, 0, "MOD.SM", "6000000000"), 301: None, 302: (51, "QA99", 0, 0, "", "6990")}
+CUENTAS = {"6000000000": [600], "6990": [690, 691]}
+NATURALEZA_DE_FICHA = {300: "SM99", 301: "", 302: "QA99"}
+
+
+def _lineas(*necesidades: int) -> list[LineaComparativoIn]:
+    return [LineaComparativoIn(necesidad=n, cantidad=2.0, precio_referencia=9.5) for n in necesidades]
+
+
+def _validar(lineas, filas, *, en_otro=frozenset()):
+    return validar_lineas(
+        lineas, {f["ide"]: f for f in filas}, OBRA, naturalezas=NATURALEZAS, cuentas=CUENTAS,
+        naturaleza_de_ficha=NATURALEZA_DE_FICHA, en_otro_comparativo=en_otro,
+    )
+
+
+def _fallos(error: pytest.ExceptionInfo[ComparativoError]) -> list[tuple[int, str]]:
+    return [(f["indice"], f["codigo"]) for f in error.value.details["lineas"]]
+
+
+def test_f020_r16_r23_linea_valida_copia_de_la_necesidad_y_de_la_ficha() -> None:
+    resueltas, avisos = _validar(_lineas(11), [necesidad(11)])
+    [linea] = resueltas
+    assert (linea.necesidad, linea.dncide, linea.natide, linea.cueide) == (11, 900, 50, 600)
+    assert linea.copia["proide"] == 300 and linea.copia["cod2"] == "D01" and linea.copia["paride"] == 355
+    assert avisos == []
+
+
+def test_f020_r14_todos_los_fallos_juntos_con_su_indice() -> None:
+    filas = [
+        necesidad(12, obride=1), necesidad(13, nivpad=1), necesidad(14, proide=0),
+        necesidad(15, paride=0), necesidad(16, proide=301, pro_cod="XA9999"),
+        necesidad(17, proide=302, pro_cod="QA9999"), necesidad(18),
+    ]
+    with pytest.raises(ComparativoError) as error:
+        _validar(_lineas(10, 12, 13, 14, 15, 16, 17, 18), filas)
+    assert error.value.codigo == "lineas_no_validas"
+    assert _fallos(error) == [
+        (0, "necesidad_no_encontrada"), (1, "necesidad_de_otra_obra"), (2, "necesidad_no_comprable"),
+        (3, "necesidad_no_comprable"), (4, "necesidad_no_comprable"), (5, "naturaleza_no_valida"),
+        (6, "cuenta_no_resuelta"),
+    ]
+    por_indice = {f["indice"]: f for f in error.value.details["lineas"]}
+    assert por_indice[5]["producto"] == "XA9999" and por_indice[6]["producto"] == "QA9999"
+    assert por_indice[6]["naturaleza"] == "QA99" and por_indice[0]["necesidad"] == 10
+
+
+def test_f020_r15_necesidades_de_varias_dnc() -> None:
+    with pytest.raises(ComparativoError) as error:
+        _validar(_lineas(11, 12), [necesidad(11), necesidad(12, dncide=901)])
+    assert error.value.codigo == "necesidades_de_varios_documentos"
+
+
+def test_f020_r17_avisos_sin_rechazar() -> None:
+    _r, avisos = _validar(_lineas(11, 12), [necesidad(11, adjctride=77), necesidad(12)], en_otro={12, 11})
+    assert [(a["indice"], a["codigo"]) for a in avisos] == [
+        (0, "necesidad_en_otro_comparativo"), (0, "necesidad_adjudicada"), (1, "necesidad_en_otro_comparativo"),
+    ]

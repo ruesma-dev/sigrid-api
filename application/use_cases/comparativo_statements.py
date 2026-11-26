@@ -14,12 +14,13 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 from typing import Any
 
 from application.use_cases.albaran_compra_statements import redondear_euros, siguiente_cod
-from domain.models.comparativo_models import OfertaIn
+from domain.models.comparativo_models import ComparativoError, LineaComparativoIn, OfertaIn
 
 #: `con.tip` del comparativo y de la oferta.
 TIP_COMPARATIVO = 46
@@ -283,3 +284,119 @@ def en_bloques(
             [fila[columna] for fila in trozo for columna in columnas],
         ))
     return bloques
+
+
+
+# --------------------------------------------------------------------------- #
+# T6 · Lineas del comparativo (R14-R17)
+# --------------------------------------------------------------------------- #
+
+#: R23: lo que cada `dcopro` copia de su necesidad (`dncpro`), tal cual.
+COPIA_DE_LA_NECESIDAD: tuple[str, ...] = (
+    "proide", "paride", "cenide", "caaide", "unimed", "res", "tex", "cod2",
+)
+
+
+@dataclass(frozen=True)
+class LineaResuelta:
+    """Una linea validada: lo que manda la app y lo copiado de las fichas (D13)."""
+
+    indice: int
+    necesidad: int
+    cantidad: float
+    precio_referencia: float
+    dncide: int
+    obride: int
+    natide: int
+    cueide: int
+    prepma: float
+    copia: dict[str, Any] = field(default_factory=dict)
+
+
+def _entero(valor: Any) -> int:
+    return int(valor or 0)
+
+
+def _fallo_linea(indice: int, necesidad: int, codigo: str, mensaje: str, **extra: Any) -> dict[str, Any]:
+    return {"indice": indice, "necesidad": necesidad, "codigo": codigo, "mensaje": mensaje, **extra}
+
+
+def validar_lineas(
+    lineas: Sequence[LineaComparativoIn],
+    necesidades: Mapping[int, Mapping[str, Any]],
+    obra_ide: int,
+    *,
+    naturalezas: Mapping[int, Sequence[Any] | None],
+    cuentas: Mapping[str, Sequence[int]],
+    naturaleza_de_ficha: Mapping[int, str],
+    en_otro_comparativo: frozenset[int] | set[int],
+) -> tuple[list[LineaResuelta], list[dict[str, Any]]]:
+    """R14-R17. `necesidades`: `dncpro.ide` -> su fila (con la `dnc` y `pro.prepma`);
+    `naturalezas`: `proide` -> la fila L15A valida de `naturalezas_elegidas` (F-009) o
+    `None`; `cuentas`: `cuacomcod` (casefold) -> `cua.ide` de la empresa con ese `cod`;
+    `naturaleza_de_ficha`: `proide` -> `auxpronat.cod` de la ficha (para el mensaje).
+    TODOS los fallos juntos en `lineas_no_validas`; luego, una sola DNC (R15).
+    Avisos (R17) sin rechazar."""
+    fallos: list[dict[str, Any]] = []
+    avisos: list[dict[str, Any]] = []
+    resueltas: list[LineaResuelta] = []
+    for indice, linea in enumerate(lineas):
+        n = linea.necesidad
+        fila = necesidades.get(n)
+        if fila is None:
+            fallos.append(_fallo_linea(indice, n, "necesidad_no_encontrada",
+                                       f"La necesidad {n} no es un dncpro."))
+            continue
+        if _entero(fila["obride"]) != obra_ide:
+            fallos.append(_fallo_linea(indice, n, "necesidad_de_otra_obra",
+                                       f"La necesidad {n} es de la DNC de otra obra."))
+            continue
+        proide = _entero(fila["proide"])
+        if _entero(fila["nivpad"]) or not proide or not _entero(fila["paride"]):
+            fallos.append(_fallo_linea(indice, n, "necesidad_no_comprable",
+                                       f"La necesidad {n} es un nodo padre o no tiene producto o partida."))
+            continue
+        producto = str(fila.get("pro_cod") or "").strip()
+        de_ficha = str(naturaleza_de_ficha.get(proide) or "").strip()
+        naturaleza = naturalezas.get(proide)
+        if naturaleza is None:
+            fallos.append(_fallo_linea(
+                indice, n, "naturaleza_no_valida",
+                f"El producto '{producto}' no tiene una naturaleza valida en su ficha ('{de_ficha}').",
+                producto=producto, naturaleza=de_ficha,
+            ))
+            continue
+        cuacomcod = str(naturaleza[5] or "").strip()
+        candidatas = list(cuentas.get(cuacomcod.casefold(), []))
+        if len(candidatas) != 1:
+            fallos.append(_fallo_linea(
+                indice, n, "cuenta_no_resuelta",
+                f"La naturaleza '{naturaleza[1]}' del producto '{producto}' no da una unica cuenta "
+                f"'{cuacomcod}' en la empresa ({len(candidatas)}).",
+                producto=producto, naturaleza=str(naturaleza[1] or "").strip(),
+            ))
+            continue
+        if n in en_otro_comparativo:
+            avisos.append({"indice": indice, "necesidad": n, "codigo": "necesidad_en_otro_comparativo",
+                           "mensaje": f"La necesidad {n} ya esta en otro comparativo."})
+        if _entero(fila["adjctride"]):
+            avisos.append({"indice": indice, "necesidad": n, "codigo": "necesidad_adjudicada",
+                           "mensaje": f"La necesidad {n} ya esta adjudicada a un contrato."})
+        resueltas.append(LineaResuelta(
+            indice=indice, necesidad=n, cantidad=linea.cantidad,
+            precio_referencia=linea.precio_referencia, dncide=_entero(fila["dncide"]),
+            obride=_entero(fila["obride"]), natide=_entero(naturaleza[0]), cueide=_entero(candidatas[0]),
+            prepma=float(fila["prepma"] or 0),
+            copia={columna: fila[columna] for columna in COPIA_DE_LA_NECESIDAD},
+        ))
+    if fallos:
+        raise ComparativoError(
+            f"{len(fallos)} linea(s) no validas: no se ha escrito nada.",
+            codigo="lineas_no_validas", details={"lineas": fallos},
+        )
+    if len({linea.dncide for linea in resueltas}) > 1:
+        raise ComparativoError(
+            "Las necesidades son de mas de un documento de necesidades (DNC).",
+            codigo="necesidades_de_varios_documentos",
+        )
+    return resueltas, avisos
