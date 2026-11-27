@@ -368,7 +368,7 @@
         "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
         "bash harness/init.sh en verde"
       ],
-      "status": "in_review",
+      "status": "blocked",
       "spec_aprobada": "2026-11-26",
       "sdd": true,
       "rigor": "critico",
