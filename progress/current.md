@@ -41,7 +41,7 @@ tras el despliegue que lanza el humano):
   en toda línea desde el bloque B de su F-128, tras el interruptor `ALTA_SIGRID_ENVIAR_IVA` de sv9 (apagado hasta nuestro aviso de
   despliegue). `iva_no_valido` → `error`; `iva_distinto_del_contrato` → informativo; `producto_sin_historico` sigue en
   `ALTA_SIGRID_AVISOS_BLOQUEANTES`. Sus columnas del contrato las ponen al día ellos al implementar.
-- **proformas**: acuse técnico de la v1.4, sin dependencias (no leen `med`, `canmed`, `natide` ni `anexo`; avisos como conjunto
+- **proformas**: v1.4 **aceptada formalmente** (confirmada por el humano en su sesión el 2026-11-27); antes, acuse técnico, sin dependencias (no leen `med`, `canmed`, `natide` ni `anexo`; avisos como conjunto
   abierto; no mandan `iva`; solo usan la previa). Piden aviso si cambia `importe_mes_no_cuadra` (R19): la v1.4 no lo toca.
 - Pendiente con las dos: avisarles cuando F-025 esté desplegada (T18).
 
