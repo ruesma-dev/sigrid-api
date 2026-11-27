@@ -9,16 +9,15 @@ desde aquí.
 
 ## Feature activa: F-025 · IVA por línea en `sigrid/albaran` y líneas sin herencia de la plantilla
 
-**Estado (2026-11-26): `in_progress`, ciclo de revisión 1 de 2.** Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
+**Estado (2026-11-27): `in_review`, para el ciclo de revisión 2 de 2.** Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
 `feature/F-025-albaran-iva-por-linea` (desde `dev`), sin push. Spec aprobada por el humano el 2026-11-26 (D1-D10, todas (a)).
-T0-T11 y T13-T15 hechas, un commit por tarea (`progress/impl_F-025.md`). El reviewer principal dio CHANGES_REQUESTED
-(`progress/review_F-025.md`) **sin pedir cambios de código, tests, spec ni contratos**: CR1 (este fichero, hecho por el líder), CR2
-(«Evidencias» de `impl_F-025.md` con los números reales de `init.sh`) y CR3 (`init.sh` en verde).
+T0-T11, T13-T15 y T19 hechas, un commit por tarea (`progress/impl_F-025.md`). El reviewer principal dio CHANGES_REQUESTED
+(`progress/review_F-025.md`) **sin pedir cambios de código, tests, spec ni contratos**; los tres CR, hechos: CR1 (este fichero, el
+líder), CR2 («Evidencias» de `impl_F-025.md` con los números reales, más los recomendados R-a y R-b) y CR3 (`init.sh` en verde).
 
-- **Bloqueo de CR3:** el worktree no tiene `.env` y `init.sh` lo exige. Solo lo pone el humano (ningún agente lo crea ni lo copia).
-  Con él, el implementer repite `bash harness/init.sh`, pone los números en «Evidencias» (CR2) y la feature vuelve al reviewer.
-- `init.sh` del implementer (2026-11-26): rojo solo por `[KO] Falta .env`; pytest 6325 passed, 47 skipped; cobertura 100 % de 50
-  líneas. En la del reviewer cayeron además tests de tiempos del arnés (`test_f059_*`), que pasan sueltos y sin carga.
+- **CR3:** con el `.env` que puso el humano (2026-11-27), `ARNES_SIN_CACHE=1 bash harness/init.sh` en verde (09:21-10:00, con la
+  campaña de F-020 corriendo en serie en el árbol principal): 6325 passed, 47 skipped, 2230,82 s; cobertura 100 % de 50 líneas;
+  ningún `test_f059_*` caído. En la del reviewer (2026-11-26) cayeron tests de tiempos del arnés, que pasan sueltos y sin carga.
 - Después: T12 (campaña de mutación, tras el APPROVED), reviewer de evidencias, PARADA 2, y T17-T18 tras el despliegue.
 - `azure-apps`: commit `00c171b` (`sigrid_api.md`), sin push, encima de los de F-020 también sin subir.
 - En el árbol principal (`sigrid-api`, rama `feature/F-020-alta-comparativo`) va en paralelo la F-020, por decisión del humano.
@@ -104,6 +103,6 @@ firmas) están dadas de alta en la rama `feature/F-020-alta-comparativo` y entra
 
 ## Prompt para retomar
 
-> Lee `CLAUDE.md` y `progress/current.md`. Feature activa en este worktree: F-025 (`in_progress`, ciclo de revisión 1 de 2). Falta
-> que el humano ponga `.env` en el worktree; después el implementer repite `bash harness/init.sh` y actualiza «Evidencias»
-> (CR2, CR3 de `progress/review_F-025.md`) y vuelve al reviewer. En el árbol principal va la F-020.
+> Lee `CLAUDE.md` y `progress/current.md`. Feature activa en este worktree: F-025 (`in_review`, para el ciclo de revisión 2 de 2:
+> CR1-CR3 de `progress/review_F-025.md` hechos). Falta el reviewer (T16); tras su APPROVED, T12 (mutación). En el árbol
+> principal va la F-020.

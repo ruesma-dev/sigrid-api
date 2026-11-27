@@ -2,8 +2,8 @@
 # F-025 · Informe del implementer
 
 Spec v1 aprobada por el humano el 2026-11-26 (D1-D10, todas (a)). Worktree `sigrid-api-F-025`, rama
-`feature/F-025-albaran-iva-por-linea`. Rigor `critico`. **Hechas T0-T11 y T13-T15** (acuses de T0 recibidos); T19
-lanzada, roja solo por `.env` (CR3 del ciclo 1); faltan T19 en verde, T16, T12 y T17-T18.
+`feature/F-025-albaran-iva-por-linea`. Rigor `critico`. **Hechas T0-T11, T13-T15 y T19** (acuses de T0 recibidos;
+T19 en verde el 2026-11-27, CR3 del ciclo 1); faltan T16, T12 y T17-T18.
 
 ## T0 · Contratos (sin código)
 
@@ -204,7 +204,7 @@ E           AssertionError: ('proforma/mes_previa dcapro[0]', 'envide', <object 
 
 ## Pendiente
 
-- **CR3 · T19 en verde**: `bash harness/init.sh` cuando el humano ponga el `.env` del worktree (ningún agente lo crea).
+- CR3 cerrado: T19 en verde con el `.env` que puso el humano (ningún agente lo leyó ni lo tocó).
 - **T16** (reviewer, ciclo 2), **T12** (mutación, tras el APPROVED), **T17-T18** (MANUAL); `azure-apps` `00c171b` sin push.
 
 ## Evidencias
@@ -213,8 +213,8 @@ E           AssertionError: ('proforma/mes_previa dcapro[0]', 'envide', <object 
 |---|---|
 | Tests acotados (`test_f007_*`, `test_f008_naturaleza_albaran`, `test_f009_*`, `test_f015_*`, `test_f016_*`, `test_f018_*`, `test_f025_*`) | **1890 passed**, 24,98 s |
 | Tests nuevos de F-025 | `test_f025_models` 26 · `_statements` 29 · `_use_case` 38 · `_proforma` 10 · `_compatibilidad` 33 |
-| Suite completa (`bash harness/init.sh`, T19, 2026-11-26 21:03-21:34) | **6325 passed, 47 skipped**, 1 warning, **1794,43 s** |
+| Suite completa (`ARNES_SIN_CACHE=1 bash harness/init.sh`, CR3, 2026-11-27 09:21-10:00, con la campaña de F-020 corriendo en serie en el árbol principal) | **6325 passed, 47 skipped**, 1 warning, **2230,82 s**; antes (2026-11-26, sin `.env`), igual en 1794,43 s |
 | Cobertura de líneas cambiadas | **`PUERTA COBERTURA` 100,0 % de 50** (50/50; umbral 90 %, `critico`; diff desde `73d7529103`, merge-base con `dev`) |
-| Resto de `init.sh` (T19) | rojo **solo** por `[KO] Falta .env` (CR3); `PUERTA TAMAÑO` OK, `PUERTA CARRIL` N/A; ruff, 114 avisos de deuda previa |
+| Resto de `init.sh` (CR3) | **«ENTORNO LISTO»**, exit 0, sin ningún `[KO]` ni test caído; `PUERTA TAMAÑO` OK (impl 220/220), `PUERTA CARRIL` N/A; ruff, 114 avisos de deuda previa |
 | Mutantes generados / supervivientes | **PENDIENTE de T12** (pasada de campaña tras el APPROVED) |
-| Capa e2e | N/A: ningún requisito `(capa: e2e)` y `CAPA E2E: N/A (sin harness/servicios.json)` en T19 |
+| Capa e2e | N/A: ningún requisito `(capa: e2e)` y `CAPA E2E: N/A (sin harness/servicios.json)` |
