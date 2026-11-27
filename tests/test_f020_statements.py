@@ -812,7 +812,7 @@ def test_f020_t3_cada_metodo_cuadra_marcadores_y_parametros() -> None:
         s.tipo_contrato("SM"), s.empleados(1, ["E1", "E2"]), s.necesidades([1]), s.en_otro_comparativo([1, 2]),
         s.naturalezas_de_ficha([3]), s.cuentas(1, ["600"]), s.entes([7, 8]), s.proveedores([7]),
         s.referencias([8]), s.formas_pago(["P120"]), s.ivas(1, ["I21"]), s.estados(),
-        s.idempotencia(1, "CMP-1", bloquear=False), s.idempotencia(1, "CMP-1", bloquear=True),
+        s.idempotencia(1, "CMP-1"),
         s.comparativo_existente(9), s.lineas_existentes(9), s.ofertas_existentes(9),
         s.max_cod(emp=1, tip=46, prefijo="X_", bloquear=False), s.max_ide("con"),
         s.relectura_con(10, 12), s.relectura_com(10), s.contar_por_comide("comlin", 10),
@@ -821,7 +821,7 @@ def test_f020_t3_cada_metodo_cuadra_marcadores_y_parametros() -> None:
     ]
     for sql, params in llamadas:
         assert sql.count("?") == len(params), sql
-    assert s.idempotencia(1, "x", bloquear=True)[0] == s.EC1_IDEMPOTENCIA
+    assert s.idempotencia(1, "x")[0] == s.EC1_IDEMPOTENCIA == s.LC13_IDEMPOTENCIA
     with pytest.raises(ValueError):
         s.contar_por_comide("dco", 1)
     with pytest.raises(ValueError):

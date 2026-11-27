@@ -948,9 +948,9 @@ class ComparativoStatements:
     def estados(self) -> tuple[str, list[Any]]:
         return self.LC12_ESTADOS, [TIP_COMPARATIVO, TIP_OFERTA]
 
-    def idempotencia(self, emp: int, synckey: str, *, bloquear: bool) -> tuple[str, list[Any]]:
-        sql = self.EC1_IDEMPOTENCIA if bloquear else self.LC13_IDEMPOTENCIA
-        return sql, [emp, TIP_OFERTA, synckey]
+    def idempotencia(self, emp: int, synckey: str) -> tuple[str, list[Any]]:
+        """LC13 fuera y EC1 dentro de la transaccion: la misma sentencia (EC1 = LC13)."""
+        return self.LC13_IDEMPOTENCIA, [emp, TIP_OFERTA, synckey]
 
     def comparativo_existente(self, ide: int) -> tuple[str, list[Any]]:
         return self.LC13A_COMPARATIVO, [ide]

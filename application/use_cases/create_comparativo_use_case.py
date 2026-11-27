@@ -254,7 +254,7 @@ class CreateComparativoUseCase:
                 codigo="empleado_no_encontrado",
             )
         # 4. Idempotencia (R31), antes de nada que la repeticion cambiaria.
-        idempotente = self._idempotencia(request, obra, leer, cs, bloquear=False)
+        idempotente = self._idempotencia(request, obra, leer, cs)
         if idempotente is not None:
             return idempotente
         # 5. Precios por necesidad (R2; el modelo ya lo exige: segunda barrera).
@@ -438,7 +438,7 @@ class CreateComparativoUseCase:
         emp = request.empresa
         ides = _unicos([o.ente for o in request.ofertas])
         cons = {
-            _entero(f[0]): {"ide": _entero(f[0]), "tip": _entero(f[1]), "emp": _entero(f[2]),
+            _entero(f[0]): {"tip": _entero(f[1]), "emp": _entero(f[2]),
                             "fecbaj": _entero(f[3]), "cod": str(f[4] or "").strip(), "res": f[5]}
             for f in leer(cs.entes(ides))
         }
@@ -489,9 +489,8 @@ class CreateComparativoUseCase:
     # ------------------------------------------------------------------ #
     def _idempotencia(
         self, request: ComparativoRequest, obra: _Obra, leer: Lector, cs: ComparativoStatements,
-        *, bloquear: bool,
     ) -> ComparativoResultado | None:
-        filas = leer(cs.idempotencia(request.empresa, request.referencia_externa, bloquear=bloquear))
+        filas = leer(cs.idempotencia(request.empresa, request.referencia_externa))
         if not filas:
             return None
         comide = _entero(filas[0][0])
@@ -555,7 +554,7 @@ class CreateComparativoUseCase:
             return [tuple(fila) for fila in cursor.fetchall()]
 
         # EC1: R31 otra vez, bajo el applock de la referencia.
-        idempotente = self._idempotencia(request, ctx.obra, leer, cs, bloquear=True)
+        idempotente = self._idempotencia(request, ctx.obra, leer, cs)
         if idempotente is not None:
             return idempotente
 

@@ -72,7 +72,7 @@ NOMBRES: dict[str, str] = {
         (_S.entes([1])[0], "entes"), (_S.proveedores([1])[0], "proveedores"),
         (_S.referencias([1])[0], "referencias"), (_S.formas_pago(["x"])[0], "formas_pago"),
         (_S.ivas(1, ["x"])[0], "ivas"), (_S.estados()[0], "estados"),
-        (_S.idempotencia(1, "x", bloquear=False)[0], "idempotencia"),
+        (_S.idempotencia(1, "x")[0], "idempotencia"),
         (_S.comparativo_existente(1)[0], "comparativo_existente"),
         (_S.lineas_existentes(1)[0], "lineas_existentes"),
         (_S.ofertas_existentes(1)[0], "ofertas_existentes"),
