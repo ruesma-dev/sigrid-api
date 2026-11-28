@@ -9,12 +9,14 @@ desde aquí.
 
 ## Feature activa: F-025 · IVA por línea en `sigrid/albaran` y líneas sin herencia de la plantilla
 
-**Estado (2026-11-27): `blocked` en la campaña de mutación (T12), tras el APPROVED del reviewer principal (`eecb5bd`).** Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
+**Estado (2026-11-28): `in_review`, en la campaña de mutación (T12), tras el APPROVED del reviewer principal (`eecb5bd`).** Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
 `feature/F-025-albaran-iva-por-linea` (desde `dev`), sin push. Spec aprobada por el humano el 2026-11-26 (D1-D10, todas (a)).
 T0-T11, T13-T15 y T19 hechas, un commit por tarea (`progress/impl_F-025.md`). El reviewer principal dio CHANGES_REQUESTED
 (`progress/review_F-025.md`) **sin pedir cambios de código, tests, spec ni contratos**; los tres CR, hechos: CR1 (este fichero, el
 líder), CR2 («Evidencias» de `impl_F-025.md` con los números reales, más los recomendados R-a y R-b) y CR3 (`init.sh` en verde).
 
+- **Bloqueo de T12 levantado (2026-11-28, 08:05, decisión del líder):** se relanza la misma orden, sin tocar configuración, con
+  la campaña de F-020 terminada y la máquina libre. Si la línea base vuelve a caer, `blocked` y decide el humano.
 - **Bloqueo de T12 (2026-11-27, implementer):** `python -m harness.mutacion --feature F-025 --rama
   feature/F-025-albaran-iva-por-linea --workers 1 --con-seleccion --timeout 3600`, lanzada a las 10:48:51 con 31,6 GB libres
   de 63,5 GB y la campaña de F-020 en serie en el árbol principal; murió a las 13:19:03 (exit 3, ~2 h 30 min) sin evaluar
@@ -113,6 +115,6 @@ firmas) están dadas de alta en la rama `feature/F-020-alta-comparativo` y entra
 
 ## Prompt para retomar
 
-> Lee `CLAUDE.md` y `progress/current.md`. Feature en este worktree: F-025 (`blocked` en T12, la campaña de mutación, tras el
-> APPROVED del reviewer principal): la línea base bajo coverage cayó en un `test_f059_*` de tiempos del arnés. Decide cómo
-> relanzarla antes de nada. En el árbol principal va la F-020.
+> Lee `CLAUDE.md` y `progress/current.md`. Feature en este worktree: F-025 (`in_review`, en T12, la campaña de mutación,
+> relanzada el 2026-11-28 tras el APPROVED del reviewer principal). Si no hay `progress/mutacion_F-025.md`, mira si sigue viva
+> (`python -m harness.mutacion --estado`) antes de nada. En el árbol principal va la F-020.
