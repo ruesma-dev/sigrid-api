@@ -159,7 +159,7 @@ entre filas (`dirdir1` de `ref` y `prv`).
 
 ## Salida de `init.sh`
 
-**Pasada de campaña:** INIT_CAMPANA
+**Pasada de campaña:** verde a la primera sobre `1112163`: `6511 passed, 47 skipped in 1044.03s`; cobertura 100 % de 1.030.
 **Ciclo 1:** verde sobre `3250038`: `6485 passed, 47 skipped in 1891.90s`; cobertura 100 % de 1.031 líneas cambiadas.
 **Primera pasada:** verde sobre `9e49e75`: `6479 passed, 47 skipped in 2250.11s`; cobertura 100 % de 1.005 líneas.
 En las tres, `PUERTA CARRIL` y `CAPA E2E` N/A; ruff, 113 avisos de deuda previa (los ficheros de F-020, limpios).
@@ -212,6 +212,6 @@ Detalle completo en `progress/mutacion_F-020.md`; scripts y trazas en el scratch
 |---|---|
 | Tests de F-020 | 297 pasan en los seis ficheros (statements 153, use_case 53, models 46, transaccion 25, route 14, settings 6) |
 | Cobertura de lo nuevo (medida con `coverage --branch`) | 100 % de líneas y ramas de los tres módulos nuevos |
-| Suite completa e `init.sh` | ciclo 1: 6485 passed, 47 skipped, 1891,90 s; verde; cobertura de líneas cambiadas 100 % (1031/1031) |
+| Suite completa e `init.sh` | campaña: 6511 passed, 1044,03 s, cobertura 100 % (1030/1030); ciclo 1: 6485 passed, 47 skipped, 1891,90 s; verde; cobertura de líneas cambiadas 100 % (1031/1031) |
 | Mutación | pasada 2 (`ff07820`): 196/203 muertos, 7 supervivientes (3 con test nuevo, 4 equivalentes medidos); pasada 1: 169/205, 33 + 3 timeouts, todos cerrados (31 test, 2 muerto, 3 equivalentes). Equivalentes, para el humano |
 | Capa e2e | N/A: sin requisitos `(capa: e2e)` en la spec |
