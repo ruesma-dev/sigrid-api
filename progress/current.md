@@ -9,8 +9,9 @@ desde aquí.
 
 ## Feature activa: F-025 · IVA por línea en `sigrid/albaran` y líneas sin herencia de la plantilla
 
-**Estado (2026-11-28): `in_review`, para el reviewer de evidencias** (T12 hecha, tras el APPROVED del reviewer principal,
-`eecb5bd`). Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
+**Estado (2026-11-28): `human_review`, PARADA 2 presentada al humano.** APPROVED del reviewer principal (`eecb5bd`) y del de
+evidencias (`276d4d4`). **Espera el OK del humano**, que incluye aceptar por escrito los cinco equivalentes (`use_case` :348, :944,
+:1398, :1600 y el extra :1788; `progress/review_F-025.md`). Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
 `feature/F-025-albaran-iva-por-linea` (desde `dev`), sin push. Spec aprobada por el humano el 2026-11-26 (D1-D10, todas (a)).
 T0-T16 y T19 hechas, un commit por tarea (`progress/impl_F-025.md`); los CR1-CR3 del ciclo 1, hechos.
 
@@ -22,8 +23,9 @@ T0-T16 y T19 hechas, un commit por tarea (`progress/impl_F-025.md`); los CR1-CR3
   `progress/mutacion_F-025.md`.
 - Antecedente: la primera campaña (2026-11-27, con la de F-020 a la vez) murió sin evaluar nada porque la línea base cayó en
   `test_f059_r7_el_arranque_va_antes_y_se_para_al_terminar` (tiempos del arnés); el líder la relanzó con la máquina libre.
-- Después: reviewer de evidencias, PARADA 2, y T17-T18 tras el despliegue.
-- `azure-apps`: commit `00c171b` (`sigrid_api.md`), sin push, encima de los de F-020 también sin subir.
+- Después del OK: merge a `dev` (líder), push y despliegue (humano), T17-T18 y aviso a albaranes y proformas. Recomendado sin
+  hacer (R-e): cambiar el `assert` de `_origenes_dcapro` por un `raise ValueError`.
+- `azure-apps`: commit `00c171b` (`sigrid_api.md`), ya en `origin/main` (comprobado el 2026-11-28).
 - En el árbol principal (`sigrid-api`, rama `feature/F-020-alta-comparativo`) va en paralelo la F-020, por decisión del humano.
 
 **Verificaciones MANUAL pendientes** (comandos literales en `specs/F-025-albaran-iva-por-linea/verificacion_manual.md`,
@@ -107,6 +109,6 @@ firmas) están dadas de alta en la rama `feature/F-020-alta-comparativo` y entra
 
 ## Prompt para retomar
 
-> Lee `CLAUDE.md` y `progress/current.md`. Feature en este worktree: F-025 (`in_review`, T12 hecha: falta el reviewer de
-> evidencias sobre `progress/mutacion_F-025.md` y la sección «Evidencias» de `progress/impl_F-025.md`). En el árbol principal
-> va la F-020.
+> Lee `CLAUDE.md` y `progress/current.md`. Feature en este worktree: F-025 (`human_review`: PARADA 2 presentada; falta el OK del
+> humano, con la aceptación de los cinco equivalentes). Después, merge a `dev`, despliegue del humano y T17-T18. En el árbol
+> principal va la F-020.

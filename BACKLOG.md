@@ -9,7 +9,7 @@ Resumen: **20 features**, 5 abiertas y 15 terminadas. Por columna: 1 en Review, 
 
 | # | Feature | La tiene | Prioridad | Rigor | Rama |
 |---|---|---|---|---|---|
-| F-025 | sigrid/albaran: IVA por línea mandado por la app y líneas que no heredan de la plantilla | reviewer | 1 | critico | `feature/F-025-albaran-iva-por-linea` |
+| F-025 | sigrid/albaran: IVA por línea mandado por la app y líneas que no heredan de la plantilla | humano | 1 | critico | `feature/F-025-albaran-iva-por-linea` |
 
 ## Blocked
 
@@ -66,7 +66,7 @@ Feature trivial para validar el circuito completo del arnés en este repositorio
 
 ### F-025 · sigrid/albaran: IVA por línea mandado por la app y líneas que no heredan de la plantilla
 
-estado **en QA / revisión** · spec aprobada el 2026-11-26 · prioridad 1 · rigor `critico` · SDD sí · rama `feature/F-025-albaran-iva-por-linea`
+estado **en revisión humana** · spec aprobada el 2026-11-26 · prioridad 1 · rigor `critico` · SDD sí · rama `feature/F-025-albaran-iva-por-linea`
 
 Alta del 2026-11-26 a petición del humano (prioridad 1) y de la sesión de albaranes (sus F-128 y F-129), medido por ellos en producción en solo lectura. Dos defectos del alta de albaranes: (1) una línea sin vincular toma ivaide de la plantilla (L8b, la última dcapro del mismo proveedor y producto; si no hay, L8); si esa última es una previsión o proforma de cierre de mes al 0 %, el albarán entra al 0 % aunque sea al 21 %, y además pasa a ser la siguiente plantilla (caso AC26/34206, plantilla AC26/33008); (2) las líneas vinculadas parten de la plantilla L8 (la última dcapro del producto en todo Sigrid) y no limpian med ni canmed, porque _RESETEO_SIN_VINCULAR solo se aplica a las sin vincular (caso AC26/34110, que heredó el desglose de una proforma de otro proveedor). Se pide: un campo opcional de IVA por línea en LineaAlbaranIn que, si viene, mande sobre el contrato y la plantilla; que las vinculadas no hereden med, canmed ni ningún otro campo ajeno a la línea nueva; y el inventario de las columnas que se copian de la plantilla sin sobrescribir. Principio del humano: la API registra lo que manda la app y valida; no calcula ni elige. Toca el contrato con albaranes (azure-apps/sigrid_api.md §2-§4, congelado): avisar a su sesión con el contrato del campo antes de implementar. La spec comprueba el diagnóstico en el código y en producción (solo lectura) y mide el impacto en los demás clientes del endpoint (sigrid/albaran y sigrid/albaran-directo).
 
