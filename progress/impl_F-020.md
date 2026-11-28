@@ -155,17 +155,14 @@ entre filas (`dirdir1` de `ref` y `prv`).
   R18-R25 (enlaces y valores tal cual), R12d, R31 dentro, reintento y `colision_de_clave`, R33 (diez relecturas que no
   cuadran revierten), R8c, R32.
 - `test_f020_route.py` (14): R1, R2, R35 sin eco, R4 (ninguna otra llave abre), commit, R35, R36.
-- `test_f020_models.py` (46) y `test_f020_settings.py` (6), de la primera pasada.
+- `test_f020_models.py` (46) y `test_f020_settings.py` (6); `test_f020_mutacion.py` (26), de la campaña (T15).
 
 ## Salida de `init.sh`
 
-**Ciclo 1:** `bash harness/init.sh` **en verde** (exit 0) sobre `3250038`, entero y sin nada más corriendo, a la
-primera (el flaky `test_f059_r9_*` no falló): `6485 passed, 47 skipped in 1891.90s`; `PUERTA COBERTURA: 100.0% de
-1031 líneas cambiadas` (umbral 90 %); `PUERTA TAMAÑO` impl 186/220, review 140/140; `PUERTA CARRIL` y `CAPA E2E` N/A.
-Primera pasada: en verde (exit 0) el 2026-11-26 sobre `9e49e75`: `6479 passed, 47 skipped in 2250.11s`;
-`PUERTA COBERTURA: 100.0% de 1005 líneas cambiadas cubiertas` (umbral 90 %, nivel critico); `PUERTA TAMAÑO` dentro
-(requirements 144/150, design 223/250, impl 146/220); `PUERTA CARRIL: N/A`; `CAPA E2E: N/A`; ruff, 113 avisos de
-deuda previa (no bloquea; los ficheros de F-020 pasan limpios).
+**Pasada de campaña:** INIT_CAMPANA
+**Ciclo 1:** verde sobre `3250038`: `6485 passed, 47 skipped in 1891.90s`; cobertura 100 % de 1.031 líneas cambiadas.
+**Primera pasada:** verde sobre `9e49e75`: `6479 passed, 47 skipped in 2250.11s`; cobertura 100 % de 1.005 líneas.
+En las tres, `PUERTA CARRIL` y `CAPA E2E` N/A; ruff, 113 avisos de deuda previa (los ficheros de F-020, limpios).
 
 ## Verificaciones MANUAL pendientes
 
@@ -178,6 +175,37 @@ deuda previa (no bloquea; los ficheros de F-020 pasan limpios).
 
 Añadir ofertas después, ADEF (D20 (b)), UTE, firmas y procesos (F-024), contrato (F-021), DNC, recargos (`dcorec`).
 
+## Pasada de campaña (T15)
+
+Detalle completo en `progress/mutacion_F-020.md`; scripts y trazas en el scratchpad (`mut020/`).
+
+- **Intentos sin veredicto:** 4 workers (`exit 3`: la base, ~1.890 s sola, no cupo en 2.400 s); 2 workers con
+  selección (matada por falta de memoria al medir el mapa). Sin mutantes aplicados en ninguno.
+- **Pasada 1** (`0e1ebb1`, `--workers 1 --con-seleccion --timeout 2400`, 35,1 GB libres): 205 evaluados, **169
+  muertos, 33 supervivientes, 3 timeouts**, 76.371 s (372,5 s por mutante). Los 36 se reprodujeron a mano (exit 0;
+  ningún `exit 5` ni `INDETERMINADO`). Cierre: **31 con test nuevo** (`tests/test_f020_mutacion.py`, `ca76c80`; RED
+  de cada uno: `1 failed` con el mutante), **2 por código muerto quitado** (`ff07820`) y **3 equivalentes**.
+- **Pasada 2** (`ff07820`, `--incremental`, que cayó a campaña completa por tocar producción; 30,8 GB libres): 203
+  evaluados, **196 muertos, 7 supervivientes, 0 timeouts**, 35.379 s (174,3 s por mutante; base 1.152,7 s; mapa
+  1.696,4 s). Reproducidos a mano los 7: **3 con test nuevo** (`2cdb683`) y **4 equivalentes medidos**.
+- **Código de producción tocado en la campaña** (`ff07820`): fuera el parámetro `bloquear` de
+  `ComparativoStatements.idempotencia` (EC1 = LC13 desde CR1.r1: el ternario era muerto) y la clave `ide` del dict
+  de entes del caso de uso (nadie la leía). Sin cambio de comportamiento: los 321 tests de F-020, en verde.
+- **Doble endurecido** (`2cdb683`): desde CR1.r1 renombraba a `tx_` toda lectura de fuera y tapaba un `MAX` sin
+  bloqueo dentro (pasada 2, use case :563); ahora dentro solo admite las de la idempotencia (EC1 = LC13, LC13A-C).
+- **Equivalentes, que decide el humano** (nivel `critico`): statements :522 (`iva is None` → `not iva`: el valor es
+  siempre una tupla de dos), use case :402 (`empleado is not None` → truthy: el modelo rechaza `""` y blancos), use
+  case :558 (`idempotente is not None` → truthy: `BaseModel` sin `__bool__`), models :89 (`max(0` → `max(1`:
+  diferencial de 600.009 valores × 3 topes, 0 diferencias) y statements :213 (`prec` 60 → 61: diferencial de 40.000
+  cuadres, 0 diferencias).
+- **Para la pasada de evidencias:** RM1, SHA medido `ff07820` (después, solo tests: `2cdb683`, `166e5c0`). RM6 a
+  mano (`rm6.py`, 8 mutantes): mueren los de `ivaides.get(...) if ivaides`, la guarda `precio_neto is not None`,
+  `inserts`/`sentencias` de `_Contado`; `cons[ide]["res"] or ""` y quitar `dto is None` sobrevivían y los matan dos
+  tests nuevos (`166e5c0`; RED `assert [(None, None)] == [('', '')]` y `ComparativoError: 1 oferta(s) no validas`).
+  RM7: el orden lo atan `test_f020_r7_orden_de_lecturas_*` y `test_f020_r31_*` (`test_f020_use_case.py`),
+  `test_f020_design7_orden_de_las_sentencias` (`tx_idempotencia` primero, relectura tras el último `INSERT`) y
+  `test_f020_r4_*` en `test_f020_route.py`; no los he bajado de sitio uno a uno (lo deja el reviewer).
+
 ## Evidencias
 
 | Evidencia | Valor |
@@ -185,5 +213,5 @@ Añadir ofertas después, ADEF (D20 (b)), UTE, firmas y procesos (F-024), contra
 | Tests de F-020 | 297 pasan en los seis ficheros (statements 153, use_case 53, models 46, transaccion 25, route 14, settings 6) |
 | Cobertura de lo nuevo (medida con `coverage --branch`) | 100 % de líneas y ramas de los tres módulos nuevos |
 | Suite completa e `init.sh` | ciclo 1: 6485 passed, 47 skipped, 1891,90 s; verde; cobertura de líneas cambiadas 100 % (1031/1031) |
-| Mutación | no lanzada: va en la pasada de campaña, tras el APPROVED (T15) |
+| Mutación | pasada 2 (`ff07820`): 196/203 muertos, 7 supervivientes (3 con test nuevo, 4 equivalentes medidos); pasada 1: 169/205, 33 + 3 timeouts, todos cerrados (31 test, 2 muerto, 3 equivalentes). Equivalentes, para el humano |
 | Capa e2e | N/A: sin requisitos `(capa: e2e)` en la spec |
