@@ -249,3 +249,23 @@ def test_f020_t15_totales_estrictos_y_referencia_de_una_letra() -> None:
     totales = {"importe_bruto": 30.0, "base": 30.0, "cuota_iva": "6.3", "total": 36.3}
     _invalida(ofertas=[oferta(totales=totales)])
     assert _valida(referencia_externa="X").referencia_externa == "X"
+
+
+def test_f020_t15_rm6_sin_raz_ni_res_entres_vacio() -> None:
+    """RM6, use case :482 `or ""`: ficha sin `raz` y ente sin `res` -> `entres` y `diremp1` `''`
+    (el vacio de un `varchar`), ni NULL ni otro texto."""
+    mundo = Mundo()
+    mundo.entes[705] = (705, 40, 1, 0, "R0005", None)
+    mundo.ref[705] = (705, "", "", "", "ES")
+    _r, repo = grabar(Repositorio(mundo=mundo), ofertas=[oferta(ente=705)])
+    assert [(d["entres"], d["diremp1"]) for d in _filas(repo, "dco")] == [("", "")]
+
+
+def test_f020_t15_rm6_con_dto_el_neto_distinto_es_lo_normal() -> None:
+    """RM6, statements :514: `precio_neto_sin_dto` solo cuando NO hay `dto`."""
+    con_dto = oferta_ok(
+        precios=[{"necesidad": 12, "precio": 10.0, "dto": 10.0, "precio_neto": 9.0, "importe": 9.0, "iva": "I21",
+                  "cuota_iva": 1.89},
+                 {"necesidad": 11, "precio": 10.0, "importe": 20.0, "iva": "I21", "cuota_iva": 4.2}],
+        totales={"importe_bruto": 30.0, "base": 29.0, "cuota_iva": 6.09, "total": 35.09})
+    assert len(_ofertas([con_dto])) == 1
