@@ -32,6 +32,12 @@ cuadre y duplicados, y **no calcula ni elige**. Mediciones en `progress/explore_
   (`--workers 1 --con-seleccion --timeout 2400`), sin tocar configuración. Opciones que quedaban: relanzar con memoria libre y `--workers 1 --con-seleccion
   --timeout 2400` (un solo mapa bajo coverage), o subir el suelo `mutacion.timeout_por_mutante_s` en
   `harness/rigor.local.json` (necesita su OK). Sin selección, cada mutante corre la suite entera (~30 min).
+- **Pasada de evidencias (2026-11-28): CHANGES_REQUESTED** (`progress/review_F-020.md`, `aa3095d`; anexo
+  `review_F-020_evidencias.md`). Campaña: 196/203 en la pasada 2; el reviewer rejuzgó los 196 muertos y recalculó la muestra: cuadra.
+  `ff07820` es código muerto de verdad. Cuatro equivalentes se sostienen (statements :522, use case :402 y :558, models :89) y los
+  acepta o no el humano. **Statements :213 NO es equivalente:** con importes desde ~10^50 EUR la ruta da 500 en vez de 400 (el modelo
+  no acota magnitudes). **Espera decisión del humano:** (a) acotar o no lanzar, con test RED y campaña repetida, o (b) aceptar la
+  limitación por escrito. Es el último ciclo de los dos. Sin `init.sh` del reviewer (campaña de F-025 viva en su worktree).
 - **MANUAL, del humano:** T18 (despliegue con la llave cerrada y previas) y T19 (grabación de prueba, solo con su
   autorización expresa). Comandos y consultas en `specs/F-020-alta-comparativo/verificacion_manual.md` §0-§3.
 - **F-024** (lanzar las firmas desde la app, `pending`): exploración en `progress/explore_F-024.md` (M99-M107). Correo con diez
