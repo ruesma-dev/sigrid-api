@@ -83,6 +83,12 @@ def _fecha_real(valor: int) -> int:
     return valor
 
 
+#: CR2 (enmienda del 2026-11-28 a R13, R19 y R24): cota de magnitud de importes, precios,
+#: totales y cantidades. Formato, no negocio: con ella el cociente mas grande del cuadre
+#: (10^12 / 0,000001 = 10^18) cabe de sobra en la precision 60 de `fallos_de_cuadre`.
+MAXIMO_MAGNITUD = 10**12
+
+
 def _decimales(valor: float) -> int:
     """Cuantos decimales lleva `valor` tal como se escribio (`repr`)."""
     exponente = Decimal(repr(valor)).normalize().as_tuple().exponent
@@ -103,8 +109,8 @@ class LineaComparativoIn(_Estricto):
     """R13: una necesidad de la DNC con su cantidad y precio de referencia."""
 
     necesidad: int = Field(..., ge=1, strict=True)
-    cantidad: float = Field(..., ge=0, strict=True)
-    precio_referencia: float = Field(..., ge=0, strict=True)
+    cantidad: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=True)
+    precio_referencia: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=True)
 
     @field_validator("cantidad", "precio_referencia")
     @classmethod
@@ -116,12 +122,12 @@ class PrecioOfertaIn(_Estricto):
     """R19: el precio de una oferta para UNA necesidad, tal como lo manda la app."""
 
     necesidad: int = Field(..., ge=1, strict=True)
-    precio: float = Field(..., ge=0, strict=True)
+    precio: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=True)
     dto: float | None = Field(default=None, gt=0, lt=100, strict=True)
-    precio_neto: float | None = Field(default=None, ge=0, strict=True)
-    importe: float = Field(..., ge=0, strict=True)
+    precio_neto: float | None = Field(default=None, ge=0, le=MAXIMO_MAGNITUD, strict=True)
+    importe: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=True)
     iva: str | None = Field(default=None, min_length=1, max_length=24)
-    cuota_iva: float = Field(..., ge=0, strict=True)
+    cuota_iva: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=True)
 
     @field_validator("dto")
     @classmethod
@@ -153,10 +159,10 @@ class PrecioOfertaIn(_Estricto):
 class TotalesOfertaIn(_Estricto):
     """R24: los totales de la oferta, a 2 decimales."""
 
-    importe_bruto: float = Field(..., ge=0, strict=True)
-    base: float = Field(..., ge=0, strict=True)
-    cuota_iva: float = Field(..., ge=0, strict=True)
-    total: float = Field(..., ge=0, strict=True)
+    importe_bruto: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=True)
+    base: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=True)
+    cuota_iva: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=True)
+    total: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=True)
 
     @field_validator("importe_bruto", "base", "cuota_iva", "total")
     @classmethod
