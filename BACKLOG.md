@@ -3,13 +3,11 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **20 features**, 5 abiertas y 15 terminadas. Por columna: 1 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 4 en Backlog y 15 en Done.
+Resumen: **20 features**, 4 abiertas y 16 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 4 en Backlog y 16 en Done.
 
 ## Review
 
-| # | Feature | La tiene | Prioridad | Rigor | Rama |
-|---|---|---|---|---|---|
-| F-025 | sigrid/albaran: IVA por línea mandado por la app y líneas que no heredan de la plantilla | humano | 1 | critico | `feature/F-025-albaran-iva-por-linea` |
+_Nada esperando revisión._
 
 ## Blocked
 
@@ -43,6 +41,7 @@ _Nada comprometido._
 | F-008 | Endpoint de dominio para registrar facturas de compra | 2026-11-24 | 2026-11-24 | 10 | critico |
 | F-019 | Actualizar el arnés de la 1.7.8 a la 1.10.1 desde arnes-base | 2026-11-23 | 2026-11-23 | 1 | documental |
 | F-015 | El modo extendido de sigrid/albaran no hereda la cabecera de una proforma y escribe la retención del contrato | 2026-11-23 | 2026-11-23 | 15 | critico |
+| F-025 | sigrid/albaran: IVA por línea mandado por la app y líneas que no heredan de la plantilla | sin fecha | sin anotar | 1 | critico |
 | F-002 | Spike: viabilidad de escribir en la base documental ruesma_rep | sin fecha | sin anotar | 2 | critico |
 | F-003 | El guardia de escritura debe validar tambien las bases nombradas dentro del SQL | sin fecha | sin anotar | 3 | critico |
 | F-004 | Endpoint de dominio para adjuntar un documento a un concepto de Sigrid | sin fecha | sin anotar | 4 | critico |
@@ -63,12 +62,6 @@ _Nada comprometido._
 estado **pendiente** · prioridad 1 · rigor `estandar` · SDD no · rama `feature/F-001-calentamiento`
 
 Feature trivial para validar el circuito completo del arnés en este repositorio (rama, acceptance, implementer, reviewer, cierre). Anade un test unitario sobre SqlWriteGuard que fije por escrito la regla que hoy solo vive en configuracion: una peticion de escritura contra una base fuera de ALLOWED_WRITE_DATABASES (p.ej. ruesma_rep) se rechaza.
-
-### F-025 · sigrid/albaran: IVA por línea mandado por la app y líneas que no heredan de la plantilla
-
-estado **en revisión humana** · spec aprobada el 2026-11-26 · prioridad 1 · rigor `critico` · SDD sí · rama `feature/F-025-albaran-iva-por-linea`
-
-Alta del 2026-11-26 a petición del humano (prioridad 1) y de la sesión de albaranes (sus F-128 y F-129), medido por ellos en producción en solo lectura. Dos defectos del alta de albaranes: (1) una línea sin vincular toma ivaide de la plantilla (L8b, la última dcapro del mismo proveedor y producto; si no hay, L8); si esa última es una previsión o proforma de cierre de mes al 0 %, el albarán entra al 0 % aunque sea al 21 %, y además pasa a ser la siguiente plantilla (caso AC26/34206, plantilla AC26/33008); (2) las líneas vinculadas parten de la plantilla L8 (la última dcapro del producto en todo Sigrid) y no limpian med ni canmed, porque _RESETEO_SIN_VINCULAR solo se aplica a las sin vincular (caso AC26/34110, que heredó el desglose de una proforma de otro proveedor). Se pide: un campo opcional de IVA por línea en LineaAlbaranIn que, si viene, mande sobre el contrato y la plantilla; que las vinculadas no hereden med, canmed ni ningún otro campo ajeno a la línea nueva; y el inventario de las columnas que se copian de la plantilla sin sobrescribir. Principio del humano: la API registra lo que manda la app y valida; no calcula ni elige. Toca el contrato con albaranes (azure-apps/sigrid_api.md §2-§4, congelado): avisar a su sesión con el contrato del campo antes de implementar. La spec comprueba el diagnóstico en el código y en producción (solo lectura) y mide el impacto en los demás clientes del endpoint (sigrid/albaran y sigrid/albaran-directo).
 
 ### F-013 · sql/read aplica timeout_seconds como tope de la consulta, no solo del login
 
@@ -105,6 +98,12 @@ Alta del 2026-11-20 a petición del humano. instalar_arnes.ps1 -Modo actualizar:
 estado **terminada** · cerrada el 2026-11-23 · spec aprobada el 2026-10-24 · OK del humano el 2026-11-23 · prioridad 15 · rigor `critico` · SDD sí · rama `feature/F-015-albaran-plantilla-y-retencion`
 
 Alta del 2026-10-18 a petición del humano: O1 y O2 medidos por la spec de F-007 (progress/explore_F-007.md §M10 y §M14, en la rama feature/F-007-registrar-proforma). F-009 está desplegada con SIGRID_ALBARAN_WRITE_ENABLED=true y la usará F-053 de albaranes en real: conviene cerrarla antes. O1: la plantilla de cabecera (L5 de F-009, último dca del proveedor sin filtrar serie) es una proforma PROF<aa>/ en 17 de 831 proveedores con AC26; el albarán nacería con dca.cla 141, docoritip/docoriide, ivadif y campos de facturación de la proforma. O2: F-009 no escribe dcarec; el 88,5 % de los AC26 de contratos con ctrrec la llevan (RET5: bas = totbas, cuo = round(bas·valpor, 2), dca.tot = totdoc − cuo). La spec decide de dónde sale la plantilla (solo serie AC, sercon 87) y cómo se copia la retención del contrato (ctrrec → dcarec, cueide/valpor/pos), mide los casos raros (4,6 % con cueide distinto, retenciones sobre total) y deja a verificación del humano lo que solo se ve en la UI. Toca el contrato con albaranes (§2-§4 congelado): avisar a la sesión de albaranes ANTES de cambiarlo.
+
+### F-025 · sigrid/albaran: IVA por línea mandado por la app y líneas que no heredan de la plantilla
+
+estado **terminada** · sin fecha de cierre · spec aprobada el 2026-11-26 · prioridad 1 · rigor `critico` · SDD sí · rama `feature/F-025-albaran-iva-por-linea`
+
+Alta del 2026-11-26 a petición del humano (prioridad 1) y de la sesión de albaranes (sus F-128 y F-129), medido por ellos en producción en solo lectura. Dos defectos del alta de albaranes: (1) una línea sin vincular toma ivaide de la plantilla (L8b, la última dcapro del mismo proveedor y producto; si no hay, L8); si esa última es una previsión o proforma de cierre de mes al 0 %, el albarán entra al 0 % aunque sea al 21 %, y además pasa a ser la siguiente plantilla (caso AC26/34206, plantilla AC26/33008); (2) las líneas vinculadas parten de la plantilla L8 (la última dcapro del producto en todo Sigrid) y no limpian med ni canmed, porque _RESETEO_SIN_VINCULAR solo se aplica a las sin vincular (caso AC26/34110, que heredó el desglose de una proforma de otro proveedor). Se pide: un campo opcional de IVA por línea en LineaAlbaranIn que, si viene, mande sobre el contrato y la plantilla; que las vinculadas no hereden med, canmed ni ningún otro campo ajeno a la línea nueva; y el inventario de las columnas que se copian de la plantilla sin sobrescribir. Principio del humano: la API registra lo que manda la app y valida; no calcula ni elige. Toca el contrato con albaranes (azure-apps/sigrid_api.md §2-§4, congelado): avisar a su sesión con el contrato del campo antes de implementar. La spec comprueba el diagnóstico en el código y en producción (solo lectura) y mide el impacto en los demás clientes del endpoint (sigrid/albaran y sigrid/albaran-directo).
 
 ### F-002 · Spike: viabilidad de escribir en la base documental ruesma_rep
 

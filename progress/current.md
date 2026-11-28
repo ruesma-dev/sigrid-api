@@ -7,11 +7,11 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## Feature activa: F-025 · IVA por línea en `sigrid/albaran` y líneas sin herencia de la plantilla
+## F-025 cerrada (2026-11-28): falta desplegar y las verificaciones MANUAL
 
-**Estado (2026-11-28): `human_review`, PARADA 2 presentada al humano.** APPROVED del reviewer principal (`eecb5bd`) y del de
-evidencias (`276d4d4`). **Espera el OK del humano**, que incluye aceptar por escrito los cinco equivalentes (`use_case` :348, :944,
-:1398, :1600 y el extra :1788; `progress/review_F-025.md`). Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
+**Estado (2026-11-28): `done`, con el OK del humano a la PARADA 2** («ok», 2026-11-28), que **acepta los cinco equivalentes** de la
+campaña (`use_case` :348, :944, :1398, :1600 y el extra :1788; `progress/review_F-025.md`). APPROVED del reviewer principal
+(`eecb5bd`) y del de evidencias (`276d4d4`). Mergeada a `dev`; **sin desplegar** (lo lanza el humano, desde `dev`). Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
 `feature/F-025-albaran-iva-por-linea` (desde `dev`), sin push. Spec aprobada por el humano el 2026-11-26 (D1-D10, todas (a)).
 T0-T16 y T19 hechas, un commit por tarea (`progress/impl_F-025.md`); los CR1-CR3 del ciclo 1, hechos.
 
@@ -23,7 +23,7 @@ T0-T16 y T19 hechas, un commit por tarea (`progress/impl_F-025.md`); los CR1-CR3
   `progress/mutacion_F-025.md`.
 - Antecedente: la primera campaña (2026-11-27, con la de F-020 a la vez) murió sin evaluar nada porque la línea base cayó en
   `test_f059_r7_el_arranque_va_antes_y_se_para_al_terminar` (tiempos del arnés); el líder la relanzó con la máquina libre.
-- Después del OK: merge a `dev` (líder), push y despliegue (humano), T17-T18 y aviso a albaranes y proformas. Recomendado sin
+- Falta: push y despliegue (humano), T17-T18 y aviso a albaranes y proformas. Recomendado sin
   hacer (R-e): cambiar el `assert` de `_origenes_dcapro` por un `raise ValueError`.
 - `azure-apps`: commit `00c171b` (`sigrid_api.md`), ya en `origin/main` (comprobado el 2026-11-28).
 - En el árbol principal (`sigrid-api`, rama `feature/F-020-alta-comparativo`) va en paralelo la F-020, por decisión del humano.
@@ -103,12 +103,11 @@ tras el despliegue que lanza el humano):
 
 ## Lo siguiente en el backlog
 
-Activa en esta rama: F-025 (prioridad 1). En `pending`: F-001 (calentamiento), F-013 (tope real de `sql/read`), F-014 (dry-run de
+Ninguna activa en `dev` (F-025 cerrada el 2026-11-28). En `pending`: F-001 (calentamiento), F-013 (tope real de `sql/read`), F-014 (dry-run de
 dominio) y F-017 (partidas con código repetido en `sigrid/proforma`). Las F-020 a F-024 (comparativos, contrato, presupuesto y
 firmas) están dadas de alta en la rama `feature/F-020-alta-comparativo` y entran en `dev` con su merge.
 
 ## Prompt para retomar
 
-> Lee `CLAUDE.md` y `progress/current.md`. Feature en este worktree: F-025 (`human_review`: PARADA 2 presentada; falta el OK del
-> humano, con la aceptación de los cinco equivalentes). Después, merge a `dev`, despliegue del humano y T17-T18. En el árbol
-> principal va la F-020.
+> Lee `CLAUDE.md` y `progress/current.md`. F-025 está `done` y mergeada a `dev`, sin desplegar: faltan el push y el despliegue
+> del humano, las verificaciones V1-V5 (T17-T18) y el aviso a albaranes y proformas. En el árbol principal va la F-020.

@@ -489,3 +489,30 @@ avisa a Financiero.
 - Una grabación de prueba en un circuito de pagos deja vencimientos reales: antes de grabar, quién la anula y en qué
   plazo; si no se anula, avisar antes del vencimiento.
 - Anular en Sigrid es borrar (M17b de F-009): ninguna limpieza de pruebas cabe en `sql/write`.
+
+## F-025 · IVA por línea en `sigrid/albaran` y líneas de `dcapro` sin herencia de la plantilla
+
+**Cerrada el 2026-11-28** con el OK del humano a la PARADA 2. Rigor `critico`, `sdd`. Rama
+`feature/F-025-albaran-iva-por-linea` (worktree aparte, en paralelo con F-020 por decisión del humano), mergeada a `dev`.
+**Sin desplegar al cerrar.** APPROVED del reviewer principal (`eecb5bd`, ciclo 2 de 2: el primero solo pidió papeleo e `init.sh`
+con `.env`) y del de evidencias (`276d4d4`).
+
+**Qué hace:** `lineas[].iva` opcional con el CÓDIGO del IVA de la empresa de la obra (`iva_no_valido` si no existe o no está
+vigente; aviso `iva_distinto_del_contrato` en las vinculadas); `dcapro` sobre una base fija de 71 columnas, sin heredar `med`,
+`canmed`, `natide` ni `anexo` de otro documento; sin `iva`, como antes salvo esas columnas; la proforma hereda la base fija sin
+admitir `iva`; el clásico y `albaran-directo`, intactos. Contratos: albaranes v8.6 y proformas v1.4, aceptados por sus sesiones.
+
+**Verificado:** `init.sh` en verde (6326 passed, 47 skipped; cobertura 100 % de 50 líneas); mutación 23 evaluados, 18 muertos, 1
+hueco cerrado con test (`db74ead`) y 4 equivalentes, más uno fuera de muestra; el reviewer rejuzgó los 18 muertos.
+**Equivalentes aceptados por el humano el 2026-11-28** (su OK a la PARADA 2, que los enumeraba): `use_case` :348, :944, :1398,
+:1600 y :1788.
+
+**Cerrada sin:** despliegue, V1-V5 (T17-T18) y aviso a albaranes y proformas, que quedan como guion en `current.md`. No se corrige
+lo ya grabado (`AC26/34206` y 80 líneas vinculadas en 40 albaranes, D8). Recomendado sin hacer: el `assert` de `_origenes_dcapro`
+por un `raise ValueError` (R-e).
+
+**Lecciones:**
+- Un worktree nuevo no trae `.env` y `init.sh` lo exige: lo pone el humano antes de la primera revisión.
+- Dos pasadas pesadas a la vez tumban los tests de tiempos del arnés (`test_f059_*`): la campaña de mutación solapada con otra
+  murió sin evaluar nada. Las campañas, de una en una.
+- Los «equivalentes» se atacan buscando la entrada que los distinga (lección de F-020 :213), no releyendo el argumento.
