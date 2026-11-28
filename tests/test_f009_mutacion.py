@@ -142,8 +142,10 @@ def _vinculada_pura(ctrpro_fila: dict[str, Any], **cambios: Any) -> dict[str, An
         "indice": 0, "ctrpro": ctrpro_fila, "referencia_linea": "L1", "cantidad": 2.0,
         "precio": 0.0, "descripcion": None, "unidad": None, "cod_contrato": "C", "ctride": 1,
         "obride": 2, "almide": 3, "cenide": 4, "paride": 0, "iva": 0.21, "prepma": 0.0,
+        # F-025 R10: sin plantilla (antes `None` posicional) y con el `ivaide` del caso de uso.
+        "ivaide": 0,
     }
-    return construir_dcapro_vinculada(None, **{**argumentos, **cambios})
+    return construir_dcapro_vinculada(**{**argumentos, **cambios})
 
 
 def test_f009_r17_precio_null_del_ctrpro_es_cero_y_coincide_con_precio_cero() -> None:
@@ -466,12 +468,19 @@ def test_f009_r18_servido_negativo_con_canser_null_y_en_la_frontera() -> None:
         assert ("servido_negativo" in avisos(respuesta.lineas[0])) is avisa, (canser, cantidad)
 
 
-def test_f009_r16_los_avisos_del_contrato_van_delante_de_los_de_la_plantilla() -> None:
-    """Los avisos de contrato se ANTEPONEN a los que la línea ya traía
-    (`producto_sin_historico`), sin pisarlos. Mata `avisos[:0]` -> `[:1]` (l. 1326)."""
+def test_f009_r16_los_avisos_de_una_vinculada_son_solo_los_del_contrato() -> None:
+    """F-025 R12 (sustituye a «los avisos del contrato van delante de los de la
+    plantilla»): una vinculada ya no lee plantilla ni trae `producto_sin_historico`,
+    así que sus avisos son solo los del contrato, en su orden; `avisos[:0]` pasó a
+    `extend` (el mutante `[:0]` -> `[:1]` era equivalente sin avisos previos)."""
     repo = RepositorioDoble({"plantilla_linea": lambda p: []})
-    respuesta, _ = ejecutar([vinculada(ctrpro_ide=9002, precio=11.0)], repo=repo)
-    assert avisos(respuesta.lineas[0]) == ["precio_distinto_del_contrato", "producto_sin_historico"]
+    respuesta, repo = ejecutar(
+        [vinculada(ctrpro_ide=9002, precio=11.0), vinculada("L2", ctrpro_ide=9002, cantidad=4.0, precio=11.0)],
+        repo=repo,
+    )
+    assert avisos(respuesta.lineas[0]) == ["precio_distinto_del_contrato"]
+    assert avisos(respuesta.lineas[1]) == ["precio_distinto_del_contrato", "supera_pendiente"]
+    assert "plantilla_linea" not in repo.lecturas_hechas()
 
 
 def test_f009_r20_el_contrato_de_los_dobles_es_el_esperado() -> None:

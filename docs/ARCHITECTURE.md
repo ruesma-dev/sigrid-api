@@ -108,8 +108,8 @@ a la vez (`lineas_recibidas` junto a ellas), 400 `peticion_mixta`.
     cascada contrato → respaldo → `prv` (pago y banco en bloque; sin fuente, vacía
     y aviso `cabecera_sin_dato`), calculadas (petición, obra, totales) y fijas (lo
     que deja el alta a mano). El **respaldo** es el último albarán `AC` de clase 0
-    del proveedor que no es proforma (L5), y es opcional. Solo `dcapro` se sigue
-    clonando de su plantilla de línea.
+    del proveedor que no es proforma (L5), y es opcional. Desde F-025, tampoco
+    `dcapro` se clona (abajo).
   - **Retención del contrato (F-015 O2)**: con contrato, L16 lee sus `ctrrec`;
     uno soportado (clases 3, 4, 5, sin `valfij` ni `ivaide`) da UNA `dcarec`
     (`bas` sobre `totbas` o `totdoc`, `cuo` en `Decimal` `ROUND_HALF_UP`) y
@@ -135,6 +135,22 @@ a la vez (`lineas_recibidas` junto a ellas), 400 `peticion_mixta`.
     se descarta en silencio. Riesgo: quien mande el bruto con `dto` a esas rutas
     graba la línea sin descuento y sin error; solo el modo extendido lo aplica
     (y `sigrid/proforma` lo rechaza con 400).
+  - **IVA por línea y base fija de `dcapro` (F-025)**: `LineaAlbaranIn.iva`
+    opcional, el código de un IVA (`con.cod`, `tip` 23) de la empresa de la obra;
+    `_Catalogo` lo resuelve con UNA lectura nueva, L18 (`con` + `dbo.iva`, fuera
+    de la transacción), y `resolver_iva` da `iva_no_valido` (inexistente o de
+    baja) junto a los demás fallos de línea. El pedido manda sobre el `ctrpro`
+    (con otro `ivaide`, aviso `iva_distinto_del_contrato`) y sobre la plantilla
+    (una sin vincular con `iva` no la lee); sin `iva`, como antes. Toda `dcapro`
+    nueva sale de `base_dcapro` (las 71 de `DCAPRO_COLUMNAS` a su vacío, en el
+    orden físico) más lo que escribe su constructor, sin plantilla: el origen de
+    cada columna está en `ORIGEN_DCAPRO_VINCULADA` y `ORIGEN_DCAPRO_SIN_VINCULAR`
+    (`peticion`, `ctrpro`, `calculada`, `resuelta` o `fija`). Las vinculadas ya
+    no leen L8 (toman `natide`, `cueide` y `anexo` del `ctrpro`, sin
+    `producto_sin_historico`); L8b/L8 solo dan el `ivaide` de una sin vincular
+    sin `iva` y lo de F-007 R17. El `INSERT` sigue por `insertar_clonada`, ahora
+    con las 71 columnas siempre. La respuesta no gana claves; la traza,
+    `n_lineas_con_iva`.
   - *infrastructure*: nada nuevo; reutiliza los métodos del repositorio.
 - **Ruta**: la guarda `SIGRID_ALBARAN_WRITE_ENABLED` (R8) va en `sigrid/albaran`
   (los dos modos) y en `sigrid/albaran-directo`, **después** de validar el modelo
@@ -194,6 +210,12 @@ Lo propio de la proforma, por capa:
   interruptor ni cambio en `create_proforma_use_case`): `tot`/`pre` de Sigrid,
   `dca.impbru` bruto, `dto` y `precio_bruto` en la línea de respuesta, y a origen
   `importe_origen_cadena` con ese `pre`.
+- **Base fija de `dcapro` (F-025)**: la petición tampoco admite `iva`, pero sus
+  líneas heredan del núcleo la base fija (de mes y a origen, sin interruptor ni
+  cambio en `create_proforma_use_case`): las vinculadas no copian nada de otra
+  `dcapro` y la sin vincular del contrato sigue tomando naturaleza, cuenta y
+  analítica de su plantilla y el IVA de su `ctrpro`. Las arrastradas a origen
+  (F-016 R12) siguen clonando su anterior (`proforma_origen_statements`).
 - *infrastructure*: nada nuevo.
 - **Ruta**: la llave `SIGRID_PROFORMA_WRITE_ENABLED` (R5) solo con `commit`,
   después de validar y antes del caso de uso; la de albaranes no la abre.

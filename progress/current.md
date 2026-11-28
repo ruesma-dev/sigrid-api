@@ -7,14 +7,53 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## Sin feature activa
+## F-025 cerrada (2026-11-28): falta desplegar y las verificaciones MANUAL
 
-F-008 cerrada el 2026-11-24 (en `history.md`). **Aviso abierto:** las dos facturas de prueba de F-008,
-`FR26/11425` y `FRGG26/2772`, tienen pagos en PDT a **2026-12-02** (82,84 y 12,1). Financiero las anula en el escritorio
-o bloquea los pagos; desde la API no se puede (anular borra filas).
+**Estado (2026-11-28): `done`, con el OK del humano a la PARADA 2** («ok», 2026-11-28), que **acepta los cinco equivalentes** de la
+campaña (`use_case` :348, :944, :1398, :1600 y el extra :1788; `progress/review_F-025.md`). APPROVED del reviewer principal
+(`eecb5bd`) y del de evidencias (`276d4d4`). Mergeada a `dev`; **sin desplegar** (lo lanza el humano, desde `dev`). Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
+`feature/F-025-albaran-iva-por-linea` (desde `dev`), sin push. Spec aprobada por el humano el 2026-11-26 (D1-D10, todas (a)).
+T0-T16 y T19 hechas, un commit por tarea (`progress/impl_F-025.md`); los CR1-CR3 del ciclo 1, hechos.
+
+- **T12 (2026-11-28, 08:03-11:17):** `python -m harness.mutacion --feature F-025 --rama feature/F-025-albaran-iva-por-linea
+  --workers 1 --con-seleccion --timeout 3600`, con la máquina sin otra campaña (26,8 GB libres): 58 generados → 23 evaluados
+  (uno por línea), **18 muertos, 5 supervivientes, 0 timeouts**, 10870,8 s. Selección degradada a suite entera (el mapa bajo
+  coverage salió en rojo). Supervivientes medidos a mano: 1 hueco real cerrado con test (`db74ead`), 4 equivalentes
+  demostrados; más 3 mutantes extra que pedía la revisión (2 muertos, 1 equivalente). Sin cambios de producción. Detalle en
+  `progress/mutacion_F-025.md`.
+- Antecedente: la primera campaña (2026-11-27, con la de F-020 a la vez) murió sin evaluar nada porque la línea base cayó en
+  `test_f059_r7_el_arranque_va_antes_y_se_para_al_terminar` (tiempos del arnés); el líder la relanzó con la máquina libre.
+- Falta: push y despliegue (humano), T17-T18 y aviso a albaranes y proformas. Recomendado sin
+  hacer (R-e): cambiar el `assert` de `_origenes_dcapro` por un `raise ValueError`.
+- `azure-apps`: commit `00c171b` (`sigrid_api.md`), ya en `origin/main` (comprobado el 2026-11-28).
+- En el árbol principal (`sigrid-api`, rama `feature/F-020-alta-comparativo`) va en paralelo la F-020, por decisión del humano.
+
+**Verificaciones MANUAL pendientes** (comandos literales en `specs/F-025-albaran-iva-por-linea/verificacion_manual.md`,
+tras el despliegue que lanza el humano):
+- **V1** (T17, líder): lecturas `sql/read` del catálogo de IVA de la empresa 1 y de `AC26/34206` y `AC26/34110`.
+- **V2** (T17): previas sin vincular del proveedor de `AC26/34206`: con `I21` (ivaide 777740, 21 %), sin `iva` (como hoy)
+  y con `I99` (`iva_no_valido`).
+- **V3** (T17): previas vinculadas del contrato de `AC26/34110`: base fija (`med` vacío, `natide`/`cueide`/`anexo` del
+  `ctrpro`) y con `I10` el aviso `iva_distinto_del_contrato`.
+- **V4** (T17): previa de proforma de mes de la 0678 con vinculadas con `med`: ninguna con `med`.
+- **V5** (T18, humano, con autorización expresa para esa escritura): grabación, `idempotente`, anulación desde la UI y
+  lecturas de que no queda nada; luego aviso a albaranes y proformas.
+
+
+**Acuses de T0 (2026-11-26, recogidos por el líder):**
+- **albaranes** acepta la v8.6 sin cambios (aprobada por el humano en su sesión). La traducción tasa → código es suya: 21 % → `I21`
+  (proveedor con criterio de caja → `I21RCC`), 10 % → `I10`, 4 % → `i4`, exento → `i0`, inversión del sujeto pasivo → `ISP21`. `iva`
+  en toda línea desde el bloque B de su F-128, tras el interruptor `ALTA_SIGRID_ENVIAR_IVA` de sv9 (apagado hasta nuestro aviso de
+  despliegue). `iva_no_valido` → `error`; `iva_distinto_del_contrato` → informativo; `producto_sin_historico` sigue en
+  `ALTA_SIGRID_AVISOS_BLOQUEANTES`. Sus columnas del contrato las ponen al día ellos al implementar.
+- **proformas**: v1.4 **aceptada formalmente** (confirmada por el humano en su sesión el 2026-11-27); antes, acuse técnico, sin dependencias (no leen `med`, `canmed`, `natide` ni `anexo`; avisos como conjunto
+  abierto; no mandan `iva`; solo usan la previa). Piden aviso si cambia `importe_mes_no_cuadra` (R19): la v1.4 no lo toca.
+- Pendiente con las dos: avisarles cuando F-025 esté desplegada (T18).
 
 ## Llaves y avisos que esperan al humano
 
+- **Facturas de prueba de F-008** (`FR26/11425` y `FRGG26/2772`): pagos en PDT a **2026-12-02** (82,84 y 12,1). Lo lleva
+  negocio: Financiero las anula en el escritorio o bloquea los pagos; desde la API no se puede (anular borra filas).
 - **F-009** (`sigrid/albaran`): llave `SIGRID_ALBARAN_WRITE_ENABLED=true` desde el 2026-10-07. Queda **T24**, en solo
   lectura cuando F-053 de albaranes esté en real: `prepma` de la primera alta y stock/PMP/`canser` de la primera
   devolución (consultas en `progress/spec_F-009.md` §Manuales). Sin respuesta aún del director de Administración y
@@ -64,12 +103,11 @@ o bloquea los pagos; desde la API no se puede (anular borra filas).
 
 ## Lo siguiente en el backlog
 
-Ninguna feature activa ni en `todo`. En `pending`, por prioridad: F-001 (calentamiento), F-013 (tope real de
-`sql/read`), F-014 (dry-run de dominio) y F-017 (partidas con código repetido en `sigrid/proforma`). Comprometer
-cualquiera es decisión del humano.
+Ninguna activa en `dev` (F-025 cerrada el 2026-11-28). En `pending`: F-001 (calentamiento), F-013 (tope real de `sql/read`), F-014 (dry-run de
+dominio) y F-017 (partidas con código repetido en `sigrid/proforma`). Las F-020 a F-024 (comparativos, contrato, presupuesto y
+firmas) están dadas de alta en la rama `feature/F-020-alta-comparativo` y entran en `dev` con su merge.
 
 ## Prompt para retomar
 
-> Lee `CLAUDE.md` y `progress/current.md`. No hay feature activa. Aviso abierto: los pagos de `FR26/11425` y
-> `FRGG26/2772` vencen el 2026-12-02 y los tiene que anular o bloquear Financiero. En `pending`: F-001, F-013, F-014 y
-> F-017.
+> Lee `CLAUDE.md` y `progress/current.md`. F-025 está `done` y mergeada a `dev`, sin desplegar: faltan el push y el despliegue
+> del humano, las verificaciones V1-V5 (T17-T18) y el aviso a albaranes y proformas. En el árbol principal va la F-020.

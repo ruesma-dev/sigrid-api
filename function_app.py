@@ -219,6 +219,13 @@ def sigrid_albaran(req: func.HttpRequest) -> func.HttpResponse:
       una vinculada con `dto`, cada diferencia con el ctrpro es un aviso
       (precio bruto, `dto_distinto_del_contrato`); la linea de respuesta lleva
       `dto` y `precio_bruto` solo si hay descuento.
+      Cada linea admite tambien `iva` opcional (F-025): el CODIGO de un IVA
+      (con.cod, tip 23) de la empresa de la obra, que se escribe tal cual en
+      dcapro.ivaide; inexistente o de baja es `iva_no_valido`, y en una
+      vinculada con otro IVA que su ctrpro, aviso `iva_distinto_del_contrato`.
+      Sin `iva`, el de hoy (ctrpro, o la ultima linea del producto). Ninguna
+      dcapro copia columnas de otra: se construyen sobre una base fija de sus
+      71 columnas.
       Los fallos de negocio son 400 con `details.codigo` (y `details.lineas`
       en `lineas_no_validas`). `lineas_recibidas` junto a esas claves es
       `peticion_mixta`.

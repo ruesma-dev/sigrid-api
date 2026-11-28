@@ -354,6 +354,28 @@
       "branch": "feature/F-019-actualizar-arnes",
       "ok_humano": "2026-11-23",
       "fecha_cierre": "2026-11-23"
+    },
+    {
+      "id": "F-025",
+      "title": "sigrid/albaran: IVA por línea mandado por la app y líneas que no heredan de la plantilla",
+      "description": "Alta del 2026-11-26 a petición del humano (prioridad 1) y de la sesión de albaranes (sus F-128 y F-129), medido por ellos en producción en solo lectura. Dos defectos del alta de albaranes: (1) una línea sin vincular toma ivaide de la plantilla (L8b, la última dcapro del mismo proveedor y producto; si no hay, L8); si esa última es una previsión o proforma de cierre de mes al 0 %, el albarán entra al 0 % aunque sea al 21 %, y además pasa a ser la siguiente plantilla (caso AC26/34206, plantilla AC26/33008); (2) las líneas vinculadas parten de la plantilla L8 (la última dcapro del producto en todo Sigrid) y no limpian med ni canmed, porque _RESETEO_SIN_VINCULAR solo se aplica a las sin vincular (caso AC26/34110, que heredó el desglose de una proforma de otro proveedor). Se pide: un campo opcional de IVA por línea en LineaAlbaranIn que, si viene, mande sobre el contrato y la plantilla; que las vinculadas no hereden med, canmed ni ningún otro campo ajeno a la línea nueva; y el inventario de las columnas que se copian de la plantilla sin sobrescribir. Principio del humano: la API registra lo que manda la app y valida; no calcula ni elige. Toca el contrato con albaranes (azure-apps/sigrid_api.md §2-§4, congelado): avisar a su sesión con el contrato del campo antes de implementar. La spec comprueba el diagnóstico en el código y en producción (solo lectura) y mide el impacto en los demás clientes del endpoint (sigrid/albaran y sigrid/albaran-directo).",
+      "acceptance": [
+        "Spec aprobada por el humano con el diagnóstico comprobado en producción (solo lectura) y el inventario de columnas heredadas de la plantilla",
+        "Con IVA en la línea, el alta escribe ese IVA y no el de la plantilla ni el del contrato",
+        "Sin el campo nuevo, las peticiones actuales de los clientes siguen funcionando (compatibilidad medida)",
+        "Las líneas vinculadas no heredan med ni canmed de la plantilla",
+        "Contrato del campo comunicado a la sesión de albaranes antes de implementar",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
+        "bash harness/init.sh en verde"
+      ],
+      "status": "done",
+      "spec_aprobada": "2026-11-26",
+      "sdd": true,
+      "rigor": "critico",
+      "priority": 1,
+      "branch": "feature/F-025-albaran-iva-por-linea",
+      "ok_humano": "2026-11-28",
+      "fecha_cierre": "2026-11-28"
     }
   ]
 }

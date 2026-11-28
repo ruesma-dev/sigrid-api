@@ -80,6 +80,8 @@ CODIGOS_LINEA: frozenset[str] = frozenset(
         "paride_no_valido",
         "naturaleza_no_valida",
         "analitica_no_resuelta",
+        # F-025 R3: el `iva` pedido no es un IVA vigente de la empresa de la obra.
+        "iva_no_valido",
     }
 )
 
@@ -101,6 +103,8 @@ CODIGOS_AVISO: frozenset[str] = frozenset(
         "retencion_del_contrato",
         # F-018 R13: informativo, de linea; vinculada con `dto` y otro `ctrpro.dto`.
         "dto_distinto_del_contrato",
+        # F-025 R7 (D3): informativo, de linea; vinculada con otro IVA que su `ctrpro`.
+        "iva_distinto_del_contrato",
     }
 )
 
@@ -236,6 +240,10 @@ class LineaAlbaranIn(BaseModel):
     `dto` (F-018 R4): porcentaje de descuento de la linea, de 0 a 100 con los
     dos bordes y como mucho 2 decimales; con el, `precio` es el unitario BRUTO.
     Sin cascada: `"10+5"` es un texto y no valida. 0 es sin descuento (D6).
+
+    `iva` (F-025 R1, D1): el CODIGO de un IVA (`con.cod`, `tip` 23) de la
+    empresa de la obra, nunca la tasa: un numero, un booleano o `""` no
+    validan. Ausente o `null`, el IVA sale como antes de F-025 (D4).
     """
 
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
@@ -250,8 +258,9 @@ class LineaAlbaranIn(BaseModel):
     partida: str | None = Field(default=None, min_length=1, max_length=24)   # None: sin partida
     paride: int | None = Field(default=None, ge=1, strict=True)              # R14b; exige partida
     dto: float | None = Field(default=None, ge=0, le=100, strict=True)       # F-018: dcapro.dto
+    iva: str | None = Field(default=None, min_length=1, max_length=24, strict=True)  # F-025: ivaide
 
-    @field_validator("referencia_linea", "producto", "partida", mode="before")
+    @field_validator("referencia_linea", "producto", "partida", "iva", mode="before")
     @classmethod
     def _recortar_textos(cls, value: object) -> object:
         return _recortar(value)

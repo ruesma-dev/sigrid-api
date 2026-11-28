@@ -14,9 +14,11 @@ Las sentencias son las de `specs/F-009-alta-albaran-compra/design.md`
 §Sentencias (sin L12b, L12c ni E7b) con los cambios de F-015 (contrato con
 albaranes v8.3): L5 pasa a respaldo opcional y hay sentencias nuevas, L16
 (`ctrrec` del contrato), L17 (`prv` por CIF), E6b (`ide` de la `dcarec`) y
-E12_DCAREC (su relectura). Solo `dcapro` se CLONA de su plantilla
-(`_TABLAS_CLONADAS`, `SELECT *` como el modo clasico: sus columnas son las de
-la fila, cada una validada como identificador y entre corchetes). `con` y
+E12_DCAREC (su relectura). F-025 anade L18 (el catalogo de IVA de la empresa
+de la obra, solo si alguna linea trae `iva`). `dcapro` ya no se clona: se
+construye sobre una base FIJA de sus 71 columnas (`DCAPRO_COLUMNAS`, R10) y su
+`INSERT` sigue por `insertar_clonada` (`_TABLAS_CLONADAS`: las columnas de la
+fila, cada una validada como identificador y entre corchetes). `con` y
 `dca` se construyen por lista blanca, columna a columna, con columnas fijas
 (`CON_COLUMNAS`, `DCA_COLUMNAS`), igual que la `dcarec` (`DCAREC_COLUMNAS`),
 `mov`, `ctrprodes` y `log` (las del clasico y las de F-006).
@@ -45,6 +47,8 @@ TIP_CONTRATO = 44
 TIP_OBRA = 42
 TIP_PRODUCTO = 3
 TIP_PROVEEDOR = 5
+#: F-025 (L18, M113): los IVA son conceptos `tip` 23 de cada empresa.
+TIP_IVA = 23
 
 #: Respaldo de la cabecera (F-015 R6, M1, M25): un `AC<aa>/` de clase 0 cuya
 #: referencia no empieza por `PROF`. Nunca una proforma ni una nota de cargo.
@@ -275,6 +279,12 @@ L15C_CUENTAS = (
 L15D_NATURALEZA_DE_FICHA = (
     "SELECT p.ide, p.natide, n.cod, n.numemp, n.fecbaj, n.caagascod, n.cuacomcod FROM dbo.pro p "
     "LEFT JOIN dbo.auxpronat n ON n.ide = p.natide WHERE p.ide IN {marcadores}"
+)
+#: F-025 R2 (L18): el IVA pedido por codigo en la empresa de la obra (`con`
+#: `tip` 23, M113: `(emp, cod)` unico tambien sin mayusculas), su baja y su tasa.
+L18_IVAS = (
+    "SELECT c.ide, c.cod, c.fecbaj, i.iva FROM dbo.con c JOIN dbo.iva i ON i.ide = c.ide "
+    "WHERE c.tip = ? AND c.emp = ? AND c.cod IN {marcadores}"
 )
 
 # --- Dentro de la transaccion (E1 = L11) ---------------------------------------------
@@ -710,30 +720,78 @@ POS_PASO = 64
 #: `con.res` (y `log.res`): 128 caracteres.
 _LARGO_RES = 128
 
-#: Lo minimo de una `dcapro` sin plantilla (producto sin historico), como el
-#: clasico: el caso de uso avisa `producto_sin_historico`.
-_DCAPRO_SIN_PLANTILLA = ("cueide", "prepma", "natide", "envide", "reqcuo", "lintip", "taride", "cuoman")
-
-#: Seguimiento del propio albaran, recien creado: nada servido ni facturado. Se
-#: ponen a 0 SOLO si la plantilla las trae, como el clasico.
+#: Seguimiento del propio albaran, recien creado: nada servido ni facturado.
+#: Desde F-025 ya es el vacio de la base; lo sigue usando la cadena a origen de
+#: la proforma (F-016) sobre las filas que copia de la anterior.
 _SEGUIMIENTO_A_CERO = (
     "canser", "canfac", "cancan", "canped", "canorilin", "canoriant",
     "imporiant", "imporiantdiv", "imporioridiv",
 )
 
-#: §Reseteo de las sin vincular (H11, H35, M14): ninguna se arrastra de la
-#: plantilla. `cod2`, `dncide` y `dncproide` vacios: decision del humano (M19).
-_RESETEO_SIN_VINCULAR: dict[str, Any] = {
-    "med": None,
-    **dict.fromkeys(
-        (
-            "canmed", "parcandes", "anades", "serdes", "fecimp", "item", "anexo", "taride",
-            "fec", "pla", "dncide", "dncproide", "edilin", "garfec", "mesrevpre", "ejerevpre",
-        ),
-        0,
-    ),
-    **dict.fromkeys(("tex", "texcom", "desesp", "cod2", "pac"), ""),
-}
+#: F-025 R10 (M112): las 71 columnas de `dcapro`, en su orden fisico. Toda
+#: `dcapro` nueva las lleva todas y en este orden (R15).
+DCAPRO_COLUMNAS: tuple[str, ...] = (
+    "ide", "docide", "proide", "pos", "pre", "can", "tar", "dto", "tot", "fec", "pla", "res",
+    "tex", "cueide", "envide", "almide", "ivaide", "ivacuo", "reqcuo", "prepma", "lintip",
+    "cenide", "caaide", "anades", "serdes", "tardiv", "totdiv", "cod2", "refent", "garfec",
+    "gardes", "unimed", "docoritip", "docoricod", "docoriide", "linoriide", "canser", "canfac",
+    "cancan", "canorilin", "canoriant", "canoriori", "imporiant", "imporiori", "taride",
+    "cuoman", "dncide", "dncproide", "obride", "paride", "natide", "parcandes", "med", "canmed",
+    "pac", "item", "desesp", "nueusa", "edilin", "texcom", "anexo", "fecimp", "canped",
+    "imporiantdiv", "imporioridiv", "cansub", "ico", "ivaope", "vmg", "mesrevpre", "ejerevpre",
+)
+
+#: Las de texto (`varchar`/`text`, M112): su vacio es `''`; `med` (`image`), `NULL`.
+_DCAPRO_TEXTO: frozenset[str] = frozenset({
+    "dto", "res", "tex", "cod2", "refent", "unimed", "docoricod", "pac", "desesp", "texcom", "ico",
+})
+
+
+def base_dcapro(indice: int) -> dict[str, Any]:
+    """
+    F-025 R10 (D5): la base FIJA de toda `dcapro` nueva, el vacio del alta a
+    mano en cada columna (`''` las de texto, `NULL` `med` y 0 el resto), con
+    `ide`/`docide` por numerar y `pos` = (indice + 1) * 64. Nunca una fila
+    leida: el seguimiento a 0 y el reseteo de las sin vincular de F-009 ya son
+    este vacio.
+    """
+    fila: dict[str, Any] = {
+        columna: None if columna == "med" else "" if columna in _DCAPRO_TEXTO else 0
+        for columna in DCAPRO_COLUMNAS
+    }
+    fila.update({"ide": None, "docide": None, "pos": (indice + 1) * POS_PASO})
+    return fila
+
+
+def _origenes_dcapro(**variables: str) -> dict[str, str]:
+    """Columna -> origen, en el orden de `DCAPRO_COLUMNAS`; lo no dicho, `fija`."""
+    assert set(variables) <= set(DCAPRO_COLUMNAS), sorted(set(variables) - set(DCAPRO_COLUMNAS))
+    return {columna: variables.get(columna, "fija") for columna in DCAPRO_COLUMNAS}
+
+
+#: F-025 R10, R11: de donde sale cada columna de una vinculada. `fija` = la de
+#: la base o una constante (`docoritip` 44), nunca algo leido ni pedido.
+ORIGEN_DCAPRO_VINCULADA: dict[str, str] = _origenes_dcapro(
+    ide="calculada", docide="calculada", pos="calculada", pre="calculada", tar="calculada",
+    dto="calculada", tot="calculada", ivacuo="calculada", prepma="calculada",
+    can="peticion", res="peticion", unimed="peticion", refent="peticion", docoricod="peticion",
+    ivaide="resuelta", almide="resuelta", cenide="resuelta", obride="resuelta",
+    paride="resuelta", docoriide="resuelta",
+    proide="ctrpro", tex="ctrpro", caaide="ctrpro", linoriide="ctrpro", canoriori="ctrpro",
+    imporiori="ctrpro", cod2="ctrpro", dncide="ctrpro", dncproide="ctrpro", natide="ctrpro",
+    cueide="ctrpro", anexo="ctrpro",
+)
+
+#: F-025 R10, R13: lo mismo de una sin vincular; nada sale del `ctrpro` (lo de
+#: F-007 R17 lo resuelve el caso de uso y llega como `natide`/`cueide`/`caaide`).
+ORIGEN_DCAPRO_SIN_VINCULAR: dict[str, str] = _origenes_dcapro(
+    ide="calculada", docide="calculada", pos="calculada", pre="calculada", dto="calculada",
+    tot="calculada", ivacuo="calculada", prepma="calculada",
+    can="peticion", tar="peticion", res="peticion", unimed="peticion", refent="peticion",
+    proide="resuelta", ivaide="resuelta", natide="resuelta", cueide="resuelta",
+    caaide="resuelta", obride="resuelta", almide="resuelta", cenide="resuelta",
+    paride="resuelta",
+)
 
 @dataclass(frozen=True)
 class SellosAlbaran:
@@ -1001,20 +1059,11 @@ def _de_la_cascada(
     return _en_el_origen(nombre, fila, columna)
 
 
-def _base_de_linea(plantilla: Mapping[str, Any] | None, indice: int) -> dict[str, Any]:
-    fila = dict(plantilla) if plantilla is not None else dict.fromkeys(_DCAPRO_SIN_PLANTILLA, 0)
-    fila.update({"ide": None, "docide": None, "pos": (indice + 1) * POS_PASO})
-    for columna in _SEGUIMIENTO_A_CERO:
-        if columna in fila:
-            fila[columna] = 0
-    return fila
-
-
 def construir_dcapro_vinculada(
-    plantilla: Mapping[str, Any] | None,
     *,
     indice: int,
     ctrpro: Mapping[str, Any],
+    ivaide: int,
     referencia_linea: str,
     cantidad: float,
     precio: float,
@@ -1031,11 +1080,13 @@ def construir_dcapro_vinculada(
     dto: float | None = None,
 ) -> dict[str, Any]:
     """
-    `dcapro` de una linea vinculada (R12): plantilla = ultima `dcapro` del
-    producto (L8), como el clasico, con producto, IVA, unidad, analitica,
-    `docori*` y textos del `ctrpro`, y ademas:
-    - `cod2`, `dncide` y `dncproide` del `ctrpro` (`''`/0 si no los tiene;
-      nunca de la plantilla; H35);
+    `dcapro` de una linea vinculada (R12) sobre la base FIJA (F-025 R10, R11):
+    ninguna columna sale de otra `dcapro`. Del `ctrpro`, producto, unidad,
+    analitica, `docori*`, textos y, como la UI (M111), `natide`, `cueide` y
+    `anexo` (0 si no los tiene); `med` vacio y `canmed` 0 (la base). Ademas:
+    - `ivaide` el que decide el caso de uso: el pedido (`iva`, R6) o el del
+      `ctrpro`; `iva` es su tasa;
+    - `cod2`, `dncide` y `dncproide` del `ctrpro` (`''`/0 si no los tiene; H35);
     - `pre`, `tar` y `dto` del `ctrpro` si `usa_precio_del_contrato` (H14 y
       el mismo importe redondeado, opcion C) o `pre` = `tar` = `precio` y `dto`
       `''` si no (R17); `tot` = round(cantidad·pre, 2) del `pre` escrito;
@@ -1047,7 +1098,7 @@ def construir_dcapro_vinculada(
     el, la opcion C de siempre y, si casa con un `ctrpro` de dto legible > 0 y
     `tar` != 0 (D9, R15), los importes como Sigrid con ese dto copiado.
     """
-    fila = _base_de_linea(plantilla, indice)
+    fila = base_dcapro(indice)
     if dto is not None:
         tar, texto_dto = precio, texto_de_dto(dto)
         tot, ivacuo, pre = importe_con_dto(cantidad, precio, dto, iva)
@@ -1073,7 +1124,7 @@ def construir_dcapro_vinculada(
             "tar": tar,
             "dto": texto_dto,
             "tot": float(tot),
-            "ivaide": ctrpro.get("ivaide"),
+            "ivaide": ivaide,
             "ivacuo": float(ivacuo),
             "res": descripcion or ctrpro.get("res") or "",
             "tex": ctrpro.get("tex") if ctrpro.get("tex") is not None else "",
@@ -1092,19 +1143,20 @@ def construir_dcapro_vinculada(
             "cod2": ctrpro.get("cod2") or "",
             "dncide": ctrpro.get("dncide") or 0,
             "dncproide": ctrpro.get("dncproide") or 0,
+            "natide": ctrpro.get("natide") or 0,
+            "cueide": ctrpro.get("cueide") or 0,
+            "anexo": ctrpro.get("anexo") or 0,
             "prepma": prepma,
+            "unimed": unidad or ctrpro.get("unimed") or "",
         }
     )
-    unimed = unidad or ctrpro.get("unimed")
-    if unimed is not None:
-        fila["unimed"] = unimed
     return fila
 
 
 def construir_dcapro_sin_vincular(
-    plantilla: Mapping[str, Any] | None,
     *,
     indice: int,
+    ivaide: int,
     proide: int,
     referencia_linea: str,
     cantidad: float,
@@ -1123,26 +1175,24 @@ def construir_dcapro_sin_vincular(
     dto: float | None = None,
 ) -> dict[str, Any]:
     """
-    `dcapro` de una linea sin vincular (R13): plantilla = L8b (mismo
-    proveedor) o L8 (con aviso `iva_de_otro_proveedor`), de la que solo vale
-    el `ivaide`. `natide`, `cueide` y `caaide` de la naturaleza del mapeo y de
-    la obra (R13b, R15); `pre` = `tar` = `precio` y `dto` `''`; sin `docori*`
-    ni cantidades o importes de origen; y §Reseteo (H11, H35).
+    `dcapro` de una linea sin vincular (R13) sobre la base FIJA (F-025 R10,
+    R13): sin `docori*`, sin cantidades ni importes de origen, `cod2` y el
+    enlace DNC vacios (H11, H35) y las 12 columnas que antes se heredaban, a su
+    vacio. `ivaide` el que decide el caso de uso (el pedido, R5, o el de la
+    plantilla L8b/L8, R9) e `iva` su tasa; `natide`, `cueide` y `caaide` de la
+    naturaleza y de la obra (R13b, R15), o los de F-007 R17; `pre` = `tar` =
+    `precio` y `dto` `''`.
 
     F-018 R1: con `dto`, `tar` = `precio` (bruto), el texto de `dto` y
     `tot`/`pre`/`ivacuo` de `importe_con_dto` (`pre` neto).
     """
-    fila = _base_de_linea(plantilla, indice)
+    fila = base_dcapro(indice)
     if dto is None:
         pre, texto_dto = precio, ""
         tot, ivacuo = importe_linea(cantidad, precio, iva)
     else:
         texto_dto = texto_de_dto(dto)
         tot, ivacuo, pre = importe_con_dto(cantidad, precio, dto, iva)
-    for columna in ("canoriori", "imporiori"):
-        if columna in fila:
-            fila[columna] = 0
-    fila.update(_RESETEO_SIN_VINCULAR)
     fila.update(
         {
             "proide": proide,
@@ -1151,7 +1201,7 @@ def construir_dcapro_sin_vincular(
             "tar": precio,
             "dto": texto_dto,
             "tot": float(tot),
-            "ivaide": (plantilla or {}).get("ivaide") or 0,
+            "ivaide": ivaide,
             "ivacuo": float(ivacuo),
             "res": descripcion,
             "unimed": unidad or "",
@@ -1162,10 +1212,6 @@ def construir_dcapro_sin_vincular(
             "almide": almide,
             "cenide": cenide,
             "paride": paride,
-            "docoritip": 0,
-            "docoricod": "",
-            "docoriide": 0,
-            "linoriide": 0,
             "refent": referencia_linea,
             "prepma": prepma,
         }
@@ -1383,6 +1429,7 @@ class AlbaranCompraStatements:
             L15B_ANALITICAS.format(marcadores=uno),
             L15C_CUENTAS.format(marcadores=uno),
             L15D_NATURALEZA_DE_FICHA.format(marcadores=uno),
+            L18_IVAS.format(marcadores=uno),
             E2_COD,
             E3_IDE_CON,
             E4_IDE_DCAPRO,
@@ -1500,6 +1547,11 @@ class AlbaranCompraStatements:
     def leer_naturalezas_de_ficha(self, proides: Sequence[int]) -> tuple[str, list[Any]]:
         """F-008 enmienda 1 (R49, R53): L15D, solo con los no forzados."""
         return self._con_lista(L15D_NATURALEZA_DE_FICHA, proides), [*proides]
+
+    def leer_ivas(self, emp: int, codigos: Sequence[str]) -> tuple[str, list[Any]]:
+        """F-025 R2 (L18): los IVA pedidos de la empresa de la obra, con todos los
+        codigos de la peticion a la vez."""
+        return self._con_lista(L18_IVAS, codigos), [TIP_IVA, emp, *codigos]
 
     # --- Reservas bajo bloqueo (E2-E7, E11b) ----------------------------------------
 

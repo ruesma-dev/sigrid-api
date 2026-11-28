@@ -21,11 +21,16 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from f009_dobles import AHORA, CTR, RepositorioDoble, SettingsDoble
+from f009_dobles import AHORA, CTR, RepositorioDoble, SettingsDoble, plantilla_dcapro
 
 from application.use_cases import create_albaran_compra_use_case as modulo_extendido
 from application.use_cases import create_purchase_albaran_use_case as modulo_clasico
-from application.use_cases.albaran_compra_statements import ORIGEN_DCA
+from application.use_cases.albaran_compra_statements import (
+    DCAPRO_COLUMNAS,
+    ORIGEN_DCA,
+    ORIGEN_DCAPRO_VINCULADA,
+    base_dcapro,
+)
 from application.use_cases.create_albaran_compra_use_case import (
     CreateAlbaranCompraUseCase,
 )
@@ -44,7 +49,11 @@ from domain.models.albaran_domain_models import AddPurchaseAlbaranRequest
 DECLARADAS: dict[str, set[str]] = {
     "con": set(CON_COLUMNAS),
     "dca": {columna for columna, origen in ORIGEN_DCA.items() if origen != "cascada"},
-    "dcapro": {"prepma", "ivacuo", "tot", "refent", "cod2", "dncide", "dncproide"},
+    # F-025 R10, R11: el clasico clona la plantilla L8; el extendido ya no lee
+    # ninguna: las fijas de la base y `natide`, `cueide` y `anexo` del `ctrpro`.
+    "dcapro": {"prepma", "ivacuo", "tot", "refent", "cod2", "dncide", "dncproide"}
+    | {c for c, origen in ORIGEN_DCAPRO_VINCULADA.items() if origen == "fija"}
+    | {"natide", "cueide", "anexo"},
     "ctrprodes": set(),
     "mov": {"hor", "fec", "fechor", "prepma", "almpma"},
 }
@@ -87,6 +96,13 @@ def _aislado(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(modulo_clasico, "datetime", _RelojClasico)
 
 
+def _plantilla_completa(parametros: list[Any]) -> list[dict[str, Any]]:
+    """F-025: la L8 del clasico como la da Sigrid (`SELECT *`): las 71 columnas de
+    `dcapro` en su orden, con los valores del doble y el resto a su vacio."""
+    sucia, vacia = plantilla_dcapro(parametros[0]), base_dcapro(0)
+    return [{c: sucia.get(c, vacia[c]) for c in DCAPRO_COLUMNAS}]
+
+
 def _filas_del_clasico(monkeypatch: pytest.MonkeyPatch, **cambios: Any) -> dict[str, Any]:
     capturadas: dict[str, Any] = {}
     original = CreatePurchaseAlbaranUseCase._assign_ides
@@ -103,7 +119,8 @@ def _filas_del_clasico(monkeypatch: pytest.MonkeyPatch, **cambios: Any) -> dict[
         "lineas_recibidas": [{"ctrpro_ide": 9001, "cantidad": 2.0}, {"ctrpro_ide": 9002, "cantidad": 4.0}],
         **cambios,
     })
-    respuesta = CreatePurchaseAlbaranUseCase(RepositorioClasico(), SettingsDoble()).run(peticion)
+    repo = RepositorioClasico({"plantilla_linea": _plantilla_completa})
+    respuesta = CreatePurchaseAlbaranUseCase(repo, SettingsDoble()).run(peticion)
     assert respuesta.dry_run
     return capturadas
 
@@ -172,10 +189,14 @@ def test_f009_r33_mismas_filas_que_el_clasico_salvo_las_declaradas(
     assert _comparar(clasico, extendido) == {
         "con": [{"tiemod"}],  # F-015 R8: el del alta
         "dca": [_DCA_DISTINTAS],
-        "dcapro": [{"prepma", "refent", "cod2", "dncide", "dncproide"}] * 2,
+        # F-025 R10, R11: + `natide`, `cueide` (del `ctrpro`, que no los trae: 0) y
+        # `med` (vacio), que el clasico copia de la plantilla.
+        "dcapro": [{"prepma", "refent", "cod2", "dncide", "dncproide", "natide", "cueide", "med"}] * 2,
         "ctrprodes": [set(), set()],
         "mov": [{"fec", "fechor", "prepma"}] * 2,
     }
+    assert [(f["natide"], f["cueide"], f["med"]) for f in clasico["dcapro"]] == [(999, 888, b"m")] * 2
+    assert [(f["natide"], f["cueide"], f["med"]) for f in extendido["dcapro"]] == [(0, 0, None)] * 2
     # Lo que sí coincide y sostiene la equivalencia, dicho explícitamente.
     for clave in ("pre", "tar", "dto", "tot", "ivacuo", "paride", "caaide", "almide", "cenide"):
         assert [f[clave] for f in clasico["dcapro"]] == [f[clave] for f in extendido["dcapro"]]

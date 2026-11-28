@@ -409,6 +409,7 @@ def test_f009_r9_codigos_cerrados_de_design() -> None:
         "paride_no_valido",
         "naturaleza_no_valida",
         "analitica_no_resuelta",
+        "iva_no_valido",  # F-025 R19
     }
     assert CODIGOS_AVISO == {
         "producto_sin_historico",
@@ -424,6 +425,7 @@ def test_f009_r9_codigos_cerrados_de_design() -> None:
         "cabecera_sin_dato",
         "retencion_del_contrato",
         "dto_distinto_del_contrato",
+        "iva_distinto_del_contrato",  # F-025 R19
     }
     assert not CODIGOS_CABECERA & CODIGOS_LINEA
     assert not (CODIGOS_CABECERA | CODIGOS_LINEA) & CODIGOS_AVISO
