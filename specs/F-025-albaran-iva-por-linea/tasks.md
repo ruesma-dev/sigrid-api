@@ -19,6 +19,6 @@ Precondición de `in_progress`: D1-D10 decididas por el humano (design §Decisio
 - [x] T14: `docs/ARCHITECTURE.md` (modo extendido: `iva` y base fija; proforma) y docstring de `sigrid_albaran` en `function_app.py` (R25)  |  Verificación: revisión del reviewer
 - [x] T15: Escribir `specs/F-025-albaran-iva-por-linea/verificacion_manual.md` con los comandos literales de design §V (V1 lecturas `sql/read` con `?`; V2-V4 cuerpos `commit:false`; V5 secuencia de grabación, `idempotente`, anulación y lecturas) y listarlos en `progress/current.md`  |  Verificación: revisión del reviewer (C4: comando exacto por verificación)
 - [x] T16: Revisión del reviewer contra `CHECKPOINTS.md` (C1-C5, C4 bis con rigor `critico`)  |  Verificación: `progress/review_F-025.md` con veredicto APROBADO
-- [ ] T17: Tras el despliegue (lo lanza el humano), V1-V4 comparadas con lo esperado  |  Verificación: MANUAL (líder, con autorización del humano): `verificacion_manual.md` V1-V4, resultado real en `progress/`
+- [x] T17: Tras el despliegue (lo lanza el humano), V1-V4 comparadas con lo esperado  |  Verificación: MANUAL (líder, con autorización del humano): `verificacion_manual.md` V1-V4, resultado real en `progress/`
 - [ ] T18: Solo con autorización expresa para esa escritura: V5, aviso a albaranes y a proformas de que F-025 está desplegada  |  Verificación: MANUAL (humano): `verificacion_manual.md` V5 y lecturas de que no queda el `con`
 - [x] T19: Ejecutar `bash harness/init.sh` en verde  |  Verificación: `bash harness/init.sh`
