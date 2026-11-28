@@ -143,7 +143,8 @@ entre filas (`dirdir1` de `ref` y `prv`).
 
 ## Salida de `init.sh`
 
-**Pasada de campaña:** verde a la primera sobre `1112163`: `6511 passed, 47 skipped in 1044.03s`; cobertura 100 % de 1.030.
+**Cierre (CR2 + T15):** `ARNES_SIN_CACHE=1 bash harness/init.sh` verde a la primera sobre `453dd70`: `6528 passed, 47
+skipped in 917.22s`; cobertura 100 % de 1.031 líneas cambiadas; impl 212/220. Antes, tras la pasada 2: verde sobre `1112163`.
 **Ciclo 1:** verde sobre `3250038`: `6485 passed, 47 skipped in 1891.90s`; cobertura 100 % de 1.031 líneas cambiadas.
 **Primera pasada:** verde sobre `9e49e75`: `6479 passed, 47 skipped in 2250.11s`; cobertura 100 % de 1.005 líneas.
 En las tres, `PUERTA CARRIL` y `CAPA E2E` N/A; ruff, 113 avisos de deuda previa (los ficheros de F-020, limpios).

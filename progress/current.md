@@ -7,7 +7,7 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## Feature activa: F-020 · alta de un comparativo con sus ofertas (`in_progress`: CR2 de la pasada de evidencias, 2026-11-28)
+## Feature activa: F-020 · alta de un comparativo con sus ofertas (`in_review`: CR2 y campaña hechos, 2026-11-29)
 
 Spec **v4 aprobada por el humano el 2026-11-26** (`specs/F-020-alta-comparativo/`, D1-D23 decididas en `design.md` §10). Rama
 `feature/F-020-alta-comparativo`, sin push. Principio del humano: la API registra lo que manda la app, valida formato, existencia,
