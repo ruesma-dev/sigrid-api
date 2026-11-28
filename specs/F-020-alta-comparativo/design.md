@@ -70,6 +70,8 @@ def emparejar_precios(lineas, precios) -> dict[int, PrecioOfertaIn] | None      
 def validar_lineas(lineas, necesidades, obra_ide, fichas) -> list[LineaResuelta]       # R14-R17
 def validar_ofertas(ofertas, entes, formas_pago, ivas, estados, empleados, hoy) -> list[OfertaResuelta]  # R9b, R12, R12b-c, R20
 def fallos_de_cuadre(oferta, cantidades: Mapping[int, Decimal], tasas: Mapping[str, Decimal]) -> list[dict]  # R24
+# Enmienda CR2 (2026-11-28): `fallos_de_cuadre` no lanza con nada que admita el modelo (R24c, cota 10^12): todo es exacto
+# en precisión 60 salvo `importe / can`, de ≤ 19 cifras enteras; `quantize(1E-10)` pide 29.
 def estado_admitido(tip: int, est: int, serie: Mapping | None) -> bool                # R12c
 def fecha_en_margen(fecha: int, hoy: date) -> bool                                   # R9b: |fecha − hoy| ≤ 31 días
 def empresa_en_ute(empresa: int, empstr: Sequence[str]) -> bool                       # R9c

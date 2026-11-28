@@ -97,6 +97,10 @@ estas reglas, medidas en `decimal` sobre 83.013 líneas y 7.628 ofertas de 2026 
 |`can`·`precio_neto` − `importe`| ≤ 0,005 (con `can` 0, `precio_neto` = `precio`·(1 − `dto`/100)); (L3) `cuota_iva` = R(`importe`·tasa)
 exacta; (T1) `base` = Σ `importe`; (T2) `importe_bruto` = Σ R(`can`·`precio`); (T3) `cuota_iva` = Σ por IVA de R(base del IVA ·
 tasa); (T4) `total` = `base` + `cuota_iva`; las T, exactas. R = redondeo al céntimo, mitad hacia arriba. (capa: unit)
+R24c. **(Enmienda CR2, 2026-11-28, decisión del humano.)** Las magnitudes de R13 (`cantidad`, `precio_referencia`), R19 (`precio`,
+`precio_neto`, `importe`, `cuota_iva`) y R24 (los cuatro totales) deben ser ≤ 10^12; si no, 400 sin `codigo` (R1). Es formato, no
+negocio: sin cota, `importe / cantidad` de más de 50 cifras enteras no cabe en el `decimal` del cuadre y la ruta daba 500
+(revisión de evidencias, §E bis). Con ella el cociente mayor es 10^12 / 0,000001 = 10^18 (19 cifras + 10 decimales ≤ 60). (capa: unit)
 R24b. El sistema debe escribir los totales de la `dco` tal como llegan, nunca el `esperado`: `impbru` = `importe_bruto`, `totbas` =
 `impnet` = `base`, `totiva` = `cuota_iva`, `totdoc` = `tot` = `totpag` = `total` (M84). (capa: unit)
 R25. El sistema debe escribir cada `dco` por lista blanca (design §6): de la petición `entide`, `entref`, `pagide`, `empide` (R12);
