@@ -346,6 +346,9 @@ class IntegrityError(Exception):
 _INSERT = re.compile(r"^INSERT INTO dbo\.(\w+) \(([^)]*)\) VALUES ")
 
 
+_REPETIDAS_DENTRO = frozenset({"idempotencia", "comparativo_existente", "lineas_existentes", "ofertas_existentes"})
+
+
 class Cursor:
     """Cursor doble: lee del `Mundo` e inserta en el. Graba cada sentencia."""
 
@@ -360,8 +363,11 @@ class Cursor:
         insert = _INSERT.match(sql)
         nombre = f"insertar_{insert.group(1)}" if insert else NOMBRES.get(normalizar(sql), "")
         assert nombre, f"Sentencia desconocida dentro de la transaccion: {sql}"
-        # Dentro de la transaccion todo es `tx_`, aunque la SQL sea la de fuera (EC1 = LC13).
-        nombre = nombre if insert or nombre.startswith("tx_") else f"tx_{nombre}"
+        # Dentro solo valen las `tx_` y las de la idempotencia, que se repiten tal cual
+        # (EC1 = LC13 y LC13A-LC13C). Un `max_cod` sin UPDLOCK, HOLDLOCK dentro es un error (T15).
+        if not insert and not nombre.startswith("tx_"):
+            assert nombre in _REPETIDAS_DENTRO, f"Lectura de fuera dentro de la transaccion: {sql}"
+            nombre = f"tx_{nombre}"
         self.repo.sentencias.append((nombre, p))
         if nombre in mundo.antes_de:
             mundo.antes_de.pop(nombre)(mundo)

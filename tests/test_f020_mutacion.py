@@ -235,3 +235,17 @@ def test_f020_t15_empleado_vacio_no_llega_al_caso_de_uso() -> None:
     for vacio in ("", "   "):
         with pytest.raises(ValidationError):
             OfertaIn.model_validate(oferta(empleado=vacio))
+
+
+def test_f020_t15_dentro_de_la_transaccion_el_max_va_bloqueado() -> None:
+    """use case :563 `bloquear=True` -> `False`: EC2-EC8 llevan UPDLOCK, HOLDLOCK (el doble
+    rechaza dentro de la transaccion cualquier lectura de fuera salvo EC1 = LC13)."""
+    _r, repo = grabar()
+    assert [n for n, _p in repo.sentencias].count("tx_max_cod") == 2
+
+
+def test_f020_t15_totales_estrictos_y_referencia_de_una_letra() -> None:
+    """models :158 `strict=True` -> `False` (cuota de los totales) y :189 `min_length=1` -> `2`."""
+    totales = {"importe_bruto": 30.0, "base": 30.0, "cuota_iva": "6.3", "total": 36.3}
+    _invalida(ofertas=[oferta(totales=totales)])
+    assert _valida(referencia_externa="X").referencia_externa == "X"
