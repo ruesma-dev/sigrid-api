@@ -269,3 +269,41 @@ def test_f020_t15_rm6_con_dto_el_neto_distinto_es_lo_normal() -> None:
                  {"necesidad": 11, "precio": 10.0, "importe": 20.0, "iva": "I21", "cuota_iva": 4.2}],
         totales={"importe_bruto": 30.0, "base": 29.0, "cuota_iva": 6.09, "total": 35.09})
     assert len(_ofertas([con_dto])) == 1
+
+
+# --------------------------------------------------------------------------- #
+# Pasada 3 (tras la cota de CR2)
+# --------------------------------------------------------------------------- #
+
+
+def test_f020_t15_p3_el_fallo_de_linea_lleva_su_necesidad_aunque_sea_0() -> None:
+    """statements :183 `is not None` -> truthy: el fallo de linea lleva `necesidad` siempre que
+    se la pasen (el ayudante no decide por el valor)."""
+    from application.use_cases.comparativo_statements import _fallo
+
+    assert _fallo("L1", "precios.importe", Decimal(1), Decimal(0), 0)["necesidad"] == 0
+    assert "necesidad" not in _fallo("T1", "totales.base", Decimal(1), Decimal(0))
+
+
+def test_f020_t15_p3_precios_estrictos() -> None:
+    """models :113 y :125 `strict=True` -> `False`: `precio_referencia` y `precio` no llegan como texto."""
+    _invalida(lineas=[{"necesidad": 11, "cantidad": 2.0, "precio_referencia": "9.5"},
+                      {"necesidad": 12, "cantidad": 1.0, "precio_referencia": 9.0}])
+    precios = [{"necesidad": 12, "precio": "10", "importe": 10.0, "iva": "I21", "cuota_iva": 2.1},
+               {"necesidad": 11, "precio": 10.0, "importe": 20.0, "iva": "I21", "cuota_iva": 4.2}]
+    _invalida(ofertas=[oferta(precios=precios)])
+
+
+def test_f020_t15_p3_neto_cero_es_cero() -> None:
+    """models :156 `is None` -> `not`: un `precio_neto` 0 (con `dto`) es el neto, no el `precio`."""
+    precio = PrecioOfertaIn(necesidad=1, precio=10.0, dto=50.0, precio_neto=0.0, importe=0.0, cuota_iva=0.0)
+    assert precio.neto == 0.0
+
+
+def test_f020_t15_p3_mas_limites_de_la_peticion() -> None:
+    """models :181 (empleado de la oferta ≤ 24), :201 (`fecha` estricta), :202 (`resumen` desde 1)
+    y :203 (`actividad` ≤ 24)."""
+    _invalida(ofertas=[oferta(empleado="E" * 25)])
+    _invalida(fecha="20261126")
+    _invalida(actividad="A" * 25)
+    assert _valida(resumen="X", actividad="A" * 24).resumen == "X"
