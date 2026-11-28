@@ -69,13 +69,15 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `contexto.prec = 61`
 - Juicio: MEDIDO
 
-#### Análisis
+#### Análisis (corregido el 2026-11-28, CR1 de la revisión de evidencias)
 
-> **Reproducido a mano:** exit 0, 321 passed (`repro4.txt`). **Equivalente, medido:** `fallos_de_cuadre` trabaja
-> con importes de 2 decimales, cantidades de ≤ 6, netos de ≤ 10 y tasas de 2: ningún producto ni cociente necesita
-> 60 dígitos, así que 60 y 61 dan el mismo `Decimal`. Diferencial original/mutante (mutante construido en memoria, el
-> árbol sin tocar) sobre **40.000 cuadres** aleatorios válidos para el modelo, con y sin `ivaides`: **0 diferencias**
-> (`dif_precision.py`). Decisión: equivalente; **lo acepta o no el humano** (nivel `critico`).
+> **El análisis anterior era falso.** «Ningún producto ni cociente necesita 60 dígitos» no valía:
+> `(importe / can).quantize(1E-10)` pide las cifras enteras del cociente + 10, y el modelo no acotaba importes. El
+> reviewer lo distinguió (anexo §E bis): `dto` 10, `precio_neto` 0,9, `importe` 5e44 y una línea de `cantidad`
+> 0,000001 → **original `decimal.InvalidOperation` → HTTP 500**, mutante → 400 `ofertas_no_validas`. Mi diferencial
+> solo usaba importes realistas. **No es equivalente** en el dominio de entonces. Cerrado con la **cota de 10^12**
+> (CR2, `ee4b7a2`; R24c): dentro de ella el cociente mayor es 10^12 / 10^-6 = 10^18 (19 cifras + 10 ≤ 60) y la
+> equivalencia se vuelve a medir en la campaña nueva (pasada 3), arriba.
 
 ### 2. `application/use_cases/comparativo_statements.py:522` [veracidad]
 

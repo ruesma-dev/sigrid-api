@@ -195,9 +195,9 @@ Detalle completo en `progress/mutacion_F-020.md`; scripts y trazas en el scratch
   bloqueo dentro (pasada 2, use case :563); ahora dentro solo admite las de la idempotencia (EC1 = LC13, LC13A-C).
 - **Equivalentes, que decide el humano** (nivel `critico`): statements :522 (`iva is None` → `not iva`: el valor es
   siempre una tupla de dos), use case :402 (`empleado is not None` → truthy: el modelo rechaza `""` y blancos), use
-  case :558 (`idempotente is not None` → truthy: `BaseModel` sin `__bool__`), models :89 (`max(0` → `max(1`:
-  diferencial de 600.009 valores × 3 topes, 0 diferencias) y statements :213 (`prec` 60 → 61: diferencial de 40.000
-  cuadres, 0 diferencias).
+  case :558 (`idempotente is not None` → truthy: `BaseModel` sin `__bool__`) y models :89 (`max(0` → `max(1`:
+  diferencial de 600.009 valores × 3 topes, 0 diferencias). **Statements :213 (`prec` 60 → 61) NO era equivalente**
+  (CR1 de la revisión de evidencias: 500 con `importe` 5e44 y `cantidad` 0,000001); lo cierra la cota de CR2, abajo.
 - **Para la pasada de evidencias:** RM1, SHA medido `ff07820` (después, solo tests: `2cdb683`, `166e5c0`). RM6 a
   mano (`rm6.py`, 8 mutantes): mueren los de `ivaides.get(...) if ivaides`, la guarda `precio_neto is not None`,
   `inserts`/`sentencias` de `_Contado`; `cons[ide]["res"] or ""` y quitar `dto is None` sobrevivían y los matan dos

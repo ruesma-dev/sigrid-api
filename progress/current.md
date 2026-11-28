@@ -7,7 +7,7 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## Feature activa: F-020 · alta de un comparativo con sus ofertas (`in_progress`: CHANGES_REQUESTED, ciclo 1 de 2, 2026-11-26)
+## Feature activa: F-020 · alta de un comparativo con sus ofertas (`in_progress`: CR2 de la pasada de evidencias, 2026-11-28)
 
 Spec **v4 aprobada por el humano el 2026-11-26** (`specs/F-020-alta-comparativo/`, D1-D23 decididas en `design.md` §10). Rama
 `feature/F-020-alta-comparativo`, sin push. Principio del humano: la API registra lo que manda la app, valida formato, existencia,
@@ -20,24 +20,17 @@ cuadre y duplicados, y **no calcula ni elige**. Mediciones en `progress/explore_
 - **Revisión 1 (`progress/review_F-020.md`): CHANGES_REQUESTED.** Aplicados los siete cambios CR1.1-CR1.7, uno por commit
   con su test en rojo antes; detalle en `progress/impl_F-020.md` §«Ciclo de revisión 1». V9 desaparece: el ente es solo
   de la empresa (R20, M116).
-- **APPROVED** del reviewer principal sobre `27eea2c` (`d4e85b5`). **`blocked` en la pasada de campaña (T15),
-  2026-11-26:** la mutación no ha llegado a evaluar ningún mutante.
-  1. `python -m harness.mutacion --feature F-020 --rama feature/F-020-alta-comparativo` (4 workers por defecto, 22
-     núcleos): `exit 3`, LÍNEA BASE SIN TERMINAR: la suite limpia (~1.890 s sola) agotó los 2.400 s de base (suelo 120 ×
-     holgura 5 × 4 workers).
-  2. Con `--con-seleccion --workers 2 --timeout 2400`: Claude Code la **mató por falta de memoria del sistema** mientras
-     medía el mapa línea → tests (suite entera bajo coverage en dos worktrees). Ningún fichero quedó mutado
-     (`--restaurar`: centinela sin fichero vivo; árbol limpio); quité los dos worktrees huérfanos de `%TEMP%`.
-  **Bloqueo levantado por el líder (2026-11-26):** vuelve a `in_review` y se relanza con UN worker y selección
-  (`--workers 1 --con-seleccion --timeout 2400`), sin tocar configuración. Opciones que quedaban: relanzar con memoria libre y `--workers 1 --con-seleccion
-  --timeout 2400` (un solo mapa bajo coverage), o subir el suelo `mutacion.timeout_por_mutante_s` en
-  `harness/rigor.local.json` (necesita su OK). Sin selección, cada mutante corre la suite entera (~30 min).
+- **APPROVED** del reviewer principal sobre `27eea2c` (`d4e85b5`). T15: dos intentos sin veredicto (4 workers, base sin
+  terminar; 2 workers, matada por memoria) y dos pasadas con `--workers 1 --con-seleccion --timeout 2400` (detalle en
+  `progress/mutacion_F-020.md` y `impl_F-020.md`).
 - **Pasada de evidencias (2026-11-28): CHANGES_REQUESTED** (`progress/review_F-020.md`, `aa3095d`; anexo
   `review_F-020_evidencias.md`). Campaña: 196/203 en la pasada 2; el reviewer rejuzgó los 196 muertos y recalculó la muestra: cuadra.
   `ff07820` es código muerto de verdad. Cuatro equivalentes se sostienen (statements :522, use case :402 y :558, models :89) y los
   acepta o no el humano. **Statements :213 NO es equivalente:** con importes desde ~10^50 EUR la ruta da 500 en vez de 400 (el modelo
   no acota magnitudes). **Espera decisión del humano:** (a) acotar o no lanzar, con test RED y campaña repetida, o (b) aceptar la
   limitación por escrito. Es el último ciclo de los dos. Sin `init.sh` del reviewer (campaña de F-025 viva en su worktree).
+- **Humano, 2026-11-28: opción (a).** Implementer: cota de 10^12 en el modelo (`ee4b7a2`, R24c, `bad175f`), `sigrid_api.md`
+  §8.12 (`azure-apps` `f197953`, sin push), :213 corregido. **T15 sin marcar** hasta que acabe la campaña nueva (completa).
 - **MANUAL, del humano:** T18 (despliegue con la llave cerrada y previas) y T19 (grabación de prueba, solo con su
   autorización expresa). Comandos y consultas en `specs/F-020-alta-comparativo/verificacion_manual.md` §0-§3.
 - **F-024** (lanzar las firmas desde la app, `pending`): exploración en `progress/explore_F-024.md` (M99-M107). Correo con diez
