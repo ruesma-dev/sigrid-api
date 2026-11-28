@@ -32,33 +32,17 @@ Ninguna medida queda contradicha. Vacíos: números 0, `varchar` `''`, `text`/`i
 
 ## Commits (uno por tarea)
 
-| Tarea | Commit | Qué |
-|---|---|---|
-| T1, T2 | `f1b2a9d`, `cb9cce9` | ajustes `SIGRID_COMPARATIVO_*`; modelos, `ComparativoError`, `ComparativoResultado` |
-| T4, T5, T8, T10 | `7a2253c`, `8e36244`, `7cc9a11`, `c90e606` | numeración, estados/fechas/UTE, cuadre en `Decimal`, `en_bloques` |
-| T0 | `860d42d` | tabla de arriba |
-| T6, T7 | `125294a`, `2d3ebcd` | `validar_lineas` (R14-R17); `emparejar_precios` y `validar_ofertas` (R2, R12, R19-R21, R24) |
-| T9 | `82f4c3c` | `construir_con/com/comlin/dco/dcopro/comprv/rac/log` por lista blanca, sin calcular |
-| T3 | `1160e48` | `ComparativoStatements`: LC1-LC16 y EC1-EC12 con `?`, `DatabaseReferenceGuard` |
-| T11, T12 | `73fa7e6`, `bd7d789` | `CreateComparativoUseCase`: previa y transacción |
-| T13 | `3a5ed07` | ruta en `function_app.py` |
-| T14 | `ffc2822` | cobertura del 100 % de lo nuevo, sin código muerto |
-| T16 | `b95299a` (+ `azure-apps` `19062db`) | `docs/ARCHITECTURE.md`, mapa de `CLAUDE.md`; `azure-apps/sigrid_api.md` |
-| T17 | `b7f0088` | `specs/F-020-alta-comparativo/verificacion_manual.md` |
+Un commit `F-020 Tn: …` por tarea (`git log --oneline --grep "F-020 T"`): T1-T2 `f1b2a9d` `cb9cce9`; T4, T5, T8, T10
+`7a2253c` `8e36244` `7cc9a11` `c90e606`; T0 `860d42d`; T6-T7 `125294a` `2d3ebcd`; T9 `82f4c3c`; T3 `1160e48`; T11-T12
+`73fa7e6` `bd7d789`; T13 `3a5ed07`; T14 `ffc2822`; T16 `b95299a` (+ `azure-apps` `19062db`); T17 `b7f0088`.
 
 ## Ficheros
 
-- Nuevos: `domain/models/comparativo_models.py`, `application/use_cases/comparativo_statements.py`,
-  `application/use_cases/create_comparativo_use_case.py`, `tests/f020_dobles.py`, `tests/test_f020_{settings,models,
-  statements,use_case,transaccion,route}.py`, `specs/F-020-alta-comparativo/verificacion_manual.md`.
-- Modificados: `config/settings.py`, `local.settings.sample.json`, `function_app.py` (solo **añade** la ruta y dos
-  ayudantes: 72 líneas, 0 borradas), `docs/ARCHITECTURE.md`, `CLAUDE.md` (mapa), `specs/.../tasks.md`.
-- **Sin tocar:** `infrastructure/security/`, `.env`, puerto y adaptador, casos de uso y rutas existentes (solo se
-  importan `naturalezas_elegidas`, `sellos_del_alta`, `siguiente_cod`, `texto_de_dto`, `redondear_euros`,
-  `DCA_COLUMNAS`, `CON_COLUMNAS`, `LOG_COLUMNAS`, `hora_local_de_madrid`).
-- **Documento del ecosistema:** `azure-apps/sigrid_api.md` §4 (tres filas), §7.6, tabla de §8, **§8.12 nueva**, §9.6 y
-  §10 (Compras, consumidor previsto). `git pull --rebase` antes (al día, sin conflicto), solo ese documento, commit
-  aparte **`19062db`** en `azure-apps`, **sin push**.
+- Nuevos: `domain/models/comparativo_models.py`, `application/use_cases/comparativo_statements.py` y
+  `create_comparativo_use_case.py`, `tests/f020_dobles.py`, `tests/test_f020_*.py`, `verificacion_manual.md`.
+- Modificados: `config/settings.py`, `local.settings.sample.json`, `function_app.py` (solo añade: 72 líneas),
+  `docs/ARCHITECTURE.md`, `CLAUDE.md` (mapa). **Sin tocar:** `infrastructure/security/`, `.env`, puerto, adaptador ni
+  casos de uso y rutas existentes (solo se importan funciones puras). `azure-apps/sigrid_api.md`: commits aparte, sin push.
 
 ## Decisiones de diseño y desviaciones (justificadas)
 
@@ -174,6 +158,26 @@ En las tres, `PUERTA CARRIL` y `CAPA E2E` N/A; ruff, 113 avisos de deuda previa 
 ## Fuera de alcance
 
 Añadir ofertas después, ADEF (D20 (b)), UTE, firmas y procesos (F-024), contrato (F-021), DNC, recargos (`dcorec`).
+
+## CR2 de la pasada de evidencias: cota de magnitud (2026-11-28, opción (a) del humano)
+
+- **Qué:** `MAXIMO_MAGNITUD = 10**12` y `le=` en `cantidad`, `precio_referencia`, `precio`, `precio_neto`, `importe`,
+  `cuota_iva` y los cuatro totales (`ee4b7a2`); por encima, 400 «Solicitud invalida.» (R1). Enmienda R24c y nota en
+  `design.md` (`bad175f`); `azure-apps` §8.12 `f197953` (`pull --rebase` al día, sin push). Sin reglas de negocio.
+- **RED** (`pytest tests/test_f020_cota.py -q`, con la constante y sin `le=`): `11 failed, 2 passed` · el reproductor
+  del anexo §E bis por la ruta, `AssertionError: assert ((500, 'Error ...comparativo.') == (400, 'Solicitud invalida.')`
+  · 10 × `Failed: DID NOT RAISE ValidationError` (un centimo por encima de la cota en cada campo). Verde después.
+- **La garantía, con las cuentas:** en `fallos_de_cuadre` todo es exacto con precisión 60 salvo `importe / can`. Las
+  multiplicaciones caben: `can` ≤ 19 cifras significativas (≤ 10^12, 6 decimales), `precio` ≤ 17 (`repr` de un float),
+  `1 − dto/100` ≤ 5, neto ≤ 23 → ≤ 41 cifras. El cociente mayor es 10^12 / 0,000001 = 10^18: 19 cifras enteras, y su
+  `quantize(1E-10)` pide 29 ≤ 60 (antes, sin cota, ≥ 61 desde 5e44). No hace falta acotar más la `cantidad`: el modelo
+  ya la deja en ≤ 6 decimales y `can` 0 no divide. Test `test_f020_cr2_ninguna_entrada_admitida_hace_lanzar_al_cuadre`
+  (todo en su extremo) y diferencial de bordes (`borde_cota.py`): 60.000 cuadres con 10^12, 0, 0,000001, netos de 10
+  decimales, `dto` 0,01/99,99 y el float mínimo: **el original no lanza nunca y el mutante :213 da lo mismo (0
+  diferencias)**. Doble redondeo (60 frente a 61 cifras antes del `quantize` HALF_UP): solo cambiaría el resultado
+  si el cociente `q = (importe·100)·10^4 / (can·10^6)` cayese a menos de 10^-41 (media unidad de la cifra 60) de un
+  medio paso de 10^-10; con numerador entero y divisor ≤ 10^18, la distancia es 0 (empate de ≤ 30 cifras, exacto en
+  las dos) o ≥ 1/(2·10^10·10^18) = 5·10^-29. Así que :213 es equivalente **dentro de la cota**.
 
 ## Pasada de campaña (T15)
 
