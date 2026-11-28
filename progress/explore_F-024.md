@@ -158,3 +158,30 @@ seguidos**.
     validación normal (firmar, deshacer, cancelar)?
 13. ¿Las horas de `log` y `rac` las pone el puesto del usuario o el servidor?
 14. ¿Qué escribe «CANCELACIÓN FIRMAS» (`profircancela`) además de `pun` −1 y `totimp` 0?
+
+## Respuestas de quien administra Sigrid (correo del 2026-11-27)
+
+Contestó en línea al correo del 2026-11-26 (diez preguntas; la numeración de abajo es la de aquel correo). Es su palabra, no una
+medición: lo que choca con lo medido se dice.
+
+1. **Ofertas recibidas:** para validar (VAL) tienen que estar **todas** las ofertas en REB. Las validaciones con ofertas pendientes
+   que vimos (M107) serían de alguien que deshizo el proceso en la oferta después de validar: «no se debe hacer».
+2. **Comprobaciones `chq_*`:** las hace un script (`Comp_Docs.xjs`) con comprobaciones de líneas, cabecera y otras, común a
+   comparativos, albaranes y facturas. Lo adjuntó (unos 400 KB). **Sin analizar:** el conector de correo no devuelve ese adjunto;
+   hace falta que el humano lo guarde en disco, fuera de todo repositorio. Qué significan 1 y 2 sigue sin respuesta hasta leerlo.
+3. **`COMVAL` o `COAVAL`:** no reconoce esos nombres; lo que decide el circuito de aprobaciones es la **serie** (la de instalaciones,
+   `COMINST`, o la del resto). Coincide con M106.
+4. **Oferta propuesta:** obligatoria, de entre las ofertas del comparativo. No puede quedar vacía.
+5. **Texto de la propuesta:** editable, aunque casi nadie lo cambia.
+6. **Quién firma:** cualquier usuario con el rol, como en facturas; a cada jefe de obra le salen los de sus obras y firmar en otra
+   dejaría registro. El sistema no lo impide.
+7. **Firma del que valida:** el usuario cambia el estado y se abre una ventana de firma; el paso final es solo un cambio de estado.
+8. **Correos:** Sigrid no avisa a nadie. Se quiso hacer y quedó sin hacer.
+9. **Algo fuera de la base:** no entendió la pregunta. Sigue abierta.
+10. **Si lo escribe una aplicación:** no lo sabe; pide que se le explique. Sigue abierta: solo se cierra con una prueba autorizada o
+    hablándolo con él. Acepta una llamada de un cuarto de hora.
+
+Para la spec de F-024: rechazar si alguna oferta no está en REB; oferta propuesta obligatoria y del propio comparativo; el texto de
+la propuesta lo manda la app; el circuito sale de la serie; los avisos a los firmantes, si se quieren, son de la app. Decisión del
+humano: quién consta como firmante de la validación cuando la lanza la app. Siguen sin respuesta las preguntas 13 y 14 de la lista
+de arriba, que no iban en el correo.

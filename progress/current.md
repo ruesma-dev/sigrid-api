@@ -35,7 +35,9 @@ cuadre y duplicados, y **no calcula ni elige**. Mediciones en `progress/explore_
 - **MANUAL, del humano:** T18 (despliegue con la llave cerrada y previas) y T19 (grabación de prueba, solo con su
   autorización expresa). Comandos y consultas en `specs/F-020-alta-comparativo/verificacion_manual.md` §0-§3.
 - **F-024** (lanzar las firmas desde la app, `pending`): exploración en `progress/explore_F-024.md` (M99-M107). Correo con diez
-  preguntas a quien administra Sigrid enviado el 2026-11-26; su spec espera la respuesta.
+  preguntas a quien administra Sigrid enviado el 2026-11-26 y **contestado el 2026-11-27** (resumen al final de ese fichero): la
+  spec ya puede escribirse cuando el humano la comprometa. Falta analizar el script `Comp_Docs.xjs` que adjuntó: el conector no lo
+  lee y el humano tiene que guardarlo en disco.
 
 ## Avisos abiertos
 
@@ -100,4 +102,4 @@ Activa: F-020. Detrás, en `pending`: F-024 (firmas del comparativo), F-021 (con
 
 > Lee `CLAUDE.md` y `progress/current.md`. Feature activa: F-020 (`in_progress` tras CHANGES_REQUESTED, ciclo 1; spec v4 aprobada), en la rama
 > `feature/F-020-alta-comparativo`. Mira `progress/impl_F-020.md` y `tasks.md` para saber por dónde va el implementer. F-024
-> espera la respuesta al correo sobre «Validar comparativo».
+> tiene ya la respuesta al correo sobre «Validar comparativo» (`progress/explore_F-024.md`); falta analizar `Comp_Docs.xjs`.
