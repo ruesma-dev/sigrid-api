@@ -373,7 +373,9 @@
       "sdd": true,
       "rigor": "critico",
       "priority": 1,
-      "branch": "feature/F-025-albaran-iva-por-linea"
+      "branch": "feature/F-025-albaran-iva-por-linea",
+      "ok_humano": "2026-11-28",
+      "fecha_cierre": "2026-11-28"
     }
   ]
 }
