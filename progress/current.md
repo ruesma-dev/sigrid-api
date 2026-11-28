@@ -9,28 +9,20 @@ desde aquí.
 
 ## Feature activa: F-025 · IVA por línea en `sigrid/albaran` y líneas sin herencia de la plantilla
 
-**Estado (2026-11-28): `in_review`, en la campaña de mutación (T12), tras el APPROVED del reviewer principal (`eecb5bd`).** Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
+**Estado (2026-11-28): `in_review`, para el reviewer de evidencias** (T12 hecha, tras el APPROVED del reviewer principal,
+`eecb5bd`). Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
 `feature/F-025-albaran-iva-por-linea` (desde `dev`), sin push. Spec aprobada por el humano el 2026-11-26 (D1-D10, todas (a)).
-T0-T11, T13-T15 y T19 hechas, un commit por tarea (`progress/impl_F-025.md`). El reviewer principal dio CHANGES_REQUESTED
-(`progress/review_F-025.md`) **sin pedir cambios de código, tests, spec ni contratos**; los tres CR, hechos: CR1 (este fichero, el
-líder), CR2 («Evidencias» de `impl_F-025.md` con los números reales, más los recomendados R-a y R-b) y CR3 (`init.sh` en verde).
+T0-T16 y T19 hechas, un commit por tarea (`progress/impl_F-025.md`); los CR1-CR3 del ciclo 1, hechos.
 
-- **Bloqueo de T12 levantado (2026-11-28, 08:05, decisión del líder):** se relanza la misma orden, sin tocar configuración, con
-  la campaña de F-020 terminada y la máquina libre. Si la línea base vuelve a caer, `blocked` y decide el humano.
-- **Bloqueo de T12 (2026-11-27, implementer):** `python -m harness.mutacion --feature F-025 --rama
-  feature/F-025-albaran-iva-por-linea --workers 1 --con-seleccion --timeout 3600`, lanzada a las 10:48:51 con 31,6 GB libres
-  de 63,5 GB y la campaña de F-020 en serie en el árbol principal; murió a las 13:19:03 (exit 3, ~2 h 30 min) sin evaluar
-  ningún mutante ni escribir informe. Mensaje literal:
-  `[base] mapa de `.`: SIN selección de tests, se juzga todo con la suite entera — la suite bajo coverage no salió verde (código 1)`
-  / `LÍNEA BASE EN ROJO en .: la suite falla SIN mutar nada.` / `Campaña abortada sin escribir informe: sobre una base roja TODO
-  mutante saldría «muerto» y el cero de supervivientes sería falso.` / `Tests que fallan sin mutar:` /
-  `- tests/test_f059_ejecucion.py::test_f059_r7_el_arranque_va_antes_y_se_para_al_terminar["C:/Users/pgris/PycharmProjects/sigrid-api/.venv/Scripts/python.exe"`.
-  Es el test de tiempos del arnés que ya cayó con carga en la revisión del 2026-11-26 (no es código de F-025). `--restaurar`:
-  «No hay centinela: no quedó ningún mutante aplicado»; `git status` limpio. Sin segunda variante: decide el líder o el humano.
-- **CR3:** con el `.env` que puso el humano (2026-11-27), `ARNES_SIN_CACHE=1 bash harness/init.sh` en verde (09:21-10:00, con la
-  campaña de F-020 corriendo en serie en el árbol principal): 6325 passed, 47 skipped, 2230,82 s; cobertura 100 % de 50 líneas;
-  ningún `test_f059_*` caído. En la del reviewer (2026-11-26) cayeron tests de tiempos del arnés, que pasan sueltos y sin carga.
-- Después: T12 (campaña de mutación, tras el APPROVED), reviewer de evidencias, PARADA 2, y T17-T18 tras el despliegue.
+- **T12 (2026-11-28, 08:03-11:17):** `python -m harness.mutacion --feature F-025 --rama feature/F-025-albaran-iva-por-linea
+  --workers 1 --con-seleccion --timeout 3600`, con la máquina sin otra campaña (26,8 GB libres): 58 generados → 23 evaluados
+  (uno por línea), **18 muertos, 5 supervivientes, 0 timeouts**, 10870,8 s. Selección degradada a suite entera (el mapa bajo
+  coverage salió en rojo). Supervivientes medidos a mano: 1 hueco real cerrado con test (`db74ead`), 4 equivalentes
+  demostrados; más 3 mutantes extra que pedía la revisión (2 muertos, 1 equivalente). Sin cambios de producción. Detalle en
+  `progress/mutacion_F-025.md`.
+- Antecedente: la primera campaña (2026-11-27, con la de F-020 a la vez) murió sin evaluar nada porque la línea base cayó en
+  `test_f059_r7_el_arranque_va_antes_y_se_para_al_terminar` (tiempos del arnés); el líder la relanzó con la máquina libre.
+- Después: reviewer de evidencias, PARADA 2, y T17-T18 tras el despliegue.
 - `azure-apps`: commit `00c171b` (`sigrid_api.md`), sin push, encima de los de F-020 también sin subir.
 - En el árbol principal (`sigrid-api`, rama `feature/F-020-alta-comparativo`) va en paralelo la F-020, por decisión del humano.
 
@@ -115,6 +107,6 @@ firmas) están dadas de alta en la rama `feature/F-020-alta-comparativo` y entra
 
 ## Prompt para retomar
 
-> Lee `CLAUDE.md` y `progress/current.md`. Feature en este worktree: F-025 (`in_review`, en T12, la campaña de mutación,
-> relanzada el 2026-11-28 tras el APPROVED del reviewer principal). Si no hay `progress/mutacion_F-025.md`, mira si sigue viva
-> (`python -m harness.mutacion --estado`) antes de nada. En el árbol principal va la F-020.
+> Lee `CLAUDE.md` y `progress/current.md`. Feature en este worktree: F-025 (`in_review`, T12 hecha: falta el reviewer de
+> evidencias sobre `progress/mutacion_F-025.md` y la sección «Evidencias» de `progress/impl_F-025.md`). En el árbol principal
+> va la F-020.

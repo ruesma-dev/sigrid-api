@@ -2,8 +2,8 @@
 # F-025 · Informe del implementer
 
 Spec v1 aprobada por el humano el 2026-11-26 (D1-D10, todas (a)). Worktree `sigrid-api-F-025`, rama
-`feature/F-025-albaran-iva-por-linea`. Rigor `critico`. **Hechas T0-T11, T13-T15 y T19** (acuses de T0 recibidos;
-T19 en verde el 2026-11-27, CR3 del ciclo 1); faltan T16, T12 y T17-T18.
+`feature/F-025-albaran-iva-por-linea`. Rigor `critico`. **Hechas T0-T16 y T19** (T16: APPROVED, `eecb5bd`; T12:
+campaña del 2026-11-28, `progress/mutacion_F-025.md`); faltan el reviewer de evidencias y T17-T18 (MANUAL).
 
 ## T0 · Contratos (sin código)
 
@@ -205,16 +205,16 @@ E           AssertionError: ('proforma/mes_previa dcapro[0]', 'envide', <object 
 ## Pendiente
 
 - CR3 cerrado: T19 en verde con el `.env` que puso el humano (ningún agente lo leyó ni lo tocó).
-- **T16** (reviewer, ciclo 2), **T12** (mutación, tras el APPROVED), **T17-T18** (MANUAL); `azure-apps` `00c171b` sin push.
+- Reviewer de evidencias (T12); **T17-T18** (MANUAL, tras el despliegue); `azure-apps` `00c171b` sin push.
 
 ## Evidencias
 
 | Evidencia | Valor |
 |---|---|
 | Tests acotados (`test_f007_*`, `test_f008_naturaleza_albaran`, `test_f009_*`, `test_f015_*`, `test_f016_*`, `test_f018_*`, `test_f025_*`) | **1890 passed**, 24,98 s |
-| Tests nuevos de F-025 | `test_f025_models` 26 · `_statements` 29 · `_use_case` 38 · `_proforma` 10 · `_compatibilidad` 33 |
-| Suite completa (`ARNES_SIN_CACHE=1 bash harness/init.sh`, CR3, 2026-11-27 09:21-10:00, con la campaña de F-020 corriendo en serie en el árbol principal) | **6325 passed, 47 skipped**, 1 warning, **2230,82 s**; antes (2026-11-26, sin `.env`), igual en 1794,43 s |
+| Tests nuevos de F-025 | `test_f025_models` 26 · `_statements` 30 (uno de T12) · `_use_case` 38 · `_proforma` 10 · `_compatibilidad` 33 |
+| Suite completa (`ARNES_SIN_CACHE=1 bash harness/init.sh`) | tras T12, 2026-11-28 11:24-11:37, máquina libre: **6326 passed, 47 skipped**, 1 warning, **796,45 s**; CR3 (2026-11-27, con la campaña de F-020 a la vez): 6325 passed, 47 skipped, 2230,82 s |
 | Cobertura de líneas cambiadas | **`PUERTA COBERTURA` 100,0 % de 50** (50/50; umbral 90 %, `critico`; diff desde `73d7529103`, merge-base con `dev`) |
-| Resto de `init.sh` (CR3) | **«ENTORNO LISTO»**, exit 0, sin ningún `[KO]` ni test caído; `PUERTA TAMAÑO` OK (impl 220/220), `PUERTA CARRIL` N/A; ruff, 114 avisos de deuda previa |
-| Mutantes generados / supervivientes | **PENDIENTE de T12** (pasada de campaña tras el APPROVED) |
+| Resto de `init.sh` (tras T12) | **«ENTORNO LISTO»**, exit 0, sin ningún `[KO]` ni test caído; `PUERTA TAMAÑO` OK (impl 220/220), `PUERTA CARRIL` N/A; ruff, 114 avisos de deuda previa |
+| Mutación (T12) | **58 generados → 23 evaluados (uno por línea, sin muestreo): 18 muertos, 5 supervivientes, 0 timeouts**; 1 worker, `--con-seleccion` degradada a suite entera (mapa bajo coverage en rojo, código 1), timeout 3600 s; 2026-11-28 08:03-11:17 (10870,8 s; 472,6 s por mutante; base 1199,2 s), máquina sin otra campaña, 26,8 GB libres al lanzar. Supervivientes, medidos a mano: 1 hueco real cerrado con test (`db74ead`), 4 equivalentes demostrados (`iva` nunca es `""`); 3 extra de la revisión: 2 muertos y 1 equivalente. Sin cambios de producción |
 | Capa e2e | N/A: ningún requisito `(capa: e2e)` y `CAPA E2E: N/A (sin harness/servicios.json)` |
