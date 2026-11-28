@@ -181,41 +181,32 @@ Añadir ofertas después, ADEF (D20 (b)), UTE, firmas y procesos (F-024), contra
 
 ## Pasada de campaña (T15)
 
-Detalle completo en `progress/mutacion_F-020.md`; scripts y trazas en el scratchpad (`mut020/`).
+Detalle en `progress/mutacion_F-020.md` (estado: `progress/mutacion_F-020.json`); scripts y trazas en el scratchpad
+(`mut020/`). Siempre `--workers 1 --con-seleccion --timeout 2400`; antes, dos intentos sin veredicto (4 workers: base
+sin terminar; 2 workers: matada por memoria). Cada no muerto, reproducido a mano (`repro.py`): ningún `exit 5` ni
+`INDETERMINADO`.
 
-- **Intentos sin veredicto:** 4 workers (`exit 3`: la base, ~1.890 s sola, no cupo en 2.400 s); 2 workers con
-  selección (matada por falta de memoria al medir el mapa). Sin mutantes aplicados en ninguno.
-- **Pasada 1** (`0e1ebb1`, `--workers 1 --con-seleccion --timeout 2400`, 35,1 GB libres): 205 evaluados, **169
-  muertos, 33 supervivientes, 3 timeouts**, 76.371 s (372,5 s por mutante). Los 36 se reprodujeron a mano (exit 0;
-  ningún `exit 5` ni `INDETERMINADO`). Cierre: **31 con test nuevo** (`tests/test_f020_mutacion.py`, `ca76c80`; RED
-  de cada uno: `1 failed` con el mutante), **2 por código muerto quitado** (`ff07820`) y **3 equivalentes**.
-- **Pasada 2** (`ff07820`, `--incremental`, que cayó a campaña completa por tocar producción; 30,8 GB libres): 203
-  evaluados, **196 muertos, 7 supervivientes, 0 timeouts**, 35.379 s (174,3 s por mutante; base 1.152,7 s; mapa
-  1.696,4 s). Reproducidos a mano los 7: **3 con test nuevo** (`2cdb683`) y **4 equivalentes medidos**.
-- **Código de producción tocado en la campaña** (`ff07820`): fuera el parámetro `bloquear` de
-  `ComparativoStatements.idempotencia` (EC1 = LC13 desde CR1.r1: el ternario era muerto) y la clave `ide` del dict
-  de entes del caso de uso (nadie la leía). Sin cambio de comportamiento: los 321 tests de F-020, en verde.
-- **Doble endurecido** (`2cdb683`): desde CR1.r1 renombraba a `tx_` toda lectura de fuera y tapaba un `MAX` sin
-  bloqueo dentro (pasada 2, use case :563); ahora dentro solo admite las de la idempotencia (EC1 = LC13, LC13A-C).
-- **Equivalentes, que decide el humano** (nivel `critico`): statements :522 (`iva is None` → `not iva`: el valor es
-  siempre una tupla de dos), use case :402 (`empleado is not None` → truthy: el modelo rechaza `""` y blancos), use
-  case :558 (`idempotente is not None` → truthy: `BaseModel` sin `__bool__`) y models :89 (`max(0` → `max(1`:
-  diferencial de 600.009 valores × 3 topes, 0 diferencias). **Statements :213 (`prec` 60 → 61) NO era equivalente**
-  (CR1 de la revisión de evidencias: 500 con `importe` 5e44 y `cantidad` 0,000001); lo cierra la cota de CR2, abajo.
-- **Para la pasada de evidencias:** RM1, SHA medido `ff07820` (después, solo tests: `2cdb683`, `166e5c0`). RM6 a
-  mano (`rm6.py`, 8 mutantes): mueren los de `ivaides.get(...) if ivaides`, la guarda `precio_neto is not None`,
-  `inserts`/`sentencias` de `_Contado`; `cons[ide]["res"] or ""` y quitar `dto is None` sobrevivían y los matan dos
-  tests nuevos (`166e5c0`; RED `assert [(None, None)] == [('', '')]` y `ComparativoError: 1 oferta(s) no validas`).
-  RM7: el orden lo atan `test_f020_r7_orden_de_lecturas_*` y `test_f020_r31_*` (`test_f020_use_case.py`),
-  `test_f020_design7_orden_de_las_sentencias` (`tx_idempotencia` primero, relectura tras el último `INSERT`) y
-  `test_f020_r4_*` en `test_f020_route.py`; no los he bajado de sitio uno a uno (lo deja el reviewer).
+- **Pasada 1** (`0e1ebb1`, 35,1 GB libres): 169/205 muertos, 33 + 3 timeouts, 76.371 s. Cierre: 31 con test
+  (`ca76c80`), 2 por código muerto quitado (`ff07820`: `bloquear` de `idempotencia`, EC1 = LC13; clave `ide` de los
+  entes, sin lector), 3 equivalentes.
+- **Pasada 2** (`ff07820`, 30,8 GB): 196/203, 7 supervivientes, 35.379 s. 3 con test (`2cdb683`, con el doble
+  endurecido: dentro de la transacción solo admite las lecturas de la idempotencia); :213 **no** era equivalente (CR2).
+- **Pasada 3** (`788c8da`, tras la cota; 28,0 GB): **192/204 muertos, 11 supervivientes, 1 timeout**, 41.016 s (201,1
+  s por mutante; base 1.306,7 s; mapa 1.988,9 s, 6.571 tests, sin degradar la selección). Cierre: **8 con test**
+  (`04a3828`, RED `1 failed` con cada mutante); el timeout (:444 `frozen`) muere a mano en 5,1 s y 3,1 s: lo agotó la
+  carga (campaña de `facturas` a la vez); **:213 equivalente dentro de la cota** (CR2, arriba).
+- **Equivalentes que decide el humano** (nivel `critico`): statements :213 (dentro de la cota), :522 (`iva` siempre
+  tupla de dos), use case :402 (el modelo rechaza empleado vacío), :558 (`BaseModel` sin `__bool__`) y models :89
+  (`max(0` → `max(1`: 600.009 valores × 3 topes, 0 diferencias). Producción tocada en la campaña: solo `ff07820`.
+- **Pasada de evidencias:** RM1, SHA medido `788c8da` (después, solo tests: `04a3828`). RM6 (`rm6.py`): todos rojos
+  tras `166e5c0`. RM7: hecho por el reviewer (anexo §F).
 
 ## Evidencias
 
 | Evidencia | Valor |
 |---|---|
-| Tests de F-020 | 297 pasan en los seis ficheros (statements 153, use_case 53, models 46, transaccion 25, route 14, settings 6) |
-| Cobertura de lo nuevo (medida con `coverage --branch`) | 100 % de líneas y ramas de los tres módulos nuevos |
-| Suite completa e `init.sh` | campaña: 6511 passed, 1044,03 s, cobertura 100 % (1030/1030); ciclo 1: 6485 passed, 47 skipped, 1891,90 s; verde; cobertura de líneas cambiadas 100 % (1031/1031) |
-| Mutación | pasada 2 (`ff07820`): 196/203 muertos, 7 supervivientes (3 con test nuevo, 4 equivalentes medidos); pasada 1: 169/205, 33 + 3 timeouts, todos cerrados (31 test, 2 muerto, 3 equivalentes). Equivalentes, para el humano |
+| Tests de F-020 | 340 en ocho ficheros: statements 153, use_case 53, models 46, mutacion 30, transaccion 25, route 14, cota 13, settings 6 |
+| Cobertura | `PUERTA COBERTURA`, en «Salida de `init.sh`» |
+| Suite completa e `init.sh` | en «Salida de `init.sh`» (la del cierre, la de CR1 y la primera) |
+| Mutación | pasada 3 (`788c8da`, 1 worker): **192/204**, 11 supervivientes + 1 timeout: 8 con test, timeout muerto a mano, :213/:522/:558 equivalentes; de pasadas anteriores, :402 y :89 equivalentes. Tiempo por mutante, 201,1 s |
 | Capa e2e | N/A: sin requisitos `(capa: e2e)` en la spec |

@@ -1,10 +1,7 @@
 <!-- progress/mutacion_F-020.md -->
 # F-020 · Campaña de mutación
 
-Generado por `python -m harness.mutacion --feature F-020 --rama feature/F-020-alta-comparativo --workers 1
---con-seleccion --timeout 2400 --incremental` el 2026-11-28 07:35 (la cabecera de la herramienta no copia `--rama`,
-`--timeout` ni `--incremental`). El `--incremental` cayó a **campaña completa** porque el delta desde la pasada 1
-(`ff07820`) toca producción. Esta es la **pasada 2**; la pasada 1, al final.
+Pasada 3 (tras la cota de CR2). Generado por `python -m harness.mutacion --feature F-020 --rama feature/F-020-alta-comparativo --workers 1 --con-seleccion --timeout 2400` (28,0 GB libres al lanzar) el 2026-11-29 00:35.
 
 ## Alcance
 
@@ -15,41 +12,41 @@ Origen del diff: **rama** (`73d75291039d5bface0a73ff1edfc79d9700962a` .. `featur
 | `application/use_cases/comparativo_statements.py` | 1009 | 247 |
 | `application/use_cases/create_comparativo_use_case.py` | 783 | 241 |
 | `config/settings.py` | 16 | 4 |
-| `domain/models/comparativo_models.py` | 252 | 107 |
+| `domain/models/comparativo_models.py` | 258 | 109 |
 | `function_app.py` | 72 | 8 |
-| **Total** | **2132** | **607** |
+| **Total** | **2138** | **609** |
 
 ## Totales
 
 | Métrica | Valor |
 |---|---|
-| Mutantes generados | 607 |
-| Mutantes evaluados | 203 |
-| Muertos | 196 |
-| Supervivientes | 7 (0 podados sin ejecutar, 7 medidos) |
-| Timeouts | 0 |
+| Mutantes generados | 609 |
+| Mutantes evaluados | 204 |
+| Muertos | 192 |
+| Supervivientes | 11 (0 podados sin ejecutar, 11 medidos) |
+| Timeouts | 1 |
 | Indeterminados | 0 |
-| Timeouts repasados en serie | 0: ningún mutante agotó el reloj |
+| Timeouts repasados en serie | 0: campaña en serie, el reloj ya midió a cada mutante a solas |
 | Sin veredicto (base rota) | 0 |
-| Tiempo total | 35379.0 s |
-| SHA de HEAD medido | `ff07820b5bc39f7e9b0c054f4da47a429d923382` |
-| Línea base (s) — `.` | 1152.7 |
-| Media por mutante evaluado (s) | 174.3 |
+| Tiempo total | 41015.8 s |
+| SHA de HEAD medido | `788c8dae15a402f901c252eed8cc8948f489c275` |
+| Línea base (s) — `.` | 1306.7 |
+| Media por mutante evaluado (s) | 201.1 |
 | Timeout efectivo por mutante (s) | 2400 — fijado a mano con `--timeout`, sin derivar |
 | Suelo configurado (s) | 2400 |
 | Workers | 1 |
-| Un mutante por línea | sí — 607 generados → 338 candidatos, uno por línea |
-| Muestreo | sí — 203 de 338 candidatos, semilla `20261030`, nivel `critico`; tope: 60 % de 338 candidatos, acotado a [100, 300] |
+| Un mutante por línea | sí — 609 generados → 339 candidatos, uno por línea |
+| Muestreo | sí — 204 de 339 candidatos, semilla `20261030`, nivel `critico`; tope: 60 % de 339 candidatos, acotado a [100, 300] |
 | Selección de tests | activa — mapa línea -> tests, poda y subconjuntos validados |
-| SHA del mapa | `ff07820b5bc39f7e9b0c054f4da47a429d923382` |
-| Medición del mapa (s) | `.`: 1696.4 |
-| Tests en la suite | `.`: 6554 |
-| Tamaño medio del subconjunto | 50.8 tests (167 mutantes) |
+| SHA del mapa | `788c8dae15a402f901c252eed8cc8948f489c275` |
+| Medición del mapa (s) | `.`: 1988.9 |
+| Tests en la suite | `.`: 6571 |
+| Tamaño medio del subconjunto | 53.8 tests (162 mutantes) |
 | Revalidados con la suite entera | 7 (2 murieron al revalidar) |
 | Subconjuntos descartados | 0 |
 | Podados (sin ejecutar) | 0 |
 | Tiempo ahorrado por la poda (s) — derivado: podados × línea base | 0.0 |
-| Media por mutante juzgado con la suite entera (s) | 701.3 (43 mutantes) |
+| Media por mutante juzgado con la suite entera (s) | 711.4 (49 mutantes) |
 
 ## Cómo se juzgó
 
@@ -63,23 +60,27 @@ Origen del diff: **rama** (`73d75291039d5bface0a73ff1edfc79d9700962a` .. `featur
 
 Cada superviviente es una línea que ningún test comprueba de verdad, o una mutación equivalente. Distinguirlo es trabajo del implementer: ningún análisis puede quedarse sin completar al cerrar la feature.
 
-### 1. `application/use_cases/comparativo_statements.py:213` [entero]
+### 1. `application/use_cases/comparativo_statements.py:183` [veracidad]
+
+- Original: `if necesidad is not None:`
+- Mutado:   `if necesidad:`
+- Juicio: MEDIDO
+
+#### Análisis
+
+> **Reproducido a mano:** exit 0, 336 passed. **Hueco real del test, no del código:** el ayudante `_fallo` mete `necesidad` cuando se la pasan; ningún test lo llamaba con 0. Test `test_f020_t15_p3_el_fallo_de_linea_lleva_su_necesidad_aunque_sea_0` (`tests/test_f020_mutacion.py` (`04a3828`)). RED con el mutante: `1 failed` · `KeyError: 'necesidad'`. Decisión: **muerto con test nuevo**.
+
+### 2. `application/use_cases/comparativo_statements.py:213` [entero]
 
 - Original: `contexto.prec = 60`
 - Mutado:   `contexto.prec = 61`
 - Juicio: MEDIDO
 
-#### Análisis (corregido el 2026-11-28, CR1 de la revisión de evidencias)
+#### Análisis
 
-> **El análisis anterior era falso.** «Ningún producto ni cociente necesita 60 dígitos» no valía:
-> `(importe / can).quantize(1E-10)` pide las cifras enteras del cociente + 10, y el modelo no acotaba importes. El
-> reviewer lo distinguió (anexo §E bis): `dto` 10, `precio_neto` 0,9, `importe` 5e44 y una línea de `cantidad`
-> 0,000001 → **original `decimal.InvalidOperation` → HTTP 500**, mutante → 400 `ofertas_no_validas`. Mi diferencial
-> solo usaba importes realistas. **No es equivalente** en el dominio de entonces. Cerrado con la **cota de 10^12**
-> (CR2, `ee4b7a2`; R24c): dentro de ella el cociente mayor es 10^12 / 10^-6 = 10^18 (19 cifras + 10 ≤ 60) y la
-> equivalencia se vuelve a medir en la campaña nueva (pasada 3), arriba.
+> **Reproducido a mano:** exit 0, 336 y 340 passed. Corrección del CR1: fuera de la cota **no** era equivalente (anexo §E bis de la revisión: `importe` 5e44 + `cantidad` 0,000001 → 500 el original, 400 el mutante). **Dentro de la cota de 10^12 (CR2, `ee4b7a2`) sí lo es, buscado con la entrada que lo distinguiría:** (1) `borde_cota.py`, 60.000 cuadres con los BORDES que admite el modelo (10^12, 0, 0,000001, netos de 10 decimales, `dto` 0,01/99,99, float mínimo): el original no lanza nunca y el mutante da lo mismo, **0 diferencias**; (2) cuentas: todo es exacto en 60 cifras salvo `importe / can`, cuyo cociente mayor es 10^18 (19 cifras enteras, `quantize(1E-10)` pide 29); el doble redondeo 60/61 solo cambiaría algo con un cociente a < 10^-41 de un medio paso de 10^-10, y con divisor ≤ 10^18 la distancia es 0 (empate exacto en las dos) o ≥ 5·10^-29. Decisión: equivalente dentro de la cota; **lo decide el humano**.
 
-### 2. `application/use_cases/comparativo_statements.py:522` [veracidad]
+### 3. `application/use_cases/comparativo_statements.py:522` [veracidad]
 
 - Original: `if iva is None:`
 - Mutado:   `if not iva:`
@@ -87,12 +88,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 
 #### Análisis
 
-> **Reproducido a mano:** exit 0 en las dos campañas. **Equivalente:** `ivas.get(...)` devuelve `None` o la tupla
-> `(ide, tasa)` que arma el único productor (`create_comparativo_use_case.py:455`, siempre de dos elementos); una
-> tupla de dos elementos es verdadera aunque valga `(0, 0)` (medido: `not (0, 0)` → `False`), así que `is None` y
-> `not iva` separan lo mismo. Decisión: equivalente; **lo decide el humano**.
+> **Reproducido a mano:** exit 0 en las tres pasadas. **Equivalente:** `ivas.get(...)` devuelve `None` o la tupla `(ide, tasa)` de dos elementos que arma el único productor (`create_comparativo_use_case.py:455`); una tupla de dos es verdadera aunque valga `(0, 0)` (medido: `not (0, 0)` → `False`). Decisión: equivalente; **lo decide el humano**.
 
-### 3. `application/use_cases/create_comparativo_use_case.py:558` [veracidad]
+### 4. `application/use_cases/create_comparativo_use_case.py:558` [veracidad]
 
 - Original: `if idempotente is not None:`
 - Mutado:   `if idempotente:`
@@ -100,77 +98,110 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 
 #### Análisis
 
-> **Reproducido a mano:** exit 0, 321 passed. **Equivalente:** `_idempotencia` devuelve `None` o un
-> `ComparativoResultado`, un `BaseModel` sin `__bool__` ni `__len__` (medido), cuyas instancias son siempre
-> verdaderas; el camino idempotente dentro de la transacción (`test_f020_r31_*` de `test_f020_transaccion.py`) sigue
-> devolviendo `idempotente` con el mutante. Decisión: equivalente; **lo decide el humano**.
+> **Reproducido a mano:** exit 0 en las dos últimas pasadas. **Equivalente:** `_idempotencia` devuelve `None` o un `ComparativoResultado`, `BaseModel` sin `__bool__` ni `__len__` (medido): siempre verdadero; el camino idempotente dentro de la transacción sigue devolviendo `idempotente` con el mutante. Decisión: equivalente; **lo decide el humano**.
 
-### 4. `application/use_cases/create_comparativo_use_case.py:563` [booleano]
+### 5. `domain/models/comparativo_models.py:113` [booleano]
 
-- Original: `filas = leer(cs.max_cod(emp=request.empresa, tip=tip, prefijo=prefijo, bloquear=True))`
-- Mutado:   `filas = leer(cs.max_cod(emp=request.empresa, tip=tip, prefijo=prefijo, bloquear=False))`
+- Original: `precio_referencia: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=True)`
+- Mutado:   `precio_referencia: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=False)`
 - Juicio: MEDIDO
 
 #### Análisis
 
-> **Reproducido a mano:** exit 0. **Hueco real del doble:** CR1.r1 hizo que el cursor doble renombrase `tx_` a toda
-> lectura de fuera, así que un `MAX` sin `UPDLOCK, HOLDLOCK` dentro de la transacción pasaba por EC2. Arreglo
-> (`2cdb683`): el doble solo admite dentro las lecturas de la idempotencia (EC1 = LC13, LC13A-C) y falla con
-> cualquier otra; test `test_f020_t15_dentro_de_la_transaccion_el_max_va_bloqueado`. RED con el mutante: `1 failed`
-> · `AssertionError: Lectura de fuera dentro de la transaccion: SELECT MAX(TRY_CONVERT(int, SUBSTRING(cod, ...`.
-> Decisión: **muerto con test nuevo**.
+> **Reproducido a mano:** exit 0. **Hueco real:** ningún test mandaba `precio_referencia` como texto. Test `test_f020_t15_p3_precios_estrictos` (`tests/test_f020_mutacion.py` (`04a3828`)). RED: `1 failed` · `DID NOT RAISE ValidationError`. **Muerto con test nuevo**.
 
-### 5. `domain/models/comparativo_models.py:89` [entero]
+### 6. `domain/models/comparativo_models.py:125` [booleano]
 
-- Original: `return max(0, -int(exponente)) if isinstance(exponente, int) else 0`
-- Mutado:   `return max(1, -int(exponente)) if isinstance(exponente, int) else 0`
+- Original: `precio: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=True)`
+- Mutado:   `precio: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=False)`
 - Juicio: MEDIDO
 
 #### Análisis
 
-> **Reproducido a mano:** exit 0 en las dos campañas. **Equivalente, medido:** `_decimales` solo lo usa
-> `_como_mucho` con topes 2, 6 y 10; el mutante solo cambia los valores con 0 decimales a 1, y 1 no pasa de ningún
-> tope. Diferencial sobre **600.009 valores × 3 topes: 0 diferencias** (`dif_decimales.py`). Decisión: equivalente;
-> **lo decide el humano**.
+> **Reproducido a mano:** exit 0. **Hueco real:** ningún test mandaba `precio` como texto. El mismo test. RED: `1 failed` · `DID NOT RAISE ValidationError`. **Muerto con test nuevo**.
 
-### 6. `domain/models/comparativo_models.py:158` [booleano]
+### 7. `domain/models/comparativo_models.py:156` [veracidad]
 
-- Original: `cuota_iva: float = Field(..., ge=0, strict=True)`
-- Mutado:   `cuota_iva: float = Field(..., ge=0, strict=False)`
+- Original: `return self.precio if self.precio_neto is None else self.precio_neto`
+- Mutado:   `return self.precio if not self.precio_neto else self.precio_neto`
 - Juicio: MEDIDO
 
 #### Análisis
 
-> **Reproducido a mano:** exit 0. **Hueco real:** ningún test mandaba un total como texto. Test
-> `test_f020_t15_totales_estrictos_y_referencia_de_una_letra` (`"cuota_iva": "6.3"` se rechaza). RED con el
-> mutante: `1 failed` · `Failed: DID NOT RAISE ValidationError`. Decisión: **muerto con test nuevo** (`2cdb683`).
+> **Reproducido a mano:** exit 0. **Hueco real:** un `precio_neto` 0 con `dto` es el neto. Test `test_f020_t15_p3_neto_cero_es_cero` (`tests/test_f020_mutacion.py` (`04a3828`)). RED: `1 failed` · `assert 10.0 == 0.0`. **Muerto con test nuevo**.
 
-### 7. `domain/models/comparativo_models.py:189` [entero]
+### 8. `domain/models/comparativo_models.py:181` [entero]
 
-- Original: `referencia_externa: str = Field(..., min_length=1, max_length=128)`
-- Mutado:   `referencia_externa: str = Field(..., min_length=2, max_length=128)`
+- Original: `empleado: str | None = Field(default=None, min_length=1, max_length=24)`
+- Mutado:   `empleado: str | None = Field(default=None, min_length=1, max_length=25)`
 - Juicio: MEDIDO
 
 #### Análisis
 
-> **Reproducido a mano:** exit 0. **Hueco real:** ningún test probaba el mínimo de `referencia_externa`. El mismo test
-> admite `"X"`. RED con el mutante: `1 failed` · `ValidationError: 1 validation error for ComparativoRequest`.
-> Decisión: **muerto con test nuevo** (`2cdb683`).
+> **Reproducido a mano:** exit 0. **Hueco real:** el máximo del `empleado` de la oferta. Test `test_f020_t15_p3_mas_limites_de_la_peticion` (`tests/test_f020_mutacion.py` (`04a3828`)). RED: `DID NOT RAISE ValidationError`. **Muerto con test nuevo**.
+
+### 9. `domain/models/comparativo_models.py:201` [booleano]
+
+- Original: `fecha: int = Field(..., strict=True)`
+- Mutado:   `fecha: int = Field(..., strict=False)`
+- Juicio: MEDIDO
+
+#### Análisis
+
+> **Reproducido a mano:** exit 0. **Hueco real:** la `fecha` de la cabecera como texto. El mismo test. RED: `DID NOT RAISE ValidationError`. **Muerto con test nuevo**.
+
+### 10. `domain/models/comparativo_models.py:202` [entero]
+
+- Original: `resumen: str = Field(..., min_length=1, max_length=128)`
+- Mutado:   `resumen: str = Field(..., min_length=2, max_length=128)`
+- Juicio: MEDIDO
+
+#### Análisis
+
+> **Reproducido a mano:** exit 0. **Hueco real:** el mínimo del `resumen`. El mismo test. RED: `ValidationError: 1 validation error for ComparativoRequest`. **Muerto con test nuevo**.
+
+### 11. `domain/models/comparativo_models.py:203` [entero]
+
+- Original: `actividad: str = Field(..., min_length=1, max_length=24)`
+- Mutado:   `actividad: str = Field(..., min_length=1, max_length=25)`
+- Juicio: MEDIDO
+
+#### Análisis
+
+> **Reproducido a mano:** exit 0. **Hueco real:** el máximo de `actividad`. El mismo test. RED: `DID NOT RAISE ValidationError`. **Muerto con test nuevo**.
 
 ## No muertos: código de salida
 
 | Fichero:línea | Operador | Veredicto | Código |
 |---|---|---|---|
+| `application/use_cases/comparativo_statements.py:183` | veracidad | superviviente | 0 |
 | `application/use_cases/comparativo_statements.py:213` | entero | superviviente | 0 |
+| `application/use_cases/comparativo_statements.py:444` | booleano | timeout | timeout |
 | `application/use_cases/comparativo_statements.py:522` | veracidad | superviviente | 0 |
 | `application/use_cases/create_comparativo_use_case.py:558` | veracidad | superviviente | 0 |
-| `application/use_cases/create_comparativo_use_case.py:563` | booleano | superviviente | 0 |
-| `domain/models/comparativo_models.py:89` | entero | superviviente | 0 |
-| `domain/models/comparativo_models.py:158` | booleano | superviviente | 0 |
-| `domain/models/comparativo_models.py:189` | entero | superviviente | 0 |
+| `domain/models/comparativo_models.py:113` | booleano | superviviente | 0 |
+| `domain/models/comparativo_models.py:125` | booleano | superviviente | 0 |
+| `domain/models/comparativo_models.py:156` | veracidad | superviviente | 0 |
+| `domain/models/comparativo_models.py:181` | entero | superviviente | 0 |
+| `domain/models/comparativo_models.py:201` | booleano | superviviente | 0 |
+| `domain/models/comparativo_models.py:202` | entero | superviviente | 0 |
+| `domain/models/comparativo_models.py:203` | entero | superviviente | 0 |
 
+## Timeouts
 
-## Pasada 1 (`0e1ebb1`, 2026-11-26 23:38 → 2026-11-27 21:09)
+Campaña sin repaso en serie: con un solo evaluador el reloj ya midió a cada mutante a solas, así que estos timeouts son suyos.
+
+- `application/use_cases/comparativo_statements.py:444` [booleano] @dataclass(frozen=True) -> @dataclass(frozen=False)
+  **No se reproduce como timeout:** a mano muere en 5,1 s y 3,1 s (`repro5.txt`, `repro6.txt`: `1 failed` · `DID NOT RAISE FrozenInstanceError`, `test_f020_t15_resueltas_y_obra_inmutables`, de la pasada 1). El reloj de 2.400 s lo agotó la carga de la máquina (campaña de `facturas` con 3 workers a la vez). Veredicto real: **muerto**.
+
+## Pasada 2 (historia: `ff07820`, 2026-11-28, 30,8 GB libres)
+
+`--incremental` que cayó a completa: **203 evaluados, 196 muertos, 7 supervivientes, 0 timeouts**, 35.379 s (174,3 s
+por mutante; base 1.152,7 s; mapa 1.696,4 s). Reproducidos a mano los 7: use case :563, models :158 y :189 **muertos
+con test nuevo** (`2cdb683`; :563 con el doble endurecido); statements :522, use case :558 y models :89
+**equivalentes** (ver pasada 3 y el anexo de la revisión); statements :213 **no** era equivalente (CR1): ver arriba.
+
+## Pasada 1 (historia) (`0e1ebb1`, 2026-11-26 23:38 → 2026-11-27 21:09)
 
 Orden: `--workers 1 --con-seleccion --timeout 2400`, con 35,1 GB libres al lanzar. **205 evaluados (de 611
 generados, 341 candidatos), 169 muertos, 33 supervivientes, 3 timeouts, 0 indeterminados**, 76.370,9 s (media 372,5

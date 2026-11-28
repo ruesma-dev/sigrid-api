@@ -30,7 +30,9 @@ cuadre y duplicados, y **no calcula ni elige**. Mediciones en `progress/explore_
   no acota magnitudes). **Espera decisión del humano:** (a) acotar o no lanzar, con test RED y campaña repetida, o (b) aceptar la
   limitación por escrito. Es el último ciclo de los dos. Sin `init.sh` del reviewer (campaña de F-025 viva en su worktree).
 - **Humano, 2026-11-28: opción (a).** Implementer: cota de 10^12 en el modelo (`ee4b7a2`, R24c, `bad175f`), `sigrid_api.md`
-  §8.12 (`azure-apps` `f197953`, sin push), :213 corregido. **T15 sin marcar** hasta que acabe la campaña nueva (completa).
+  §8.12 (`azure-apps` `f197953`, sin push), :213 corregido. **Pasada 3 de la campaña** (`788c8da`): 192/204, 11
+  supervivientes + 1 timeout, cerrados (8 con test en `04a3828`, timeout muerto a mano); T15 marcada. **Equivalentes que
+  acepta o no el humano en la PARADA 2:** statements :213 (dentro de la cota), :522, use case :402 y :558, models :89.
 - **MANUAL, del humano:** T18 (despliegue con la llave cerrada y previas) y T19 (grabación de prueba, solo con su
   autorización expresa). Comandos y consultas en `specs/F-020-alta-comparativo/verificacion_manual.md` §0-§3.
 - **F-024** (lanzar las firmas desde la app, `pending`): exploración en `progress/explore_F-024.md` (M99-M107). Correo con diez
