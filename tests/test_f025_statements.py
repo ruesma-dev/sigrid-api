@@ -228,6 +228,14 @@ def test_f025_r10_los_origenes_cubren_las_71(nombre: str) -> None:
     assert set(origen.values()) <= ORIGENES
 
 
+def test_f025_r10_un_origen_de_una_columna_que_no_existe_se_rechaza_con_su_nombre() -> None:
+    """La guarda de `_origenes_dcapro`: una errata en el inventario no se pierde
+    en silencio (el dict sale de `DCAPRO_COLUMNAS`), sale con el nombre que sobra.
+    Mata el superviviente 1 de la campana de F-025 (mensaje del `assert`)."""
+    with pytest.raises(AssertionError, match="columna_inventada"):
+        modulo._origenes_dcapro(ide="calculada", columna_inventada="peticion")
+
+
 def test_f025_r10_vinculada_lo_fijo_no_depende_de_nada_leido_ni_pedido() -> None:
     """Con un `ctrpro` sucio y otro limpio, y otros datos pedidos y resueltos, las
     columnas `fija` no cambian; las de `ctrpro`, si, y son las del `ctrpro`."""
