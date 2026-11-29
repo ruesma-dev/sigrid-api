@@ -1,133 +1,141 @@
 <!-- progress/review_F-020_evidencias.md -->
-# F-020 · Anexo de la pasada de evidencias (reviewer)
+# F-020 · Anexo de la pasada 2 de evidencias (reviewer, 2026-11-29)
 
-Detalle de `progress/review_F-020.md`. Todo lo mutado a mano se hizo en **copias desechables** del scratchpad
-(`git archive HEAD` y `git archive ff07820`; la producción de las dos es byte a byte la del árbol), salvo las dos
-reproducciones de equivalentes que pidió el líder en el árbol (restauradas con `git checkout --`; `git status` limpio
-después de cada una). Intérprete: `.venv/Scripts/python`; «tests de F-020» = los siete `tests/test_f020_*.py` (323 en
-HEAD, 319 en `ff07820`), con `-p no:cacheprovider` y `PYTHONDONTWRITEBYTECODE=1`. Nada contra Sigrid.
+Detalle de `progress/review_F-020.md`. El anexo de la pasada 1 (recálculo de la pasada 2 de la campaña, rejuzgado de sus
+196 muertos, el borde de :213 de §E bis, RM6 y RM7 en `ff07820`) sigue en `git show aa3095d:progress/review_F-020_evidencias.md`.
 
-## A. Recálculo puro (C4 bis), sin ejecutar la suite
+Todo lo mutado se hizo en **dos copias desechables** del scratchpad sacadas con `git archive 7fed69f` (`copia3`, solo
+para el rejuzgado; `copia4`, para lo demás); el árbol de trabajo no se tocó (`git status` limpio). Intérprete
+`.venv/Scripts/python`; «tests de F-020» = los **ocho** `tests/test_f020_*.py` (340 en HEAD, verdes en la copia en 4,99 s),
+con `-p no:cacheprovider` y `PYTHONDONTWRITEBYTECODE=1`. Nada contra Sigrid ni contra la API desplegada.
 
-`alcance_de_feature("F-020", base="dev")` + `generar_mutantes` por fichero + `seleccionar` con la regla del nivel
-(`_regla_configurada("F-020")` → por línea, 0,6, [100, 300], semilla 20261030):
+## A. La cota (`ee4b7a2`) y su fase RED, reproducida
+
+- Diff: `MAXIMO_MAGNITUD = 10**12` y `le=MAXIMO_MAGNITUD` en `cantidad`, `precio_referencia` (R13), `precio`,
+  `precio_neto`, `importe`, `cuota_iva` (R19) y los cuatro totales (R24). Nada más en producción en `aa3095d..7fed69f`.
+  `dto` no lleva cota porque ya va en (0, 100). Es la única puerta: `fallos_de_cuadre` no cambia.
+- RED mía: en `copia4`, quitado `, le=MAXIMO_MAGNITUD` (constante intacta) → `pytest tests/test_f020_cota.py`:
+  **11 failed, 2 passed** (el reproductor por la ruta y las 10 magnitudes; pasan los dos que miran dentro de la cota).
+  Restaurado: el fichero vuelve a ser byte a byte el del `git archive`. Coincide con la RED de `impl_F-020.md` §CR2.
+
+## B. La garantía, atacada (`ataque_cota.py`, `copia4`)
+
+**Sondas del modelo** (cantidad | precio | precio_neto con dto | importe | total):
+
+| Entrada | Resultado |
+|---|---|
+| `10**12` (entero JSON), `1e12`, `999999999999.99` | admitido en los cinco (justo en la cota) |
+| `10**12 + 1`, `1000000000000.0001`, `10**18` | 400 `less_than_equal` en los cinco |
+| `10**400` (entero), `True`, `"1e3"` | 400 `float_type` |
+| `nan`, `inf` | 400 `finite_number` (`allow_inf_nan=False`) |
+| `-0.0` | admitido (es 0); `-1e-300`: 400 `greater_than_equal` |
+| `5e-324` | solo `precio` lo admite (sin tope de decimales); los demás, 400 por decimales |
+| `1e-7`, `1.5e-6` en `cantidad` | 400 (más de 6 decimales): la `cantidad` no nula más pequeña es 0,000001 |
+| `dto` 0,01 y 99,99 | admitidos; 99,999, 5e-324, 0, -0,0 y 100: 400 |
+
+**Producto cartesiano de extremos** (10 cantidades × 12 precios × 5 `dto` × 8 netos × 8 importes × 3 IVA, uno con
+tasa de 30 cifras): **115.200 combinaciones, 97.920 admitidas por el modelo, 0 lanzan** en `fallos_de_cuadre`, 0 dan un
+`json.dumps(..., allow_nan=False)` que falle, y **0 difieren** entre `prec 60` y `prec 61` (módulo mutado cargado aparte).
+
+**Por la ruta** (prueba desechable en `copia4`, borrada después): la petición en la cota que cuadra (`importe` 10^12,
+`cantidad` 10^6 y 10^12) da **200 `previsto`**, y con `commit` y el doble transaccional **200 `creado`** (relectura
+de R33 cuadra con floats de 10^12); el extremo `cantidad` 0,000001 + `dto` 99,99 + neto 1e-10 + `importe` 10^12 da
+**400 `ofertas_no_validas`**; `1e400` y `NaN` literales, **400** «Solicitud invalida.»; un entero de 10^30 en `cantidad`,
+**400**; uno de 5.001 cifras, 400 por el `ValueError` del parser (mensaje de Python en `error`: deuda previa de la ruta);
+`-0.0`, 400 de cuadre. **Ninguna respuesta 500.**
+
+**Las cuentas** (las de `design.md` y `impl_F-020.md`, rehechas): todas las entradas son `Decimal(repr(float))`, ≤ 17
+cifras significativas. Productos: `can·precio` ≤ 34 cifras, `·(1 − dto/100)` (≤ 4 decimales) ≤ 38; `can·neto` ≤ 34 y
+su resta con `importe` ≤ 40 (exponente ≥ −16, magnitud ≤ 10^24); `redondear_euros` de ≤ 10^24 pide 27; sumas de ≤ 1.200
+líneas, ≤ 10^28. Todo exacto en 60. Lo único inexacto, `importe / can` con `can` ≥ 10^-6: ≤ 10^18, `quantize(1E-10)`
+pide **29** cifras. Con `prec 28` (el contexto por defecto) ese extremo **sí** lanza: la línea `prec = 60` es necesaria;
+subirla a 61 no cambia nada.
+
+## C. :213 dentro de la cota: buscado construyendo (`empates_213.py`)
+
+Doble redondeo: el cociente se redondea a 60 (o 61) cifras y luego a 10^-10 con HALF_UP; solo cambiaría el resultado
+si el cociente exacto quedase a menos del error de 60 cifras (≤ 5·10^-42 con 19 cifras enteras) de un medio paso
+`(k + ½)·10^-10`. Con `importe = I/100` y `can = C/10^6` enteros, `|q − t| = |2·10^14·I − (2k+1)·C| / (2·10^10·C)`:
+el numerador es entero, así que es **0 (empate exacto: cabe en ≤ 30 cifras, igual en las dos)** o **≥ 1/(2·10^28) =
+5·10^-29**. Construidos a propósito 176.904 cocientes pegados a un medio paso (`C` = 2^a·5^b ± 1 y 3.000 al azar hasta
+10^18; `I` = el entero más cercano al empate, ≤ 10^14): **982 empates exactos, 0 diferencias** entre `prec` 60, 61 y
+200; distancia mínima no nula medida 5,2·10^-21 (≥ la cota teórica). Peor caso, 10^12 / 0,000001: 29 cifras.
+
+## D. Recálculo de la pasada 3 (C4 bis), sin ejecutar la suite (`recalc3.py`)
 
 | Fichero | Líneas | Mutantes |
 |---|---|---|
 | `application/use_cases/comparativo_statements.py` | 1009 | 247 |
 | `application/use_cases/create_comparativo_use_case.py` | 783 | 241 |
 | `config/settings.py` | 16 | 4 |
-| `domain/models/comparativo_models.py` | 252 | 107 |
+| `domain/models/comparativo_models.py` | 258 | 109 |
 | `function_app.py` | 72 | 8 |
-| **Total** (origen rama, `73d7529`..rama) | **2132** | **607** → 338 candidatos → **203** |
+| **Total** (origen rama, `73d7529`..rama) | **2138** | **609** → **339** candidatos → **204** = ⌈0,6·339⌉ |
 
-La muestra recalculada es **idéntica, mutante a mutante** (fichero, línea, columna, operador, original y mutado), a los
-203 del estado de la campaña (`mutacion_pasada2.json`, que el implementer movió de `progress/` al scratchpad): 203
-comunes, 0 de más, 0 de menos. Estado: `fiable: true`, `criterio: codigo_1`, `sha ff07820…`, 196 muertos y 7
-supervivientes. Pasada 1 (`mutacion_pasada1.json`, `0e1ebb1`): 611 → 341 → 205; 169 / 33 / 3 timeouts, como dice el informe.
+La muestra recalculada es **idéntica mutante a mutante** a los 204 de `progress/mutacion_F-020.json` (0 de más, 0 de
+menos); el JSON dice `fiable: true`, `criterio: codigo_1`, `sha 788c8da…`, regla y semilla del nivel, 192 muertos, 11
+supervivientes y 1 timeout, como el informe. **RM1:** `788c8da..7fed69f` solo toca tests y papeleo (`git diff --stat`):
+el alcance medido es el de HEAD. **Coherencia (RM2):** 162 juzgados por subconjunto + 49 con la suite entera = 211 =
+204 + 7 revalidados; 204 × 201,1 = 41.024 ≈ 41.015,8 s; media con la suite entera 711,4 s frente a base 1.306,7 s
+(0,54: `-x` aborta en el primer fallo); los 6 supervivientes de modelo y el timeout son líneas de importación (suite
+entera), los 5 revalidados son :183, :213, :522, :558 y :156. Base verde, «Sin veredicto» 0, sin cabecera de campaña no
+válida, sin podados ni indeterminados. **El `--timeout 2400` fijo quedó por debajo de 2 × base (2.613 s)**: es lo que
+dio el timeout de :444 bajo carga (observación, como en la pasada 1).
 
-## B. Coherencia interna de la pasada 2
+## E. Rejuzgado de los 204 con solo los tests de F-020 (RM4, `rejuzgar3.py`, `copia3`)
 
-- 196 + 7 = 203; media 35.379,0 / 203 = 174,3 s (la del informe); serie (1 worker), así que el coste por mutante es 174 s.
-- Selección: 167 juzgados por subconjunto + **36** con la suite entera desde el principio. Conté con `ast` los
-  mutantes de la muestra en líneas que se ejecutan **al importar** (nivel de módulo o de clase: constantes y `Field`):
-  son **exactamente 36**, los que el mapa de coverage no puede atribuir a un test. 36 + 7 revalidados = 43 juicios con
-  la suite entera, media 701,3 s (0,61 de la base de 1.152,7 s: RM2 bien). 43 × 701,3 = 30.156 s; con o sin base y
-  mapa dentro del total, quedan entre 2.374 y 5.223 s para 167 subconjuntos (14-31 s cada uno, 50,8 tests de media): cuadra.
-- Timeout fijo 2.400 s ≥ 2 × base (2.306 s): ningún timeout falso posible en la pasada 2. En la **pasada 1** no: base
-  1.510,6 s → el automático habría sido 3.022 s, y el fijo de 2.400 s quedó por debajo; de ahí sus 3 timeouts (todos
-  supervivientes en serie: `repro1.txt`), ya cerrados (`:738` y `models :105` con test, `models :89` equivalente).
+Los **204** evaluados, uno a uno: mutante aplicado en `copia3` (reconstruido con `generar_mutantes` y casado por
+fichero, línea, columna, operador, original y mutado), los ocho ficheros de F-020 con `-x`, y restaurado. Media 6,1 s,
+máximo 10,2 s; `copia3` comprobada después contra `git show 7fed69f` en los cinco ficheros del alcance.
 
-## C. RM4 sobre los 196 muertos: ¿alguno lo mató la carga?
-
-Solo podían salir muertos «por la carga» los juzgados con la suite entera (34 de importación + los 2 que murieron al
-revalidar): un test de tiempos (`test_f059_*`) que cae bajo carga daría código 1. Los de subconjunto, no: ese
-subconjunto corrió verde sin mutar justo antes. Para no depender de esa distinción (el estado no guarda el modo ni el
-primer test que cae), rejuzgué **los 196** con solo los tests de F-020 (ningún test de tiempos), con `-x`:
-
-- **En HEAD (`1b7765a`, 323 tests):** los 196 salen con **código 1** (7,6 s de media). Primer fichero que cae:
-  statements 73, use case 57, transacción 26, `test_f020_mutacion.py` 27, models 8, settings 2, ruta 3.
-- **En `ff07820`** (la suite que vio la campaña, 319 tests; producción idéntica byte a byte): los 196 salen también con
-  **código 1** (7,4 s de media) y con el mismo reparto de primer fallo (los 27 de `test_f020_mutacion.py` caen con
-  los 22 tests que ya traía `ca76c80`): la campaña no necesitó a ningún test de otra feature para matarlos.
-
-Ningún muerto depende de un test de otra feature ni de uno de tiempos.
-
-## D. Supervivientes de la pasada 2, en HEAD
-
-| Mutante | Tests de F-020 en HEAD | Juicio |
+| Veredicto de la campaña | Con solo F-020 | Lectura |
 |---|---|---|
-| statements :213 `prec 60` → `61` | exit 0, 323 passed | **no equivalente** (E1, §E bis) |
-| statements :522 `iva is None` → `not iva` | exit 0 | equivalente (E2) |
-| use case :558 `idempotente is not None` → `idempotente` | exit 0 | equivalente (E4) |
-| use case :563 `bloquear=True` → `False` | exit 1: `test_f020_r30_crea_todo_en_una_transaccion` (el doble estricto de `2cdb683`) | muerto |
-| models :89 `max(0` → `max(1` | exit 0 | equivalente (E5) |
-| models :158 `strict=True` → `False` | exit 1: `test_f020_t15_totales_estrictos_y_referencia_de_una_letra` | muerto |
-| models :189 `min_length=1` → `2` | exit 1: el mismo test | muerto |
+| 192 muertos | **192 con código 1** | ninguna muerte fabricada por la carga de la máquina ni por un `test_f059_*` |
+| 8 supervivientes cerrados con test (:183; models :113, :125, :156, :181, :201-:203) | **8 con código 1**; cae primero el test nuevo de `04a3828` que dice el informe | RED de cada uno, reproducida |
+| 1 timeout (statements :444, `frozen=False`) | **código 1 en 6,3 s** (`test_f020_t15_resueltas_y_obra_inmutables`) | era carga, no cuelgue: muerto |
+| 3 supervivientes (statements :213, :522; use case :558) | **código 0**, 340 passed | los equivalentes declarados |
 
-Más use case :402 de la pasada 1 (`o.empleado is not None` → `o.empleado`): exit 0 (E3).
+Primer test que cae, por fichero: statements 79, use case 58, mutacion 29, transaccion 24, models 7, settings 4.
+**RM3:** ninguno de los declarados equivalentes sale muerto: :213, :522 y :558 sobreviven aquí y en la campaña; de los
+otros dos, use case :402 entró en esta muestra con otro operador (`is not None` → `is None`, muerto, que no es el
+equivalente) y models :89 (hoy :95, `_decimales` sin tocar) no entró. Los dos se sostienen en HEAD por lo medido en la
+pasada 1 (código idéntico).
 
-## E. Equivalentes: reproducción y demostración
+## F. Supervivientes y tests nuevos de la pasada 3
 
-- **A mano en el árbol** (lo pidió el líder): :213 (`sed` sobre la línea, 323 passed, exit 0) y :558 (323 passed,
-  exit 0); `git checkout -- <fichero>` y `git status --short` vacío tras cada uno.
-- **En la copia**: :522, models :89 y use case :402: exit 0, 323 passed cada uno.
-- **RM5 (uno, elegido por mí): :213.** Reejecuté su demostración ejecutable (`dif_precision.py`: 40.000 cuadres
-  aleatorios válidos, original contra el mutante construido del fuente): **0 diferencias**. Y una mía, adversaria, sobre
-  la única operación inexacta (`importe / can` antes de `quantize(1E-10, ROUND_HALF_UP)`), con cantidades de solo
-  factores 2 y 5 para forzar cocientes largos: 986.650 cocientes, **976.351 con más de 60 cifras** (donde 60 y 61 sí
-  difieren antes de cuantizar), **0 diferencias** después. Las dos usan importes realistas (≤ 10^7 y ≤ 10^10): el
-  doble redondeo no rompe nada; lo que rompe es el **tamaño**, abajo.
-- Por qué cada uno es (o no) equivalente: `progress/review_F-020.md` §4.
-
-## E bis. :213 no es equivalente: el borde de magnitud
-
-`quantize(Decimal("1E-10"))` necesita «cifras enteras + 10» dentro de la precisión del contexto; si no caben, lanza
-`decimal.InvalidOperation` (atrapada por defecto). El modelo no acota importes (`ge=0`, ≤ 2 decimales) ni cantidades
-(`ge=0`, ≤ 6 decimales). Con `importe / cantidad` de 51 cifras enteras, `prec 60` lanza y `prec 61` no.
-
-- En memoria (`borde_prec.py`, mutante construido del fuente como `dif_precision.py`), oferta con `dto` 10,
-  `precio_neto` 0,9 y `cantidad` 0,000001: `importe` 5e43 → los dos, 3 fallos; **5e44 → original `InvalidOperation`,
-  mutante 3 fallos** (L1, L2, L2); 5e45 → los dos `InvalidOperation`.
-- Por la ruta (test desechable en la copia, con `_dependencias`/`_llamar` de `test_f020_route.py` y el doble), la
-  misma petición: **original → 500** «Error interno ejecutando sigrid/comparativo.», `details.type` `InvalidOperation`;
-  **mutante → 400** `ofertas_no_validas`. R24 pide `totales_no_cuadran` y R35 un 400.
-- Sin mutante (`borde_sin_dto.py`, `cantidad` 1): con `dto` y neto que no cuadra, 5e49 → fallos, **5e50 →
-  `InvalidOperation`**; sin `dto` y cuadrando, 5e57 → sin fallos (se grabaría), **5e58 → `InvalidOperation`**.
-
-## F. RM7: cada puerta de orden, bajada un paso por colaborador (copia, tests de F-020 sin `-x`)
-
-| Mutación de orden | Resultado | Tests de F-020 que caen (los primeros) |
+| Línea | Cierre del implementer | Mi juicio |
 |---|---|---|
-| R4: la llave de la ruta, tras **construir** el caso de uso | rojo, 1 | `test_f020_r4_commit_con_la_llave_cerrada_antes_del_caso_de_uso` |
-| R4: la llave, tras **ejecutar** el caso de uso | rojo, 1 | el mismo (`creados == []`) |
-| R4-R6, R8 (`_comprobar_guardas`) tras la primera lectura (`usu`) | rojo, 7 | `test_f020_r8_topes_aun_en_previa` ×3, `test_f020_r4_r5_commit_sin_llaves`… |
-| R9c (UTE) tras LC2 (obra) | rojo, 4 | `test_f020_r7_orden_de_lecturas_ute_antes_que_la_obra`, `test_f020_r9c_…` ×3 |
-| LC13 tras leer las líneas | rojo, 2 | `test_f020_r7_orden_de_lecturas_…`, `test_f020_r31_idempotente_sin_leer_mas` |
-| LC13 tras leer las ofertas | rojo, 2 | los mismos |
-| EC1 tras EC2-EC8 (`numerar`) | rojo, 1 | `test_f020_design7_orden_de_las_sentencias` |
-| EC1 tras los `INSERT` | rojo, 2 | el anterior y `test_f020_r31_idempotencia_dentro_bajo_el_applock` |
-| R33: la relectura, tras el COMMIT (fuera de `work`) | rojo, 11 | `test_f020_r33_relectura_que_no_cuadra_revierte` ×10, … |
+| statements :183 `necesidad is not None` → truthy | test nuevo | **De hecho equivalente** por la superficie pública: `_fallo` solo recibe `precio.necesidad` (≥ 1 por el modelo) o nada; el test lo mata llamando al ayudante privado con `0`, que no llega nunca. Aceptable como contrato del ayudante, pero no es «hueco real» |
+| models :113, :125 `strict=True` → `False` | test nuevo | Conducta de R1/R2 («números estrictos»): `"9.5"` y `"10"` como texto → 400. Bien |
+| models :156 neto con `precio_neto` 0 | test nuevo | Conducta: con `dto` 50, `precio` 1, neto 0, `can` 0,001 e `importe` 0 la oferta **cuadra** y el mutante escribiría `pre` 1 en vez de 0 (R22). Bien |
+| models :181, :201-:203 | test nuevo | Límites del contrato (24 de `empleado` y `actividad` por la columna, `fecha` estricta, `resumen` desde 1). Bien |
+| statements :213, :522; use case :558 | equivalentes | §C y pasada 1 §E: sostenidos |
+| statements :444 (timeout) | muerto a mano | ver §E |
 
-Ninguna sobrevive y todas las caza un test **de F-020** (solo se corrieron esos). EC1 tras los `MAX` solo la ve la
-prueba de orden: semánticamente es inocuo (más bloqueos, mismo resultado), así que es lo esperable.
+## G. RM6 y RM7 en HEAD (`rm6_rev.py`, `rm7.py`, `copia4`)
 
-## G. RM6: las guardas nuevas del ciclo 1, quitadas (copia)
+El delta no quita guardas ni mueve puertas; repetidas igualmente porque cambió la suite. **RM7: 9 de 9 en rojo** con
+tests de F-020 (R4 tras construir y tras ejecutar el caso de uso: 1 failed cada una; R4-R6/R8 tras `usu`: 7; R9c tras
+LC2: 4; LC13 tras líneas y tras ofertas: 2 y 2; EC1 tras EC2-EC8: 1, tras los INSERT: 2; R33 tras el COMMIT: 11).
+**RM6: 3 de 3 en rojo** (`entres` sin `or ""`: 1; guarda `precio_neto is not None`: 68; `ivaides` sin agrupar: 1).
+Copia restaurada y comprobada contra `git show 7fed69f` en los cinco ficheros del alcance.
 
-| Guarda quitada | Resultado |
-|---|---|
-| `cons[ide]["res"] or ""` → `cons[ide]["res"]` (use case `_fichas`) | rojo: `test_f020_t15_rm6_sin_raz_ni_res_entres_vacio` |
-| `precio.precio_neto is not None and` (statements, `precio_neto_sin_dto`) | rojo: 67 tests (`test_f020_r20_oferta_valida_…`) |
-| `ivaides.get(…) if ivaides else precio.iva` → `precio.iva` | rojo: `test_f020_cr1_recomendado_t3_agrupa_por_ivaide_…` |
+## H. `init.sh` y estado de la máquina
 
-Coinciden con `rm6b.txt` del implementer (8 mutantes, todos rojos tras `166e5c0`). Lo que quitó `ff07820` no es una
-guarda.
+- Antes: `python -m harness.mutacion --feature F-020 --estado` → «Sin campaña de mutación en curso»; ningún proceso de
+  `harness.mutacion` de este repositorio vivo (sí la campaña F-081 de `facturas`, 2 workers, ajena).
+- `ARNES_SIN_CACHE=1 bash harness/init.sh` (una vez, sobre `7fed69f` con este informe a medio escribir), **exit 0 a la
+  primera**: `6528 passed, 47 skipped, 1 warning in 1082.03s`; `PUERTA COBERTURA` 100,0 % de 1.031 líneas cambiadas
+  (umbral 90 %, `critico`); `PUERTA TAMAÑO` requirements 148/150, design 225/250, impl 213/220; `PUERTA CARRIL` y
+  `CAPA E2E` N/A; ruff, 113 avisos de deuda previa; sin línea `CAPA LOCAL DE RIGOR`. «ENTORNO LISTO». Ningún `test_f059_*`
+  cayó: no hubo repetición.
+- Corrió en paralelo con el rejuzgado de §E (un proceso en serie sobre `copia3`), sin efecto visible.
 
-## H. `init.sh` y la campaña de F-025
+## I. Comprobaciones sueltas
 
-`python -m harness.mutacion --feature F-025 --estado --raiz …/sigrid-api-F-025`: a las 08:04, «EN CURSO, pid 23412»;
-a las 08:20, «Sin campaña» (exit 0) **con el proceso vivo**: `Get-CimInstance Win32_Process` muestra 23412 (`harness.mutacion
---feature F-025 --workers 1`) y su `coverage run` del mapa (pid 29188, desde las 08:03:45); el `.arnes_cache/` de
-`sigrid-api-F-025` quedó vacío a las 08:19. A las 08:45, `--estado` sigue en «Sin campaña» y 23412 sigue vivo (el
-mapa ya terminó). Por el espíritu de la orden (no competir con una campaña viva) **no lancé `init.sh`**; para un
-CHANGES_REQUESTED no hace falta. Además corren a la vez una campaña de `facturas` (F-081, 3 workers) y suites de `partes`.
+- `azure-apps`: `f197953` (solo `sigrid_api.md`, +2/−1, párrafo «Errores» de §8.12) está en `origin/main` (`git branch
+  -r --contains`): **ya subido**, aunque `current.md` diga «sin push». La tabla de campos de §8.12 no repite la cota.
+- Enteros sin techo en el modelo (`necesidad`, `ente`, `serie`, `empresa`, `estado`; también `linea` en
+  `factura_models`): un `ente` de 40 nueves pasa el modelo y, con el doble, acaba en 400 `ofertas_no_validas`. Contra
+  SQL Server el parámetro no cabría en `BIGINT` (pyodbc 5.2.0); qué devuelve no es verificable sin Sigrid. Fuera del delta.
+- Un entero de más de 4.300 cifras: 400, pero `error` lleva el texto del `ValueError` de Python (deuda de la ruta).

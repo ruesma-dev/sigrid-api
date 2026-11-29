@@ -1,138 +1,140 @@
 <!-- progress/review_F-020.md -->
-Revisión de evidencias desde `27eea2c` (pasada de evidencias) · delta `27eea2c`..`1b7765a`: T15 del implementer (`ca76c80`..`eba059e`) y `1b7765a` (papeleo de F-024 del líder)
+Revisión de evidencias desde `27eea2c` (pasada 2 de evidencias, ciclo 2 de 2) · delta nuevo `aa3095d`..`7fed69f`: CR2 (`ee4b7a2`, `bad175f`), CR1 (`8f28b13`, `788c8da`), pasada 3 de la campaña (`04a3828`, `453dd70`) y cierre (`7fed69f`); `azure-apps` `f197953`. Lo de `27eea2c`..`1b7765a` lo revisó la pasada 1 y no ha cambiado.
 
-**F-020 · Veredicto: CHANGES_REQUESTED** (segundo de la feature: el último ciclo que queda, según el líder).
-Motivo único: **uno de los cinco «equivalentes» no lo es** (statements :213, `prec 60 → 61`), y lo que lo distingue es
-un **500 con una petición que el modelo admite**, donde R24/R35 piden un 400 (§4). Todo lo demás está bien (§1-§3, §5).
-`init.sh` **no se lanzó**: la campaña de F-025 sigue viva (pid 23412 y su `coverage run`, desde las 08:03) aunque
-`--estado` diga «Sin campaña» (anexo §H); para rechazar no hace falta, y lo correrá la próxima pasada.
+**F-020 · Veredicto: APPROVED.** Queda una condición para cerrar, y la decide el humano, no yo: en `critico`, los
+**cinco equivalentes** (§4) necesitan su aceptación escrita en la PARADA 2. Sin ella, la feature no pasa a `done`.
 
-Pasada principal: **APPROVED** sobre `27eea2c` (ciclo 2 de 2, `d4e85b5`; informe: `git show d4e85b5:progress/review_F-020.md`).
-Comandos, salidas y tablas de esta pasada: **`progress/review_F-020_evidencias.md`** (anexo).
+Pasada 1 de evidencias: **CHANGES_REQUESTED** en `aa3095d` (:213 no era equivalente: 500 con importes desde ~10^50).
+Pasada principal: **APPROVED** sobre `27eea2c` (`d4e85b5`). El detalle de esta pasada (comandos, salidas, tablas) está
+en **`progress/review_F-020_evidencias.md`**, reescrito; el de la pasada 1, en `git show aa3095d:progress/review_F-020_evidencias.md`.
 
-**Nivel de rigor:** `critico`, declarado en `harness/features.json` (sin `rigor.local.json`; el delta no lo toca).
-Mutación exigida: uno por línea, 60 % de los candidatos en [100, 300], semilla 20261030; cero supervivientes sin la
-aceptación escrita del humano. Capa e2e informativa: `CAPA E2E: N/A` y ningún requisito `(capa: e2e)`.
+**Nivel de rigor:** `critico`, declarado en `harness/features.json` (sin `harness/rigor.local.json`; el delta no lo
+toca). Mutación: uno por línea, ⌈0,6·C⌉ en [100, 300], semilla 20261030; cero supervivientes sin aceptación escrita
+del humano. Capa e2e informativa: `CAPA E2E: N/A`, ningún requisito `(capa: e2e)`.
 
-## Cambios requeridos
+## Los dos cambios de la pasada 1: hechos
 
-1. **`progress/mutacion_F-020.md` §1 (statements :213) y la lista de equivalentes de `impl_F-020.md`:** el análisis es
-   falso. «Ningún producto ni cociente necesita 60 dígitos» no vale: `(importe / can).quantize(1E-10)` necesita las
-   cifras enteras del cociente + 10, y el modelo no acota importes. Reproductor (anexo §E bis): oferta con `dto` 10,
-   `precio_neto` 0,9, `importe` 5e44 y línea con `cantidad` 0,000001 (las dos válidas por R13/R19): **original →
-   `decimal.InvalidOperation` → HTTP 500** «Error interno ejecutando sigrid/comparativo.» (`details.type`
-   `InvalidOperation`); **mutante → 400 `ofertas_no_validas`**. Ventana: `importe / cantidad` con 51 cifras enteras. El
-   análisis nuevo dice eso, con su traza, y deja de llamarlo equivalente.
-2. **Cerrar el borde, decidido con el humano** (lo trae el líder), porque hoy R24 («SI no se cumple … ENTONCES fallo de
-   oferta `totales_no_cuadran`») y R35 (errores de dominio, 400) fallan con entradas que el modelo deja pasar; sin
-   mutante, también hay 500 desde ~10^50 € con `dto` y ~10^58 € en cualquier oferta (y una de 5·10^57 € que cuadra
-   pasaría entera). Una de dos:
-   - **(a) Arreglo:** test RED con el reproductor que exija 400 (por la ruta), y que ninguna entrada válida para el
-     modelo acabe en `InvalidOperation`: o acotando magnitudes en el modelo (enmienda de R13/R19/R24 y §8.12 de
-     `sigrid_api.md`; 400 «Solicitud invalida.» por R1) o haciendo que `fallos_de_cuadre` no lance. Toca el alcance: la
-     campaña se repite (RM1; `--incremental` caerá a completa, ~10 h como esta) y :213 sale muerto o con su
-     equivalencia demostrada **dentro de las cotas nuevas**.
-   - **(b) Aceptación escrita del humano** en `progress/` de la limitación (500 a partir de esas magnitudes) y de :213
-     como «justificado, no equivalente». Sin código ni campaña nuevos; solo el cambio 1.
+1. **:213 corregido** en `mutacion_F-020.md` e `impl_F-020.md`: «no equivalente fuera de la cota, equivalente dentro»,
+   con el reproductor y las cuentas. Es verdad (§1 y §4).
+2. **Opción (a) del humano**, completa: la cota con su fase RED, la enmienda, `sigrid_api.md` y una campaña entera nueva.
 
-## 1. Delta de producción (`ff07820`): es código muerto, no un requisito sin implementar
+## 1. Producción (`ee4b7a2`): la cota de 10^12, atacada
 
-- **`bloquear` de `idempotencia`.** Desde el recomendado del ciclo 1 (`1433117`), `EC1_IDEMPOTENCIA = LC13_IDEMPOTENCIA`
-  (el mismo objeto): el ternario devolvía lo mismo en sus dos ramas. **El diseño no pide bloqueo en EC1**: design §7.1
-  dice «`EC1` repite LC13 (idempotente o conflicto sin escribir, R31)», y el `UPDLOCK, HOLDLOCK` solo lo pone en EC2
-  (§7.2) y EC4-EC8 (§7.3). R31 pide «se comprueba otra vez **bajo el applock**»: es `SIGRID_REFEXT_46`, el primero de
-  `APPLOCKS_COMPARATIVO`, `Exclusive` (`sql_server_repository.py:335`), tomado por el repositorio antes de llamar a
-  `work`; y ningún otro caso de uso escribe `dco`. La protección la da el applock, como dice el diseño.
-- **`EC1_IDEMPOTENCIA` sigue**, como alias con el nombre de design §7: entra en `todas_las_sentencias()` (guardia de
-  bases) y dos tests atan EC1 = LC13 sin `UPDLOCK` (`test_f020_statements.py:824` y `:879-880`). No es código muerto.
-  **La traza sigue cierta**: design §7, `docs/ARCHITECTURE.md:316-318`, `azure-apps/sigrid_api.md` §8.12, T12 de
-  `tasks.md` y `verificacion_manual.md:129`.
-- **Clave `ide` del dict de entes:** nadie la lee (`validar_ofertas` usa `tip` y `fecbaj`; `construir_comprv`, `tip`;
-  `_fichas`, `cod` y `res`). Ninguna de las dos es una guarda (RM6 no aplica a lo quitado); los tests de F-020 pasan.
+- **Único cambio de producción del delta.** Añade `le=MAXIMO_MAGNITUD` a `cantidad` y `precio_referencia` (R13), a
+  `precio`, `precio_neto`, `importe` y `cuota_iva` (R19) y a los cuatro totales (R24). Va en el dominio, como regla de
+  formato; `fallos_de_cuadre` no cambia y no hay reglas de negocio nuevas.
+- **Por encima de la cota:** 400 «Solicitud invalida.» sin `codigo`, con `details.validation` en el campo (lo que piden
+  R1, R2 y R24c). El reproductor de 5e44 pasa de 500 a ese 400.
+- **Fase RED reproducida por mí** en una copia, quitando los `le=`: 11 failed, 2 passed, como dice el informe.
+- **Ataque** (anexo §B): 115.200 combinaciones de extremos, de las que el modelo admite 97.920. Incluyen magnitudes de
+  10^12, la `cantidad` mínima (0,000001), un `precio` de 5e-324, netos de 10 decimales, `dto` 0,01 y 99,99, ceros,
+  `-0.0` y una tasa de IVA de 30 cifras. **0 lanzan y 0 difieren entre `prec` 60 y 61.**
+- **Por la ruta, ningún 500** con enteros JSON de 10^12, 10^30 y 10^400, con `1e400` y `NaN` literales, ni con un
+  10^12 que cuadra (200 en previa; 200 `creado` con commit y el doble transaccional).
+- **Las cuentas del informe se sostienen.** Todo es exacto con precisión 60 salvo `importe / can`, que vale como mucho
+  10^18 y cuyo `quantize(1E-10)` pide 29 cifras. El informe acota cada entrada en 19 y 23 cifras; en realidad son ≤ 17
+  (el `repr` de un float): conservador, no erróneo. Con `prec 28` el peor caso sí lanza, así que `prec = 60` hace
+  falta; pasarlo a 61 no cambia nada.
+- **No rechaza valores legítimos:** justo 10^12 pasa en los diez campos y un céntimo más no. 10^12 € está muy por
+  encima de cualquier comparativo real; solo `total` = base + IVA topa la base en ~8,3·10^11.
 
-## 2. Resto del delta
+## 2. La enmienda: coherente
 
-- **Tests nuevos** (`tests/test_f020_mutacion.py`, 26): nombran línea y mutante, pero comprueban **conducta del
-  contrato** (límites de R13/R19, ± 0,01 de L2, el `esperado`, el `cod` de la naturaleza, NULL = 0, `''` ≠ NULL, `rac`
-  seguidos, reloj que no empieza en 0). Tres atan invariantes de diseño (dataclasses `frozen`, un marcador en
-  `todas_las_sentencias()`, el `0` de `comlinide > ?`): funciones públicas, baratos; aceptables.
-- **Doble** (`2cdb683`): dentro de la transacción solo admite las `tx_` y las cuatro de la idempotencia (EC1 = LC13,
-  LC13A-C), justo lo que design §6-§7 deja dentro. **Más fiel**: lo que devuelve no cambia (aridad con `assert`), y
-  antes renombraba a `tx_` cualquier lectura de fuera, lo que tapaba un `MAX` sin bloqueo (:563). El `assert` sale por
-  `work`, el doble restaura el `Mundo` y el test cae.
-- **Papeleo:** T15 `[x]`, `mutacion_F-020.md` (de la herramienta, completado a mano) e `impl_F-020.md` (217/220).
+- `requirements.md` **R24c**, «(Enmienda CR2, 2026-11-28, decisión del humano)»: la lista de campos coincide con los
+  diez del modelo, y remite al 400 de R1. Detalle menor: va entre R24 y R24b.
+- `design.md`, nota fechada en la firma de `fallos_de_cuadre`; `tasks.md`, línea CR2 con su verificación;
+  `impl_F-020.md` §CR2, RED y cuentas.
+- `azure-apps/sigrid_api.md` §8.12 (`f197953`, commit aparte): un párrafo en «Errores». **Ya está en `origin/main`**,
+  aunque `current.md` diga «sin push» (anexo §I).
+- `verificacion_manual.md` y `ARCHITECTURE.md` no la mencionan; encaja con su nivel de detalle, porque ninguno de los
+  dos lista límites de campo.
 
-## 3. La campaña contra C4 bis (todo en orden salvo :213)
+## 3. Campaña, pasada 3 (C4 bis, RM1-RM4)
 
 | Punto | Resultado |
 |---|---|
-| Regla del nivel | ✓ 607 → 338 (uno por línea) → 203 = ⌈0,6 · 338⌉, en [100, 300]; semilla 20261030 |
-| Recálculo puro | ✓ `harness.alcance` + `generar_mutantes` + `seleccionar`: 2.132 líneas, 607, 338, 203; muestra **idéntica mutante a mutante** a la del estado (anexo §A) |
-| Números entre sí y con el estado | ✓ 196 + 7; 35.379 / 203 = 174,3; 167 por subconjunto + 36 con la suite entera, que son **exactamente** los 36 de líneas que corren al importar (contados con `ast`); 36 + 7 = 43 (§B) |
-| Campaña válida | ✓ sin «⚠ CAMPAÑA NO VÁLIDA», base rota 0, base verde (1.152,7 s), serie, selección validada, timeout 2.400 s ≥ 2 × base, 0 timeouts, indeterminados ni podados, criterio `codigo_1` |
-| RM2 / coste | ✓ media con la suite entera 701,3 s contra base 1.152,7 s (0,61); coste por mutante 174 s |
-| Muertos comprobados | 9,8 h (> 60 s): sin reejecutar la campaña; **RM4 sobre los 196 muertos** con solo tests de F-020: ✓ **196 de 196 con código 1**, en HEAD y en `ff07820` (§C) |
-| RM1 | ✓ medido `ff07820…` (estado y mapa); después solo tests y papeleo: alcance de HEAD idéntico |
-| Supervivientes | ✓ reproducidos por el implementer (`repro*.txt`); yo, los 7 en HEAD: 3 mueren con los tests nuevos, 4 siguen (§D) |
-| Pasada 1 | 3 timeouts por un `--timeout` fijo (2.400 s) **por debajo** de 2 × su base (3.022 s); eran supervivientes, cerrados |
+| Recálculo puro | ✓ 2.138 líneas → 609 mutantes → 339 candidatos → 204 = ⌈0,6·339⌉; la muestra es **idéntica mutante a mutante** a la de `progress/mutacion_F-020.json` (§D) |
+| Estado y números | ✓ JSON versionado en `progress/`: `fiable`, `codigo_1`, 192/11/1; 162 + 49 = 204 + 7 revalidados; 204 × 201,1 ≈ 41.016 s |
+| RM1 | ✓ medido en `788c8da`; después solo cambian tests y papeleo, así que el alcance es el de HEAD |
+| RM2 | ✓ media con la suite entera 711,4 s frente a una base de 1.306,7 s (0,54, por `-x`) |
+| Validez | ✓ base en verde, base rota 0, sin cabecera de campaña no válida; serie con selección; sin podados ni indeterminados |
+| Reejecución | 11,4 h (> 60 s): **no se reejecutó entera**. En su lugar, recálculo puro + RM4 sobre los 204 |
+| RM4: muertos | ✓ **192 de 192 con código 1** solo con los tests de F-020, en una copia (§E): ninguna muerte fabricada |
+| Timeout :444 | ✓ muere en 6,3 s. El `--timeout 2400` fijo quedó por debajo de 2 × base (2.613 s): fue la carga, no un cuelgue |
+| Supervivientes | ✓ los 8 cerrados con test mueren, y cae primero el test nuevo que dice el informe; :213, :522 y :558 siguen vivos (340 passed) |
 
-**¿Fabricó muertes la máquina compartida?** Solo podía en los 36 juzgados con la suite entera (34 de importación y 2
-que murieron al revalidar): un `test_f059_*` que cae bajo carga da código 1. Los 160 de subconjunto, no: ese subconjunto
-corrió verde sin mutar justo antes. El rejuzgado (§C) **lo descarta**.
+**Tests nuevos.** Los cuatro de `04a3828` matan 8 mutantes:
 
-## 4. Los cinco equivalentes (no cuatro): opinión para el humano
+- **Siete** comprueban conducta del contrato: números y `fecha` estrictos (R1, R2), límites de 24 caracteres,
+  `resumen` desde 1 y el neto 0 de R22. En este último, con `dto` 50, `precio` 1, `can` 0,001 e `importe` 0 la oferta
+  cuadra, y el mutante escribiría `pre` 1.
+- **Uno, statements :183, está hecho a medida.** `_fallo` solo recibe `precio.necesidad` (≥ 1 por el modelo) o ninguna
+  necesidad; el test lo mata llamando al ayudante privado con `necesidad=0`, que no llega nunca. Es un sexto equivalente
+  presentado como «hueco real». No bloquea: recomendado 1.
 
-Son cinco: el «de `_decimales`» es models :89 y el de `fallos_de_cuadre`, statements :213. Reproducidos: :213 y :558 a
-mano en el árbol; :522, :89 y :402 en la copia; todos exit 0 con los tests de F-020 (anexo §E).
+Los cuatro tests de CR2 (`test_f020_cota.py`) comprueban conducta, por la ruta y por el cuadre.
+
+## 4. Los cinco equivalentes: opinión para el humano (RM3, RM5)
 
 | # | Mutante | Opinión |
 |---|---|---|
-| E1 | statements :213 `prec = 60` → `61` | **NO equivalente** (cambio 1). Con importes realistas no difiere (su diferencial: 0 de 40.000; el mío: 976.351 cocientes de > 60 cifras, 0), pero en el borde de magnitud sí, por la ruta: 500 contra 400 |
-| E2 | statements :522 `iva is None` → `not iva` | **Equivalente demostrado** por el tipo: `Mapping[str, tuple[int, Decimal]]` y su único productor (use case :455) arma siempre una tupla de dos, verdadera valga lo que valga. Aceptar |
-| E3 | use case :402 `o.empleado is not None` → `o.empleado` | **Equivalente demostrado**: `min_length=1` y `_Estricto` quita blancos; la ruta usa `model_validate` (no hay `model_construct` de la petición). Lo ata `test_f020_t15_empleado_vacio_no_llega_al_caso_de_uso`. Aceptar |
-| E4 | use case :558 `idempotente is not None` → `idempotente` | **Equivalente demostrado**: `None` o un `ComparativoResultado`, cuya MRO (`BaseModel`, `object`) no define `__bool__` ni `__len__` (medido). Aceptar |
-| E5 | models :89 `max(0, …)` → `max(1, …)` | **Equivalente demostrado**: `_decimales` es privada y solo la usa `_como_mucho` con topes 2, 6 y 10; el mutante solo cambia 0 por 1; NaN e infinitos no llegan (`allow_inf_nan=False`); magnitudes enormes dan exponente positivo, 0 contra 1, igual. Aceptar |
+| E1 | statements :213 `prec = 60` → `61` | **Equivalente dentro de la cota: aceptar.** Construí a propósito 176.904 cocientes pegados a un medio paso de 10^-10 (§C): 982 empates exactos y **0 diferencias** entre 60, 61 y 200. El argumento entero lo cierra: la distancia al medio paso es 0 o ≥ 5·10^-29, y el error de 60 cifras es ≤ 5·10^-42. Depende de la cota y de los 6 decimales de `cantidad`: si se relaja alguno, :213 vuelve a distinguirse |
+| E2 | statements :522 `iva is None` → `not iva` | **Aceptar**: el único productor siempre arma una tupla de dos |
+| E3 | use case :402 `empleado is not None` → truthy | **Aceptar**: `min_length=1` y quitar blancos lo impiden (en esta muestra entró `→ is None`, que muere) |
+| E4 | use case :558 `idempotente is not None` → truthy | **Aceptar**: `BaseModel` no define `__bool__` |
+| E5 | models :89 (hoy :95) `max(0` → `max(1` | **Aceptar**: el código no ha cambiado; vale lo medido en la pasada 1 |
 
-**RM5 (uno, elegido por mí): E1, y no se sostiene.** Su demostración se reproduce (0 de 40.000), pero solo cubre
-importes de hasta 10^7. **RM3:** ningún declarado equivalente salió muerto en ninguna pasada (los dos estados).
+**RM5:** reproduje E1, el que fallaba en la pasada 1; ahora se sostiene, reproducido y buscado construyendo. **RM3:**
+ningún equivalente sale muerto, ni en la campaña ni en mi rejuzgado.
 
 ## 5. RM6 y RM7
 
-- **RM6:** lo quitado en `ff07820` no son guardas. Las guardas nuevas del ciclo 1, quitadas en la copia: las tres caen
-  con tests de F-020 (anexo §G); los mutantes de `_Contado` mueren (`rm6b.txt`).
-- **RM7:** nueve mutaciones de orden, cada puerta bajada un paso por colaborador: R4 tras construir y tras ejecutar el
-  caso de uso; R4-R6/R8 tras la lectura de `usu`; R9c tras LC2; LC13 tras las líneas y tras las ofertas; EC1 tras
-  EC2-EC8 y tras los `INSERT`; R33 tras el COMMIT. **Las nueve en rojo, con tests de F-020** (anexo §F).
+- **RM6:** el delta no quita guardas. Las tres del ciclo 1, quitadas en una copia, **caen** con tests de F-020 (§G).
+- **RM7:** el delta no mueve puertas. Repetí las nueve mutaciones de orden en HEAD: **9 de 9 en rojo**, con tests de
+  F-020 (§G).
 
-## Checkpoints (pasada de evidencias)
+## Checkpoints (pasada 2 de evidencias)
 
-- **C1** sin ejecutar (§ cabecera); ficheros del arnés [x]. **C2** [x] una activa · [x] rama · [x] `current.md`
-  (desfasado: observación) · [x] `history.md`. **C3** [x] capas · [x] primera línea · [x] sin prints, TODOs ni secretos
-  · [x] SQL con `?`. **C3 bis** N/A: no toca `docs/referencia/`. **C3 ter** N/A: nada atribuido a personas en el delta.
-  **C3 quater** N/A: no cambia lo que la API expone. **C4** [x] sin red ni BBDD · [x] dobles fieles (§2).
-- **C4 bis** [x] rigor · [x] fase RED (trazas de T15 en `repro2.txt`) · [x] cobertura (principal) · [x] totales
-  verificados · [x] supervivientes reproducidos · [x] muertos comprobados (RM4) · [x] coste · [x] cabecera válida · [x]
-  RM1 · [x] RM2 · **[ ] RM5: el equivalente muestreado (E1) no lo es** · [x] RM6 · [x] RM7 · **[ ] análisis de
-  supervivientes: el de :213 es falso** · [x] Evidencias (observación) · N/A capa e2e (`CAPA E2E: N/A`).
-- **C4 ter** N/A: no hay `harness/rutas_sensibles.json`. **C5** [x] commits `F-020 T15: …` · [x] árbol limpio.
+- **C1** [x] `ARNES_SIN_CACHE=1 bash harness/init.sh` verde a la primera: 6.528 passed, 47 skipped, 1.082 s (§H) ·
+  [x] ficheros del arnés.
+- **C2** [x] una sola feature activa · [x] rama · [x] `current.md` (salvo «sin push») · [x] `history.md`.
+- **C3** [x] la cota está en el dominio · [x] primera línea con la ruta · [x] sin prints, TODOs ni secretos · [x] el
+  delta no tiene SQL. **C3 bis** N/A: no toca `docs/referencia/`. **C3 ter** N/A: nada atribuido a personas.
+  **C3 quater** [x] cambia lo que la API rechaza, y §8.12 está al día en un commit aparte.
+- **C4** [x] sin red ni base de datos · [x] RED reproducida.
+- **C4 bis** [x] rigor · [x] fase RED · [x] cobertura al 100 % de 1.031 líneas · [x] totales recalculados · [x] 11
+  supervivientes analizados · [x] muertos comprobados (RM4) · [x] coste · [x] cabecera · [x] RM1, RM2, RM3, RM5, RM6,
+  RM7 · [x] «Evidencias» · N/A capa e2e. Cero supervivientes: **cinco equivalentes justificados; falta que el humano
+  los acepte.**
+- **C4 ter** N/A: no hay `harness/rutas_sensibles.json`. **C5** [x] commits `F-020 CR2: …` y `F-020 T15: …` · [x]
+  árbol limpio (salvo este informe y el anexo).
 
-## Cobertura: requisito → test
+## Cobertura: requisito → test (delta)
 
-Sin cambios desde la principal (su tabla, en `d4e85b5`); los 323 tests de F-020 pasan en HEAD. Los de T15 cubren R13 y
-R19 (límites y `strict`), R24 (L2, T3), R16, R23 y R25 (naturaleza, `prepma`, `''`, `entres`), R30, R31 y R12d (`MAX`
-bloqueado, estado de cada oferta, `rac`), R8c y R36 (reloj, traza). **R24 en el borde de magnitud: sin test** (cambio 2).
+- **R24c** (y R1 y R35 por la ruta), en `tests/test_f020_cota.py`: `..._el_reproductor_es_400_y_no_500` (5e44 → 400),
+  `..._en_la_cota_el_cuadre_contesta_sin_500` (10^12 → `ofertas_no_validas`), `..._cota_en_cada_magnitud` (los diez
+  campos, en la cota y un céntimo por encima) y `..._ninguna_entrada_admitida_hace_lanzar_al_cuadre` (extremos).
+- **Pasada 3**, en `tests/test_f020_mutacion.py` (`_p3_`): R1 y R2 (números y `fecha` estrictos, `resumen` desde 1),
+  R19 (`empleado` ≤ 24), R22 (neto 0) y `actividad` ≤ 24.
+- Lo demás no cambia desde la principal (su tabla, en `d4e85b5`). Los 340 tests de F-020 pasan.
 
-## Observaciones (no bloquean)
+## Recomendados (no bloquean; los decide el humano)
 
-1. **T15 `[x]`** es condicional: «supervivientes 0 o justificados por el humano», y hay cuatro equivalentes por aceptar.
-2. **El estado de la campaña** (`mutacion_F-020.json`) se movió al scratchpad: un `--incremental` no lo encontrará.
-3. **«Evidencias» de `impl_F-020.md`:** dice 297 tests (son 323 con `test_f020_mutacion.py`) y no lleva los workers.
-4. **`progress/current.md`** aún cuenta T15 como bloqueada; **`1b7765a`** (F-024) viaja en la rama de F-020.
-5. **Centinela de F-025** borrado con la campaña viva (anexo §H): `init.sh` creería que no hay campaña.
+1. **statements :183:** que conste como «equivalente por invariante (necesidad ≥ 1), matado con un test del ayudante
+   privado», o que se acepte así; pero no como «hueco real». El recuento «8 con test» lleva dentro uno de facto equivalente.
+2. **Enteros sin techo** (`necesidad`, `ente`, `serie`, `empresa`, `estado`): un `ente` de 40 cifras pasa el modelo, y
+   contra SQL Server no cabe en `BIGINT`. No he podido verificar sin Sigrid si eso acaba en 500. Es el mismo patrón que
+   `factura_models`, así que queda fuera de esta feature: un endurecimiento transversal (`le=2**31-1`; las columnas son `Entero`).
+3. **Papeleo:** `current.md` dice que `f197953` está «sin push», y ya lo está. T15 `[x]` sigue condicionada a la
+   aceptación de los equivalentes. Opcional: añadir «≤ 10^12» a la tabla de campos de §8.12.
+
+**Observaciones de la pasada 1:** resueltas: el estado de la campaña en `progress/`, «Evidencias» con 340 tests y los
+workers, `current.md` al día; la campaña de F-025 ya no corre. Sigue abierta: T15 condicionada (recomendado 3).
 
 ## Automejora (propuesta, no aplicada; para `arnes-base`)
 
-- **`harness/mutacion.py`:** guardar por mutante, en el estado, cómo se juzgó (subconjunto, suite, revalidado) y el
-  primer test que cae; y avisar si `--timeout` fijo queda por debajo de 2 × la línea base.
-- **`reviewer.md`, RM5:** en un equivalente «medido» con un diferencial aleatorio, probar además los **bordes del
-  dominio que admite el modelo** (magnitudes, ceros, vacíos), no solo el rango realista del muestreo.
+- **`harness/mutacion.py`:** avisar cuando `--timeout` quede por debajo de 2 × la línea base medida (dos campañas de
+  F-020 lo han pagado), y guardar por mutante cómo se juzgó y cuál fue el primer test que cayó.
+- **`reviewer.md`, RM3/RM5:** un superviviente «matado con test nuevo» con una entrada que la superficie pública no
+  produce (un ayudante privado con un valor que el modelo prohíbe) se trata como **equivalente por invariante**: lo
+  justifica el implementer y lo acepta el humano.
