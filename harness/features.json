@@ -367,12 +367,14 @@
         "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
         "bash harness/init.sh en verde"
       ],
-      "status": "human_review",
+      "status": "done",
       "spec_aprobada": "2026-11-26",
       "sdd": true,
       "rigor": "critico",
       "priority": 17,
-      "branch": "feature/F-020-alta-comparativo"
+      "branch": "feature/F-020-alta-comparativo",
+      "ok_humano": "2026-11-29",
+      "fecha_cierre": "2026-11-29"
     },
     {
       "id": "F-021",

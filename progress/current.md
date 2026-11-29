@@ -7,44 +7,26 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## Feature activa: F-020 · alta de un comparativo con sus ofertas (`in_review`: CR2 y campaña hechos, 2026-11-29)
+## F-020 cerrada (2026-11-29): falta desplegar y las verificaciones MANUAL
 
-Spec **v4 aprobada por el humano el 2026-11-26** (`specs/F-020-alta-comparativo/`, D1-D23 decididas en `design.md` §10). Rama
-`feature/F-020-alta-comparativo`, sin push. Principio del humano: la API registra lo que manda la app, valida formato, existencia,
-cuadre y duplicados, y **no calcula ni elige**. Mediciones en `progress/explore_F-020.md` (M78-M98, solo lecturas).
+**Estado (2026-11-29): `done`, con el OK del humano a la PARADA 2** («ok», 2026-11-29), que **acepta los cinco equivalentes** de la
+campaña: statements :213 (dentro de la cota de 10^12 y con los 6 decimales de `cantidad`) y :522; use case :402 y :558; models :89
+(hoy :95). Detalle en `progress/review_F-020.md` y `progress/mutacion_F-020.md`. APPROVED del reviewer principal (`d4e85b5`) y del
+de evidencias (`547a8cd`). Rama `feature/F-020-alta-comparativo`, mergeada a `dev`; **sin desplegar** (lo lanza el humano, desde
+`dev`, con la llave `SIGRID_COMPARATIVO_WRITE_ENABLED` cerrada). Spec v4 aprobada el 2026-11-26 (D1-D23 en `design.md` §10).
 
-- **Implementer, 2026-11-26:** hechas T0-T14, T16, T17 y T21 (un commit por tarea; informe en `progress/impl_F-020.md`).
-  T0 con `progress/esquema_F-020.json` (lo trajo el humano: `dco` = `DCA_COLUMNAS`, `dcopro` 71, `rac` 16). Ninguna
-  lectura más contra Sigrid, ninguna escritura ni previa contra lo desplegado.
-- `azure-apps/sigrid_api.md` actualizado en commits aparte (sin push); los SHA, en `progress/impl_F-020.md`.
-- **Revisión 1 (`progress/review_F-020.md`): CHANGES_REQUESTED.** Aplicados los siete cambios CR1.1-CR1.7, uno por commit
-  con su test en rojo antes; detalle en `progress/impl_F-020.md` §«Ciclo de revisión 1». V9 desaparece: el ente es solo
-  de la empresa (R20, M116).
-- **APPROVED** del reviewer principal sobre `27eea2c` (`d4e85b5`). T15: dos intentos sin veredicto (4 workers, base sin
-  terminar; 2 workers, matada por memoria) y dos pasadas con `--workers 1 --con-seleccion --timeout 2400` (detalle en
-  `progress/mutacion_F-020.md` y `impl_F-020.md`).
-- **Pasada de evidencias (2026-11-28): CHANGES_REQUESTED** (`progress/review_F-020.md`, `aa3095d`; anexo
-  `review_F-020_evidencias.md`). Campaña: 196/203 en la pasada 2; el reviewer rejuzgó los 196 muertos y recalculó la muestra: cuadra.
-  `ff07820` es código muerto de verdad. Cuatro equivalentes se sostienen (statements :522, use case :402 y :558, models :89) y los
-  acepta o no el humano. **Statements :213 NO es equivalente:** con importes desde ~10^50 EUR la ruta da 500 en vez de 400 (el modelo
-  no acota magnitudes). **Espera decisión del humano:** (a) acotar o no lanzar, con test RED y campaña repetida, o (b) aceptar la
-  limitación por escrito. Es el último ciclo de los dos. Sin `init.sh` del reviewer (campaña de F-025 viva en su worktree).
-- **Humano, 2026-11-28: opción (a).** Implementer: cota de 10^12 en el modelo (`ee4b7a2`, R24c, `bad175f`), `sigrid_api.md`
-  §8.12 (`azure-apps` `f197953`, sin push), :213 corregido. **Pasada 3 de la campaña** (`788c8da`): 192/204, 11
-  supervivientes + 1 timeout, cerrados (8 con test en `04a3828`, timeout muerto a mano); T15 marcada. **Equivalentes que
-  acepta o no el humano en la PARADA 2:** statements :213 (dentro de la cota), :522, use case :402 y :558, models :89.
-- **Pasada 2 de evidencias (2026-11-29): APPROVED** sobre `7fed69f` (`547a8cd`): `init.sh` del reviewer en verde (6.528 passed),
-  campaña recalculada idéntica (609 → 339 → 204), los 192 muertos rejuzgados, ataque a la cota sin ningún 500. **`human_review`:
-  PARADA 2 presentada; espera el OK del humano**, que incluye aceptar por escrito los cinco equivalentes (statements :213 dentro
-  de la cota y :522; use case :402 y :558; models :89). Recomendados sin hacer: statements :183 es un sexto equivalente por
-  invariante; los enteros (`ente`, `necesidad`…) no tienen techo. Los commits de `azure-apps` (`19062db`, `96f023e`, `f197953`)
-  ya están en `origin/main`.
-- **MANUAL, del humano:** T18 (despliegue con la llave cerrada y previas) y T19 (grabación de prueba, solo con su
-  autorización expresa). Comandos y consultas en `specs/F-020-alta-comparativo/verificacion_manual.md` §0-§3.
+- **Falta, MANUAL:** push y despliegue (humano); **T18** (previas sobre obras reales, sin escribir, las lanza el líder) y **T19**
+  (una grabación de prueba, solo con autorización expresa del humano; el comparativo de prueba se anula en el escritorio).
+  Comandos y consultas en `specs/F-020-alta-comparativo/verificacion_manual.md` §0-§3; resultado en
+  `progress/verificacion_F-020.md`.
+- **Recomendado sin hacer** (no bloqueaba): los enteros de la petición (`ente`, `necesidad`…) no tienen techo y no se sabe si un
+  valor disparatado daría 500 contra SQL Server (no comprobable sin escribir): endurecimiento aparte. Statements :183 es un sexto
+  equivalente por invariante (necesidad >= 1), matado con un test del ayudante privado: anotarlo así.
+- `azure-apps/sigrid_api.md`: commits `19062db`, `96f023e` y `f197953`, ya en `origin/main`.
 - **F-024** (lanzar las firmas desde la app, `pending`): exploración en `progress/explore_F-024.md` (M99-M107). Correo con diez
   preguntas a quien administra Sigrid enviado el 2026-11-26 y **contestado el 2026-11-27** (resumen al final de ese fichero): la
   spec ya puede escribirse cuando el humano la comprometa. Falta analizar el script `Comp_Docs.xjs` que adjuntó: el conector no lo
-  lee y el humano tiene que guardarlo en disco.
+  lee y el humano tiene que guardarlo en disco, fuera de todo repositorio.
 
 ## Avisos abiertos
 
@@ -102,11 +84,11 @@ negocio (Financiero las anula en el escritorio o bloquea los pagos); desde la AP
 
 ## Lo siguiente en el backlog
 
-Activa: F-020. Detrás, en `pending`: F-024 (firmas del comparativo), F-021 (contrato con PDF), F-022 (estado del contrato), F-023
-(presupuesto, valorada y master), y F-001, F-013, F-014 y F-017. Comprometer cualquiera es decisión del humano.
+Ninguna activa (F-020 cerrada el 2026-11-29). En `pending`: F-024 (firmas del comparativo), F-021 (contrato con PDF), F-022 (estado
+del contrato), F-023 (presupuesto, valorada y master), y F-001, F-013, F-014 y F-017. Comprometer cualquiera es decisión del humano.
 
 ## Prompt para retomar
 
-> Lee `CLAUDE.md` y `progress/current.md`. Feature activa: F-020 (`in_progress` tras CHANGES_REQUESTED, ciclo 1; spec v4 aprobada), en la rama
-> `feature/F-020-alta-comparativo`. Mira `progress/impl_F-020.md` y `tasks.md` para saber por dónde va el implementer. F-024
-> tiene ya la respuesta al correo sobre «Validar comparativo» (`progress/explore_F-024.md`); falta analizar `Comp_Docs.xjs`.
+> Lee `CLAUDE.md` y `progress/current.md`. F-020 está `done` y mergeada a `dev`, sin desplegar: faltan el push y el despliegue del
+> humano (llave cerrada), T18 (previas) y T19 (grabación de prueba, solo con autorización expresa). F-024 tiene ya la respuesta al
+> correo sobre «Validar comparativo» (`progress/explore_F-024.md`); falta analizar `Comp_Docs.xjs`.
