@@ -33,6 +33,12 @@ cuadre y duplicados, y **no calcula ni elige**. Mediciones en `progress/explore_
   §8.12 (`azure-apps` `f197953`, sin push), :213 corregido. **Pasada 3 de la campaña** (`788c8da`): 192/204, 11
   supervivientes + 1 timeout, cerrados (8 con test en `04a3828`, timeout muerto a mano); T15 marcada. **Equivalentes que
   acepta o no el humano en la PARADA 2:** statements :213 (dentro de la cota), :522, use case :402 y :558, models :89.
+- **Pasada 2 de evidencias (2026-11-29): APPROVED** sobre `7fed69f` (`547a8cd`): `init.sh` del reviewer en verde (6.528 passed),
+  campaña recalculada idéntica (609 → 339 → 204), los 192 muertos rejuzgados, ataque a la cota sin ningún 500. **`human_review`:
+  PARADA 2 presentada; espera el OK del humano**, que incluye aceptar por escrito los cinco equivalentes (statements :213 dentro
+  de la cota y :522; use case :402 y :558; models :89). Recomendados sin hacer: statements :183 es un sexto equivalente por
+  invariante; los enteros (`ente`, `necesidad`…) no tienen techo. Los commits de `azure-apps` (`19062db`, `96f023e`, `f197953`)
+  ya están en `origin/main`.
 - **MANUAL, del humano:** T18 (despliegue con la llave cerrada y previas) y T19 (grabación de prueba, solo con su
   autorización expresa). Comandos y consultas en `specs/F-020-alta-comparativo/verificacion_manual.md` §0-§3.
 - **F-024** (lanzar las firmas desde la app, `pending`): exploración en `progress/explore_F-024.md` (M99-M107). Correo con diez
