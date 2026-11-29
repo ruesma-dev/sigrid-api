@@ -11,7 +11,9 @@ desde aquí.
 
 **Estado (2026-11-28): `done`, con el OK del humano a la PARADA 2** («ok», 2026-11-28), que **acepta los cinco equivalentes** de la
 campaña (`use_case` :348, :944, :1398, :1600 y el extra :1788; `progress/review_F-025.md`). APPROVED del reviewer principal
-(`eecb5bd`) y del de evidencias (`276d4d4`). Mergeada a `dev`; **sin desplegar** (lo lanza el humano, desde `dev`). Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
+(`eecb5bd`) y del de evidencias (`276d4d4`). Mergeada a `dev` (`69776e9`), subida y **desplegada por el humano el 2026-11-28**.
+**T17 hecha:** V0-V4 bien (`progress/verificacion_F-025.md`). Falta **T18**: V5 (grabación, solo con autorización expresa) y el
+aviso a albaranes y proformas. Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
 `feature/F-025-albaran-iva-por-linea` (desde `dev`), sin push. Spec aprobada por el humano el 2026-11-26 (D1-D10, todas (a)).
 T0-T16 y T19 hechas, un commit por tarea (`progress/impl_F-025.md`); los CR1-CR3 del ciclo 1, hechos.
 
@@ -23,7 +25,7 @@ T0-T16 y T19 hechas, un commit por tarea (`progress/impl_F-025.md`); los CR1-CR3
   `progress/mutacion_F-025.md`.
 - Antecedente: la primera campaña (2026-11-27, con la de F-020 a la vez) murió sin evaluar nada porque la línea base cayó en
   `test_f059_r7_el_arranque_va_antes_y_se_para_al_terminar` (tiempos del arnés); el líder la relanzó con la máquina libre.
-- Falta: push y despliegue (humano), T17-T18 y aviso a albaranes y proformas. Recomendado sin
+- Falta: T18 (V5 y el aviso a albaranes y proformas). Recomendado sin
   hacer (R-e): cambiar el `assert` de `_origenes_dcapro` por un `raise ValueError`.
 - `azure-apps`: commit `00c171b` (`sigrid_api.md`), ya en `origin/main` (comprobado el 2026-11-28).
 - En el árbol principal (`sigrid-api`, rama `feature/F-020-alta-comparativo`) va en paralelo la F-020, por decisión del humano.
