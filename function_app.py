@@ -14,6 +14,7 @@ from application.use_cases.attach_concepto_grafico_use_case import (
     AttachConceptoGraficoUseCase,
 )
 from application.use_cases.create_albaran_compra_use_case import CreateAlbaranCompraUseCase
+from application.use_cases.create_comparativo_use_case import CreateComparativoUseCase
 from application.use_cases.create_direct_albaran_use_case import CreateDirectAlbaranUseCase
 from application.use_cases.create_factura_use_case import CreateFacturaUseCase
 from application.use_cases.create_partes_reclamacion_use_case import (
@@ -32,6 +33,7 @@ from domain.models.albaran_compra_models import (
 )
 from domain.models.albaran_directo_models import AddDirectAlbaranRequest
 from domain.models.albaran_domain_models import AddPurchaseAlbaranRequest
+from domain.models.comparativo_models import ComparativoError, ComparativoRequest
 from domain.models.concepto_grafico_models import (
     AttachConceptoGraficoRequest,
     ConceptoGraficoError,
@@ -480,6 +482,76 @@ def _respuesta_factura_error(exc: FacturaError) -> func.HttpResponse:
         "FacturaError en sigrid/factura: codigo=%s lineas=%s",
         exc.codigo,
         [(fallo["indice"], fallo["codigo"]) for fallo in lineas],
+    )
+    details: dict[str, Any] = {**exc.details, "type": type(exc).__name__, "codigo": exc.codigo}
+    return error_response(str(exc), status_code=400, details=details)
+
+
+@app.route(route="sigrid/comparativo", methods=["POST"])
+def sigrid_comparativo(req: func.HttpRequest) -> func.HttpResponse:
+    """
+    Alta de UN comparativo de ofertas (F-020) con todas sus ofertas: `con` 46 +
+    `com` + `comlin` y, por oferta, `con` 12 + `dco` + `dcopro` + `comprv`; para
+    las que llegan en REB, la `rac` y el `log ope 5` de «Oferta recibida»; y el
+    `log ope 1` de cada `con`. La API registra lo que manda la app (necesidades,
+    entes, precios, IVA, descuentos, importes y totales) y valida existencia,
+    cuadre y duplicados; no calcula ni elige. No toca la DNC ni lanza firmas.
+
+    DRY-RUN por defecto (commit=false). El commit exige
+    SIGRID_COMPARATIVO_WRITE_ENABLED (R4), comprobada aqui despues de validar el
+    cuerpo y antes del caso de uso; ninguna otra llave la abre. Los errores de
+    dominio son 400 con `details.codigo` (y `lineas`, `ofertas` o
+    `diferencias`); el cuerpo invalido, 400 «Solicitud invalida.» sin eco.
+    """
+    try:
+        deps = build_dependencies()
+        settings, repository = deps[0], deps[1]
+        body = req.get_json()
+        try:
+            request_model = ComparativoRequest.model_validate(body)
+        except ValidationError as exc:
+            # Donde y que fallo, nunca los valores (R1, R35, R36).
+            logger.warning(
+                "ValidationError en sigrid/comparativo: %s",
+                [(error["loc"], error["type"]) for error in exc.errors()],
+            )
+            return _respuesta_factura_invalida(exc)
+        _exigir_escritura_de_comparativos(settings, request_model.commit)
+        use_case = CreateComparativoUseCase(repository, settings)
+        return json_response(use_case.run(request_model))
+    except ComparativoError as exc:
+        return _respuesta_comparativo_error(exc)
+    except ValueError as exc:
+        logger.warning("ValueError en sigrid/comparativo: %s", type(exc).__name__)
+        return error_response(str(exc), status_code=400, details={"type": type(exc).__name__})
+    except Exception as exc:
+        logger.exception("Error inesperado en sigrid/comparativo")
+        return error_response(
+            "Error interno ejecutando sigrid/comparativo.",
+            status_code=500,
+            details={"type": type(exc).__name__, "exception": str(exc)},
+        )
+
+
+def _exigir_escritura_de_comparativos(settings: Settings, commit: bool) -> None:
+    """R4: la llave propia del commit de sigrid/comparativo, despues de validar el
+    cuerpo y ANTES del caso de uso. Ninguna otra la abre; la previa no la mira."""
+    if commit and not settings.sigrid_comparativo_write_enabled:
+        raise ComparativoError(
+            "Escritura de comparativos desactivada (SIGRID_COMPARATIVO_WRITE_ENABLED=false): "
+            "no se ha escrito nada.",
+            codigo="escritura_comparativos_deshabilitada",
+        )
+
+
+def _respuesta_comparativo_error(exc: ComparativoError) -> func.HttpResponse:
+    """R35: 400 con `details.codigo` y sus detalles. Se trazan solo los codigos
+    (R36): mensajes y detalles pueden citar valores de la peticion."""
+    fallos = [*exc.details.get("lineas", []), *exc.details.get("ofertas", [])]
+    logger.warning(
+        "ComparativoError en sigrid/comparativo: codigo=%s fallos=%s",
+        exc.codigo,
+        [(fallo["indice"], fallo["codigo"]) for fallo in fallos],
     )
     details: dict[str, Any] = {**exc.details, "type": type(exc).__name__, "codigo": exc.codigo}
     return error_response(str(exc), status_code=400, details=details)

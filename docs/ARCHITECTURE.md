@@ -31,7 +31,8 @@ Hexagonal, con las dependencias apuntando siempre al dominio.
   Rutas: `sql/read`, `sql/write`, `sigrid/contrato-lineas`, `sigrid/albaran`,
   `sigrid/albaran-directo`, `sigrid/concepto-grafico`,
   `sigrid/partes-reclamacion`, `sigrid/proforma` (F-007; a origen, F-016),
-  `sigrid/factura` (F-008), `documents/read`, `diagnostics/tcp`.
+  `sigrid/factura` (F-008), `sigrid/comparativo` (F-020), `documents/read`,
+  `diagnostics/tcp`.
   `build_dependencies()` devuelve una tupla de **ocho** posiciones (la 6 es el
   albarán clásico y la 7 el modo extendido, F-009); las rutas que no la usan
   entera la desempaquetan igual.
@@ -43,7 +44,8 @@ Hexagonal, con las dependencias apuntando siempre al dominio.
     `parte_reclamacion_models` (alta en lote de partes de Posventa),
     `proforma_models` (proforma de mes, F-007), `proforma_origen_models`
     (códigos y respuesta de la proforma a origen, F-016), `factura_models`
-    (factura de compra FR y FRGG, F-008).
+    (factura de compra FR y FRGG, F-008), `comparativo_models` (comparativo de
+    ofertas con sus ofertas, F-020).
   - `ports/sql_repository.py`: interfaz `SqlRepository`.
 - **`application/use_cases/`** — un caso de uso por capacidad:
   `execute_sql_query_use_case`, `execute_sql_command_use_case`,
@@ -56,7 +58,9 @@ Hexagonal, con las dependencias apuntando siempre al dominio.
   `create_proforma_use_case` (subclase del modo extendido, con su constructor
   puro `proforma_statements`; F-007; y `proforma_origen_statements` para el
   modo a origen, F-016), `create_factura_use_case` (alta de factura de compra, con
-  los puros `factura_statements` y `factura_lineas`; F-008).
+  los puros `factura_statements` y `factura_lineas`; F-008),
+  `create_comparativo_use_case` (alta de comparativo con sus ofertas, con el puro
+  `comparativo_statements`; F-020).
 - **`infrastructure/`** — `repositories/sql_server_repository.py` (adaptador
   pyodbc, elige credencial de lectura o escritura según la operación),
   `security/` (guardias) y `serialization/json_encoder.py`.
@@ -67,7 +71,8 @@ Hexagonal, con las dependencias apuntando siempre al dominio.
   serializable (la excepción de una regla con mensaje propio, en `ctx.error`)
   sale como texto en vez de un 500 y lo demás sale idéntico. No traza: la traza
   de cada `except ValidationError` sigue en su ruta. `sigrid/factura` (F-008) construye
-  el suyo con la misma forma pero sin `input` ni `ctx` (sin eco de valores, su R1).
+  el suyo con la misma forma pero sin `input` ni `ctx` (sin eco de valores, su R1), y
+  `sigrid/comparativo` (F-020) reutiliza ese mismo constructor (su R35).
 - **`config/settings.py`** — `Settings` (pydantic-settings) leído de `.env` en
   local y de App Settings en Azure.
 
@@ -295,6 +300,56 @@ cuentas y analíticas los manda el llamante.
   lleva obra, prefijo, `usu`, serie, modo, `commit`, estado, `cod`, nº de líneas por
   clase y de vencimientos, códigos y duración; nunca textos, CIF, número, cuentas ni
   importes.
+
+### `sigrid/comparativo` (F-020): alta de un comparativo con todas sus ofertas
+
+Da de alta UN comparativo de ofertas (`con` 46 en el estado inicial de su serie,
+`cod` `<dnc.cod>_` + 4 cifras en `<OBR>` o `<prefijo><aa>/` + 4 en las demás; `com`;
+una `comlin` por necesidad) y, de una vez, **todas** sus ofertas: por oferta `con` 12
+(`OC<aa>/` + 4 cifras, `aa` de su fecha), `dco` (las 145 columnas de `dca`, `synckey` =
+`referencia_externa`), una `dcopro` por línea del comparativo y una `comprv`; para la
+oferta que llega en REB, la `rac` (1622 «Oferta recibida», 1 → 3) y su `log ope 5`; y un
+`log ope 1` por cada `con`. **No** toca la DNC (`dnc`, `dncpro`), ni `confir`, `conext`,
+`comlinpar`, `dcorec`, `dcopropar`, `dcoproana`, `dcoprodes` ni `rcg`, ni ejecuta procesos
+ni lanza firmas, ni crea revisiones, ni hace `UPDATE` ni `DELETE`. Las UTE (empresa en
+`conpro.empstr` de un proceso 46) quedan fuera (`empresa_en_ute`).
+
+**La API registra lo que manda la app; no calcula ni elige.** El llamante lee Sigrid por
+`sql/read` y manda necesidades (`dncpro.ide`), cantidades y precio de referencia, entes
+(`prv` o `ref`, ficticios incluidos, sin trato especial), forma de pago, estado, fecha,
+empleado, y por línea de oferta precio bruto, `dto`, `precio_neto`, importe, IVA (opcional:
+sin él, `ivaide` 0) y cuota, más los totales. La API solo **comprueba** que cuadran
+(`totales_no_cuadran` con `campo`, `esperado` y `diferencia`, solo diagnóstico) y escribe
+lo recibido. De las fichas copia (D13) `natide`/`cueide` del producto (cuenta única con el
+`cuacomcod` de su naturaleza, o `cuenta_no_resuelta`), lo de la necesidad, `pro.prepma`,
+`obr.cenide`/`almide`, la identidad del ente y, si es `prv`, su cuenta, banco y dirección.
+
+- *domain*: `comparativo_models` — `ComparativoRequest` (`extra="forbid"`, números
+  estrictos; precios emparejados **por necesidad**), `ComparativoError` con `codigo` y
+  `details` (`lineas`, `ofertas` o `diferencias`), `ComparativoResultado`.
+- *application*: `comparativo_statements` (puro: numeración, estados, margen de ±31 días,
+  UTE, `validar_lineas`, `validar_ofertas`, `fallos_de_cuadre` en `Decimal` con
+  `ROUND_HALF_UP`, filas por lista blanca del esquema vivo de T0, `en_bloques` y todo el
+  SQL constante con `?`, validado con `DatabaseReferenceGuard`) y
+  `create_comparativo_use_case` (orden de validación de design §6; idempotencia por
+  `dco.synckey` comparando obra, resumen, líneas, ofertas, necesidades y entes; previa
+  solo con lecturas y `cod` provisional).
+- **Transacción**: `run_in_write_transaction` con applocks en orden fijo
+  (`SIGRID_REFEXT_46`, `SIGRID_SERIE_46`, `SIGRID_SERIE_12`, `SIGRID_IDE_con`, `_comlin`,
+  `_comprv`, `_dcopro`, `_rac`, `_log`); dentro, reentrante: idempotencia otra vez, un
+  `MAX` por serie y por tabla con `UPDLOCK, HOLDLOCK` (`ide` repartidos en memoria),
+  `INSERT` de varias filas (≤ 2.099 parámetros y ≤ 1.000 filas por sentencia) en el orden
+  `con`, `com`, `comlin`, `dco`, `dcopro`, `comprv`, `rac`, `log`, y relectura de cuentas
+  y columnas clave antes del COMMIT. Mientras dura frena a `sigrid/albaran` y
+  `sigrid/factura` (applock de `con`) y al escritorio: la traza mide
+  `duracion_transaccion_ms` y `sentencias`, y la grabación de prueba (T19) decide si los
+  topes (400 líneas, 20 ofertas, 1.200 líneas de oferta) bastan.
+- **Ruta**: llave propia `SIGRID_COMPARATIVO_WRITE_ENABLED` (defecto `false`), tras
+  validar el cuerpo y antes del caso de uso; ninguna otra la abre. Prefijos de
+  `referencia_externa` en `SIGRID_COMPARATIVO_PREFIJOS_REFERENCIA` (vacía no admite
+  ninguno). 400 de validación sin `input` ni `ctx`. La traza lleva obra, prefijo, `usu`,
+  serie, estados, `commit`, estado, `cod`, nº de líneas y ofertas, códigos y duraciones;
+  nunca textos, nombres, CIF ni importes.
 
 ## Semántica de dominio imprescindible
 

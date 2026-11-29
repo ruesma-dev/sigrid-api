@@ -516,3 +516,37 @@ por un `raise ValueError` (R-e).
 - Dos pasadas pesadas a la vez tumban los tests de tiempos del arnés (`test_f059_*`): la campaña de mutación solapada con otra
   murió sin evaluar nada. Las campañas, de una en una.
 - Los «equivalentes» se atacan buscando la entrada que los distinga (lección de F-020 :213), no releyendo el argumento.
+
+## F-020 · alta de un comparativo con todas sus ofertas (`POST sigrid/comparativo`)
+
+**Cerrada el 2026-11-29** con el OK del humano a la PARADA 2. Rigor `critico`, `sdd`. Rama `feature/F-020-alta-comparativo`
+(en paralelo con F-025, que iba en un worktree aparte, por decisión del humano), mergeada a `dev`. **Sin desplegar al cerrar.**
+Spec v4 aprobada el 2026-11-26 (D1-D23). APPROVED del reviewer principal (`d4e85b5`, ciclo 2 de 2: el primero pidió CR1.1-CR1.7) y
+del de evidencias (`547a8cd`, pasada 2: la primera pidió acotar las magnitudes).
+
+**Qué hace:** registra en una sola transacción el comparativo (`con` 46, `com`, `comlin`), sus ofertas (`con` 12, `dco`, `dcopro`,
+`comprv`), los `rac` y los `log`, sin firmas. La app manda los datos de negocio (necesidades, ofertas, precios, descuentos, IVA,
+totales, estados, serie, fechas, empleado); la API valida formato, existencia, que se pueda registrar, cuadre al céntimo
+(`totales_no_cuadran` con `campo`, `esperado` y `diferencia`) y duplicados; reserva `ide` y `cod` bajo applock y copia los datos
+maestros. Idempotente por `referencia_externa` (`referencia_en_conflicto` si cambia el contenido). Previa por defecto; llave propia
+`SIGRID_COMPARATIVO_WRITE_ENABLED`, cerrada. Importes, precios, totales y cantidades acotados a 10^12 en valor absoluto (R24c,
+400). Rechaza empresas en UTE y ofertas en «adjudicada definitiva».
+
+**Verificado:** `init.sh` sin caché en verde, también por el reviewer (6528 passed, 47 skipped; cobertura 100 % de lo cambiado).
+Mutación, pasada 3 (`--workers 1 --con-seleccion`): 609 generados, 339 candidatos, 204 evaluados, 192 muertos, 11 supervivientes y
+1 timeout: 8 cerrados con test (`04a3828`), el timeout muerto a mano y los equivalentes. El reviewer recalculó la muestra, rejuzgó
+los 192 muertos y atacó la cota sin conseguir ningún 500.
+**Equivalentes aceptados por el humano el 2026-11-29** (su OK a la PARADA 2, que los enumeraba): statements :213 (precisión 60 o 61;
+equivalente dentro de la cota y con los 6 decimales de `cantidad`) y :522; use case :402 y :558; models :89 (hoy :95).
+
+**Cerrada sin:** despliegue, T18 (previas sobre obras reales) y T19 (grabación de prueba, solo con autorización expresa), que quedan
+como guion en `current.md`. Fuera de alcance: firmas (F-024), contrato (F-021, F-022) y presupuesto (F-023). Recomendado sin hacer:
+techo de los enteros de la petición (`ente`, `necesidad`…) y anotar statements :183 como equivalente por invariante.
+
+**Lecciones:**
+- Un mutante «equivalente» que depende de la magnitud de la entrada no lo es mientras la entrada no esté acotada: :213 daba 500
+  desde ~10^50 EUR. Los equivalentes se atacan buscando la entrada que los distinga, y los importes se acotan en el modelo.
+- En esta máquina la campaña solo termina con `--workers 1 --con-seleccion` (con 4 la línea base no acaba; con 2 muere por
+  memoria), tarda de 12 a 30 horas y no tiene contador de progreso: no se estima su duración.
+- Con 1 worker la campaña muta el propio árbol: ni commits ni ediciones mientras corre.
+- El conector de correo no devuelve adjuntos binarios: los ficheros que mandan por correo los guarda el humano en disco.

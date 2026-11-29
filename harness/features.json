@@ -356,6 +356,101 @@
       "fecha_cierre": "2026-11-23"
     },
     {
+      "id": "F-020",
+      "title": "Endpoint de dominio para dar de alta un comparativo con sus ofertas",
+      "description": "Alta del 2026-11-24 a petición del humano y de la app de Compras (correo de Fermín González del 2026-11-20, «Compras: lista inicial de endpoints de escritura en sigrid-api», transmitido por la sesión de datamart-seg-anual). Llamantes: Claude y varias apps (la primera, Compras). Recibe la obra (empresa + código), la actividad, el tipo de contrato y las líneas (partida, unidad, cantidad y precio de referencia); los proveedores invitados, cada uno con su oferta y sus líneas; las ofertas de referencia OFICINA TÉCNICA y OBJETIVO (proveedores ficticios, azure-apps/sigrid_api.md §9.6) y una referencia externa. Escribe con (tip 46), com, comlin, comprv y dco (tip 12) con sus líneas. Devuelve el ide y el código del comparativo. Medido en el datamart (2026-11-24): el proveedor de una oferta es dco.entide, no comprv.prvide. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.",
+      "acceptance": [
+        "Spec aprobada por el humano con el modelo de filas medido en producción (solo lectura)",
+        "Previa por defecto; commit:true exige su llave propia, SIGRID_DOMAIN_WRITE_ENABLED y autorización expresa",
+        "Todas las filas en UNA transacción; cod e ide reservados dentro de ella bajo applock",
+        "Reintentar la misma referencia_externa no duplica el comparativo",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
+        "bash harness/init.sh en verde"
+      ],
+      "status": "done",
+      "spec_aprobada": "2026-11-26",
+      "sdd": true,
+      "rigor": "critico",
+      "priority": 17,
+      "branch": "feature/F-020-alta-comparativo",
+      "ok_humano": "2026-11-29",
+      "fecha_cierre": "2026-11-29"
+    },
+    {
+      "id": "F-021",
+      "title": "Endpoint de dominio para dar de alta un contrato de compra desde un comparativo, con su PDF",
+      "description": "Alta del 2026-11-24 (humano y correo de Fermín del 2026-11-20). Recibe el comparativo (o varios: ~4.000 de 19.322 contratos vienen de más de uno), la oferta adjudicada, las líneas que se contratan, las condiciones básicas (forma de pago y retención, si la hay), el PDF del contrato y una referencia externa. Escribe con (tip 44), ctr y ctrpro, el doble enlace con el comparativo (ctr.comide y comlin.ctride; el completo es comlin.ctride: 151 contratos tienen un comide que no está en comlin) y los totales recalculados como contrato-lineas. El PDF va a ruesma_rep SOLO por la vía documental de F-004 (concepto-grafico), nunca por sql/write. Abierto para la spec: si marca la oferta como adjudicada (dco con con.est 6) en la misma transacción. Depende de F-020. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.",
+      "acceptance": [
+        "Spec aprobada por el humano con el modelo de filas medido en producción (solo lectura)",
+        "Previa por defecto; commit:true con llave propia y autorización expresa",
+        "Contrato, líneas y enlaces en UNA transacción; el PDF por la puerta documental de F-004",
+        "Reintentar la misma referencia_externa no duplica el contrato",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
+        "bash harness/init.sh en verde"
+      ],
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "priority": 19,
+      "branch": "feature/F-021-alta-contrato"
+    },
+    {
+      "id": "F-022",
+      "title": "Endpoint de dominio para cambiar el estado de un contrato de compra",
+      "description": "Alta del 2026-11-24 (correo de Fermín del 2026-11-20). Recibe el contrato, el estado de destino del catálogo conest tip 44 (1 PFP, 3 EPF, 5 RFP, 6 COMD, 7 FIR, 8 TER, 9 RES), el usuario y una referencia externa. Escribe con.est y su paso en el historial de procesos de Sigrid (quién y cuándo), para que se vea igual que hecho desde Sigrid; valida que la transición sea válida. Medido en el datamart: en confir, ord vale siempre 0; fir = 0 es firma pendiente y un rol repite firma con los reenvíos. Fuera, sin alta: firma de escalón (rechazo y vuelta al anterior) y alta de proveedor desde un contacto temporal. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.",
+      "acceptance": [
+        "Spec aprobada por el humano con las transiciones medidas en producción (solo lectura)",
+        "Previa por defecto; commit:true con llave propia y autorización expresa",
+        "Transición no válida rechazada con código",
+        "Reintentar la misma referencia_externa no repite el paso",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
+        "bash harness/init.sh en verde"
+      ],
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "priority": 20,
+      "branch": "feature/F-022-estado-contrato"
+    },
+    {
+      "id": "F-023",
+      "title": "Endpoint de dominio para escribir el presupuesto de una obra: presupuesto, valorada y master no cerrado",
+      "description": "Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Escribe en un ámbito y fase de una obra (auxobramb): el presupuesto (coste o venta), la valorada (planificación temporal de toda la obra, por cuatrimestres) y el master con la versión NO cerrada (rechaza fases o versiones cerradas). Crea también estructura: capítulos y partidas en obrparpar (árbol común a todos los ámbitos) y sus filas de obrparpre con medición y precio, más la descomposición si la hay. Precedente: la conversión a mano de descompuestos en partidas de la obra 0728 por sql/write (2026-11-24). Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.",
+      "acceptance": [
+        "Spec aprobada por el humano con el modelo de filas medido en producción (solo lectura)",
+        "Previa por defecto; commit:true con llave propia y autorización expresa",
+        "Fase o versión de master cerrada rechazada con código",
+        "Estructura e importes en UNA transacción",
+        "Reintentar la misma referencia_externa no duplica capítulos ni partidas",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
+        "bash harness/init.sh en verde"
+      ],
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "priority": 21,
+      "branch": "feature/F-023-presupuesto-obra"
+    },
+    {
+      "id": "F-024",
+      "title": "Endpoint de dominio para lanzar las firmas de un comparativo",
+      "description": "Alta del 2026-11-26 a petición del humano: Compras lanza las firmas desde su app. Equivale al proceso «Validar comparativo» del escritorio (conpro 1170, programa comp_docs): el comparativo pasa de CURS (1) a VAL (2), o de CURSINST (100) a PROJO (101) en instalaciones, y nace el bloque de firmas en confir (una fila por rol de deffir, con la oferta propuesta y su importe). Medido en F-020 (M87-M90): grabar el estado no basta, un VAL sin bloque de firmas se queda atascado. La spec mide antes en producción (solo lectura) todo lo que escribe ese proceso y pregunta a quien administra Sigrid lo que no se ve leyendo (numeración de idbloque, avisos por correo). UTE fuera de alcance. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide bajo applock; idempotencia; relectura antes del COMMIT.",
+      "acceptance": [
+        "Spec aprobada por el humano con las filas del proceso medidas en producción (solo lectura)",
+        "Previa por defecto; commit:true con llave propia y autorización expresa",
+        "Comparativo que no cumple las comprobaciones del proceso rechazado con código",
+        "El comparativo lanzado por la API se firma en el escritorio igual que uno validado allí",
+        "Reintentar no crea un segundo bloque de firmas",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
+        "bash harness/init.sh en verde"
+      ],
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "priority": 18,
+      "branch": "feature/F-024-lanzar-firmas-comparativo"
+    },
+    {
       "id": "F-025",
       "title": "sigrid/albaran: IVA por línea mandado por la app y líneas que no heredan de la plantilla",
       "description": "Alta del 2026-11-26 a petición del humano (prioridad 1) y de la sesión de albaranes (sus F-128 y F-129), medido por ellos en producción en solo lectura. Dos defectos del alta de albaranes: (1) una línea sin vincular toma ivaide de la plantilla (L8b, la última dcapro del mismo proveedor y producto; si no hay, L8); si esa última es una previsión o proforma de cierre de mes al 0 %, el albarán entra al 0 % aunque sea al 21 %, y además pasa a ser la siguiente plantilla (caso AC26/34206, plantilla AC26/33008); (2) las líneas vinculadas parten de la plantilla L8 (la última dcapro del producto en todo Sigrid) y no limpian med ni canmed, porque _RESETEO_SIN_VINCULAR solo se aplica a las sin vincular (caso AC26/34110, que heredó el desglose de una proforma de otro proveedor). Se pide: un campo opcional de IVA por línea en LineaAlbaranIn que, si viene, mande sobre el contrato y la plantilla; que las vinculadas no hereden med, canmed ni ningún otro campo ajeno a la línea nueva; y el inventario de las columnas que se copian de la plantilla sin sobrescribir. Principio del humano: la API registra lo que manda la app y valida; no calcula ni elige. Toca el contrato con albaranes (azure-apps/sigrid_api.md §2-§4, congelado): avisar a su sesión con el contrato del campo antes de implementar. La spec comprueba el diagnóstico en el código y en producción (solo lectura) y mide el impacto en los demás clientes del endpoint (sigrid/albaran y sigrid/albaran-directo).",
