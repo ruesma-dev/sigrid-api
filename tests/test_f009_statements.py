@@ -561,7 +561,8 @@ def test_f009_r31_sin_delete_merge_ni_ddl(sentencias: AlbaranCompraStatements) -
     todas = sentencias.todas_las_sentencias()
     # F-015 R24: + L16, L17, E6b, E12 de `dcarec` y los INSERT fijos de con, dca y dcarec.
     # F-008 enmienda 1 (R49): + L15D, la naturaleza de la ficha (solo lectura).
-    assert len(todas) == len(set(todas)) == 48
+    # F-025 R21: + L18, el catalogo de IVA de la empresa (solo lectura).
+    assert len(todas) == len(set(todas)) == 49
     for sql in todas:
         assert not _PROHIBIDOS.search(sql), sql
         assert sql.startswith(("SELECT ", "INSERT INTO dbo.", "UPDATE dbo.")), sql
@@ -1096,8 +1097,9 @@ def _ctrpro(**extra) -> dict:
 
 
 def _vinculada(**extra):
+    # F-025 R10: sin plantilla; `ivaide` lo decide el caso de uso (el del `ctrpro`).
     argumentos = {
-        "plantilla": _plantilla_dcapro(),
+        "ivaide": 3,
         "indice": 0,
         "ctrpro": _ctrpro(),
         "referencia_linea": "L1",
@@ -1119,8 +1121,9 @@ def _vinculada(**extra):
 
 
 def _sin_vincular(**extra):
+    # F-025 R10: sin plantilla; `ivaide` lo decide el caso de uso (el de L8b/L8).
     argumentos = {
-        "plantilla": _plantilla_dcapro(),
+        "ivaide": 3,
         "indice": 1,
         "proide": 66,
         "referencia_linea": "L2",
@@ -1333,10 +1336,11 @@ def test_f009_r21_dca_lleva_exactamente_sus_columnas() -> None:
 # --- R12, R16, R17, H35: dcapro vinculada --------------------------------------------------------
 
 
-def test_f009_r12_dcapro_vinculada_desde_su_plantilla_y_su_ctrpro() -> None:
+def test_f009_r12_dcapro_vinculada_desde_la_base_y_su_ctrpro() -> None:
+    """F-025 R10, R11: sobre la base fija (antes, la plantilla L8)."""
     fila = _vinculada(paride=5, prepma=9.75)
     esperado = {
-        **_plantilla_dcapro(),
+        **modulo.base_dcapro(0),
         "ide": None,
         "docide": None,
         "pos": 64,
@@ -1387,10 +1391,11 @@ def test_f009_r12_descripcion_y_unidad_pedidas_mandan_sobre_el_ctrpro() -> None:
     assert (fila["res"], fila["unimed"]) == ("Hormigón de la línea", "m3b")
 
 
-def test_f009_r12_sin_unidad_en_el_ctrpro_queda_la_de_la_plantilla() -> None:
-    """Como el clásico: `unimed` solo se pisa si el `ctrpro` la tiene."""
+def test_f009_r12_sin_unidad_en_el_ctrpro_queda_vacia() -> None:
+    """F-025 R10: sin plantilla, la unidad que no traen ni la línea ni el
+    `ctrpro` es el vacío de la base (antes, la de la plantilla)."""
     fila = _vinculada(ctrpro=_ctrpro(unimed=None, res=None, tex=None))
-    assert (fila["unimed"], fila["res"], fila["tex"]) == ("kg", "", "")
+    assert (fila["unimed"], fila["res"], fila["tex"]) == ("", "", "")
 
 
 def test_f009_r12_dos_lineas_al_mismo_ctrpro_no_se_suman() -> None:
@@ -1401,8 +1406,9 @@ def test_f009_r12_dos_lineas_al_mismo_ctrpro_no_se_suman() -> None:
 
 
 def test_f009_r12_sin_plantilla_minimo_del_clasico() -> None:
-    """Producto sin `dcapro` previa (aviso `producto_sin_historico` en el caso de uso)."""
-    fila = _vinculada(plantilla=None)
+    """Producto sin `dcapro` previa. F-025 R10: toda vinculada es ya «sin
+    plantilla» (y sin `producto_sin_historico`, R12)."""
+    fila = _vinculada()
     for columna in (
         "cueide",
         "natide",
@@ -1522,9 +1528,10 @@ def test_f009_r17_importes_de_la_linea_con_redondeo_comercial() -> None:
 
 
 def test_f009_r13_dcapro_sin_vincular_con_reseteo() -> None:
+    """F-025 R10, R13: sobre la base fija (antes, la plantilla L8b/L8)."""
     fila = _sin_vincular(paride=33, prepma=4.5)
     esperado = {
-        **_plantilla_dcapro(),
+        **modulo.base_dcapro(1),
         "ide": None,
         "docide": None,
         "pos": 128,
@@ -1565,9 +1572,9 @@ def test_f009_r13b_naturaleza_y_cuenta_del_mapeo_nunca_de_la_plantilla() -> None
 
 
 def test_f009_r13_iva_de_su_plantilla_y_sin_plantilla_a_0() -> None:
-    plantilla = {**_plantilla_dcapro(), "ivaide": 4}
-    assert _sin_vincular(plantilla=plantilla)["ivaide"] == 4
-    fila = _sin_vincular(plantilla=None, iva=0.0)
+    """F-025: el `ivaide` de la plantilla lo pasa el caso de uso (R9)."""
+    assert _sin_vincular(ivaide=4)["ivaide"] == 4
+    fila = _sin_vincular(ivaide=0, iva=0.0)
     assert (fila["ivaide"], fila["ivacuo"]) == (0, 0.0)
     for columna, valor in _RESETEO.items():
         assert fila[columna] == valor, columna
@@ -1589,11 +1596,14 @@ def test_f009_r14_sin_vincular_sin_partida_paride_0() -> None:
     assert _sin_vincular(paride=0)["paride"] == 0
 
 
-def test_f009_r13_la_plantilla_no_se_toca() -> None:
-    plantilla = _plantilla_dcapro()
-    _sin_vincular(plantilla=plantilla)
-    _vinculada(plantilla=plantilla)
-    assert plantilla == _plantilla_dcapro()
+def test_f009_r13_las_entradas_no_se_tocan() -> None:
+    """F-025: ya no hay plantilla que copiar; el `ctrpro` sigue sin tocarse y
+    cada fila es nueva."""
+    ctrpro = _ctrpro()
+    primera, segunda = _vinculada(ctrpro=ctrpro), _vinculada(ctrpro=ctrpro)
+    assert ctrpro == _ctrpro()
+    assert primera == segunda and primera is not segunda
+    assert _sin_vincular() is not _sin_vincular()
 
 
 # --- R12, R18: ctrprodes --------------------------------------------------------------------------

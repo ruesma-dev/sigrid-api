@@ -200,6 +200,7 @@ _LINEA_F007 = frozenset({
     "naturaleza_no_valida", "paride_no_valido", "partida_ambigua", "partida_no_encontrada",
     "partida_no_imputable", "precio_negativo", "producto_no_encontrado", "producto_no_permitido",
     "producto_obligatorio",
+    "iva_no_valido",  # F-025 R19
 })
 _AVISO_F007 = frozenset({
     "anterior_distinto_de_sigrid", "cabecera_sin_dato", "cod_provisional", "contrato_a_origen",
@@ -208,6 +209,7 @@ _AVISO_F007 = frozenset({
     "servido_negativo", "sin_partida_en_linea_con_partida", "stock_negativo", "supera_contrato",
     "supera_contrato_10", "supera_pendiente",
     "dto_distinto_del_contrato",
+    "iva_distinto_del_contrato",  # F-025 R19
 })
 
 

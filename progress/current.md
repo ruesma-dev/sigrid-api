@@ -12,7 +12,7 @@ desde aquí.
 **Estado (2026-11-29): `done`, con el OK del humano a la PARADA 2** («ok», 2026-11-29), que **acepta los cinco equivalentes** de la
 campaña: statements :213 (dentro de la cota de 10^12 y con los 6 decimales de `cantidad`) y :522; use case :402 y :558; models :89
 (hoy :95). Detalle en `progress/review_F-020.md` y `progress/mutacion_F-020.md`. APPROVED del reviewer principal (`d4e85b5`) y del
-de evidencias (`547a8cd`). Rama `feature/F-020-alta-comparativo`, mergeada a `dev`; **sin desplegar** (lo lanza el humano, desde
+de evidencias (`547a8cd`). Rama `feature/F-020-alta-comparativo`, mergeada a `dev` junto con F-025 (ya desplegada); **sin desplegar** (lo lanza el humano, desde
 `dev`, con la llave `SIGRID_COMPARATIVO_WRITE_ENABLED` cerrada). Spec v4 aprobada el 2026-11-26 (D1-D23 en `design.md` §10).
 
 - **Falta, MANUAL:** push y despliegue (humano); **T18** (previas sobre obras reales, sin escribir, las lanza el líder) y **T19**
@@ -27,6 +27,50 @@ de evidencias (`547a8cd`). Rama `feature/F-020-alta-comparativo`, mergeada a `de
   preguntas a quien administra Sigrid enviado el 2026-11-26 y **contestado el 2026-11-27** (resumen al final de ese fichero): la
   spec ya puede escribirse cuando el humano la comprometa. Falta analizar el script `Comp_Docs.xjs` que adjuntó: el conector no lo
   lee y el humano tiene que guardarlo en disco, fuera de todo repositorio.
+
+## F-025 cerrada (2026-11-28) y desplegada: falta T18 (V5 y el aviso a albaranes y proformas)
+
+**Estado (2026-11-28): `done`, con el OK del humano a la PARADA 2** («ok», 2026-11-28), que **acepta los cinco equivalentes** de la
+campaña (`use_case` :348, :944, :1398, :1600 y el extra :1788; `progress/review_F-025.md`). APPROVED del reviewer principal
+(`eecb5bd`) y del de evidencias (`276d4d4`). Mergeada a `dev` (`69776e9`), subida y **desplegada por el humano el 2026-11-28**.
+**T17 hecha:** V0-V4 bien (`progress/verificacion_F-025.md`). Falta **T18**: V5 (grabación, solo con autorización expresa) y el
+aviso a albaranes y proformas. Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
+`feature/F-025-albaran-iva-por-linea` (desde `dev`), sin push. Spec aprobada por el humano el 2026-11-26 (D1-D10, todas (a)).
+T0-T16 y T19 hechas, un commit por tarea (`progress/impl_F-025.md`); los CR1-CR3 del ciclo 1, hechos.
+
+- **T12 (2026-11-28, 08:03-11:17):** `python -m harness.mutacion --feature F-025 --rama feature/F-025-albaran-iva-por-linea
+  --workers 1 --con-seleccion --timeout 3600`, con la máquina sin otra campaña (26,8 GB libres): 58 generados → 23 evaluados
+  (uno por línea), **18 muertos, 5 supervivientes, 0 timeouts**, 10870,8 s. Selección degradada a suite entera (el mapa bajo
+  coverage salió en rojo). Supervivientes medidos a mano: 1 hueco real cerrado con test (`db74ead`), 4 equivalentes
+  demostrados; más 3 mutantes extra que pedía la revisión (2 muertos, 1 equivalente). Sin cambios de producción. Detalle en
+  `progress/mutacion_F-025.md`.
+- Antecedente: la primera campaña (2026-11-27, con la de F-020 a la vez) murió sin evaluar nada porque la línea base cayó en
+  `test_f059_r7_el_arranque_va_antes_y_se_para_al_terminar` (tiempos del arnés); el líder la relanzó con la máquina libre.
+- Falta: T18 (V5 y el aviso a albaranes y proformas). Recomendado sin
+  hacer (R-e): cambiar el `assert` de `_origenes_dcapro` por un `raise ValueError`.
+- `azure-apps`: commit `00c171b` (`sigrid_api.md`), ya en `origin/main` (comprobado el 2026-11-28).
+
+**Verificaciones MANUAL** (comandos literales en `specs/F-025-albaran-iva-por-linea/verificacion_manual.md`; V1-V4 hechas el
+2026-11-28, queda V5):
+- **V1** (T17, líder): lecturas `sql/read` del catálogo de IVA de la empresa 1 y de `AC26/34206` y `AC26/34110`.
+- **V2** (T17): previas sin vincular del proveedor de `AC26/34206`: con `I21` (ivaide 777740, 21 %), sin `iva` (como hoy)
+  y con `I99` (`iva_no_valido`).
+- **V3** (T17): previas vinculadas del contrato de `AC26/34110`: base fija (`med` vacío, `natide`/`cueide`/`anexo` del
+  `ctrpro`) y con `I10` el aviso `iva_distinto_del_contrato`.
+- **V4** (T17): previa de proforma de mes de la 0678 con vinculadas con `med`: ninguna con `med`.
+- **V5** (T18, humano, con autorización expresa para esa escritura): grabación, `idempotente`, anulación desde la UI y
+  lecturas de que no queda nada; luego aviso a albaranes y proformas.
+
+
+**Acuses de T0 (2026-11-26, recogidos por el líder):**
+- **albaranes** acepta la v8.6 sin cambios (aprobada por el humano en su sesión). La traducción tasa → código es suya: 21 % → `I21`
+  (proveedor con criterio de caja → `I21RCC`), 10 % → `I10`, 4 % → `i4`, exento → `i0`, inversión del sujeto pasivo → `ISP21`. `iva`
+  en toda línea desde el bloque B de su F-128, tras el interruptor `ALTA_SIGRID_ENVIAR_IVA` de sv9 (apagado hasta nuestro aviso de
+  despliegue). `iva_no_valido` → `error`; `iva_distinto_del_contrato` → informativo; `producto_sin_historico` sigue en
+  `ALTA_SIGRID_AVISOS_BLOQUEANTES`. Sus columnas del contrato las ponen al día ellos al implementar.
+- **proformas**: v1.4 **aceptada formalmente** (confirmada por el humano en su sesión el 2026-11-27); antes, acuse técnico, sin dependencias (no leen `med`, `canmed`, `natide` ni `anexo`; avisos como conjunto
+  abierto; no mandan `iva`; solo usan la previa). Piden aviso si cambia `importe_mes_no_cuadra` (R19): la v1.4 no lo toca.
+- Pendiente con las dos: avisarles cuando F-025 esté desplegada (T18).
 
 ## Avisos abiertos
 
@@ -84,11 +128,12 @@ negocio (Financiero las anula en el escritorio o bloquea los pagos); desde la AP
 
 ## Lo siguiente en el backlog
 
-Ninguna activa (F-020 cerrada el 2026-11-29). En `pending`: F-024 (firmas del comparativo), F-021 (contrato con PDF), F-022 (estado
+Ninguna activa (F-025 cerrada el 2026-11-28 y F-020 el 2026-11-29). En `pending`: F-024 (firmas del comparativo), F-021 (contrato con PDF), F-022 (estado
 del contrato), F-023 (presupuesto, valorada y master), y F-001, F-013, F-014 y F-017. Comprometer cualquiera es decisión del humano.
 
 ## Prompt para retomar
 
 > Lee `CLAUDE.md` y `progress/current.md`. F-020 está `done` y mergeada a `dev`, sin desplegar: faltan el push y el despliegue del
 > humano (llave cerrada), T18 (previas) y T19 (grabación de prueba, solo con autorización expresa). F-024 tiene ya la respuesta al
-> correo sobre «Validar comparativo» (`progress/explore_F-024.md`); falta analizar `Comp_Docs.xjs`.
+> correo sobre «Validar comparativo» (`progress/explore_F-024.md`); falta analizar `Comp_Docs.xjs`. F-025 está `done` y desplegada:
+> le falta T18 (V5, grabación con autorización expresa, y el aviso a albaranes y proformas).

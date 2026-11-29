@@ -32,7 +32,6 @@ from decimal import Decimal
 from typing import Any
 
 from application.use_cases.albaran_compra_statements import (
-    _DCAPRO_SIN_PLANTILLA,
     APPLOCKS,
     EFECTOS_CON_BANCO,
     GRUPO_BANCO,
@@ -257,6 +256,8 @@ class _Linea:
     # F-007 (costura 4, R17): sin vincular con un producto del contrato; su
     # naturaleza, cuenta y analitica salen de la plantilla y su IVA, del `ctrpro`.
     del_contrato: bool = False
+    # F-025 R2: `ivaide` e `iva` (la tasa) ya son los del `iva` pedido (L18).
+    iva_pedido: bool = False
 
     @property
     def vinculada(self) -> bool:
@@ -341,6 +342,12 @@ class CreateAlbaranCompraUseCase:
         con_dto = sum(1 for linea in respuesta.lineas if linea.dto is not None)
         if con_dto:
             traza["n_lineas_con_dto"] = con_dto
+        # F-025 R20: cuantas traen `iva`, solo si alguna y como `n_lineas_con_dto`;
+        # nunca los codigos, las tasas ni las cuotas. De la peticion: la respuesta
+        # no devuelve el `iva` (R18).
+        con_iva = sum(1 for linea in request.lineas if linea.iva is not None)
+        if con_iva:
+            traza["n_lineas_con_iva"] = con_iva
         self._trazar(traza, arranque)
         return respuesta
 
@@ -916,6 +923,11 @@ class CreateAlbaranCompraUseCase:
                 paride = catalogo.resolver_partida(linea)
             except _FalloDeLinea as fallo:
                 errores.append(fallo)
+            iva: tuple[int, float] | None = None
+            try:
+                iva = catalogo.resolver_iva(linea)
+            except _FalloDeLinea as fallo:
+                errores.append(fallo)
             if linea.precio < 0:
                 errores.append(_FalloDeLinea(
                     "precio_negativo", "El precio no puede ser negativo: la devolucion va en la cantidad."
@@ -929,6 +941,10 @@ class CreateAlbaranCompraUseCase:
                 continue
             assert base is not None
             base.paride = paride
+            if iva is not None:
+                # F-025 R5, R6: el pedido manda sobre el `ctrpro` y la plantilla.
+                base.ivaide, base.iva = iva
+                base.iva_pedido = True
             resueltas.append(base)
         if fallos:
             raise AlbaranCompraError(
@@ -986,9 +1002,9 @@ class CreateAlbaranCompraUseCase:
             dto = datos.dto if datos.con_dto else None
             if linea.vinculada:
                 fila = construir_dcapro_vinculada(
-                    linea.plantilla,
                     indice=linea.indice,
                     ctrpro=linea.ctrpro,
+                    ivaide=_entero(linea.ivaide),
                     referencia_linea=datos.referencia_linea,
                     cantidad=datos.cantidad,
                     precio=datos.precio,
@@ -1010,8 +1026,8 @@ class CreateAlbaranCompraUseCase:
                 )
             else:
                 fila = construir_dcapro_sin_vincular(
-                    linea.plantilla,
                     indice=linea.indice,
+                    ivaide=_entero(linea.ivaide),
                     proide=linea.proide,
                     referencia_linea=datos.referencia_linea,
                     cantidad=datos.cantidad,
@@ -1337,9 +1353,9 @@ def _estados(
 class _Catalogo:
     """
     Lo que se lee UNA vez para validar las lineas (partidas, productos,
-    naturalezas, cuentas y analiticas: L6, L7, L15a-c) y, ya validadas, lo que
-    completa sus filas (L7b, L8/L8b, L9). Cada lectura de lista va con todos los
-    codigos de la peticion a la vez.
+    naturalezas, cuentas y analiticas: L6, L7, L15a-c, y los IVA pedidos, L18
+    de F-025) y, ya validadas, lo que completa sus filas (L7b, L8/L8b, L9).
+    Cada lectura de lista va con todos los codigos de la peticion a la vez.
     """
 
     def __init__(
@@ -1377,6 +1393,10 @@ class _Catalogo:
         self._del_contrato = self._productos_del_contrato(leidos) if perfil.productos_del_contrato else {}
         permitidos = [p for p in leidos if p in self._lista_blanca and p not in self._del_contrato]
         self._naturalezas = self._leer_naturalezas(permitidos)
+        # F-025 R2 (L18): los IVA pedidos, en la empresa de la obra; sin ninguno, no se lee.
+        self._ivas = self._agrupar(
+            self._s.leer_ivas, [l.iva for l in lineas if l.iva is not None], cabecera.obra.emp, 1
+        )
 
     def _productos_del_contrato(self, productos: Sequence[str]) -> dict[str, dict[str, Any]]:
         """F-007 (R17): producto -> la PRIMERA linea del contrato (por `pos`) con
@@ -1574,6 +1594,19 @@ class _Catalogo:
             tipmov=_entero(filas[0][3]),
         )
 
+    def resolver_iva(self, linea: LineaAlbaranIn) -> tuple[int, float] | None:
+        """F-025 R2-R4: el `(ivaide, tasa)` del `iva` pedido, cualquier IVA vigente
+        (`con.fecbaj` = 0) de la empresa de la obra; sin `iva`, `None` (R9)."""
+        if linea.iva is None:
+            return None
+        filas = self._ivas.get(_clave(linea.iva), [])
+        if not filas or _entero(filas[0][2]):
+            raise _FalloDeLinea(
+                "iva_no_valido",
+                f"El IVA '{linea.iva}' no existe o esta de baja en la empresa de la obra.",
+            )
+        return int(filas[0][0]), float(filas[0][3] or 0)
+
     def resolver_partida(self, linea: LineaAlbaranIn) -> int:
         """R14, R14b: la partida entre las IMPUTABLES de la obra (`tip` 1,
         `tipdes` 0, `tipvis` 0/1; no se exige hoja) o 0 sin partida, nunca la
@@ -1619,16 +1652,21 @@ class _Catalogo:
             for linea in vinculadas:
                 linea.tipmov = tipmov.get(linea.proide, 0)
 
+        # F-025 R5, R12: plantilla (L8b/L8) solo para la sin vincular sin `iva` y
+        # para la del contrato de la proforma (F-007 R17); nunca para vinculadas.
         plantillas: dict[tuple[int, bool], dict[str, Any] | None] = {}
         for linea in lineas:
-            self._plantilla_de_linea(linea, plantillas)
+            if linea.del_contrato or not (linea.vinculada or linea.iva_pedido):
+                self._plantilla_de_linea(linea, plantillas)
 
-        ivaides = list(dict.fromkeys(l.ivaide for l in lineas if l.ivaide))
+        # L9 solo con los `ivaide` sin tasa: los pedidos ya la traen de L18.
+        sin_tasa = [l for l in lineas if not l.iva_pedido]
+        ivaides = list(dict.fromkeys(l.ivaide for l in sin_tasa if l.ivaide))
         tasas: dict[int, float] = {}
         if ivaides:
             _c, filas = caso._leer(request, s.leer_tasas_iva(ivaides), muchas=True)
             tasas = {int(f[0]): float(f[1] or 0) for f in filas}
-        for linea in lineas:
+        for linea in sin_tasa:
             if linea.ivaide and linea.ivaide not in tasas:
                 raise ValueError(
                     f"El IVA {linea.ivaide} de la linea {linea.indice} "
@@ -1640,25 +1678,25 @@ class _Catalogo:
     def _plantilla_de_linea(
         self, linea: _Linea, cache: dict[tuple[int, bool], dict[str, Any] | None]
     ) -> None:
-        """Vinculada: L8, como hoy. Sin vincular (H15, M11): L8b del mismo
-        proveedor o, sin ella, L8 con aviso; de ella solo vale el `ivaide`."""
+        """Sin vincular sin `iva` (H15, M11; F-025 R9): L8b del mismo proveedor
+        o, sin ella, L8 con aviso; de ella solo vale el `ivaide`. La del contrato
+        (F-007 R17), su naturaleza, cuenta y analitica. Las vinculadas ya no la
+        leen (F-025 R12)."""
         def leer(sentencia: tuple[str, list[Any]], clave: tuple[int, bool]) -> dict[str, Any] | None:
             if clave not in cache:
                 columnas, filas = self._caso._leer(self._request, sentencia)
                 cache[clave] = dict(zip(columnas, filas[0])) if filas else None
             return cache[clave]
 
-        plantilla = None
-        if not linea.vinculada:
-            plantilla = leer(
-                self._s.leer_plantilla_linea_del_proveedor(linea.proide, self._cab.entide),
-                (linea.proide, True),
-            )
+        plantilla = leer(
+            self._s.leer_plantilla_linea_del_proveedor(linea.proide, self._cab.entide),
+            (linea.proide, True),
+        )
         if plantilla is None:
             plantilla = leer(self._s.leer_plantilla_linea(linea.proide), (linea.proide, False))
             # F-007 (R17): la del contrato no toma el IVA de la plantilla, asi que
             # no hay IVA de otro proveedor que avisar.
-            if plantilla is not None and not linea.vinculada and not linea.del_contrato:
+            if plantilla is not None and not linea.del_contrato:
                 linea.avisos.append(_aviso(
                     "iva_de_otro_proveedor",
                     f"El producto {linea.producto} no tiene lineas previas de este proveedor: "
@@ -1677,25 +1715,22 @@ class _Catalogo:
         linea.plantilla = plantilla
         if linea.del_contrato:
             self._de_la_plantilla_del_contrato(linea)
-        elif not linea.vinculada:
+        else:
             linea.ivaide = _entero((plantilla or {}).get("ivaide"))
 
     @staticmethod
     def _de_la_plantilla_del_contrato(linea: _Linea) -> None:
         """F-007 (R17, M34; enmienda 1, D1): naturaleza, cuenta y analitica de su
         plantilla de linea (L8b o L8) y el IVA de la linea del contrato, haya o
-        no plantilla, tambien en la fila (`construir_dcapro_sin_vincular` lo
-        toma de la plantilla). Sin plantilla, la base de una sin vincular sin
-        historico (mismas columnas, a 0) con ese IVA."""
+        no plantilla (F-025 R14: el resto de la fila, de la base fija). Sin
+        plantilla, todo a 0 con ese IVA."""
         plantilla = linea.plantilla
         if plantilla is None:
             linea.natide = linea.cueide = linea.caaide = 0
-            linea.plantilla = {**dict.fromkeys(_DCAPRO_SIN_PLANTILLA, 0), "ivaide": linea.ivaide}
             return
         linea.natide = _entero(plantilla.get("natide"))
         linea.cueide = _entero(plantilla.get("cueide"))
         linea.caaide = _entero(plantilla.get("caaide"))
-        linea.plantilla = {**plantilla, "ivaide": linea.ivaide}
 
     def _avisos_de_contrato(self, lineas: Sequence[_Linea]) -> None:
         """R16, R17 y el seguimiento del `ctrpro`, en el orden de las lineas.
@@ -1741,7 +1776,16 @@ class _Catalogo:
                     "servido_negativo",
                     f"La devolucion deja lo servido de la linea de contrato {ide} en negativo: se admite.",
                 ))
-            linea.avisos[:0] = propios
+            ivaide_contrato = _entero(ctrpro.get("ivaide"))
+            if linea.iva_pedido and linea.ivaide != ivaide_contrato:
+                # F-025 R7 (D3): informativo; se escribe el pedido.
+                propios.append(_aviso(
+                    "iva_distinto_del_contrato",
+                    f"El IVA pedido ('{datos.iva}') no es el de la linea de contrato (ivaide "
+                    f"{ivaide_contrato}): se escribe el pedido y el contrato no se toca.",
+                ))
+            # F-025 R12: una vinculada ya no trae avisos de plantilla; los suyos son estos.
+            linea.avisos.extend(propios)
 
 
 def _avisos_de_dto(datos: LineaAlbaranIn, ctrpro: Mapping[str, Any]) -> list[AvisoAlbaran]:
