@@ -145,8 +145,11 @@ mensaje de Sigrid no se ha visto). El enlace albarán-asiento va por identificad
   `AC26/00864` (el código actual de su albarán, `ide` 2682075). Ensayo previo con tope de 1 fila (ROLLBACK, 4 filas) y grabación
   con tope 4: `con` 1, `apu` 2 (`ide` 2108316 y 2108317), `apa` 1 (`ide` 694750). Releído: solo cambió `cod` en esas cuatro filas.
   Para deshacerlo, los mismos tres `UPDATE` con los códigos al revés.
-- **Falta:** que Administración intente contabilizar el albarán nuevo `AC26/34449` (`ide` 2882983) y confirme que ya pasa. Los
-  otros 132 asientos, sin tocar y sin autorizar. `ctrprodes` (copia del código en consumos de contrato), sin tocar.
+- **Confirmado el 2026-11-30 (19:16):** Administración contabilizó desde el escritorio el albarán nuevo `AC26/34449`
+  (`ide` 2882983), que ya tiene su asiento (`ide` 2883749) con ese mismo código. El bloqueo era el código de asiento repetido.
+- **Falta:** los otros 132 asientos, sin tocar y sin autorizar. `ctrprodes` (copia del código en consumos de contrato), sin tocar.
+  El registro de sucesos (`log`) enlaza por código, no por identificador: las anotaciones de enero siguen bajo el código antiguo
+  (571 filas en el tramo) y salen mezcladas con las del albarán nuevo; es cosmético y está sin decidir.
 
 ## Prompt para retomar
 
