@@ -147,12 +147,26 @@ mensaje de Sigrid no se ha visto). El enlace albarán-asiento va por identificad
   Para deshacerlo, los mismos tres `UPDATE` con los códigos al revés.
 - **Confirmado el 2026-11-30 (19:16):** Administración contabilizó desde el escritorio el albarán nuevo `AC26/34449`
   (`ide` 2882983), que ya tiene su asiento (`ide` 2883749) con ese mismo código. El bloqueo era el código de asiento repetido.
-- **Falta:** los otros 132 asientos, sin tocar y sin autorizar. `ctrprodes` (copia del código en consumos de contrato), sin tocar.
 - **Registro de sucesos (`log`), prueba del 2026-11-30 con orden expresa del humano:** enlaza por código, no por identificador,
-  y las anotaciones de enero seguían bajo `AC26/34449`. Por `sql/write` (ensayo con tope 1, 5 filas; grabación con tope 5) se
-  cambió solo `cod` en cinco filas: `ide` 7873104, 7873110 y 7874354 a `AC26/00864`; `ide` 7872918 y 7872922 a `AC25/34449`. El
-  texto (`tex`) no se tocó. Para deshacerlo, volver a poner `AC26/34449` en esas cinco. El resto del tramo (unas 566 filas de
-  enero), sin tocar y sin autorizar.
+  y las anotaciones de enero seguían bajo `AC26/34449`. Por `sql/write` se cambió solo `cod` en cinco filas (`ide` 7873104,
+  7873110 y 7874354 a `AC26/00864`; 7872918 y 7872922 a `AC25/34449`). El texto (`tex`) no se tocó.
+- **Lote completo, 2026-11-30, con orden expresa del humano («lánzalo»):**
+  - **Asientos:** los 132 restantes renombrados al código actual de su albarán en un lote de tres `UPDATE … FROM … JOIN (VALUES …)`
+    con `WHERE` explícito (el guardia lo exige): `apa` 145, `apu` 265, `con` 132 = **542 filas**. Ensayo previo con tope 1
+    (ROLLBACK, 542). Releído: solo cambió `cod`; debe y haber 824.516,00 antes y después; 132 enlaces con el mismo código en
+    albarán y asiento; ningún asiento ni apunte de enero con código del tramo. Copia de antes y equivalencias, fuera del
+    repositorio: `C:/Users/pgris/Documents/AC26_renombrado_asientos_enero_2026-11-30.json`.
+  - **Registro:** 564 anotaciones del 23 al 26 de enero pasadas al código actual de su albarán (562 a `AC26/0…`, 2 a `AC25/34447`).
+    La pertenencia se reconstruyó siguiendo el registro en orden (altas, cambios de código y bajas) y coincide con los 133
+    enlaces `rac`. Los albaranes dados de baja van al último código que tuvieron (`AC26/00926`, `AC26/00862`, `AC26/01099`);
+    quedan dos filas bajo `AC26/34577` (alta y baja el mismo día con ese código). Copia:
+    `C:/Users/pgris/Documents/AC26_registro_sucesos_enero_2026-11-30.json`.
+  - Para deshacer cualquiera de los dos, los mismos cambios al revés con las copias.
+- **Contexto:** a las 19:22 del 2026-11-30 Administración forzó un salto de la numeración (`AC26/35000` y `AC26/35001`); las altas
+  nuevas salen del `AC26/35002` y el tramo se quedó en `AC26/34558`.
+- **Falta:** que Administración contabilice los 83 albaranes nuevos que estaban parados (50 Comprobado, 33 Pendiente). `ctrprodes`
+  (copia del código en consumos de contrato, 625 filas de 77 albaranes), sin tocar y sin autorizar. Quedan 11 asientos antiguos
+  (2010-2024) con código distinto del de su albarán, en series cerradas y sin choque: no se tocan.
 
 ## Prompt para retomar
 
