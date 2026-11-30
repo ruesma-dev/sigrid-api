@@ -148,8 +148,11 @@ mensaje de Sigrid no se ha visto). El enlace albarán-asiento va por identificad
 - **Confirmado el 2026-11-30 (19:16):** Administración contabilizó desde el escritorio el albarán nuevo `AC26/34449`
   (`ide` 2882983), que ya tiene su asiento (`ide` 2883749) con ese mismo código. El bloqueo era el código de asiento repetido.
 - **Falta:** los otros 132 asientos, sin tocar y sin autorizar. `ctrprodes` (copia del código en consumos de contrato), sin tocar.
-  El registro de sucesos (`log`) enlaza por código, no por identificador: las anotaciones de enero siguen bajo el código antiguo
-  (571 filas en el tramo) y salen mezcladas con las del albarán nuevo; es cosmético y está sin decidir.
+- **Registro de sucesos (`log`), prueba del 2026-11-30 con orden expresa del humano:** enlaza por código, no por identificador,
+  y las anotaciones de enero seguían bajo `AC26/34449`. Por `sql/write` (ensayo con tope 1, 5 filas; grabación con tope 5) se
+  cambió solo `cod` en cinco filas: `ide` 7873104, 7873110 y 7874354 a `AC26/00864`; `ide` 7872918 y 7872922 a `AC25/34449`. El
+  texto (`tex`) no se tocó. Para deshacerlo, volver a poner `AC26/34449` en esas cinco. El resto del tramo (unas 566 filas de
+  enero), sin tocar y sin autorizar.
 
 ## Prompt para retomar
 
