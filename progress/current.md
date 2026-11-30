@@ -164,9 +164,15 @@ mensaje de Sigrid no se ha visto). El enlace albarán-asiento va por identificad
   - Para deshacer cualquiera de los dos, los mismos cambios al revés con las copias.
 - **Contexto:** a las 19:22 del 2026-11-30 Administración forzó un salto de la numeración (`AC26/35000` y `AC26/35001`); las altas
   nuevas salen del `AC26/35002` y el tramo se quedó en `AC26/34558`.
-- **Falta:** que Administración contabilice los 83 albaranes nuevos que estaban parados (50 Comprobado, 33 Pendiente). `ctrprodes`
-  (copia del código en consumos de contrato, 625 filas de 77 albaranes), sin tocar y sin autorizar. Quedan 11 asientos antiguos
-  (2010-2024) con código distinto del de su albarán, en series cerradas y sin choque: no se tocan.
+- **Consumos de contrato (`ctrprodes`), 2026-11-30, con orden expresa del humano («hazlo»):** `docdescod` puesto al código actual
+  del albarán en **625 filas de 77 albaranes** de enero, con un `UPDATE … FROM … JOIN (VALUES …)` por identificador de albarán y
+  código antiguo. Ensayo previo con tope 1 (ROLLBACK, 625). Releído: solo cambió `docdescod`, la suma de cantidades es la misma y
+  no queda ningún consumo con código del tramo que no sea del albarán que hoy lo tiene. Copia:
+  `C:/Users/pgris/Documents/AC26_consumos_contrato_enero_2026-11-30.json`.
+- **Falta:** que Administración contabilice los 50 albaranes nuevos en Comprobado del tramo (otros 42 están en Pendiente) y que
+  revise un par de casos en el escritorio; se le ha dejado un correo en borrador al humano para enviárselo. Sin tocar, por no
+  chocar con nada: 11 asientos antiguos (2010-2024) con código distinto del de su albarán y 147 consumos con la copia desfasada
+  de otros casos (albaranes pasados de 2026 a 2025, proformas).
 
 ## Prompt para retomar
 
