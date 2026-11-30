@@ -134,6 +134,20 @@ negocio (Financiero las anula en el escritorio o bloquea los pagos); desde la AP
 Ninguna activa (F-025 cerrada el 2026-11-28 y F-020 el 2026-11-29). En `pending`: F-024 (firmas del comparativo), F-021 (contrato con PDF), F-022 (estado
 del contrato), F-023 (presupuesto, valorada y master), y F-001, F-013, F-014 y F-017. Comprometer cualquiera es decisión del humano.
 
+## Serie de albaranes de compra: asientos de enero con código antiguo (fuera de feature)
+
+El 23-01-2026 la numeración de `AC26/` saltó al 34 mil por un código tecleado mal; los 231 albaranes se recodificaron el 26-01
+al tramo `AC26/00862`-`01099`, pero **133 asientos** (`con.tip` 20, con sus `apu` y `apa`) conservaron el código antiguo. La
+numeración normal ha llegado a ese tramo y los albaranes nuevos con código repetido no se contabilizan (deducido del patrón; el
+mensaje de Sigrid no se ha visto). El enlace albarán-asiento va por identificador (`rac`) y está bien: solo sobra el nombre.
+
+- **2026-11-30, con orden expresa del humano:** renombrado por `sql/write` el asiento `ide` 2682448 de `AC26/34449` a
+  `AC26/00864` (el código actual de su albarán, `ide` 2682075). Ensayo previo con tope de 1 fila (ROLLBACK, 4 filas) y grabación
+  con tope 4: `con` 1, `apu` 2 (`ide` 2108316 y 2108317), `apa` 1 (`ide` 694750). Releído: solo cambió `cod` en esas cuatro filas.
+  Para deshacerlo, los mismos tres `UPDATE` con los códigos al revés.
+- **Falta:** que Administración intente contabilizar el albarán nuevo `AC26/34449` (`ide` 2882983) y confirme que ya pasa. Los
+  otros 132 asientos, sin tocar y sin autorizar. `ctrprodes` (copia del código en consumos de contrato), sin tocar.
+
 ## Prompt para retomar
 
 > Lee `CLAUDE.md` y `progress/current.md`. F-020 y F-025 están `done`, en `dev` y desplegadas. F-020: T18 bien; falta T19, la
