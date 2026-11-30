@@ -7,7 +7,7 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-020 cerrada (2026-11-29): falta desplegar y las verificaciones MANUAL
+## F-020 cerrada (2026-11-29) y desplegada: falta T19 (grabación de prueba)
 
 **Estado (2026-11-29): `done`, con el OK del humano a la PARADA 2** («ok», 2026-11-29), que **acepta los cinco equivalentes** de la
 campaña: statements :213 (dentro de la cota de 10^12 y con los 6 decimales de `cantidad`) y :522; use case :402 y :558; models :89
@@ -15,10 +15,12 @@ campaña: statements :213 (dentro de la cota de 10^12 y con los 6 decimales de `
 de evidencias (`547a8cd`). Rama `feature/F-020-alta-comparativo`, mergeada a `dev` junto con F-025 (ya desplegada); **sin desplegar** (lo lanza el humano, desde
 `dev`, con la llave `SIGRID_COMPARATIVO_WRITE_ENABLED` cerrada). Spec v4 aprobada el 2026-11-26 (D1-D23 en `design.md` §10).
 
-- **Falta, MANUAL:** push y despliegue (humano); **T18** (previas sobre obras reales, sin escribir, las lanza el líder) y **T19**
-  (una grabación de prueba, solo con autorización expresa del humano; el comparativo de prueba se anula en el escritorio).
-  Comandos y consultas en `specs/F-020-alta-comparativo/verificacion_manual.md` §0-§3; resultado en
-  `progress/verificacion_F-020.md`.
+- **Subida y desplegada por el humano el 2026-11-29** (`dev` `633c38a`). En Azure, `SIGRID_COMPARATIVO_PREFIJOS_REFERENCIA=["CMP-"]`
+  (OK del humano); la llave `SIGRID_COMPARATIVO_WRITE_ENABLED` no existe (cerrada). **T18 hecha y correcta** (previas A-E en
+  `progress/verificacion_F-020.md`).
+- **Falta T19:** la grabación de prueba, **autorizada por el humano el 2026-11-29** para la obra 0404 con el cuerpo de
+  `verificacion_F-020.md` §3 (previa ya hecha, `0404.0_0013`). Sin grabar: el guion la pide fuera de horas de oficina. Después,
+  revisión y anulación en el escritorio (humano) y marcar T19 en `tasks.md`.
 - **Recomendado sin hacer** (no bloqueaba): los enteros de la petición (`ente`, `necesidad`…) no tienen techo y no se sabe si un
   valor disparatado daría 500 contra SQL Server (no comprobable sin escribir): endurecimiento aparte. Statements :183 es un sexto
   equivalente por invariante (necesidad >= 1), matado con un test del ayudante privado: anotarlo así.
@@ -28,13 +30,14 @@ de evidencias (`547a8cd`). Rama `feature/F-020-alta-comparativo`, mergeada a `de
   spec ya puede escribirse cuando el humano la comprometa. Falta analizar el script `Comp_Docs.xjs` que adjuntó: el conector no lo
   lee y el humano tiene que guardarlo en disco, fuera de todo repositorio.
 
-## F-025 cerrada (2026-11-28) y desplegada: falta T18 (V5 y el aviso a albaranes y proformas)
+## F-025 cerrada (2026-11-28) y desplegada: falta anular `AC26/34402` y el aviso a albaranes y proformas
 
 **Estado (2026-11-28): `done`, con el OK del humano a la PARADA 2** («ok», 2026-11-28), que **acepta los cinco equivalentes** de la
 campaña (`use_case` :348, :944, :1398, :1600 y el extra :1788; `progress/review_F-025.md`). APPROVED del reviewer principal
 (`eecb5bd`) y del de evidencias (`276d4d4`). Mergeada a `dev` (`69776e9`), subida y **desplegada por el humano el 2026-11-28**.
-**T17 hecha:** V0-V4 bien (`progress/verificacion_F-025.md`). Falta **T18**: V5 (grabación, solo con autorización expresa) y el
-aviso a albaranes y proformas. Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
+**T17 hecha:** V0-V4 bien (`progress/verificacion_F-025.md`). **V5 grabada el 2026-11-29** con autorización expresa: albarán de
+prueba `AC26/34402` (obra 0404, 1,21), releído e idempotente. Falta de **T18**: que el humano lo mire y lo **anule** en el
+escritorio, la relectura de que no queda nada y el aviso a albaranes y proformas. Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
 `feature/F-025-albaran-iva-por-linea` (desde `dev`), sin push. Spec aprobada por el humano el 2026-11-26 (D1-D10, todas (a)).
 T0-T16 y T19 hechas, un commit por tarea (`progress/impl_F-025.md`); los CR1-CR3 del ciclo 1, hechos.
 
@@ -133,7 +136,7 @@ del contrato), F-023 (presupuesto, valorada y master), y F-001, F-013, F-014 y F
 
 ## Prompt para retomar
 
-> Lee `CLAUDE.md` y `progress/current.md`. F-020 está `done` y mergeada a `dev`, sin desplegar: faltan el push y el despliegue del
-> humano (llave cerrada), T18 (previas) y T19 (grabación de prueba, solo con autorización expresa). F-024 tiene ya la respuesta al
-> correo sobre «Validar comparativo» (`progress/explore_F-024.md`); falta analizar `Comp_Docs.xjs`. F-025 está `done` y desplegada:
-> le falta T18 (V5, grabación con autorización expresa, y el aviso a albaranes y proformas).
+> Lee `CLAUDE.md` y `progress/current.md`. F-020 y F-025 están `done`, en `dev` y desplegadas. F-020: T18 bien; falta T19, la
+> grabación de prueba en la 0404 (autorizada el 2026-11-29, fuera de horas de oficina; `progress/verificacion_F-020.md` §3).
+> F-025: el albarán de prueba `AC26/34402` espera la revisión y la anulación del humano en el escritorio; luego, aviso a albaranes
+> y proformas. F-024: falta analizar `Comp_Docs.xjs` (`progress/explore_F-024.md`).
