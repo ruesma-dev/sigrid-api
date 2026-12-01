@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **25 features**, 8 abiertas y 17 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 8 en Backlog y 17 en Done.
+Resumen: **26 features**, 9 abiertas y 17 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 1 en To do, 8 en Backlog y 17 en Done.
 
 ## Review
 
@@ -23,7 +23,9 @@ _Ninguna feature con la spec lista._
 
 ## To do
 
-_Nada comprometido._
+| # | Feature | Prioridad | Rigor | Rama |
+|---|---|---|---|---|
+| F-026 | Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0) | 1 | critico | `feature/F-026-planificacion-valorada` |
 
 ## Backlog
 
@@ -36,7 +38,7 @@ _Nada comprometido._
 | F-024 | Endpoint de dominio para lanzar las firmas de un comparativo | 18 | critico | `feature/F-024-lanzar-firmas-comparativo` |
 | F-021 | Endpoint de dominio para dar de alta un contrato de compra desde un comparativo, con su PDF | 19 | critico | `feature/F-021-alta-contrato` |
 | F-022 | Endpoint de dominio para cambiar el estado de un contrato de compra | 20 | critico | `feature/F-022-estado-contrato` |
-| F-023 | Endpoint de dominio para escribir el presupuesto de una obra: presupuesto, valorada y master no cerrado | 21 | critico | `feature/F-023-presupuesto-obra` |
+| F-023 | Endpoint de dominio para escribir el presupuesto de una obra: presupuesto y master no cerrado | 21 | critico | `feature/F-023-presupuesto-obra` |
 
 ## Done
 
@@ -67,6 +69,12 @@ _Nada comprometido._
 estado **pendiente** · prioridad 1 · rigor `estandar` · SDD no · rama `feature/F-001-calentamiento`
 
 Feature trivial para validar el circuito completo del arnés en este repositorio (rama, acceptance, implementer, reviewer, cierre). Anade un test unitario sobre SqlWriteGuard que fije por escrito la regla que hoy solo vive en configuracion: una peticion de escritura contra una base fuera de ALLOWED_WRITE_DATABASES (p.ej. ruesma_rep) se rechaza.
+
+### F-026 · Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0)
+
+estado **to do (comprometida)** · prioridad 1 · rigor `critico` · SDD sí · rama `feature/F-026-planificacion-valorada`
+
+Alta del 2026-12-01 a petición del humano; se separa de F-023, que queda para estructura, presupuesto y master. Escribe la planificación temporal por partida (obrparpre.planif, % ACUMULADO por periodo separado por '|', anclado en obrfasamb.plafec) en la fase 0 de COSTE (ámbito 3), de VENTA (ámbito 7) o de las dos, según pida la petición. Entrada (decidido por el humano): por partida, un valor por mes, en % del mes o en importe del mes; la API acumula y convierte al % acumulado que guarda Sigrid (con importe, dividiendo por el total de la partida en ese ámbito). Regla de lectura de referencia: datamart-seg-anual etl_sigrid/domain/planif.py (F-157). Común a los endpoints de dominio: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué escribe Sigrid al guardar la planificación desde la UI: unidad de periodo de la fase, otros campos o tablas que toca, partidas no enviadas, fase bloqueada (blofaspla).
 
 ### F-013 · sql/read aplica timeout_seconds como tope de la consulta, no solo del login
 
@@ -104,11 +112,11 @@ estado **pendiente** · prioridad 20 · rigor `critico` · SDD sí · rama `feat
 
 Alta del 2026-11-24 (correo de Fermín del 2026-11-20). Recibe el contrato, el estado de destino del catálogo conest tip 44 (1 PFP, 3 EPF, 5 RFP, 6 COMD, 7 FIR, 8 TER, 9 RES), el usuario y una referencia externa. Escribe con.est y su paso en el historial de procesos de Sigrid (quién y cuándo), para que se vea igual que hecho desde Sigrid; valida que la transición sea válida. Medido en el datamart: en confir, ord vale siempre 0; fir = 0 es firma pendiente y un rol repite firma con los reenvíos. Fuera, sin alta: firma de escalón (rechazo y vuelta al anterior) y alta de proveedor desde un contacto temporal. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.
 
-### F-023 · Endpoint de dominio para escribir el presupuesto de una obra: presupuesto, valorada y master no cerrado
+### F-023 · Endpoint de dominio para escribir el presupuesto de una obra: presupuesto y master no cerrado
 
 estado **pendiente** · prioridad 21 · rigor `critico` · SDD sí · rama `feature/F-023-presupuesto-obra`
 
-Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Escribe en un ámbito y fase de una obra (auxobramb): el presupuesto (coste o venta), la valorada (planificación temporal de toda la obra, por cuatrimestres) y el master con la versión NO cerrada (rechaza fases o versiones cerradas). Crea también estructura: capítulos y partidas en obrparpar (árbol común a todos los ámbitos) y sus filas de obrparpre con medición y precio, más la descomposición si la hay. Precedente: la conversión a mano de descompuestos en partidas de la obra 0728 por sql/write (2026-11-24). Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.
+Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Escribe en un ámbito y fase de una obra (auxobramb): el presupuesto (coste o venta) y el master con la versión NO cerrada (rechaza fases o versiones cerradas). Crea también estructura: capítulos y partidas en obrparpar (árbol común a todos los ámbitos) y sus filas de obrparpre con medición y precio, más la descomposición si la hay. Precedente: la conversión a mano de descompuestos en partidas de la obra 0728 por sql/write (2026-11-24). Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI. El 2026-12-01 la valorada (planificación temporal por partida) se separó a F-026.
 
 ### F-020 · Endpoint de dominio para dar de alta un comparativo con sus ofertas
 
