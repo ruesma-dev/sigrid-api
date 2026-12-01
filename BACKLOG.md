@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **26 features**, 9 abiertas y 17 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 1 en To do, 8 en Backlog y 17 en Done.
+Resumen: **26 features**, 9 abiertas y 17 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 1 en Spec aprobada, 0 en To do, 8 en Backlog y 17 en Done.
 
 ## Review
 
@@ -19,13 +19,13 @@ _Ninguna feature en implementación._
 
 ## Spec aprobada
 
-_Ninguna feature con la spec lista._
+| # | Feature | Spec aprobada | Prioridad | Rigor | Rama |
+|---|---|---|---|---|---|
+| F-026 | Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0) | pendiente de tu aprobación | 1 | critico | `feature/F-026-planificacion-valorada` |
 
 ## To do
 
-| # | Feature | Prioridad | Rigor | Rama |
-|---|---|---|---|---|
-| F-026 | Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0) | 1 | critico | `feature/F-026-planificacion-valorada` |
+_Nada comprometido._
 
 ## Backlog
 
@@ -72,7 +72,7 @@ Feature trivial para validar el circuito completo del arnés en este repositorio
 
 ### F-026 · Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0)
 
-estado **to do (comprometida)** · prioridad 1 · rigor `critico` · SDD sí · rama `feature/F-026-planificacion-valorada`
+estado **spec lista** · prioridad 1 · rigor `critico` · SDD sí · rama `feature/F-026-planificacion-valorada`
 
 Alta del 2026-12-01 a petición del humano; se separa de F-023, que queda para estructura, presupuesto y master. Escribe la planificación temporal por partida (obrparpre.planif, % ACUMULADO por periodo separado por '|', anclado en obrfasamb.plafec) en la fase 0 de COSTE (ámbito 3), de VENTA (ámbito 7) o de las dos, según pida la petición. Entrada (decidido por el humano): por partida, un valor por mes, en % del mes o en importe del mes; la API acumula y convierte al % acumulado que guarda Sigrid (con importe, dividiendo por el total de la partida en ese ámbito). Regla de lectura de referencia: datamart-seg-anual etl_sigrid/domain/planif.py (F-157). Común a los endpoints de dominio: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué escribe Sigrid al guardar la planificación desde la UI: unidad de periodo de la fase, otros campos o tablas que toca, partidas no enviadas, fase bloqueada (blofaspla).
 
