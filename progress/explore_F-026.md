@@ -1,0 +1,116 @@
+<!-- progress/explore_F-026.md -->
+# F-026 · Medición en producción de la planificación valorada (solo lecturas)
+
+Medido el 2026-12-01 por `POST /api/sql/read` de la API desplegada (base `ruesma`), con agregados y `TOP`; `truncated` falso en
+todas. **Ninguna escritura ni previa de dominio.** Scripts en el scratchpad del spec-author, fuera del repositorio. Sin usuarios
+ni nombres: solo `ide`, códigos de obra y cifras. Numeración a continuación de [`explore_F-024.md`](explore_F-024.md) (M107).
+Diccionario: [`azure-apps/sigrid_tablas.md`](../../azure-apps/sigrid_tablas.md) (`obrparpre`, `obrfasamb`, `obr`, `auxobramb`,
+`rob`, `roe`). Regla de lectura: `datamart-seg-anual/etl_sigrid/domain/planif.py` y `stg.fn_explotar_planif` (F-157).
+
+«Planificadas» = filas de `obrfasamb` de fase 0, ámbitos 3 y 7, con `plafec` > 0: **147 obras** (COSTE 147, VENTA 140).
+
+## M108 · La unidad de periodo es el mes; `obrfasamb.planif` es el número de periodos
+
+- `obrfasamb.planif` («Planificación temporal, periodo») **no es una unidad, es cuántos periodos** tiene la planificación: valores
+  de 2 a 39 en fase 0 (media 15) y una anomalía, 311219 (obra 180902, sin cadenas). Con `plafec` = 0 vale 0 (390 de 537 COSTE).
+- El nº de posiciones de `obrparpre.planif` **coincide con `obrfasamb.planif`** en 86.505 partidas de COSTE (127 obras) y 89.687
+  de VENTA (133). Distinto: 69 / 698 con más posiciones (3 / 6 obras) y 5.963 / 13.450 con menos (72 / 113 obras; cadenas de
+  antes de alargar o acortar la planificación). Sigrid **no reescribe** las partidas al cambiar el nº de periodos.
+- No hay unidad de periodo configurable en uso: `placap`, `plapar` y `plamed` son 0, 1 o 2 (opciones de pantalla), `auxobrcin.planif`
+  0 en las 4 filas, `obramb.planif` 0 en todas, `obr.tipcalpla` 0 en las 927 obras. El datamart (validado al céntimo) ancla la
+  posición 1 en el **mes** de `plafec` (`date_trunc('month')`): `plafec` es día 1 en 117 de 147 y otro día en 30 (p. ej. 20260929).
+- `auxobramb`: 3 = `COS` «COSTE», 7 = `PROD` «VENTA» (5 `VEN` es «CERTIFICACION»). `auxobramb.planif` («De planificación coste»)
+  vale 1 solo en EST y COS, pero VENTA se planifica igual (140 obras).
+
+## M109 · COSTE y VENTA tienen cada uno su `plafec` y su nº de periodos
+
+Una fila de `obrfasamb` por (obra, ámbito, fase); ninguna duplicada en fase 0. De 144 obras con alguna de las dos: **133 iguales**
+en `plafec` y periodos, 5 con distinto nº de periodos, 2 con distinto `plafec`, 4 con los dos distintos (0456, 0502, 0531 y 0727
+tienen COSTE y no VENTA). La 0727 (`obr.ide` 2821534) tiene COSTE planificada (21 periodos desde 20260929) y VENTA sin crear.
+
+## M110 · Formato que escribe Sigrid
+
+Muestra aleatoria de 5.000 cadenas con algún valor > 0 (fase 0, ámbitos 3 y 7) y agregados sobre todas (196.372):
+- **Punto decimal**, nunca coma (0 con coma en 196.372); sin espacios, sin exponente, sin posiciones vacías (`||`, `|` inicial o
+  final: 0). Longitud máxima 419 caracteres.
+- **Hasta 8 decimales, sin ceros a la derecha**: `0`, `1`, `0.5`, `0.03571429` (= 0,75/21 redondeado a 8). Decimales por valor:
+  0 → 81.517; 1-7 → 7.248; 8 → 7.742; ninguno con más de 8 ni acabado en `0` tras el punto.
+- **Ceros antes del primer movimiento**; **acumulado repetido en los meses intermedios sin movimiento** (1.199 de 5.000); **ceros
+  después del último movimiento** (3.676 de 5.000; repetido hasta el final, solo 27). Ej. de la 0726 (creada el 2026-11-30):
+  `0|0|…|0|0.5|1|0` (22 posiciones).
+- **El último positivo es 1** en 4.902 de 5.000 (98 %); 98 distintos de 1 (parciales como 0,0357 o algo más de 1, p. ej.
+  1,00002297); 223 con algún valor > 1; 20 + 16 de las 196.372 con signo negativo.
+- 50 de 5.000 tienen un 0 entre positivos (`0.33|0.33|0|1`): la regla del datamart lo lee como **0 literal** («estorno»).
+- 292 de 5.000 bajan entre positivos (meses negativos).
+
+## M111 · Qué guarda Sigrid y qué más cambia al planificar
+
+- **Solo `obrparpre.planif` (texto, tipo `text`) y la cabecera `obrfasamb.plafec` / `planif`.** No hay totales derivados en uso:
+  `rob.plaproimp`, `plaresimp` y `plafecult` a 0 en las 77 filas de `rob`; `roe` vacía (`fecultpla`, `imppropla`);
+  `obrparauxfas.planif` y `ppoest.planif` vacías; `obr.blofaspla` y `obr.tipcalpla` a 0 en las 927 obras.
+- **`dbo.log` no anota la edición de la rejilla.** Solo las acciones de proceso, `ope 6`, `tab con`, `tip 42`, `cod` de la obra,
+  texto `Acción : <nombre>` (desde 2025): «Copiar precios de la fase 0» 5.201, «Desplazar Planificación temporal» 1.397,
+  «Consolidar lo realizado en la planificación temporal» 1.326, «Copiar Planificación temporal» 812, «Calcular Planificación de
+  Proporcionales» 551, «Crear Planificación temporal» 473 (+134 con `est` 2), «Eliminar Planificación temporal» 281. En noviembre de
+  2026 ningún `tab` distinto de `con` o vacío menciona `obr*`.
+- **No se puede ver directamente qué toca la rejilla al guardar**: `obrparpre` y `obrfasamb` no tienen `tiemod` ni sello. Lo
+  observable es coherente con «solo `planif`». Se propone comprobarlo en la 0404 (T0, manual).
+- «Crear Planificación temporal» deja una cadena en **todas** las partidas del ámbito (0726: 1.551 de 1.551 en COSTE y VENTA, 22
+  posiciones), en ceros o con reparto.
+
+## M112 · Partidas, capítulos e importe 0 en las obras planificadas
+
+- Partidas (`obrparpar.tip` 1) con fila de fase 0: COSTE 118.402 (26.015 sin `planif`, NULL o vacío), VENTA 114.029 (10.384). Una
+  partida puede **no tener fila** en un ámbito: la 0727 tiene 1.095 en COSTE y 1.008 en VENTA. F-026 no crea filas (F-023).
+- Capítulos (`tip` 0) con fila: 1.175 / 1.226, casi todos sin `planif` (35 con reparto, importe 0). Sigrid no planifica capítulos
+  en uso (`placap` 0).
+- **Importe 0** (`can` o `pre` 0): 36.090 partidas de COSTE, y **15.222 tienen reparto** (VENTA 31.803 y 15.555): Sigrid admite %
+  sobre una partida de importe 0. Importe negativo: 491 / 1.712 (deducciones; p. ej. `pre` −75.245 en la 0726).
+- `obrparpre.tipdes` 0 en todas; `impcoe` 0 o NULL en toda la fase 0 de 3 y 7 (sin coeficientes): el total de la partida es
+  `ROUND(can · ROUND(pre, obr.decp), obr.deci)`, la fórmula del datamart (`06_presupuesto.sql`). `decp`/`deci`: 2/2 en 142 obras,
+  3/2 en 4, 4/2 en 1.
+
+## M113 · Fase cerrada, bloqueo y estado
+
+- `obrfasamb.est` 2 = fase cerrada (en fases 1-3, 580 de las 581 con `est` 2 tienen `feccie`). En fase 0: 1 fila de COSTE y 4 de VENTA
+  con `est` 2 (0421, 0443, 0453, 0512 sin planificación; 0655 con 20 periodos). `act` 0: 96 COSTE y 1 VENTA, ninguna con `plafec`.
+  `feccie` > 0 con `est` 0 en 76 filas de fase 0 (residuo de cierres; no bloquea).
+- `obr.blofaspla` («Bloqueada fase planif temporal») vale 0 en las 927 obras: **nunca se ha usado**; su significado exacto no se ve.
+- Obras planificadas por estado (`conest`): CER 92, ECU 48, RED 3, TER 2, EST 1, REP 1. Ninguna de baja.
+
+## M114 · Identificar la partida y tamaño
+
+- 30 de las 147 obras planificadas tienen **códigos de partida repetidos** (458 códigos, 924 partidas de 123.789; 4 sin código):
+  por código, la partida es ambigua en una de cada cinco obras (F-017). `obrparpar.ide` es único.
+- Por obra planificada: hasta **3.361 partidas** (media 846) y **39 periodos** (media 15); como mucho 90.747 celdas.
+- La 0404 (obra de prueba, `obr.ide` 828942) **no tiene planificación creada** (`plafec` 0 en COSTE y VENTA; 497 / 343 partidas).
+
+## Conclusiones para la spec
+
+1. Escribir `obrparpre.planif` con **exactamente `obrfasamb.planif` posiciones**, mes 1 = mes de `plafec`, en el formato de M110.
+2. Ningún total ni otra tabla que mantener (M111), salvo lo que diga T0; el `log` es una decisión (Sigrid no anota la rejilla).
+3. La planificación debe existir (`plafec` > 0, periodos > 0): crearla o alargarla es un proceso de Sigrid sin medir.
+4. Fase con `est` ≠ 0 o `act` ≠ 1: rechazo. `blofaspla` ≠ 0: rechazo prudente (sin casos).
+5. Partida por `obrparpar.ide` (M114); `tip` 1 y con fila en el ámbito.
+6. El total para convertir importes: `ROUND(can · ROUND(pre, decp), deci)` (M112).
+
+## T0 · Consultas para ver qué escribe el escritorio (0404, `obr.ide` 828942, solo `sql/read`)
+
+Lanzar las tres **antes** y **después** de que el humano, en el escritorio, cree la planificación temporal de COSTE fase 0 de la
+0404 y cambie el reparto de una partida en la rejilla; anotar la hora de cada paso. Resultado como M115.
+
+```sql
+-- T0-a · cabecera de la planificación (todas las fases y ámbitos, para ver si cambia algo más que COSTE fase 0)
+SELECT ide, fas, amb, act, est, feccie, plafec, planif, placap, plapar, plamed, fec, empide FROM dbo.obrfasamb WHERE obride = ? ORDER BY fas, amb
+-- T0-b · cadenas de planif por ámbito y fase (recuento, todo ceros, longitud) y huella de can/pre
+SELECT amb, fas, COUNT(*) AS filas, SUM(CASE WHEN planif IS NULL OR DATALENGTH(planif) = 0 THEN 1 ELSE 0 END) AS sin_planif,
+       SUM(CASE WHEN CAST(planif AS varchar(max)) LIKE '%[1-9]%' THEN 1 ELSE 0 END) AS con_reparto,
+       SUM(CAST(CHECKSUM(CAST(planif AS varchar(max))) AS bigint)) AS huella_planif, SUM(can * pre) AS huella_importe
+FROM dbo.obrparpre WHERE obride = ? GROUP BY amb, fas ORDER BY amb, fas
+-- T0-c · log de la obra y de sus tablas desde hoy
+SELECT ide, ope, tab, tip, cod, est, fec, hor, CAST(tex AS varchar(300)) AS tex FROM dbo.log
+WHERE fec >= ? AND (cod = '0404' OR tab LIKE 'obr%') ORDER BY ide
+```
+
+Parámetros: `[828942]`, `[828942]` y `[<AAAAMMDD de hoy>]`. Además, después: el `planif` de la partida cambiada
+(`SELECT ide, paride, CAST(planif AS varchar(max)) FROM dbo.obrparpre WHERE obride = ? AND amb = 3 AND fas = 0 AND paride = ?`).

@@ -7,6 +7,21 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
+## F-026 activa: spec v1 escrita (2026-12-01), espera el resumen al humano
+
+Rama `feature/F-026-planificacion-valorada`. Spec en `specs/F-026-planificacion-valorada/` (requirements 125, design 199 líneas):
+`POST /api/sigrid/planificacion`, que escribe solo `obrparpre.planif` (fase 0, ámbitos 3 y 7) con el formato de Sigrid y una fila de
+`log` (D5), llave `SIGRID_PLANIFICACION_WRITE_ENABLED` cerrada. Mediciones solo de lectura en `progress/explore_F-026.md` (M108-M114):
+el periodo es el mes y `obrfasamb.planif` es el **nº de periodos**; sin totales derivados ni `log` de la rejilla; la 0404 no tiene
+planificación creada.
+
+- **Decisiones abiertas para el humano** (`design.md` §11, recomendada entre paréntesis): D1 partida por `obrparpar.ide` (a); D2
+  partidas no enviadas intactas (a); D3 exigir 100 % o el total, o vaciar (a); D4 rechazar meses fuera de la planificación y
+  planificación sin crear (a); D5 una fila `log ope 6` por petición con cambios (a); D6 respetar `obr.blofaspla` (a); D7 % en
+  puntos (a); D8 gana el último frente al escritorio (a). Más la pregunta 6 de `requirements.md` (obras en estado CER: se admiten).
+- **T0 es manual y va antes de implementar:** el humano crea la planificación de COSTE en la 0404 desde el escritorio y cambia una
+  partida, y el agente lee antes y después (consultas en `progress/explore_F-026.md` §T0).
+
 ## F-020 cerrada (2026-11-29) y desplegada: falta T19 (grabación de prueba)
 
 **Estado (2026-11-29): `done`, con el OK del humano a la PARADA 2** («ok», 2026-11-29), que **acepta los cinco equivalentes** de la
