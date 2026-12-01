@@ -7,7 +7,7 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-020 cerrada (2026-11-29): falta desplegar y las verificaciones MANUAL
+## F-020 cerrada (2026-11-29) y desplegada: falta T19 (grabación de prueba)
 
 **Estado (2026-11-29): `done`, con el OK del humano a la PARADA 2** («ok», 2026-11-29), que **acepta los cinco equivalentes** de la
 campaña: statements :213 (dentro de la cota de 10^12 y con los 6 decimales de `cantidad`) y :522; use case :402 y :558; models :89
@@ -15,10 +15,12 @@ campaña: statements :213 (dentro de la cota de 10^12 y con los 6 decimales de `
 de evidencias (`547a8cd`). Rama `feature/F-020-alta-comparativo`, mergeada a `dev` junto con F-025 (ya desplegada); **sin desplegar** (lo lanza el humano, desde
 `dev`, con la llave `SIGRID_COMPARATIVO_WRITE_ENABLED` cerrada). Spec v4 aprobada el 2026-11-26 (D1-D23 en `design.md` §10).
 
-- **Falta, MANUAL:** push y despliegue (humano); **T18** (previas sobre obras reales, sin escribir, las lanza el líder) y **T19**
-  (una grabación de prueba, solo con autorización expresa del humano; el comparativo de prueba se anula en el escritorio).
-  Comandos y consultas en `specs/F-020-alta-comparativo/verificacion_manual.md` §0-§3; resultado en
-  `progress/verificacion_F-020.md`.
+- **Subida y desplegada por el humano el 2026-11-29** (`dev` `633c38a`). En Azure, `SIGRID_COMPARATIVO_PREFIJOS_REFERENCIA=["CMP-"]`
+  (OK del humano); la llave `SIGRID_COMPARATIVO_WRITE_ENABLED` no existe (cerrada). **T18 hecha y correcta** (previas A-E en
+  `progress/verificacion_F-020.md`).
+- **Falta T19:** la grabación de prueba, **autorizada por el humano el 2026-11-29** para la obra 0404 con el cuerpo de
+  `verificacion_F-020.md` §3 (previa ya hecha, `0404.0_0013`). Sin grabar: el guion la pide fuera de horas de oficina. Después,
+  revisión y anulación en el escritorio (humano) y marcar T19 en `tasks.md`.
 - **Recomendado sin hacer** (no bloqueaba): los enteros de la petición (`ente`, `necesidad`…) no tienen techo y no se sabe si un
   valor disparatado daría 500 contra SQL Server (no comprobable sin escribir): endurecimiento aparte. Statements :183 es un sexto
   equivalente por invariante (necesidad >= 1), matado con un test del ayudante privado: anotarlo así.
@@ -28,13 +30,14 @@ de evidencias (`547a8cd`). Rama `feature/F-020-alta-comparativo`, mergeada a `de
   spec ya puede escribirse cuando el humano la comprometa. Falta analizar el script `Comp_Docs.xjs` que adjuntó: el conector no lo
   lee y el humano tiene que guardarlo en disco, fuera de todo repositorio.
 
-## F-025 cerrada (2026-11-28) y desplegada: falta T18 (V5 y el aviso a albaranes y proformas)
+## F-025 cerrada (2026-11-28) y desplegada: falta anular `AC26/34402` y el aviso a albaranes y proformas
 
 **Estado (2026-11-28): `done`, con el OK del humano a la PARADA 2** («ok», 2026-11-28), que **acepta los cinco equivalentes** de la
 campaña (`use_case` :348, :944, :1398, :1600 y el extra :1788; `progress/review_F-025.md`). APPROVED del reviewer principal
 (`eecb5bd`) y del de evidencias (`276d4d4`). Mergeada a `dev` (`69776e9`), subida y **desplegada por el humano el 2026-11-28**.
-**T17 hecha:** V0-V4 bien (`progress/verificacion_F-025.md`). Falta **T18**: V5 (grabación, solo con autorización expresa) y el
-aviso a albaranes y proformas. Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
+**T17 hecha:** V0-V4 bien (`progress/verificacion_F-025.md`). **V5 grabada el 2026-11-29** con autorización expresa: albarán de
+prueba `AC26/34402` (obra 0404, 1,21), releído e idempotente. Falta de **T18**: que el humano lo mire y lo **anule** en el
+escritorio, la relectura de que no queda nada y el aviso a albaranes y proformas. Worktree `C:\Users\pgris\PycharmProjects\sigrid-api-F-025`, rama
 `feature/F-025-albaran-iva-por-linea` (desde `dev`), sin push. Spec aprobada por el humano el 2026-11-26 (D1-D10, todas (a)).
 T0-T16 y T19 hechas, un commit por tarea (`progress/impl_F-025.md`); los CR1-CR3 del ciclo 1, hechos.
 
@@ -131,9 +134,49 @@ negocio (Financiero las anula en el escritorio o bloquea los pagos); desde la AP
 Ninguna activa (F-025 cerrada el 2026-11-28 y F-020 el 2026-11-29). En `pending`: F-024 (firmas del comparativo), F-021 (contrato con PDF), F-022 (estado
 del contrato), F-023 (presupuesto, valorada y master), y F-001, F-013, F-014 y F-017. Comprometer cualquiera es decisión del humano.
 
+## Serie de albaranes de compra: asientos de enero con código antiguo (fuera de feature)
+
+El 23-01-2026 la numeración de `AC26/` saltó al 34 mil por un código tecleado mal; los 231 albaranes se recodificaron el 26-01
+al tramo `AC26/00862`-`01099`, pero **133 asientos** (`con.tip` 20, con sus `apu` y `apa`) conservaron el código antiguo. La
+numeración normal ha llegado a ese tramo y los albaranes nuevos con código repetido no se contabilizan (deducido del patrón; el
+mensaje de Sigrid no se ha visto). El enlace albarán-asiento va por identificador (`rac`) y está bien: solo sobra el nombre.
+
+- **2026-11-30, con orden expresa del humano:** renombrado por `sql/write` el asiento `ide` 2682448 de `AC26/34449` a
+  `AC26/00864` (el código actual de su albarán, `ide` 2682075). Ensayo previo con tope de 1 fila (ROLLBACK, 4 filas) y grabación
+  con tope 4: `con` 1, `apu` 2 (`ide` 2108316 y 2108317), `apa` 1 (`ide` 694750). Releído: solo cambió `cod` en esas cuatro filas.
+  Para deshacerlo, los mismos tres `UPDATE` con los códigos al revés.
+- **Confirmado el 2026-11-30 (19:16):** Administración contabilizó desde el escritorio el albarán nuevo `AC26/34449`
+  (`ide` 2882983), que ya tiene su asiento (`ide` 2883749) con ese mismo código. El bloqueo era el código de asiento repetido.
+- **Registro de sucesos (`log`), prueba del 2026-11-30 con orden expresa del humano:** enlaza por código, no por identificador,
+  y las anotaciones de enero seguían bajo `AC26/34449`. Por `sql/write` se cambió solo `cod` en cinco filas (`ide` 7873104,
+  7873110 y 7874354 a `AC26/00864`; 7872918 y 7872922 a `AC25/34449`). El texto (`tex`) no se tocó.
+- **Lote completo, 2026-11-30, con orden expresa del humano («lánzalo»):**
+  - **Asientos:** los 132 restantes renombrados al código actual de su albarán en un lote de tres `UPDATE … FROM … JOIN (VALUES …)`
+    con `WHERE` explícito (el guardia lo exige): `apa` 145, `apu` 265, `con` 132 = **542 filas**. Ensayo previo con tope 1
+    (ROLLBACK, 542). Releído: solo cambió `cod`; debe y haber 824.516,00 antes y después; 132 enlaces con el mismo código en
+    albarán y asiento; ningún asiento ni apunte de enero con código del tramo. Copia de antes y equivalencias, fuera del
+    repositorio: `C:/Users/pgris/Documents/AC26_renombrado_asientos_enero_2026-11-30.json`.
+  - **Registro:** 564 anotaciones del 23 al 26 de enero pasadas al código actual de su albarán (562 a `AC26/0…`, 2 a `AC25/34447`).
+    La pertenencia se reconstruyó siguiendo el registro en orden (altas, cambios de código y bajas) y coincide con los 133
+    enlaces `rac`. Los albaranes dados de baja van al último código que tuvieron (`AC26/00926`, `AC26/00862`, `AC26/01099`);
+    quedan dos filas bajo `AC26/34577` (alta y baja el mismo día con ese código). Copia:
+    `C:/Users/pgris/Documents/AC26_registro_sucesos_enero_2026-11-30.json`.
+  - Para deshacer cualquiera de los dos, los mismos cambios al revés con las copias.
+- **Contexto:** a las 19:22 del 2026-11-30 Administración forzó un salto de la numeración (`AC26/35000` y `AC26/35001`); las altas
+  nuevas salen del `AC26/35002` y el tramo se quedó en `AC26/34558`.
+- **Consumos de contrato (`ctrprodes`), 2026-11-30, con orden expresa del humano («hazlo»):** `docdescod` puesto al código actual
+  del albarán en **625 filas de 77 albaranes** de enero, con un `UPDATE … FROM … JOIN (VALUES …)` por identificador de albarán y
+  código antiguo. Ensayo previo con tope 1 (ROLLBACK, 625). Releído: solo cambió `docdescod`, la suma de cantidades es la misma y
+  no queda ningún consumo con código del tramo que no sea del albarán que hoy lo tiene. Copia:
+  `C:/Users/pgris/Documents/AC26_consumos_contrato_enero_2026-11-30.json`.
+- **Falta:** que Administración contabilice los 50 albaranes nuevos en Comprobado del tramo (otros 42 están en Pendiente) y que
+  revise un par de casos en el escritorio; se le ha dejado un correo en borrador al humano para enviárselo. Sin tocar, por no
+  chocar con nada: 11 asientos antiguos (2010-2024) con código distinto del de su albarán y 147 consumos con la copia desfasada
+  de otros casos (albaranes pasados de 2026 a 2025, proformas).
+
 ## Prompt para retomar
 
-> Lee `CLAUDE.md` y `progress/current.md`. F-020 está `done` y mergeada a `dev`, sin desplegar: faltan el push y el despliegue del
-> humano (llave cerrada), T18 (previas) y T19 (grabación de prueba, solo con autorización expresa). F-024 tiene ya la respuesta al
-> correo sobre «Validar comparativo» (`progress/explore_F-024.md`); falta analizar `Comp_Docs.xjs`. F-025 está `done` y desplegada:
-> le falta T18 (V5, grabación con autorización expresa, y el aviso a albaranes y proformas).
+> Lee `CLAUDE.md` y `progress/current.md`. F-020 y F-025 están `done`, en `dev` y desplegadas. F-020: T18 bien; falta T19, la
+> grabación de prueba en la 0404 (autorizada el 2026-11-29, fuera de horas de oficina; `progress/verificacion_F-020.md` §3).
+> F-025: el albarán de prueba `AC26/34402` espera la revisión y la anulación del humano en el escritorio; luego, aviso a albaranes
+> y proformas. F-024: falta analizar `Comp_Docs.xjs` (`progress/explore_F-024.md`).

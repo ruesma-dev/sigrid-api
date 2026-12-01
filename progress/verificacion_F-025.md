@@ -42,7 +42,24 @@ Resultado: `previsto`; 9 filas de `dcapro`, las 9 vinculadas, **ninguna con `med
 iguales a los de su `ctrpro` en las 9; 71 columnas. Avisos: `cod_provisional`, `retencion_del_contrato`, `contrato_a_origen`,
 `otra_del_mes` y, de línea, `supera_pendiente`; ninguno de F-025 ni `producto_sin_historico`.
 
+## V5 · Grabación de prueba (2026-11-29, autorizada expresamente por el humano)
+
+Obra de pruebas **0404**, proveedor del contrato de pruebas `CTSU16/0206` (ficha `2643`), usuario `prueba`, referencia
+`ALB-prueba-F025-6`. Una línea sin vincular: producto `MA9999`, cantidad 1, precio 1,00, `iva: "I21"`. Primero la previa
+(`previsto`, `AC26/34402` provisional, 71 columnas, avisos `cod_provisional` y `cabecera_sin_dato`) y después el mismo cuerpo
+con `commit: true`.
+
+| Paso | Resultado | Esperado |
+|---|---|---|
+| Grabación | `creado`, `AC26/34402`, `con_ide` 2882724 | igual |
+| `dcapro` releída | `ivaide` 777740 (`I21`), `tot` 1,00, `ivacuo` 0,21; `natide` 274, `cueide` 524871, `anexo` 0; `med` vacío, `canmed`, `envide` y `vmg` a 0 | igual que la previa |
+| `dca` releída | `totbas` 1,00, `totiva` 0,21, `totdoc` 1,21, `tot` 1,21 | igual |
+| Repetición del mismo cuerpo | `idempotente`, mismo `con_ide`, una sola `dca` con esa referencia | igual |
+
+Releído el 2026-11-30: sigue en estado 1 con los mismos totales.
+
 ## Pendiente
 
-**V5 (T18):** una grabación real, solo con autorización expresa del humano, que fija la obra y el proveedor. Después, aviso a
-albaranes y a proformas.
+**Del humano, en el escritorio de Sigrid:** abrir `AC26/34402` (IVA de la línea al 21 %, totales 1,00 + 0,21 = 1,21), abrir la línea
+y cerrarla **sin cambiar nada**, y **anularlo** (nunca `DELETE`). Después el líder relee que no queda nada (0, 0 y 0) y avisa a
+albaranes y a proformas (T18).
