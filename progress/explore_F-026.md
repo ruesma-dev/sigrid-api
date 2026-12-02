@@ -89,28 +89,53 @@ Muestra aleatoria de 5.000 cadenas con algún valor > 0 (fase 0, ámbitos 3 y 7)
 
 1. Escribir `obrparpre.planif` con **exactamente `obrfasamb.planif` posiciones**, mes 1 = mes de `plafec`, en el formato de M110.
 2. Ningún total ni otra tabla que mantener (M111), salvo lo que diga T0; el `log` es una decisión (Sigrid no anota la rejilla).
-3. La planificación debe existir (`plafec` > 0, periodos > 0): crearla o alargarla es un proceso de Sigrid sin medir.
+3. (v1) La planificación debía existir. **Superado el 2026-12-02 por D4 (b)**: la API la crea o la alarga (M115, T0).
 4. Fase con `est` ≠ 0 o `act` ≠ 1: rechazo. `blofaspla` ≠ 0: rechazo prudente (sin casos).
 5. Partida por `obrparpar.ide` (M114); `tip` 1 y con fila en el ámbito.
 6. El total para convertir importes: `ROUND(can · ROUND(pre, decp), deci)` (M112).
 
+## M115 · Crear, alargar y desplazar en Sigrid: lo que se ve sin escribir (2026-12-02, tras las decisiones del humano)
+
+- **La fila de `obrfasamb` de fase 0 existe antes de planificar:** se da de alta con el presupuesto, junto a las de los demás
+  ámbitos (`ide` contiguos: 0727 → 30500 VENTA, 30501 CERTIFICACION, 30502 COSTE; las del master 30503-30505). «Crear
+  Planificación temporal» **la actualiza**: en 0713, 0726 y 0727 solo tienen `plafec` (día 1: 20260101, 20261001; o 20260929) y
+  `planif` (19, 22, 21); `fec` 0, `empide` 0, `placap` 0, `plapar` 0 o 1, `plamed` 0. La 0727 tiene VENTA con fila y sin crear.
+- **Sin fila:** 190 obras con presupuesto de COSTE en fase 0 no tienen fila de `obrfasamb` de COSTE fase 0 (168 EST, 17 CER, 3 ECU
+  —0701 a 0717—, 2 PAR); de VENTA, 2. Esa fila lleva `oriamb`/`orifas` (de dónde salió el presupuesto: 8/1 en la 0726, 2/0 en la
+  0713): es estructura, no planificación.
+- **«Crear» se niega si ya hay planificación en alguna partida** (`log` `est` 2, `err` «Ya hay planificación en alguna de las
+  partidas. No se puede crear.»: 134 veces) y deja cadena en todas las partidas (M111). `est` 1 = hecho, 2 = rechazado.
+- **Ninguna partida tiene reparto con la cabecera sin crear** (`plafec` o `planif` ≤ 0): 0 obras, 0 partidas, en 3 y 7.
+- **Cadenas más cortas que `planif` son normales:** en 181001 (16 periodos) hay cadenas de 1 a 16 posiciones, y en 221101 (13) de
+  1, 2, 4 y 13; muchas acaban en su último movimiento sin ceros (`1`). Sigrid no las reescribe al alargar (M108): una cadena corta
+  se lee igual (la regla del datamart arrastra el último positivo).
+- **El texto del `log` no lleva parámetros** («Acción : Desplazar Planificación temporal», 41 caracteres): no dice cuántos meses ni
+  en qué ámbito. Qué hace «Desplazar» con `plafec` y con las cadenas **no se puede medir leyendo**: las fases cerradas con
+  planificación (78 filas en 25 obras) son copias de otra época, replanificadas, y no permiten comparar. Se mide en T0.
+- **Acumulados fuera de lo que lee el datamart, en Sigrid:** cadenas con signo negativo 20 (COSTE) y 16 (VENTA) de 167.477 con
+  reparto (0,02 %); con algún valor > 2,5, unas 349 y 63 (aprox., por patrón de texto). La UI los admite.
+
 ## T0 · Consultas para ver qué escribe el escritorio (0404, `obr.ide` 828942, solo `sql/read`)
 
-Lanzar las tres **antes** y **después** de que el humano, en el escritorio, cree la planificación temporal de COSTE fase 0 de la
-0404 y cambie el reparto de una partida en la rejilla; anotar la hora de cada paso. Resultado como M115.
+Cuatro pasos del humano en el escritorio, sobre COSTE fase 0 de la 0404, anotando la hora y los parámetros de cada uno:
+(1) **crear** la planificación temporal; (2) cambiar el reparto de **una partida** en la rejilla; (3) **alargarla** (más periodos al
+final); (4) **desplazarla** o adelantar su fecha de inicio (si el escritorio lo permite, al menos un mes antes). El agente lanza
+T0-a a T0-d **antes del paso 1 y después de cada paso** (T0-d se guarda entero, fuera del repositorio, para comparar partida a
+partida). Resultado como M116. Si algo contradice la spec (otra tabla, cadenas que no se desplazan, otro `plafec`), PARAR.
 
 ```sql
--- T0-a · cabecera de la planificación (todas las fases y ámbitos, para ver si cambia algo más que COSTE fase 0)
-SELECT ide, fas, amb, act, est, feccie, plafec, planif, placap, plapar, plamed, fec, empide FROM dbo.obrfasamb WHERE obride = ? ORDER BY fas, amb
--- T0-b · cadenas de planif por ámbito y fase (recuento, todo ceros, longitud) y huella de can/pre
+-- T0-a · cabecera (todas las fases y ámbitos, para ver si cambia algo más que COSTE fase 0)
+SELECT ide, fas, amb, act, est, feccie, plafec, planif, placap, plapar, plamed, fec, empide, oriamb, orifas FROM dbo.obrfasamb WHERE obride = ? ORDER BY fas, amb
+-- T0-b · cadenas por ámbito y fase (recuento, con reparto) y huellas de planif y de can·pre
 SELECT amb, fas, COUNT(*) AS filas, SUM(CASE WHEN planif IS NULL OR DATALENGTH(planif) = 0 THEN 1 ELSE 0 END) AS sin_planif,
        SUM(CASE WHEN CAST(planif AS varchar(max)) LIKE '%[1-9]%' THEN 1 ELSE 0 END) AS con_reparto,
        SUM(CAST(CHECKSUM(CAST(planif AS varchar(max))) AS bigint)) AS huella_planif, SUM(can * pre) AS huella_importe
 FROM dbo.obrparpre WHERE obride = ? GROUP BY amb, fas ORDER BY amb, fas
--- T0-c · log de la obra y de sus tablas desde hoy
-SELECT ide, ope, tab, tip, cod, est, fec, hor, CAST(tex AS varchar(300)) AS tex FROM dbo.log
+-- T0-c · log de la obra desde hoy
+SELECT ide, ope, tab, tip, cod, est, fec, hor, CAST(tex AS varchar(300)) AS tex, CAST(err AS varchar(300)) AS err FROM dbo.log
 WHERE fec >= ? AND (cod = '0404' OR tab LIKE 'obr%') ORDER BY ide
+-- T0-d · cadena de cada fila de COSTE fase 0 (518 filas hoy, partidas y capítulos)
+SELECT ide, paride, CAST(planif AS varchar(max)) AS planif FROM dbo.obrparpre WHERE obride = ? AND amb = 3 AND fas = 0 ORDER BY paride
 ```
 
-Parámetros: `[828942]`, `[828942]` y `[<AAAAMMDD de hoy>]`. Además, después: el `planif` de la partida cambiada
-(`SELECT ide, paride, CAST(planif AS varchar(max)) FROM dbo.obrparpre WHERE obride = ? AND amb = 3 AND fas = 0 AND paride = ?`).
+Parámetros: `[828942]`, `[828942]`, `[<AAAAMMDD de hoy>]` y `[828942]`. Comprobadas contra producción (solo lectura) el 2026-12-02, las cuatro.
