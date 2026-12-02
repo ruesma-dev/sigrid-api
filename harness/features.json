@@ -491,6 +491,24 @@
       "priority": 1,
       "branch": "feature/F-026-planificacion-valorada",
       "spec_aprobada": "2026-12-02"
+    },
+    {
+      "id": "F-027",
+      "title": "Previa de sql/write: ensayo con ROLLBACK que devuelve las filas afectadas por sentencia",
+      "description": "Alta del 2026-12-02 a petición del humano. El humano ha decidido que mcp-sigrid admita de momento SQL libre de lectura y de escritura, por perfiles de Entra aparte (sql_lectura, sql_escritura), siempre con previa y confirmación. Hoy sql/write graba sin ensayo, así que la previa no tiene en qué apoyarse. Esta feature añade a sql/write un modo previa (por defecto o con un campo explícito, a decidir en la spec): ejecuta el lote en UNA transacción, devuelve las filas afectadas por sentencia y hace siempre ROLLBACK; la confirmación es la misma petición con commit. Se mantienen el tope max_affected_rows, el WHERE obligatorio, la lista de bases y que user_rw no tiene DELETE. La spec decide además si sql/write registra quién lanza cada sentencia (la persona que llega desde mcp-sigrid) y si se cambia el comportamiento por defecto de sql/write para los clientes actuales. Cruza frontera: azure-apps/sigrid_api.md y mcp_sigrid.md.",
+      "acceptance": [
+        "Spec aprobada por el humano, con la decisión sobre el comportamiento por defecto de sql/write y los clientes actuales",
+        "La previa ejecuta el lote completo y hace siempre ROLLBACK; la respuesta dice filas afectadas por sentencia y committed:false",
+        "Topes, WHERE obligatorio y lista de bases se aplican igual en previa que en commit",
+        "Ningún test toca la base real; la prueba en producción, solo con autorización expresa y en previa",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
+        "bash harness/init.sh en verde"
+      ],
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "priority": 2,
+      "branch": "feature/F-027-previa-sql-write"
     }
   ]
 }
