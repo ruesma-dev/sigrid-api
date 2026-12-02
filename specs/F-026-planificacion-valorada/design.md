@@ -208,7 +208,7 @@ mide `duracion_transaccion_ms` y `sentencias` (R28); T20 los anota.
 | Decisión | Opciones | Recomendado | Decidido |
 |---|---|---|---|
 | D1 Cómo identifica la app la partida | (a) `obrparpar.ide`; (b) código, con `partida_ambigua` si se repite; (c) cualquiera de los dos | (a) | (c): `partida` o `codigo`, uno por partida; código repetido → `partida_ambigua` con `candidatos` (humano, 2026-12-02) |
-| D2 Partidas que no vienen | (a) no se tocan, y se cuentan; (b) se vacían | (a) | (a); al adelantar se desplazan sin cambiar su reparto (humano, 2026-12-02) |
+| D2 Partidas que no vienen | (a) no se tocan, y se cuentan; (b) se vacían | (a) | (a); al adelantar se desplazan sin cambiar su reparto; al crear, las no enviadas quedan sin cadena (humano, 2026-12-02) |
 | D3 Suma del reparto | (a) 100 % o el total, o vacía; (b) cualquier suma, con aviso | (a) | (b): aviso `reparto_no_suma_total` (humano, 2026-12-02) |
 | D4 Planificación sin crear o meses fuera | (a) rechazo; (b) la API la crea o la alarga | (a) | (b) con aviso: crear, alargar y adelantar (humano, 2026-12-02) |
 | D5 Anotación en `dbo.log` | (a) una fila `ope 6` por petición con cambios; (b) ninguna | (a) | (a) (humano, 2026-12-02) |

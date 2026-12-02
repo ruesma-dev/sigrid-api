@@ -134,3 +134,4 @@ Criterios manuales: T0 (qué escribe el escritorio al crear, editar, alargar y d
    cadenas cortas intactas) y suponen que desplazar mueve las cadenas. (T0 en la 0404 antes de implementar; si difiere, se rehace.)
 2. **Partidas no enviadas al crear:** «Crear» del escritorio deja cadena en todas; la API solo en las enviadas (D2). Las demás quedan
    sin reparto y el escritorio ya no deja «Crear» otra vez. (Aceptarlo: el reparto lo decide la app.)
+   **Decidido: se acepta (humano, 2026-12-02).**
