@@ -45,7 +45,7 @@ Crear la fila de `obrfasamb` o el presupuesto es estructura (F-023, D10).
 | `config/settings.py` | `SIGRID_PLANIFICACION_WRITE_ENABLED` (False) y `SIGRID_PLANIFICACION_MAX_PARTIDAS` (8.000). Nada más (R29) |
 | `.env.example`, `local.settings.sample.json` | Las dos, sin valores reales |
 | `docs/ARCHITECTURE.md`, `CLAUDE.md` (mapa) | Ruta, modelos, caso de uso, applock |
-| `azure-apps/sigrid_api.md` | §4 (ruta), §7 (ajustes), §8.13 nueva (contrato, conversión, cabecera, avisos), §9 (`planif`, `plafec`, `obrfasamb.planif`), §10. Commit aparte en `azure-apps` |
+| `azure-apps/sigrid_api.md` | §4 (ruta), §7 (ajustes), §8.13 nueva (contrato, conversión, cabecera, avisos), §10, y `sigrid_conocimiento/presupuesto.yaml` (`S-PRE-PLANIF-*`; quitar «pendiente de T0» de `S-PRE-PLANIF-ESCRIBIR` cuando T0 lo confirme). Commit aparte en `azure-apps` |
 
 ## 5. Ficheros que NO se tocan
 
@@ -200,7 +200,7 @@ mide `duracion_transaccion_ms` y `sentencias` (R28); T20 los anota.
 - **App Settings nuevas:** `SIGRID_PLANIFICACION_WRITE_ENABLED` y `SIGRID_PLANIFICACION_MAX_PARTIDAS`.
 - **Consumidor de lectura afectado:** `datamart-seg-anual` (`stg.plan_mensual_fase0`, F-157) lee lo escrito; sin cambio de contrato
   porque el texto cumple su regla (R18); lo que leerá distinto se avisa a la app (R16). No se toca su documento.
-- **Documento del ecosistema:** `azure-apps/sigrid_api.md` (§4, §7, §8.13, §9, §10), `git pull --rebase` antes, commit aparte en
+- **Documento del ecosistema:** `azure-apps/sigrid_api.md` (§4, §7, §8.13, §10) y `sigrid_conocimiento/presupuesto.yaml`, `git pull --rebase` antes, commit aparte en
   `azure-apps`; push del humano.
 
 ## 11. Decisiones
