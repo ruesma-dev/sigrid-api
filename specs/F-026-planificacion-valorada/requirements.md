@@ -1,12 +1,13 @@
-# F-026 · Planificación valorada de la fase 0: reparto mensual por partida (v2)
+# F-026 · Planificación valorada de la fase 0: reparto mensual por partida (v3)
 
 Rigor **critico**. Cifras de [`explore_F-026.md`](../../progress/explore_F-026.md) (M108-M115). Decidido por el humano (2026-12-01):
 fase 0 de COSTE (ámbito 3), de VENTA (ámbito 7) o de las dos según la petición; por partida, un valor por mes en **% del mes** o en
 **importe del mes**; la API acumula y guarda el % ACUMULADO de Sigrid (`obrparpre.planif`); con importe divide por el total de la
-partida en ese ámbito. v2 (2026-12-02): D1 = (c), D3 = (b), D4 = (b) con aviso, el resto (a); obras CER admitidas (`design.md` §11).
+partida en ese ámbito. v3 (2026-12-02): D1 = (c), D3 = (b), D4 = (b) con aviso, D9 = (b), D10 = (a), el resto (a); obras CER
+admitidas (`design.md` §11).
 Principio: **la app decide el reparto; la API valida y registra**; suya es la mecánica de Sigrid (posiciones, cabecera de la
 planificación, formato del texto, transacción, `log`). F-026 **no** crea partidas, filas de `obrparpre` ni de `obrfasamb`, ni toca
-medición, precio, descomposición ni master (F-023). Las abiertas D9-D10 llevan aquí la opción **recomendada**.
+medición, precio, descomposición ni master (F-023). Todas las decisiones están tomadas.
 
 ## Entrada, llaves y topes
 
@@ -32,7 +33,7 @@ R8. El sistema debe resolver `cod_obra` como `con.tip 42` de `empresa` sin baja;
 estado de la obra no se mira (las CER se replanifican). (capa: unit)
 R9. SI `obr.blofaspla` ≠ 0, ENTONCES `planificacion_bloqueada` (D6; hoy 0 en las 927 obras, M113). (capa: unit)
 R10. Para cada bloque, el sistema debe leer la fila de `obrfasamb` de la obra, su `ambito` y `fas` 0, y rechazar con `details.ambito`:
-ninguna fila → `fase_sin_cabecera` (D10 (a): crearla es estructura, 190 obras, M115); más de una → `fase_ambigua`; `act` ≠ 1 →
+ninguna fila → `fase_sin_cabecera` (D10 = (a): crearla es estructura, 190 obras, M115); más de una → `fase_ambigua`; `act` ≠ 1 →
 `fase_no_activa`; `est` ≠ 0 → `fase_cerrada` (`est` 2, M113). (capa: unit)
 R11. Con `plafec` > 0 y `planif` > 0, el sistema debe tomar `N` = `obrfasamb.planif` y el mes 1 = el `AAAAMM` de `plafec`; el `mes` M
 ocupa p = 12·(año(M) − año(plafec)) + (mes(M) − mes(plafec)) + 1. Cada ámbito usa su fila (COSTE y VENTA difieren en 11 de 144
@@ -56,7 +57,7 @@ las de la obra con `tip` 1), validar todas y acumular **todos** los fallos en `p
 `{ambito, indice, partida | codigo, codigo_fallo[, mes][, esperado, diferencia][, candidatos]}`): `partida_no_encontrada`;
 `partida_ambigua` (el código está en más de una partida, 30 de 147 obras, M114; `candidatos` = sus `ide`, como mucho 20);
 `no_es_partida` (`tip` ≠ 1, o el código solo está en capítulos); `partida_repetida` (la misma partida por `ide` y por código en un
-bloque); `partida_sin_fila_en_ambito` (sin `obrparpre` de fase 0, M112); y los de R14 y R16. (capa: unit)
+bloque); `partida_sin_fila_en_ambito` (sin `obrparpre` de fase 0, M112); y `total_partida_cero` (R14). (capa: unit)
 
 ## Conversión a % acumulado (D3 (b), D7 (a), D9)
 
@@ -67,10 +68,12 @@ faltan), los `float` de Sigrid pasados a `Decimal` con 15 cifras significativas 
 R15. El reparto puede sumar cualquier cosa (D3 (b)). SI |Σ valor − 100| > 0,0001 (`porcentaje`) o |Σ importe − T| > 0,01 (`importe`),
 ENTONCES aviso `reparto_no_suma_total` (`ambito`, partida, `esperado`, `suma`, `diferencia`) y se escribe el acumulado real; dentro
 de la tolerancia, el último mes con movimiento se escribe `1` exacto. `meses` vacío o todo a 0 **vacía** el reparto (N ceros). (capa: unit)
-R16. DONDE D9 sea (a), SI algún A(k) < 0 o el acumulado final es 0 tras haber sido positivo, ENTONCES fallo `acumulado_negativo` o
-`acumulado_final_cero` (con el `mes`): la regla del datamart los lee distinto de lo mandado (un no positivo final arrastra el último
-positivo; uno intermedio cuenta 0). SI algún A(k) > 2,5, ENTONCES aviso `acumulado_mayor_250` (Sigrid lo guarda y lo lee; el datamart
-descarta esos meses). (capa: unit)
+R16. Ningún acumulado se rechaza (D9 = (b)): se escribe tal cual. SI la regla del datamart lo lee distinto de lo mandado, ENTONCES
+aviso `lectura_datamart_distinta` (`ambito`, partida, `meses`: `{mes, acumulado, datamart, motivo}`), con `datamart` = lo que leerá
+según `lectura_datamart` (copia en producción de la regla de F-157) y `motivo`: `negativo` (A(k) < 0: lee 0 si hay un positivo
+después y, si no, el último positivo; 0 sin positivo antes); `cero_tras_positivo` (A(k) = 0 después de un positivo y sin positivo
+detrás: lee el último positivo); `mayor_250` (A(k) > 2,5: `datamart` = null, el datamart descarta ese mes). En Sigrid ya hay 36
+cadenas con negativos y unas 412 con más de 2,5 (M115). (capa: unit)
 
 ## El texto de `planif`
 
@@ -79,7 +82,8 @@ primer mes con movimiento; A(k) desde ese mes hasta el último, repetido en los 
 R15 lo pide); `0` después. Cada número con como mucho 8 decimales (mitad hacia arriba), punto decimal, sin ceros a la derecha ni
 exponente, `0` y `1` sin decimales y nunca `-0`. (capa: unit)
 R18. El texto escrito (y el desplazado de R11d), leído con la regla del datamart (`explotar_planif` de F-157, copiada como oráculo de
-test), debe dar en cada posición el A(k) redondeado a 6 decimales, en el mes de calendario que mandó la app. (capa: unit)
+test, independiente de `lectura_datamart`), debe dar en cada mes de calendario que mandó la app el A(k) redondeado a 6 decimales,
+**salvo** en los meses de un aviso de R16, donde debe dar exactamente su `datamart` (descartado si es null). (capa: unit)
 R19. CON `importe`, el sistema debe avisar `redondeo_de_planif` (partida, mes, diferencia) cuando |R2(T · A(k)) − Σ importe(i ≤ k)|
 > 0,01 en algún mes: con 8 decimales la resolución es T · 5·10⁻⁹ (un céntimo a partir de 2 M€). (capa: unit)
 
@@ -128,8 +132,5 @@ Criterios manuales: T0 (qué escribe el escritorio al crear, editar, alargar y d
 
 1. **¿Qué hace el escritorio al crear, alargar y desplazar?** No se ve leyendo (M115). R11b-R11d imitan lo medido (`plafec` día 1,
    cadenas cortas intactas) y suponen que desplazar mueve las cadenas. (T0 en la 0404 antes de implementar; si difiere, se rehace.)
-2. **D9: acumulados negativos o que vuelven a 0** (36 cadenas en Sigrid, M115). (Rechazarlos: no se pueden escribir de modo que se
-   lean como se mandaron; los de más de 250 % solo avisan.)
-3. **D10: ámbito sin fila de `obrfasamb`** (190 obras, casi todas EST). (Rechazar: crear esa fila es estructura, F-023.)
-4. **Partidas no enviadas al crear:** «Crear» del escritorio deja cadena en todas; la API solo en las enviadas (D2). Las demás quedan
+2. **Partidas no enviadas al crear:** «Crear» del escritorio deja cadena en todas; la API solo en las enviadas (D2). Las demás quedan
    sin reparto y el escritorio ya no deja «Crear» otra vez. (Aceptarlo: el reparto lo decide la app.)

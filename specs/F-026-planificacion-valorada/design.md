@@ -1,9 +1,9 @@
-# F-026 · Diseño: `POST /api/sigrid/planificacion` (v2)
+# F-026 · Diseño: `POST /api/sigrid/planificacion` (v3)
 
 **Rigor: `critico`.** Disparadores de «Niveles de rigor» de `CHECKPOINTS.md`: **2** (escribe en producción: el SQL Server de
 Sigrid, `ruesma`, `obrparpre.planif`, `obrfasamb.plafec`/`planif` y `dbo.log`) y **4** (contrato público nuevo, para Control de
 Costes, Claude y otras apps). Requisitos: [`requirements.md`](requirements.md). Mediciones:
-[`explore_F-026.md`](../../progress/explore_F-026.md) (M108-M115). v2 (2026-12-02): D1-D8 decididas (§11); nuevas D9 y D10.
+[`explore_F-026.md`](../../progress/explore_F-026.md) (M108-M115). v3 (2026-12-02): D1-D10 decididas (§11).
 
 ## 1. Respuesta corta
 
@@ -103,6 +103,7 @@ def decimal_de_sigrid(valor: float | None) -> Decimal                           
 def total_de_partida(can: float, pre: float, decp: int, deci: int) -> Decimal       # R14
 def acumulados(partida, unidad: str, n: int, plafec: int, total: Decimal | None) -> list[Decimal]   # R13-R14
 def fallos_y_avisos_de_reparto(...) -> tuple[list[dict], list[dict]]                # R14-R16, R19: solo compara
+def lectura_datamart(texto: str) -> list[tuple[int, Decimal]]                       # R16: la regla de F-157, para el aviso
 def texto_planif(acum: Sequence[Decimal], primera: int, ultima: int, n: int, uno_final: bool) -> str  # R17
 def formato_numero(valor: Decimal) -> str                                           # R17
 def tiene_reparto(texto: str | None) -> bool                                        # R11b, R20
@@ -128,8 +129,8 @@ Adelantar y alargar se combinan. Tras ellas, `N` ≤ 120 (R11e). Luego `p(M)` se
 
 **Conversión (R13-R16).** `mov[p]` = `valor` del mes p. `porcentaje`: `A(k) = Σ mov[i ≤ k] / 100` (exacto). `importe`: `A(k) =
 R8(Σ mov[i ≤ k] / T)` en precisión 40, dividiendo el acumulado (no sumando fracciones redondeadas). Si `Σ` está dentro de la
-tolerancia de R15, el último mes con movimiento se fija a `1`; si no, aviso y se escribe el `A` real. D9 (a): `A(k)` < 0 o final 0
-tras un positivo → fallo; `A(k)` > 2,5 → aviso.
+tolerancia de R15, el último mes con movimiento se fija a `1`; si no, aviso y se escribe el `A` real. D9 = (b): nada se rechaza;
+se escribe el texto, se relee con `lectura_datamart` y cada mes que no da `R6(A(k))` (o que pasa de 2,5) va al aviso de R16.
 
 **Texto (R17).** Posiciones `1..N`: `0` antes de la primera con movimiento; `A(k)` hasta la última (repetido sin movimiento); `0`
 después. `formato_numero`: `quantize(1E-8, ROUND_HALF_UP)`, `format(…, "f")`, quitar ceros y punto finales, `-0` → `0`.
@@ -139,7 +140,10 @@ del datamart lee 0; 0,4; 0,755; 0,755; 1; 1; 1; 1. Con 90 en total (aviso): `0|0
 `0|0|0.4|0.755|0.755|1|0|0|0` y `plafec` del mes anterior: cada valor sigue en su mes de calendario (R18).
 
 Por qué así: es lo que escribe la UI (M110) y la regla de F-157 lo lee sin pérdida: un positivo es literal y un 0 final arrastra.
-Lo que no admite esa lectura (negativo, o volver a 0 al final) no se puede escribir de forma que se lea como se mandó (D9).
+Lo que esa regla no puede leer (negativo, volver a 0 al final, más de 250 %) se guarda igual (Sigrid lo admite, M115) y se avisa con
+lo que leerá el datamart. Ej.: +50 % en 202611 y −50 % en 202612 → `0|0.5|0|0|…`; el datamart lee 0,5 desde 202612 (aviso
+`cero_tras_positivo`, `datamart` 0,5). `lectura_datamart` vive en producción porque el aviso es respuesta; el test la compara con
+el oráculo copiado (R18), que no se importa desde producción.
 
 **Total (R14).** `decimal_de_sigrid` usa `format(x, ".15g")`, como el `float8::numeric` del datamart; `T = (can ·
 pre.quantize(10^-decp)).quantize(10^-deci)`, mitad hacia arriba. `impcoe` no interviene (0 en toda la fase 0, M112).
@@ -195,7 +199,7 @@ mide `duracion_transaccion_ms` y `sentencias` (R28); T20 los anota.
   `plafec`, `planif`); además `log`.
 - **App Settings nuevas:** `SIGRID_PLANIFICACION_WRITE_ENABLED` y `SIGRID_PLANIFICACION_MAX_PARTIDAS`.
 - **Consumidor de lectura afectado:** `datamart-seg-anual` (`stg.plan_mensual_fase0`, F-157) lee lo escrito; sin cambio de contrato
-  porque el texto cumple su regla (R18). No se toca su documento.
+  porque el texto cumple su regla (R18); lo que leerá distinto se avisa a la app (R16). No se toca su documento.
 - **Documento del ecosistema:** `azure-apps/sigrid_api.md` (§4, §7, §8.13, §9, §10), `git pull --rebase` antes, commit aparte en
   `azure-apps`; push del humano.
 
@@ -211,5 +215,5 @@ mide `duracion_transaccion_ms` y `sentencias` (R28); T20 los anota.
 | D6 `obr.blofaspla` ≠ 0 | (a) rechazo; (b) se ignora | (a) | (a) (humano, 2026-12-02) |
 | D7 Unidad del porcentaje | (a) puntos (12,5 = 12,5 %); (b) fracción | (a) | (a) (humano, 2026-12-02) |
 | D8 Concurrencia con el escritorio | (a) gana el último; (b) precondición con el `planif` leído | (a) | (a) (humano, 2026-12-02) |
-| D9 Acumulados que el datamart no lee como se mandan | (a) rechazar negativos y el final 0 tras un positivo; avisar de los > 250 %; (b) avisar de todo | (a): un negativo o un 0 final se leen como otra cosa (0 o el último positivo): se registraría algo distinto de lo mandado; > 250 % se guarda y se lee bien, solo el datamart lo descarta. En Sigrid: 36 negativas de 167.477 (M115) | |
-| D10 Ámbito sin fila de `obrfasamb` de fase 0 | (a) rechazo `fase_sin_cabecera`; (b) la API da de alta la fila | (a): la fila se crea con el presupuesto y lleva su origen (`oriamb`, `orifas`); es estructura (F-023). 190 obras, 168 EST y 3 ECU (M115) | |
+| D9 Acumulados que el datamart no lee como se mandan | (a) rechazar negativos y el final 0 tras un positivo; avisar de los > 250 %; (b) avisar de todo | (a): un negativo o un 0 final se leen como otra cosa (0 o el último positivo); > 250 % se guarda y se lee bien, solo el datamart lo descarta. En Sigrid: 36 negativas de 167.477 (M115) | (b): se guarda tal cual y se avisa con lo que leerá el datamart (`lectura_datamart_distinta`, R16) (humano, 2026-12-02) |
+| D10 Ámbito sin fila de `obrfasamb` de fase 0 | (a) rechazo `fase_sin_cabecera`; (b) la API da de alta la fila | (a): la fila se crea con el presupuesto y lleva su origen (`oriamb`, `orifas`); es estructura (F-023). 190 obras, 168 EST y 3 ECU (M115) | (a) (humano, 2026-12-02) |

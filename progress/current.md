@@ -7,7 +7,7 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-026 activa: spec v2 escrita (2026-12-02), espera el resumen al humano
+## F-026 activa: spec v3 escrita (2026-12-02), espera el resumen al humano
 
 Rama `feature/F-026-planificacion-valorada`. Spec v2 en `specs/F-026-planificacion-valorada/` (requirements 135, design 215
 líneas) con las decisiones del humano del 2026-12-02 en `design.md` §11: D1 (c) partida por `ide` o por código (`partida_ambigua`
@@ -16,8 +16,9 @@ desplaza todas las cadenas del ámbito), D2 y D5-D8 (a), obras CER admitidas. Me
 `progress/explore_F-026.md` (M108-M115): «Crear» del escritorio actualiza una fila de `obrfasamb` que ya existe; 190 obras no la
 tienen; cadenas más cortas que `planif` son normales.
 
-- **Decisiones nuevas abiertas** (recomendada entre paréntesis): D9 rechazar acumulados negativos y el final 0 tras un positivo,
-  avisar de los > 250 % (a); D10 rechazar el ámbito sin fila de `obrfasamb` (`fase_sin_cabecera`), crearla es F-023 (a).
+- **v3 (2026-12-02):** D9 = (b), nada se rechaza por el acumulado: negativos, vuelta a 0 tras un positivo y > 250 % se
+  guardan tal cual con aviso `lectura_datamart_distinta` que dice qué leerá el datamart; D10 = (a), `fase_sin_cabecera`.
+  Sin decisiones abiertas; falta el OK a la spec y T0.
 - **T0 es manual y va antes de implementar:** en la 0404, el humano crea la planificación de COSTE, edita una partida, la alarga y
   la desplaza o adelanta; el agente lee antes y después de cada paso (consultas T0-a a T0-d en `progress/explore_F-026.md` §T0).
   Si el escritorio no hace lo que suponen R11b-R11d, se rehace la spec.
