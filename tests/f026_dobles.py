@@ -154,8 +154,8 @@ class Mundo:
         return [(f[0], f[4]) for f in self.filas.get((p[0], p[1]), {}).values()]
 
     def _r_releer_log(self, p: list[Any]) -> list[tuple[Any, ...]]:
-        columnas = ("ide", "emp", "ori", "ope", "fec", "hor", "usu", "tab", "tip", "cod", "est", "tex")
-        return [tuple(fila[c] for c in columnas) for fila in self.log if fila["ide"] == p[0]]
+        # Las 14 columnas de EP7_LOG, en su orden (que es el de `LOG_COLUMNAS`).
+        return [tuple(fila[c] for c in LOG_COLUMNAS) for fila in self.log if fila["ide"] == p[0]]
 
     def cadena(self, paride: int, amb: int = 3) -> str | None:
         return next(f[4] for f in self.filas[(OBRIDE, amb)].values() if f[1] == paride)

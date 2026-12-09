@@ -25,6 +25,7 @@ from decimal import Decimal
 from typing import Any
 
 from application.use_cases.planificacion_statements import (
+    LOG_COLUMNAS,
     TIP_PARTIDA,
     Cabecera,
     Editada,
@@ -493,7 +494,8 @@ def _aplanar(sentencia: tuple[str, list[Any]]) -> list[Any]:
     return [sentencia[0], *sentencia[1]]
 
 
-_RELEIDAS_DEL_LOG = ("ide", "emp", "ori", "ope", "fec", "hor", "usu", "tab", "tip", "cod", "est", "tex")
+#: R25: todas las columnas que se escriben, en el orden de `EP7_LOG` (= `LOG_COLUMNAS`).
+_RELEIDAS_DEL_LOG = LOG_COLUMNAS
 
 
 def _releer(
@@ -519,12 +521,16 @@ def _releer(
 
 
 def _normalizado(valor: Any) -> Any:
-    """La fila del `log` releida: los numeros como enteros y los textos sin
-    espacios de cola (una columna `char` los rellena). `planif` NO pasa por aqui:
-    se compara letra a letra."""
+    """La fila del `log` releida: los textos sin espacios de cola (una columna
+    `char` los rellena) y los numeros enteros como `int` (pueden llegar como
+    `Decimal`); un numero no entero se deja tal cual, sin truncar, para que no
+    se iguale a su entero (revision de escritura, H2). `planif` NO pasa por
+    aqui: se compara letra a letra."""
     if isinstance(valor, str):
         return valor.rstrip()
-    return None if valor is None else int(valor)
+    if valor is None or isinstance(valor, bool):
+        return valor
+    return int(valor) if valor == int(valor) else valor
 
 
 class _Contado:

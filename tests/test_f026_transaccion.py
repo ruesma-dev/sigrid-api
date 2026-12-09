@@ -449,3 +449,14 @@ def test_f026_r24_paquetes_del_log_son_los_que_mueven() -> None:
                                      {"partidas": [{"partida": P}], "nuevo_inicio": 202606}]})
     assert [p["meses"] for p in r["paquetes"]] == [0, 2, 0]
     assert repo.mundo.log[0]["tex"] == "Acción : Planificación temporal (API), ámbito 3, partidas 0, paquetes 1, alargada"
+
+
+@pytest.mark.parametrize("columna, valor", [
+    ("res", "OTRA OBRA"), ("err", 1), ("err", "x"), ("hor", 100000.9), ("fec", 20261209.5),
+], ids=["res", "err_numero", "err_texto", "hor_no_entero", "fec_no_entero"])
+def test_f026_r25_la_relectura_del_log_ve_todas_sus_columnas_sin_truncar(columna: str, valor: Any) -> None:
+    """Revision de escritura, H1 y H2: se releen las 14 columnas escritas (`res`
+    y `err` incluidas) y un numero no entero no se iguala a su entero."""
+    mundo = Mundo()
+    mundo.despues_de["tx_insert_log"] = lambda m: m.log[0].__setitem__(columna, valor)
+    fallo(CAPITULO_12, mundo, "filas_afectadas_inesperadas")

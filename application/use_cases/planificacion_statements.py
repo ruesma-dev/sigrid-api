@@ -86,9 +86,10 @@ class PlanificacionStatements:
     EP7_FILAS = (
         "SELECT ide, CAST(planif AS varchar(max)) FROM dbo.obrparpre WHERE obride = ? AND amb = ? AND fas = ?"
     )
+    #: R25: las 14 columnas escritas (`tex` y `err` son `text`: se leen con CAST).
     EP7_LOG = (
-        "SELECT ide, emp, ori, ope, fec, hor, usu, tab, tip, cod, est, CAST(tex AS varchar(max)) "
-        "FROM dbo.log WHERE ide = ?"
+        "SELECT ide, emp, ori, ope, fec, hor, usu, tab, tip, cod, res, CAST(tex AS varchar(max)), est, "
+        "CAST(err AS varchar(max)) FROM dbo.log WHERE ide = ?"
     )
 
     def __init__(self, *, database: str) -> None:
