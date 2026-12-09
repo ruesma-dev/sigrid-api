@@ -144,48 +144,57 @@ Solo con la autorización expresa del humano para esta acción. Tras T0 empezaba
     sirve: nunca acorta `planif`. `planif` y la cabecera no tienen derivados (M111).
     1. **Leer lo que se va a escribir**: relectura (paso 1, `_restaurar`) y comprobar que es
        igual que la `_despues` del paso 5 (`diff`); si alguien tocó la obra entre medias, parar.
-    2. **Preparar el lote** con las filas que cambiaron, cada `UPDATE` condicionado al valor que
-       hay ahora (así el número de filas es exacto y nada ajeno se pisa):
+    2. **Preparar el lote** con las filas que cambiaron (bloque de abajo), cada `UPDATE`
+       condicionado al valor que hay ahora: así el número de filas es exacto y nada ajeno se pisa.
 
-       ```bash
-       .venv/Scripts/python - "$TEMP/f026" <<'PY'
-       import json, sys
-       d = sys.argv[1]
-       leer = lambda n: json.load(open(f"{d}/{n}.json", encoding="utf-8"))["rows"]
-       cab_a = next(f for f in leer("cabecera_antes") if f[1] == 3)
-       cab_d = next(f for f in leer("cabecera_restaurar") if f[1] == 3)
-       antes = {f[0]: f[4] for f in leer("cadenas_3_antes")}
-       ahora = {f[0]: f[4] for f in leer("cadenas_3_restaurar")}
-       sts = [{"sql": "UPDATE dbo.obrfasamb SET plafec = ?, planif = ? WHERE ide = ? AND plafec = ? AND planif = ?",
-               "parameters": [cab_a[4], cab_a[5], cab_a[0], cab_d[4], cab_d[5]]}] if cab_a != cab_d else []
-       sts += [{"sql": "UPDATE dbo.obrparpre SET planif = ? WHERE ide = ? AND CAST(planif AS varchar(max)) = ?",
-                "parameters": [antes[i], i, ahora[i]]} for i in sorted(ahora) if ahora[i] != antes.get(i)]
-       json.dump({"database": "ruesma", "statements": sts}, open(f"{d}/restaurar.json", "w", encoding="utf-8"))
-       print("filas esperadas:", len(sts))
-       PY
-       ```
+Los bloques de 11.2 y 11.3 van fuera de la lista y sin sangría, para que el heredoc y la función
+funcionen igual copiados del Markdown en bruto que del renderizado.
 
-       La condición `CAST(planif AS varchar(max)) = ?` casa porque cada fila que cambió tiene
-       ahora texto (la API nunca escribe `NULL`); la de `_antes` puede ser `NULL` y se repone tal
-       cual. Si `filas esperadas` es 1, el ensayo con tope 1 **grabaría**: en T20 siempre son
-       ≥ 3 (cabecera y las partidas editadas); si no, parar y preguntar.
-    3. **Ensayo** con `"max_affected_rows": 1` (lo añade el comando): la API ejecuta, ve que
-       supera el tope y hace ROLLBACK. Debe responder 400 «El batch afectaria a N filas», con
-       N = `filas esperadas`:
+```bash
+.venv/Scripts/python - "$TEMP/f026" <<'PY'
+import json, sys
+d = sys.argv[1]
+leer = lambda n: json.load(open(f"{d}/{n}.json", encoding="utf-8"))["rows"]
+cab_a = next(f for f in leer("cabecera_antes") if f[1] == 3)
+cab_d = next(f for f in leer("cabecera_restaurar") if f[1] == 3)
+antes = {f[0]: f[4] for f in leer("cadenas_3_antes")}
+ahora = {f[0]: f[4] for f in leer("cadenas_3_restaurar")}
+sts = [{"sql": "UPDATE dbo.obrfasamb SET plafec = ?, planif = ? WHERE ide = ? AND plafec = ? AND planif = ?",
+        "parameters": [cab_a[4], cab_a[5], cab_a[0], cab_d[4], cab_d[5]]}] if cab_a != cab_d else []
+sts += [{"sql": "UPDATE dbo.obrparpre SET planif = ? WHERE ide = ? AND CAST(planif AS varchar(max)) = ?",
+         "parameters": [antes[i], i, ahora[i]]} for i in sorted(ahora) if ahora[i] != antes.get(i)]
+json.dump({"database": "ruesma", "statements": sts}, open(f"{d}/restaurar.json", "w", encoding="utf-8"))
+print("filas esperadas:", len(sts))
+PY
+```
 
-       ```bash
-       escribir() {  # $1 = tope de filas
-         .venv/Scripts/python -c "import json, sys; d = json.load(open(sys.argv[1], encoding='utf-8')); \
-       d['max_affected_rows'] = int(sys.argv[2]); print(json.dumps(d))" "$TEMP/f026/restaurar.json" "$1" | \
-         curl -s -X POST "$SIGRID_API_BASE_URL/api/sql/write?code=$SIGRID_API_KEY_SQL_WRITE" \
-           -H "Content-Type: application/json" -d @- | .venv/Scripts/python -m json.tool --no-ensure-ascii
-       }
-       escribir 1
-       ```
+La condición `CAST(planif AS varchar(max)) = ?` casa porque cada fila que cambió tiene ahora
+texto (la API nunca escribe `NULL`); la de `_antes` puede ser `NULL` y se repone tal cual. Si
+`filas esperadas` es 1, el ensayo con tope 1 **grabaría**: en T20 siempre son ≥ 3 (cabecera y
+las partidas editadas); si no, parar y preguntar. `sql/write` admite como mucho **20 sentencias
+por lote** (`MAX_STATEMENTS_PER_BATCH`): si la restauración necesitara más, se parte el lote en
+varios, cada uno con su ensayo y su grabación.
 
-       Releer (paso 1) y comprobar que **nada** cambió.
-    4. **Grabación** con el tope exacto, `escribir <N>`: `committed: true` y
-       `total_affected_rows` = N. Releer (paso 1) y comparar con la copia `_antes`: iguales.
-    5. La fila de `log` del paso 8 **se queda** (nunca `DELETE`); la restauración por `sql/write`
-       no escribe otra.
+**11.3 · Ensayo** con `"max_affected_rows": 1` (lo añade la función): la API ejecuta, ve que
+supera el tope y hace ROLLBACK. Debe responder 400 «El batch afectaria a N filas», con N =
+`filas esperadas`:
+
+```bash
+escribir() {  # $1 = tope de filas
+  .venv/Scripts/python -c "import json, sys; d = json.load(open(sys.argv[1], encoding='utf-8')); \
+d['max_affected_rows'] = int(sys.argv[2]); print(json.dumps(d))" "$TEMP/f026/restaurar.json" "$1" | \
+  curl -s -X POST "$SIGRID_API_BASE_URL/api/sql/write?code=$SIGRID_API_KEY_SQL_WRITE" \
+    -H "Content-Type: application/json" -d @- | .venv/Scripts/python -m json.tool --no-ensure-ascii
+}
+escribir 1
+```
+
+Releer (paso 1) y comprobar que **nada** cambió.
+
+**11.4 · Grabación** con el tope exacto, `escribir <N>`: `committed: true` y
+`total_affected_rows` = N. Releer (paso 1) y comparar con la copia `_antes`: iguales.
+
+**11.5 ·** La fila de `log` del paso 8 **se queda** (nunca `DELETE`); la restauración por
+`sql/write` no escribe otra.
+
 12. Volver a poner `SIGRID_PLANIFICACION_WRITE_ENABLED=false` si no se va a usar todavía.
