@@ -36,15 +36,15 @@ R9. SI `obr.blofaspla` ≠ 0, ENTONCES `planificacion_bloqueada` (D6; hoy 0 en l
 R10. El sistema debe leer la fila de `obrfasamb` de la obra, el `ambito` pedido y `fas` 0, y rechazar: ninguna → `fase_sin_cabecera`
 (D10); más de una → `fase_ambigua`; `act` ≠ 1 → `fase_no_activa`; `est` ≠ 0 → `fase_cerrada` (M113). (capa: unit)
 R11. Con `plafec` > 0 y `planif` > 0, el sistema debe tomar `N` = `planif` y el mes 1 = el `AAAAMM` de `plafec`; el mes M ocupa
-p = 12·(año(M) − año(plafec)) + (mes(M) − mes(plafec)) + 1. Todo mes de la petición es **de calendario** y se interpreta con la
-cabecera ya movida (R11f); las posiciones finales, con la cabecera final. «Primer/último mes con reparto» de una cadena = el de su
-primera/última posición ≠ 0; de una partida editada, su primer/último `valor` ≠ 0. (capa: unit)
+p = 12·(año(M) − año(plafec)) + (mes(M) − mes(plafec)) + 1. Todo mes de la petición es **de calendario**, con la cabecera
+ya movida (R11f); las posiciones finales, con la final. «Primer/último mes con reparto»: de una cadena, su primera/última posición
+≠ 0; de una editada, su primer/último **mes editado** (con `valor` ≠ 0: uno a 0 no amplía, no alarga ni cuenta para R11f). (capa: unit)
 R11b. SI la fila del ámbito tiene `plafec` ≤ 0 o `planif` ≤ 0, ENTONCES `planificacion_no_creada` sin escribir, con toda operación (D4). (capa: unit)
 R11f. **Mover el bloque** (D12): CON `cabecera.inicio` `{modo: "mover", mes}`, el sistema debe poner `plafec` = día 1 de `mes`
 **antes** de todo lo demás, sin tocar `N` ni cadenas (como el escritorio, M116: todo cambia m meses de calendario), y avisar
-`planificacion_movida` (`inicio_anterior`, `inicio`, `meses` = m con signo). Mismo mes que `plafec` → nada (`meses` 0, sin aviso).
-SI además un mes editado o el `nuevo_inicio` de un paquete cae antes de `mes`, ENTONCES `mes_antes_del_inicio`, sin escribir nada
-(D13 (b)): la app manda dos peticiones, mover y luego lo demás, cada una idempotente. (capa: unit)
+`planificacion_movida` (`inicio_anterior`, `inicio`, `meses` = m con signo); al mismo mes que `plafec`, ni mueve ni avisa. SI
+además (también al mismo mes) un mes editado o un `nuevo_inicio` de paquete cae antes de `mes`, ENTONCES `mes_antes_del_inicio`
+sin escribir (D13 (b)): la app manda dos peticiones, mover y luego lo demás. (capa: unit)
 R11d. **Ampliar por delante**: SI `cabecera.inicio` es `{modo: "ampliar", mes}` o, sin `mover`, un mes editado o el `nuevo_inicio`
 de un paquete cae antes del mes de `plafec`, ENTONCES, con d = meses del más temprano a `plafec`: `plafec` = día 1 de ese mes,
 `N` += d, y **toda** cadena no vacía del ámbito y fase 0 (capítulos incluidos) con d `0` delante, para que nada cambie de mes (D2);

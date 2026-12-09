@@ -113,11 +113,12 @@ son las filas no editadas reescritas por R11d o un paquete, y la del aviso de R1
 
 ## 7. Orden de aplicación, conversión y texto
 
-Todo mes de la petición es de calendario. `plafec`/`N` iniciales, cadenas actuales; los pasos van **siempre en este orden**:
+Todo mes de la petición es de calendario; «mes editado» = mes con `valor` ≠ 0 (uno a 0 no amplía, no alarga ni rechaza).
+`plafec`/`N` iniciales, cadenas actuales; los pasos van **siempre en este orden**:
 
 | Paso | Qué | `plafec` | `N` | Cadenas |
 |---|---|---|---|---|
-| 1 · mover (R11f) | `inicio.modo` `mover`, mes ≠ el de `plafec`. Un mes editado o un `nuevo_inicio` antes de `mes` → `mes_antes_del_inicio`, sin escribir (D13 (b)) | día 1 de `mes` | igual | intactas: **todo** cambia m meses (como el escritorio) |
+| 1 · mover (R11f) | `inicio.modo` `mover` (al mes de `plafec`, no mueve). Con `mover`, **también al mismo mes**, un mes editado o un `nuevo_inicio` antes de `mes` → `mes_antes_del_inicio`, sin escribir (D13 (b)) | día 1 de `mes` | igual | intactas: **todo** cambia m meses (como el escritorio) |
 | 2 · calcular | S de cada paquete (primer mes ≠ 0 de sus partidas con reparto **no editadas**, calendario del paso 1) y su d = `nuevo_inicio` − S | — | — | — |
 | 3 · ampliar (R11d) | sin `mover`: el más temprano de `ampliar.mes`, los `nuevo_inicio` de paquetes con d ≠ 0 y los meses editados, antes de `plafec` (e meses) | día 1 de ese mes | `N + e` | **todas** las no vacías: e `0|` delante |
 | 4 · paquetes (R11g) | desplazar d cada cadena con reparto no editada del paquete | igual | igual | solo esas |
