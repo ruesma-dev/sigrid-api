@@ -478,3 +478,165 @@ def meses_con_reparto(texto: str | None, plafec: int) -> tuple[int, int] | None:
 def tiene_reparto(texto: str | None) -> bool:
     """R11g, R20: alguna posicion ≠ 0 (`NULL`, vacia, todo ceros o `0.0`: no)."""
     return posiciones_con_reparto(texto) is not None
+
+
+# --------------------------------------------------------------------------- #
+# T6 · Plan de cabecera y desplazamientos (R11c-R11g, design §7). Seis pasos,
+# siempre en este orden: 1 mover, 2 calcular el d de cada paquete, 3 ampliar,
+# 4 desplazar paquetes, 5 alargar, 6 editar (fuera, con la cabecera final).
+# Ningun paso acorta N ni retrasa `plafec`, salvo mover. Todo es absoluto.
+# --------------------------------------------------------------------------- #
+
+#: R11e: tope de periodos (maximo medido 39, M108). Constante, no ajuste (R29).
+MAX_PERIODOS = 120
+
+
+def desplazar(texto: str | None, d: int, n: int | None = None) -> str | None:
+    """R11d, R11g: `d` > 0 pone `d` ceros delante; `d` < 0 quita |d| posiciones
+    de delante, que tienen que ser ceros (si no, `ValueError`: el paso 3 ya amplio
+    lo bastante). Con `n`, quita los `0` finales mas alla de la posicion `n` (se
+    leen igual, M116). Una cadena `NULL` o vacia no se toca. Los numeros se
+    conservan tal cual (R17)."""
+    tokens = _tokens(texto)
+    if not tokens or d == 0:
+        return texto
+    if d > 0:
+        tokens = ["0"] * d + tokens
+    else:
+        delante = tokens[:-d]
+        if len(delante) < -d or not all(_es_cero(token) for token in delante):
+            raise ValueError("Desplazar hacia atras solo puede quitar ceros de delante.")
+        tokens = tokens[-d:]
+    while n is not None and len(tokens) > n and _es_cero(tokens[-1]):
+        tokens.pop()
+    return "|".join(tokens)
+
+
+@dataclass
+class PaquetePlan:
+    """R11g: el paquete `indice`: su inicio S (`inicio_anterior`), el nuevo y
+    d = `meses`; `con_reparto`, las filas que se desplazan. Sin reparto: `None`."""
+
+    indice: int
+    inicio_anterior: int | None
+    inicio: int | None
+    meses: int
+    con_reparto: list[int]
+
+
+@dataclass
+class PlanCabecera:
+    plafec_anterior: int
+    periodos_anteriores: int
+    plafec: int
+    periodos: int
+    movimiento: dict[str, int] | None
+    movida: int
+    adelantada: int
+    alargada: bool
+    paquetes: list[PaquetePlan]
+    #: Fila -> cadena tras los pasos 3-5, solo las que cambian.
+    cadenas: dict[int, str | None]
+    filas_ampliadas: int
+    avisos: list[dict[str, Any]]
+
+    @property
+    def acciones(self) -> list[str]:
+        """R26: lista ordenada de `movida`, `adelantada` y `alargada`."""
+        hechas = (("movida", self.movida != 0), ("adelantada", self.adelantada > 0), ("alargada", self.alargada))
+        return [accion for accion, hecha in hechas if hecha]
+
+    @property
+    def cambia(self) -> bool:
+        return (self.plafec, self.periodos) != (self.plafec_anterior, self.periodos_anteriores)
+
+
+def plan_de_cabecera(
+    cabecera: Cabecera,
+    inicio: Any,
+    fin: int | None,
+    editadas: Sequence[tuple[int, int]],
+    paquetes: Sequence[tuple[int, int, Sequence[int]]],
+    cadenas: Mapping[int, str | None],
+) -> PlanCabecera:
+    """Los pasos 1-5 de design §7. `inicio` es `InicioIn` o `None`; `editadas`,
+    el primer y el ultimo mes con valor ≠ 0 de cada partida editada con
+    movimiento; `paquetes`, `(indice, nuevo_inicio, filas)`; `cadenas`, la
+    cadena actual de cada fila del ambito y fase 0. Meses de calendario."""
+    plafec, n = cabecera.plafec, cabecera.planif
+    avisos: list[dict[str, Any]] = []
+
+    # 1 · mover (R11f, D12): solo `plafec`, antes de todo; todo cambia m meses.
+    movimiento: dict[str, int] | None = None
+    movida = 0
+    if inicio is not None and inicio.modo == "mover":
+        movida = meses_entre(plafec // 100, inicio.mes)
+        movimiento = {"inicio_anterior": plafec // 100, "inicio_pedido": inicio.mes, "meses": movida}
+        if movida:
+            plafec = inicio.mes * 100 + 1
+            avisos.append({"codigo": "planificacion_movida", "inicio_anterior": movimiento["inicio_anterior"],
+                           "inicio": inicio.mes, "meses": movida})
+
+    # 2 · S y d de cada paquete, con el calendario del paso 1.
+    planes: list[PaquetePlan] = []
+    for indice, nuevo_inicio, filas in paquetes:
+        rangos = {ide: posiciones_con_reparto(cadenas.get(ide)) for ide in filas}
+        con_reparto = [ide for ide in filas if rangos[ide] is not None]
+        if not con_reparto:
+            planes.append(PaquetePlan(indice, None, None, 0, []))
+            continue
+        inicio_s = mes_de_posicion(min(rangos[ide][0] for ide in con_reparto), plafec)  # type: ignore[index]
+        planes.append(PaquetePlan(indice, inicio_s, nuevo_inicio, meses_entre(inicio_s, nuevo_inicio), con_reparto))
+
+    # 3 · ampliar (R11d, D13): lo mas temprano antes de `plafec`; ceros delante de
+    # TODA cadena no vacia, para que nada cambie de mes (D2).
+    tempranos = [primero for primero, _ultimo in editadas]
+    tempranos += [p.inicio for p in planes if p.meses and p.inicio is not None]
+    if inicio is not None and inicio.modo == "ampliar":
+        tempranos.append(inicio.mes)
+    nuevas = dict(cadenas)
+    adelantada = filas_ampliadas = 0
+    if tempranos and meses_entre(min(tempranos), plafec // 100) > 0:
+        adelantada = meses_entre(min(tempranos), plafec // 100)
+        plafec, n = min(tempranos) * 100 + 1, n + adelantada
+        for ide, texto in cadenas.items():
+            if _tokens(texto):
+                nuevas[ide] = desplazar(texto, adelantada)
+                filas_ampliadas += 1
+        avisos.append({"codigo": "planificacion_adelantada", "meses": adelantada,
+                       "filas_desplazadas": filas_ampliadas})
+
+    # 4 · paquetes (R11g): d posiciones; atras solo quita ceros; fuera los `0`
+    # finales mas alla de N.
+    tardios = [ultimo for _primero, ultimo in editadas]
+    for p in planes:
+        if p.inicio is None:
+            avisos.append({"codigo": "paquete_sin_reparto", "indice": p.indice})
+            continue
+        if not p.meses:
+            continue
+        for ide in p.con_reparto:
+            nuevas[ide] = desplazar(nuevas[ide], p.meses, n)
+            tardios.append(mes_de_posicion(posiciones_con_reparto(nuevas[ide])[1], plafec))  # type: ignore[index]
+        avisos.append({"codigo": "paquete_movido", "indice": p.indice, "inicio_anterior": p.inicio_anterior,
+                       "inicio": p.inicio, "meses": p.meses, "partidas": len(p.con_reparto)})
+
+    # 5 · alargar (R11c): lo mas tardio despues del periodo N; nunca acorta.
+    if fin is not None:
+        tardios.append(fin)
+    alargada = False
+    if tardios and posicion_de_mes(max(tardios), plafec) > n:
+        avisos.append({"codigo": "planificacion_alargada", "periodos_anteriores": n,
+                       "periodos": posicion_de_mes(max(tardios), plafec)})
+        n, alargada = posicion_de_mes(max(tardios), plafec), True
+    if n > MAX_PERIODOS:
+        raise PlanificacionError(
+            f"La planificacion pasaria a {n} periodos y el tope es {MAX_PERIODOS}.",
+            codigo="periodos_fuera_de_rango",
+        )
+    return PlanCabecera(
+        plafec_anterior=cabecera.plafec, periodos_anteriores=cabecera.planif, plafec=plafec, periodos=n,
+        movimiento=movimiento, movida=movida, adelantada=adelantada, alargada=alargada, paquetes=planes,
+        cadenas={ide: texto for ide, texto in nuevas.items() if texto != cadenas[ide]},
+        filas_ampliadas=filas_ampliadas, avisos=avisos,
+    )
