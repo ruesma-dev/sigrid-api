@@ -519,9 +519,7 @@ def _normalizado(valor: Any) -> Any:
     se compara letra a letra."""
     if isinstance(valor, str):
         return valor.rstrip()
-    if valor is None or isinstance(valor, bool):
-        return valor
-    return int(valor)
+    return None if valor is None else int(valor)
 
 
 class _Contado:

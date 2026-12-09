@@ -360,3 +360,17 @@ def test_f026_r28_traza_con_duracion_y_sentencias(caplog: pytest.LogCaptureFixtu
 def test_f026_r28_el_timeout_de_la_conexion() -> None:
     _r, repo = escribir(EDITAR_Q, default_write_timeout_seconds=17)
     assert repo.transacciones[0]["timeout_seconds"] == 17
+
+
+def test_f026_r25_un_campo_del_log_releido_a_null_revierte() -> None:
+    mundo = Mundo()
+    mundo.despues_de["tx_insert_log"] = lambda m: m.log[0].__setitem__("usu", None)
+    fallo(CAPITULO_12, mundo, "filas_afectadas_inesperadas")
+
+
+def test_f026_reloj_por_defecto_en_utc() -> None:
+    from datetime import timezone
+
+    from application.use_cases import update_planificacion_use_case as modulo
+
+    assert modulo._ahora_utc().tzinfo is timezone.utc

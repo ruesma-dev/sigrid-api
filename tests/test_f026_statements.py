@@ -565,3 +565,18 @@ def test_f026_r24_hora_de_madrid_en_verano_y_res_recortado() -> None:
     fila = construir_log(emp=2, usu="u", obra_cod="0726", obra_res=None, resumen=resumen,
                          instante=datetime(2026, 7, 1, 22, 15, 0, tzinfo=timezone.utc))
     assert fila["res"] == ""
+
+
+def test_f026_r24_insertar_log_exige_exactamente_sus_columnas() -> None:
+    fila = dict.fromkeys(LOG_COLUMNAS, 1)
+    assert S.insertar_log(fila)[1] == [1] * len(LOG_COLUMNAS)
+    with pytest.raises(ValueError):
+        S.insertar_log({**fila, "extra": 2})
+    with pytest.raises(ValueError):
+        S.insertar_log(dict(reversed(list(fila.items()))))
+
+
+def test_f026_r16_un_mes_a_cero_fuera_del_periodo_no_se_compara() -> None:
+    entrada = meses((202001, 0), (202610, 100), (203001, 0))
+    r = acumulados(entrada, "porcentaje", 3, PLAFEC_EJEMPLO, None)
+    assert avisos_de_reparto(1, entrada, r, "1|0|0", PLAFEC_EJEMPLO, "porcentaje", None) == []
