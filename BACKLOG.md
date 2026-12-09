@@ -73,7 +73,7 @@ Feature trivial para validar el circuito completo del arnés en este repositorio
 
 ### F-026 · Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0)
 
-estado **en curso** · spec aprobada el 2026-12-02 · prioridad 1 · rigor `critico` · SDD sí · rama `feature/F-026-planificacion-valorada`
+estado **en curso** · spec aprobada el 2026-12-09 · prioridad 1 · rigor `critico` · SDD sí · rama `feature/F-026-planificacion-valorada`
 
 Alta del 2026-12-01 a petición del humano; se separa de F-023, que queda para estructura, presupuesto y master. Escribe la planificación temporal por partida (obrparpre.planif, % ACUMULADO por periodo separado por '|', anclado en obrfasamb.plafec) en la fase 0 de COSTE (ámbito 3) o de VENTA (ámbito 7): un ámbito por petición (decidido por el humano el 2026-12-09). Entrada (decidido por el humano): por partida, un valor por mes, en % del mes o en importe del mes; la API acumula y convierte al % acumulado que guarda Sigrid (con importe, dividiendo por el total de la partida en ese ámbito). Regla de lectura de referencia: datamart-seg-anual etl_sigrid/domain/planif.py (F-157). Común a los endpoints de dominio: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué escribe Sigrid al guardar la planificación desde la UI: unidad de periodo de la fase, otros campos o tablas que toca, partidas no enviadas, fase bloqueada (blofaspla).
 
