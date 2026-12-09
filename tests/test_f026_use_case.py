@@ -231,11 +231,30 @@ def test_f026_r11g_un_paquete_sin_reparto_avisa_y_no_cambia() -> None:
     assert r["avisos"] == [{"codigo": "paquete_sin_reparto", "indice": 0}]
 
 
-def test_f026_r11d_e_mover_y_editar_antes_del_nuevo_inicio() -> None:
-    r = ejecutar(peticion(cabecera=mover(202605), unidad="porcentaje",
-                          partidas=[{"codigo": "11.02", "meses": [{"mes": 202604, "valor": 100}]}]))
+@pytest.mark.parametrize("commit", [False, True])
+def test_f026_r11f_e_mover_y_editar_antes_del_nuevo_inicio_se_rechaza_sin_transaccion(commit: bool) -> None:
+    """D13 (b), v6.1: rechazo en previa y con `commit`, sin abrir transaccion."""
+    repo = Repositorio()
+    error = fallo(peticion(commit=commit, cabecera=mover(202605), unidad="porcentaje",
+                           partidas=[{"codigo": "11.02", "meses": [{"mes": 202604, "valor": 100}]}]),
+                  repo, ajustes_de_escritura())
+    assert (error.codigo, error.details) == ("mes_antes_del_inicio", {})
+    assert repo.nombres() == ["usuario", "obra", "fase", "arbol", "filas"]
+    assert repo.transacciones == [] and repo.sentencias == []
+
+
+def test_f026_r11f_e_mover_y_un_paquete_antes_del_nuevo_inicio_se_rechaza() -> None:
+    error = fallo(peticion(cabecera=mover(202606), paquetes=[{"partidas": [{"partida": P}], "nuevo_inicio": 202605}]))
+    assert error.codigo == "mes_antes_del_inicio"
+
+
+def test_f026_r11d_e_la_segunda_peticion_del_par_amplia() -> None:
+    """El par de E, paso 2: sin `mover`, editar antes del inicio amplia (R11d)."""
+    mundo = Mundo(fases={(OBRIDE, 3): [[77, 1, 0, 20260501, 9]], (OBRIDE, 7): [[78, 1, 0, 0, 0]]})
+    r = ejecutar(peticion(unidad="porcentaje", partidas=[{"codigo": "11.02", "meses": [{"mes": 202604, "valor": 100}]}]),
+                 Repositorio(mundo=mundo))
     assert (r["cabecera"]["plafec"], r["cabecera"]["periodos"], r["cabecera"]["acciones"]) == (
-        20260401, 10, ["movida", "adelantada"])
+        20260401, 10, ["adelantada"])
     assert r["partidas"] == [{"partida": Q, "codigo": "11.02", "cambia": True, "planif": "1|0|0|0|0|0|0|0|0|0"}]
     assert (r["partidas_enviadas"], r["partidas_cambiadas"], r["partidas_sin_cambios"]) == (1, 1, 0)
     assert r["filas_desplazadas"] == 4  # P, X, Y y el capitulo: `0|` delante

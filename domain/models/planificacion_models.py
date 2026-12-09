@@ -36,6 +36,7 @@ CODIGOS_PLANIFICACION: frozenset[str] = frozenset({
     "planificacion_no_creada",
     "partidas_no_validas",
     "periodos_fuera_de_rango",
+    "mes_antes_del_inicio",
     "planificacion_modificada",
     "filas_afectadas_inesperadas",
     "colision_de_clave",

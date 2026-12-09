@@ -196,14 +196,41 @@ def test_f026_r11g_ejemplo_d_repetir_no_hace_nada() -> None:
 # --- E · mover y editar antes del nuevo inicio (D13) ---------------------------------
 
 
-def test_f026_r11d_d13_ejemplo_e_mover_y_editar_antes_del_inicio_movido() -> None:
-    r = plan(inicio=("mover", 202605), editadas=[(202604, 202604)])
-    assert (r.plafec, r.periodos, r.acciones) == (20260401, 10, ["movida", "adelantada"])
-    assert r.movimiento == {"inicio_anterior": 202604, "inicio_pedido": 202605, "meses": 1}
-    nuevas = finales(r)
-    assert nuevas[P] == "0|" + str(CADENAS[P]) and nuevas[Q] == "0|1"
-    assert avisos(r) == ["planificacion_movida", "planificacion_adelantada"]
-    assert r.avisos[1] == {"codigo": "planificacion_adelantada", "meses": 1, "filas_desplazadas": 6}
+@pytest.mark.parametrize("inicio, editadas, paquetes", [
+    (("mover", 202605), [(202604, 202604)], []),
+    (("mover", 202605), [(202606, 202606), (202512, 202605)], []),
+    (("mover", 202606), [], [(0, 202605, [P])]),
+    (("mover", 202606), [], [(0, 202601, [VACIA])]),
+    (("mover", 202603), [(202601, 202603)], []),
+    (("mover", 202604), [(202603, 202603)], []),
+], ids=["ejemplo_e", "una_de_dos", "paquete", "paquete_sin_reparto", "atras", "mismo_mes"])
+def test_f026_r11f_d13b_mover_y_algo_antes_del_nuevo_inicio_se_rechaza(
+    inicio: tuple[str, int], editadas: list[tuple[int, int]], paquetes: list[Any],
+) -> None:
+    """D13 (b), v6.1: con `mover`, un mes editado o un `nuevo_inicio` antes de
+    `inicio.mes` da `mes_antes_del_inicio` (tambien si `mover` no mueve)."""
+    with pytest.raises(PlanificacionError) as error:
+        plan(inicio=inicio, editadas=editadas, paquetes=paquetes)
+    assert error.value.codigo == "mes_antes_del_inicio"
+
+
+def test_f026_r11f_d13b_en_el_mismo_mes_del_nuevo_inicio_vale() -> None:
+    r = plan(inicio=("mover", 202605), editadas=[(202605, 202605)], paquetes=[(0, 202605, [P])])
+    assert (r.plafec, r.periodos, r.adelantada, r.acciones) == (20260501, 9, 0, ["movida"])
+
+
+def test_f026_r11f_d13b_ejemplo_e_en_dos_peticiones() -> None:
+    """El par de E: (1) mover; (2) editar antes del inicio ya movido: R11d sin `mover`."""
+    primera = plan(inicio=("mover", 202605))
+    assert (primera.plafec, primera.periodos, primera.cadenas) == (20260501, 9, {})
+    movida = Cabecera(ide=9171, act=1, est=0, plafec=20260501, planif=9)
+    segunda = plan(editadas=[(202604, 202604)], cab=movida)
+    assert (segunda.plafec, segunda.periodos, segunda.acciones) == (20260401, 10, ["adelantada"])
+    assert finales(segunda)[P] == "0|" + str(CADENAS[P])
+    assert segunda.avisos == [{"codigo": "planificacion_adelantada", "meses": 1, "filas_desplazadas": 6}]
+    ampliada = Cabecera(ide=9171, act=1, est=0, plafec=20260401, planif=10)
+    repetir = plan(editadas=[(202604, 202604)], cab=ampliada, cadenas=finales(segunda))
+    assert (repetir.plafec, repetir.periodos, repetir.cadenas, repetir.avisos) == (20260401, 10, {}, [])
 
 
 # --- F · una partida atras con reparto en la posicion 1 -------------------------------
@@ -251,12 +278,12 @@ def test_f026_r11g_paquete_sin_reparto_no_hace_nada() -> None:
     assert (r.paquetes[0].inicio_anterior, r.paquetes[0].inicio, r.paquetes[0].meses) == (None, None, 0)
 
 
-def test_f026_r11d_un_paquete_movido_antes_del_inicio_mueve_toda_la_obra_un_poco() -> None:
-    r = plan(inicio=("mover", 202606), paquetes=[(0, 202605, [P])])
-    assert (r.plafec, r.periodos, r.movida, r.adelantada) == (20260501, 10, 2, 1)
+def test_f026_r11d_sin_mover_un_paquete_antes_del_inicio_amplia() -> None:
+    r = plan(paquetes=[(0, 202602, [P])])
+    assert (r.plafec, r.periodos, r.movida, r.adelantada) == (20260201, 11, 0, 2)
     nuevas = finales(r)
     assert nuevas[P] == "0.5|1|0|0|0|0|0"
-    assert nuevas[Q] == "0|1"
+    assert nuevas[Q] == "0|0|1"
 
 
 def test_f026_r11c_alargar_por_meses_editados() -> None:

@@ -232,7 +232,8 @@ def test_f026_r27_el_error_de_dominio_solo_admite_sus_codigos() -> None:
 
 def test_f026_r27_conjuntos_de_codigos_cerrados() -> None:
     assert {"partidas_no_validas", "planificacion_no_creada", "planificacion_modificada",
-            "escritura_planificacion_deshabilitada", "periodos_fuera_de_rango"} <= CODIGOS_PLANIFICACION
+            "escritura_planificacion_deshabilitada", "periodos_fuera_de_rango",
+            "mes_antes_del_inicio"} <= CODIGOS_PLANIFICACION
     assert CODIGOS_FALLO == {
         "partida_no_encontrada", "capitulo_no_encontrado", "partida_ambigua", "capitulo_ambiguo",
         "no_es_partida", "no_es_capitulo", "partida_repetida", "partida_sin_fila_en_ambito",

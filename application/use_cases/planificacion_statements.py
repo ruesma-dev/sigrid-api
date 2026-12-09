@@ -569,9 +569,18 @@ def plan_de_cabecera(
     avisos: list[dict[str, Any]] = []
 
     # 1 · mover (R11f, D12): solo `plafec`, antes de todo; todo cambia m meses.
+    # D13 (b): con `mover`, nada puede caer antes del nuevo inicio (ni ampliar
+    # sobre el inicio movido, que no seria idempotente): `mes_antes_del_inicio`.
     movimiento: dict[str, int] | None = None
     movida = 0
     if inicio is not None and inicio.modo == "mover":
+        anteriores = [primero for primero, _ultimo in editadas] + [nuevo for _i, nuevo, _f in paquetes]
+        if any(mes < inicio.mes for mes in anteriores):
+            raise PlanificacionError(
+                "Con mover el inicio, ningun mes editado ni el nuevo inicio de un paquete puede caer antes del "
+                "nuevo inicio: manda primero el movimiento y despues lo demas.",
+                codigo="mes_antes_del_inicio",
+            )
         movida = meses_entre(plafec // 100, inicio.mes)
         movimiento = {"inicio_anterior": plafec // 100, "inicio_pedido": inicio.mes, "meses": movida}
         if movida:
@@ -590,8 +599,9 @@ def plan_de_cabecera(
         inicio_s = mes_de_posicion(min(rangos[ide][0] for ide in con_reparto), plafec)  # type: ignore[index]
         planes.append(PaquetePlan(indice, inicio_s, nuevo_inicio, meses_entre(inicio_s, nuevo_inicio), con_reparto))
 
-    # 3 · ampliar (R11d, D13): lo mas temprano antes de `plafec`; ceros delante de
-    # TODA cadena no vacia, para que nada cambie de mes (D2).
+    # 3 · ampliar (R11d): lo mas temprano antes de `plafec`; ceros delante de
+    # TODA cadena no vacia, para que nada cambie de mes (D2). Con `mover`, el
+    # paso 1 ya garantiza que nada cae antes (D13 (b)): aqui no amplia.
     tempranos = [primero for primero, _ultimo in editadas]
     tempranos += [p.inicio for p in planes if p.meses and p.inicio is not None]
     if inicio is not None and inicio.modo == "ampliar":
