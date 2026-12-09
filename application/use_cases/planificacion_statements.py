@@ -16,12 +16,19 @@ uno, separado por `|`, con la posicion 1 en el mes de `obrfasamb.plafec` y
 """
 from __future__ import annotations
 
+import re
 from collections import deque
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any
 
-from domain.models.planificacion_models import MesIn, PartidaRefIn, PlanificacionRequest
+from domain.models.planificacion_models import (
+    MesIn,
+    PartidaRefIn,
+    PlanificacionError,
+    PlanificacionRequest,
+)
 from infrastructure.security.database_reference_guard import DatabaseReferenceGuard
 
 #: R10: la planificacion valorada es la de la fase 0.
@@ -364,3 +371,110 @@ def resolver(arbol: Sequence[Nodo], filas: Mapping[int, Fila], request: Planific
         paquetes.append(PaqueteResuelto(indice=indice, nuevo_inicio=paquete.nuevo_inicio,
                                         miembros=miembros, sin_fila=sin_fila))
     return Resueltas(editadas=editadas, paquetes=paquetes, fallos=r.fallos)
+
+
+# --------------------------------------------------------------------------- #
+# T5 · Cabecera del ambito (R9-R11b) y posiciones (R11)
+# --------------------------------------------------------------------------- #
+
+
+@dataclass(frozen=True)
+class Cabecera:
+    """La fila de `obrfasamb` de la obra, el ambito y la fase 0 (LP3 / EP1)."""
+
+    ide: int
+    act: int
+    est: int
+    plafec: int
+    planif: int
+
+
+def _entero(valor: Any) -> int:
+    return int(valor or 0)
+
+
+def validar_cabecera(blofaspla: int, filas: Sequence[Sequence[Any]]) -> Cabecera:
+    """R9 (D6), R10 (D10, M113) y R11b (D4): en este orden. `filas` son las de
+    LP3 (`ide`, `act`, `est`, `plafec`, `planif`). Nunca crea la planificacion."""
+    if _entero(blofaspla) != 0:
+        raise PlanificacionError("La planificacion temporal de la obra esta bloqueada (obr.blofaspla).",
+                                 codigo="planificacion_bloqueada")
+    if not filas:
+        raise PlanificacionError("La obra no tiene fila de obrfasamb en ese ambito y la fase 0.",
+                                 codigo="fase_sin_cabecera")
+    if len(filas) > 1:
+        raise PlanificacionError("La obra tiene varias filas de obrfasamb en ese ambito y la fase 0.",
+                                 codigo="fase_ambigua")
+    ide, act, est, plafec, planif = (_entero(valor) for valor in filas[0])
+    if act != 1:
+        raise PlanificacionError("La fase 0 de ese ambito no esta activa.", codigo="fase_no_activa")
+    if est != 0:
+        raise PlanificacionError("La fase 0 de ese ambito esta cerrada.", codigo="fase_cerrada")
+    if plafec <= 0 or planif <= 0:
+        raise PlanificacionError(
+            "La planificacion temporal de ese ambito no esta creada: se crea en el escritorio de Sigrid.",
+            codigo="planificacion_no_creada",
+        )
+    return Cabecera(ide=ide, act=act, est=est, plafec=plafec, planif=planif)
+
+
+def _indice(mes: int) -> int:
+    anio, numero = divmod(mes, 100)
+    return anio * 12 + numero - 1
+
+
+def meses_entre(desde: int, hasta: int) -> int:
+    """Meses de calendario de `desde` a `hasta` (AAAAMM), con signo."""
+    return _indice(hasta) - _indice(desde)
+
+
+def posicion_de_mes(mes: int, plafec: int) -> int:
+    """R11: p = 12·(año(M) − año(plafec)) + (mes(M) − mes(plafec)) + 1; el dia de
+    `plafec` no cuenta (la posicion 1 es su mes, M108)."""
+    return meses_entre(plafec // 100, mes) + 1
+
+
+def mes_de_posicion(posicion: int, plafec: int) -> int:
+    anio, numero = divmod(_indice(plafec // 100) + posicion - 1, 12)
+    return anio * 100 + numero + 1
+
+
+_NUMERO = re.compile(r"-?[0-9]+([.,][0-9]+)?")
+
+
+def _numero(token: str) -> Decimal | None:
+    """Un valor de la cadena como lo lee el datamart (punto o coma); `None` si no lo es."""
+    limpio = token.strip()
+    return Decimal(limpio.replace(",", ".")) if _NUMERO.fullmatch(limpio) else None
+
+
+def _es_cero(token: str) -> bool:
+    """Sin reparto: una posicion vacia o un numero igual a 0 (`0`, `0.0`). Lo que no
+    es un numero cuenta como reparto (nunca se descarta en silencio)."""
+    if not token.strip():
+        return True
+    valor = _numero(token)
+    return valor is not None and valor == 0
+
+
+def _tokens(texto: str | None) -> list[str]:
+    return [] if texto is None or not texto.strip() else texto.split("|")
+
+
+def posiciones_con_reparto(texto: str | None) -> tuple[int, int] | None:
+    """La primera y la ultima posicion (1..) con un valor ≠ 0, o `None`."""
+    con = [p for p, token in enumerate(_tokens(texto), start=1) if not _es_cero(token)]
+    return (con[0], con[-1]) if con else None
+
+
+def meses_con_reparto(texto: str | None, plafec: int) -> tuple[int, int] | None:
+    """R11: el primer y el ultimo mes de calendario con un valor ≠ 0 de una cadena."""
+    posiciones = posiciones_con_reparto(texto)
+    if posiciones is None:
+        return None
+    return mes_de_posicion(posiciones[0], plafec), mes_de_posicion(posiciones[1], plafec)
+
+
+def tiene_reparto(texto: str | None) -> bool:
+    """R11g, R20: alguna posicion ≠ 0 (`NULL`, vacia, todo ceros o `0.0`: no)."""
+    return posiciones_con_reparto(texto) is not None

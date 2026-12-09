@@ -98,3 +98,96 @@ def test_f026_r23_otra_base_nombrada_en_la_sql_se_rechaza() -> None:
     with pytest.raises(DatabaseReferenceError):
         PlanificacionStatements(database="ruesma")._validar("SELECT * FROM ruesma_rep.dbo.gra WHERE ide = ?")
     assert PlanificacionStatements(database=" ruesma ").database == "ruesma"
+
+
+# --------------------------------------------------------------------------- #
+# T5 · cabecera del ambito y posiciones (R9-R11b)
+# --------------------------------------------------------------------------- #
+
+from application.use_cases.planificacion_statements import (
+    Cabecera,
+    mes_de_posicion,
+    meses_con_reparto,
+    meses_entre,
+    posicion_de_mes,
+    posiciones_con_reparto,
+    validar_cabecera,
+)
+from domain.models.planificacion_models import PlanificacionError
+
+FASE_BUENA = (9171, 1, 0, 20260401, 9)
+
+
+def _codigo(blofaspla: int, filas: list[tuple[int, ...]]) -> str:
+    with pytest.raises(PlanificacionError) as error:
+        validar_cabecera(blofaspla, filas)
+    return error.value.codigo
+
+
+def test_f026_r10_la_fila_del_ambito_buena() -> None:
+    assert validar_cabecera(0, [FASE_BUENA]) == Cabecera(ide=9171, act=1, est=0, plafec=20260401, planif=9)
+
+
+def test_f026_r9_bloqueo_de_la_planificacion() -> None:
+    assert _codigo(1, [FASE_BUENA]) == "planificacion_bloqueada"
+    assert _codigo(-1, [FASE_BUENA]) == "planificacion_bloqueada"
+
+
+def test_f026_r10_sin_fila_varias_inactiva_o_cerrada() -> None:
+    assert _codigo(0, []) == "fase_sin_cabecera"
+    assert _codigo(0, [FASE_BUENA, FASE_BUENA]) == "fase_ambigua"
+    assert _codigo(0, [(9171, 0, 0, 20260401, 9)]) == "fase_no_activa"
+    assert _codigo(0, [(9171, 2, 0, 20260401, 9)]) == "fase_no_activa"
+    assert _codigo(0, [(9171, 1, 2, 20260401, 9)]) == "fase_cerrada"
+    assert _codigo(0, [(9171, 1, 1, 20260401, 9)]) == "fase_cerrada"
+
+
+def test_f026_r10_none_en_la_fila_cuenta_como_cero() -> None:
+    assert _codigo(0, [(9171, None, 0, 20260401, 9)]) == "fase_no_activa"
+    assert _codigo(None, [(9171, 1, None, None, 9)]) == "planificacion_no_creada"  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("plafec, planif", [(0, 9), (20260401, 0), (0, 0), (-1, 9), (20260401, -3), (None, None)])
+def test_f026_r11b_sin_planificacion_creada(plafec: int, planif: int) -> None:
+    assert _codigo(0, [(9171, 1, 0, plafec, planif)]) == "planificacion_no_creada"
+
+
+def test_f026_r11b_con_plafec_y_planif_positivos_no_salta() -> None:
+    assert validar_cabecera(0, [(9171, 1, 0, 20260929, 1)]).planif == 1
+
+
+def test_f026_r9_el_bloqueo_va_antes_que_la_fila() -> None:
+    assert _codigo(1, []) == "planificacion_bloqueada"
+
+
+def test_f026_r11_posicion_de_mes_y_vuelta() -> None:
+    assert posicion_de_mes(202604, 20260401) == 1
+    assert posicion_de_mes(202612, 20260401) == 9
+    assert posicion_de_mes(202701, 20260401) == 10
+    assert posicion_de_mes(202603, 20260401) == 0
+    assert posicion_de_mes(202512, 20260401) == -3
+    assert posicion_de_mes(202609, 20260929) == 1
+    assert posicion_de_mes(202710, 20260929) == 14
+    assert mes_de_posicion(1, 20260929) == 202609
+    assert mes_de_posicion(4, 20261001) == 202701
+    assert mes_de_posicion(0, 20260101) == 202512
+    assert meses_entre(202604, 202606) == 2 and meses_entre(202606, 202604) == -2
+    assert meses_entre(202612, 202701) == 1 and meses_entre(202701, 202612) == -1
+    for mes in (200001, 202512, 202601, 210012):
+        assert mes_de_posicion(posicion_de_mes(mes, 20260601), 20260601) == mes
+
+
+@pytest.mark.parametrize("texto, esperado", [
+    (None, None), ("", None), ("   ", None), ("0", None), ("0|0|0", None), ("0|0.0|0.000", None),
+    ("1", (202604, 202604)), ("0|0|0.5|1|0|0|0|0|0", (202606, 202607)),
+    ("0|0|0|0|0|0|0|0|0.3|0.6|1", (202612, 202702)), ("-0.1|0.5|1|0", (202604, 202606)),
+    ("0|0.33|0|1|0", (202605, 202607)), ("0||0.5|0", (202606, 202606)), ("0|x|0", (202605, 202605)),
+])
+def test_f026_r11_meses_con_reparto(texto: str | None, esperado: tuple[int, int] | None) -> None:
+    assert meses_con_reparto(texto, 20260401) == esperado
+
+
+def test_f026_r11_meses_con_reparto_con_plafec_a_mitad_de_mes() -> None:
+    assert meses_con_reparto("0|1", 20260929) == (202610, 202610)
+    assert posiciones_con_reparto("0|1|0") == (2, 2)
+    assert posiciones_con_reparto("0|0") is None
