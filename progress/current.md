@@ -7,7 +7,7 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-026: spec v6.1 aprobada (2026-12-09), `in_progress` (ciclo 1 de CHANGES_REQUESTED): T23-T27 hechos, falta re-revisión
+## F-026: spec v6.1 aprobada (2026-12-09), `in_review` (ciclo 1 de CHANGES_REQUESTED hecho): re-revisión en curso
 
 Rama `feature/F-026-planificacion-valorada`. T0 (M116) y T0b (M117) medidos en OBRA PRUEBA 5. Spec **v6 aprobada por el humano
 el 2026-12-09** (`progress/spec_F-026_v6.md`): D13 (a), D14 (a), D15 (a), D16 (b), D17 (a). Implementer: T1-T16 y T18, un
@@ -176,7 +176,7 @@ negocio (Financiero las anula en el escritorio o bloquea los pagos); desde la AP
 
 ## Lo siguiente en el backlog
 
-Activa: **F-026** (`in_progress`, ciclo 1 de CHANGES_REQUESTED hecho; falta la re-revisión). En `pending`: F-024 (firmas del comparativo), F-021 (contrato con PDF), F-022 (estado
+Activa: **F-026** (`in_review`, ciclo 1 de CHANGES_REQUESTED hecho; re-revisión en curso). En `pending`: F-024 (firmas del comparativo), F-021 (contrato con PDF), F-022 (estado
 del contrato), F-023 (presupuesto, valorada y master), y F-001, F-013, F-014 y F-017. Comprometer cualquiera es decisión del humano.
 
 ## Serie de albaranes de compra: asientos de enero con código antiguo (fuera de feature)
@@ -221,8 +221,8 @@ mensaje de Sigrid no se ha visto). El enlace albarán-asiento va por identificad
 
 ## Prompt para retomar
 
-> Lee `CLAUDE.md` y `progress/current.md`. F-026 activa (`in_progress`, rama `feature/F-026-planificacion-valorada`): ciclo 1
-> de CHANGES_REQUESTED hecho (`progress/impl_F-026.md` «Ciclo 1»); falta la re-revisión y luego T17. F-020 y F-025 están `done`, en `dev` y desplegadas. F-020: T18 bien; falta T19, la
+> Lee `CLAUDE.md` y `progress/current.md`. F-026 activa (`in_review`, rama `feature/F-026-planificacion-valorada`): ciclo 1
+> de CHANGES_REQUESTED hecho (`progress/impl_F-026.md` «Ciclo 1»); re-revisión en curso (`progress/review_F-026_ciclo1_*.md`) y luego T17. F-020 y F-025 están `done`, en `dev` y desplegadas. F-020: T18 bien; falta T19, la
 > grabación de prueba en la 0404 (autorizada el 2026-11-29, fuera de horas de oficina; `progress/verificacion_F-020.md` §3).
 > F-025: el albarán de prueba `AC26/34402` espera la revisión y la anulación del humano en el escritorio; luego, aviso a albaranes
 > y proformas. F-024: falta analizar `Comp_Docs.xjs` (`progress/explore_F-024.md`).
