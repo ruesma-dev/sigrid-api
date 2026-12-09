@@ -7,21 +7,18 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-026 activa: spec v3 escrita (2026-12-02), espera el resumen al humano
+## F-026: spec v6 escrita (2026-12-09), `spec_ready`, espera la aprobación del humano
 
-Rama `feature/F-026-planificacion-valorada`. Spec v2 en `specs/F-026-planificacion-valorada/` (requirements 135, design 215
-líneas) con las decisiones del humano del 2026-12-02 en `design.md` §11: D1 (c) partida por `ide` o por código (`partida_ambigua`
-con `candidatos`), D3 (b) cualquier suma con aviso, D4 (b) la API crea, alarga y adelanta la planificación con aviso (al adelantar
-desplaza todas las cadenas del ámbito), D2 y D5-D8 (a), obras CER admitidas. Mediciones solo de lectura en
-`progress/explore_F-026.md` (M108-M115): «Crear» del escritorio actualiza una fila de `obrfasamb` que ya existe; 190 obras no la
-tienen; cadenas más cortas que `planif` son normales.
+Rama `feature/F-026-planificacion-valorada`. La v5 se aprobó el 2026-12-09; T0 (M116 en `progress/explore_F-026.md`, OBRA PRUEBA
+5) midió que cambiar el inicio en el escritorio solo cambia `plafec` (desplaza toda la planificación), así que la spec se rehízo
+a **v6** (resumen de cambios en `progress/spec_F-026_v6.md`): R11d se mantiene por D2 (no por imitar al escritorio) y se añade
+`nuevo_inicio` para mover la planificación en bloque (R11f, D12, decidida por el humano). `features.json`: `spec_ready`, sin
+`spec_aprobada` hasta el OK a la v6.
 
-- **v3 (2026-12-02):** D9 = (b), nada se rechaza por el acumulado: negativos, vuelta a 0 tras un positivo y > 250 % se
-  guardan tal cual con aviso `lectura_datamart_distinta` que dice qué leerá el datamart; D10 = (a), `fase_sin_cabecera`.
-  Sin decisiones abiertas; falta el OK a la spec y T0.
-- **T0 es manual y va antes de implementar:** en la 0404, el humano crea la planificación de COSTE, edita una partida, la alarga y
-  la desplaza o adelanta; el agente lee antes y después de cada paso (consultas T0-a a T0-d en `progress/explore_F-026.md` §T0).
-  Si el escritorio no hace lo que suponen R11b-R11d, se rehace la spec.
+- **Decisión abierta para el humano: D13** (partida con un mes antes de `nuevo_inicio`: (a) R11d sobre el inicio movido,
+  recomendado; (b) rechazo `mes_antes_del_inicio`). Ejemplo C de `design.md` §7.
+- T0 hecho. Siguen manuales T19 (previas tras desplegar) y T20 (grabación en OBRA PRUEBA 5, que ahora empieza en abril de 2026;
+  el datamart la reconstruye solo el fin de semana).
 
 ## F-020 cerrada (2026-11-29) y desplegada: falta T19 (grabación de prueba)
 
