@@ -34,6 +34,8 @@ from application.use_cases.planificacion_statements import (
     Resueltas,
     acumulados,
     avisos_de_reparto,
+    construir_log,
+    en_bloques_update,
     fallo_de_total,
     mes_de_posicion,
     plan_de_cabecera,
@@ -331,11 +333,217 @@ class UpdatePlanificacionUseCase:
         return _Obra(ide=int(ide), cod=str(cod).strip(), res=res, blofaspla=int(blofaspla or 0),
                      decp=decp, deci=deci)
 
+    # ------------------------------------------------------------------ #
+    # Transaccion (R22-R25)
+    # ------------------------------------------------------------------ #
     def _escribir(
         self, request: PlanificacionRequest, obra: _Obra, lectura: Lectura, calculo: Calculo,
         cs: PlanificacionStatements, traza: dict[str, Any],
     ) -> dict[str, Any]:
-        raise NotImplementedError  # T14
+        settings = self._settings
+        timeout = settings.default_write_timeout_seconds
+        instante = self._ahora_utc()
+
+        def work(cursor_real: Any) -> dict[str, Any]:
+            # Reentrante: el repositorio repite `work` entero ante una clave
+            # duplicada del `log`. Cada intento relee, recalcula y escribe desde
+            # cero; el repositorio lo llama con los applocks ya tomados y hace el
+            # COMMIT al volver (ROLLBACK ante cualquier excepcion).
+            cursor_real.connection.timeout = timeout
+            cursor = _Contado(cursor_real)
+            arranque_trabajo = self._reloj()
+            try:
+                return self._trabajo(request, obra, lectura, calculo, cs, cursor, instante)
+            finally:
+                traza["duracion_trabajo_ms"] = round((self._reloj() - arranque_trabajo) * 1000, 1)
+                traza["sentencias"] = cursor.sentencias
+                traza["sentencias_update"] = cursor.updates
+
+        inicio = self._reloj()
+        try:
+            return self._repo.run_in_write_transaction(
+                database=request.database,
+                timeout_seconds=timeout,
+                applock_resources=applocks(obra.ide),
+                applock_timeout_ms=settings.applock_timeout_ms,
+                max_retries=settings.domain_write_max_retries,
+                work=work,
+            )
+        except _SinCambios as sin_cambios:
+            return sin_cambios.resultado
+        except Exception as exc:
+            if _es_colision_de_clave(exc):
+                raise PlanificacionError(
+                    "Colision de clave repetida en dbo.log tras los reintentos: no se ha escrito nada. "
+                    "Reenvia la peticion.",
+                    codigo="colision_de_clave",
+                ) from exc
+            raise
+        finally:
+            # R28: del primer applock (lo toma el repositorio) al COMMIT o ROLLBACK.
+            traza["duracion_transaccion_ms"] = round((self._reloj() - inicio) * 1000, 1)
+
+    def _trabajo(
+        self, request: PlanificacionRequest, obra: _Obra, previa: Lectura, calculo_previo: Calculo,
+        cs: PlanificacionStatements, cursor: Any, instante: datetime,
+    ) -> dict[str, Any]:
+        """Dentro de la transaccion: EP1-EP2 (R22), recalculo, EP3-EP6 (R23-R24)
+        y EP7 (R25), en ese orden (design §8)."""
+
+        def leer(sentencia: tuple[str, list[Any]]) -> list[tuple[Any, ...]]:
+            cursor.execute(sentencia[0], *sentencia[1])
+            return [tuple(fila) for fila in cursor.fetchall()]
+
+        amb = request.ambito
+        # EP1-EP2: relectura con UPDLOCK, HOLDLOCK y R22.
+        cabeceras = leer(cs.cabecera_bloqueada(obra.ide, amb))
+        if len(cabeceras) != 1:
+            raise _modificada()
+        blofaspla, *fila_cabecera = cabeceras[0]
+        cabecera = Cabecera(*(int(valor or 0) for valor in fila_cabecera))
+        if (int(blofaspla or 0), cabecera) != (previa.blofaspla, previa.cabecera):
+            raise _modificada()
+        lectura = Lectura(blofaspla=previa.blofaspla, cabecera=cabecera, arbol=previa.arbol,
+                          filas=filas_por_paride(leer(cs.filas_bloqueadas(obra.ide, amb))))
+        _comprobar_r22(request, calculo_previo.resueltas, lectura.filas, obra)
+        calculo = calcular(request, lectura, obra.decp, obra.deci)
+        if _miembros(calculo.resueltas) != _miembros(calculo_previo.resueltas):
+            raise _modificada()
+        if not calculo.cambia:
+            # R21: nada que escribir, ni `log`: ROLLBACK y `sin_cambios`.
+            raise _SinCambios(respuesta(request, obra, lectura, calculo, estado="sin_cambios"))
+
+        # EP3: la cabecera, solo si cambia.
+        plan = calculo.plan
+        if plan.cambia:
+            sql, params = cs.actualizar_cabecera(ide=cabecera.ide, plafec=plan.plafec, planif=plan.periodos,
+                                                 plafec_antes=cabecera.plafec, planif_antes=cabecera.planif)
+            cursor.execute(sql, *params)
+        # EP4: solo `planif`, por bloques de 1.000 filas.
+        for sql, params in en_bloques_update(sorted(calculo.cambiadas.items()), obra.ide, amb):
+            cursor.execute(sql, *params)
+        # EP5-EP6: el `log`, con `MAX` + 1.
+        fila_log = construir_log(emp=request.empresa, usu=request.usu, obra_cod=obra.cod, obra_res=obra.res,
+                                 resumen=_resumen_del_log(request, calculo), instante=instante)
+        fila_log["ide"] = int(leer(cs.max_log())[0][0])
+        cursor.execute(*_aplanar(cs.insertar_log(fila_log)))
+        # EP7: relectura letra a letra antes del COMMIT (R25).
+        _releer(leer, cs, obra, amb, cabecera.ide, calculo, fila_log)
+        return respuesta(request, obra, lectura, calculo, estado="actualizado")
+
+
+class _SinCambios(Exception):
+    """Dentro de la transaccion no queda nada que escribir: se lanza para que el
+    repositorio haga ROLLBACK y se recoge fuera con su respuesta."""
+
+    def __init__(self, resultado: dict[str, Any]) -> None:
+        super().__init__("sin_cambios")
+        self.resultado = resultado
+
+
+def applocks(obride: int) -> list[str]:
+    """R22 (D5 (a)): la obra y el `ide` del `log`, este el ultimo (como F-008/F-020)."""
+    return [f"SIGRID_PLANIF_{obride}", "SIGRID_IDE_log"]
+
+
+def _modificada() -> PlanificacionError:
+    return PlanificacionError(
+        "La planificacion cambio entre la previa y la escritura: vuelve a pedir la previa.",
+        codigo="planificacion_modificada",
+    )
+
+
+def _miembros(resueltas: Resueltas) -> list[tuple[Any, ...]]:
+    return [(p.indice, [m.fila.ide for m in p.miembros], p.sin_fila) for p in resueltas.paquetes] + [
+        (e.indice, e.fila.ide) for e in resueltas.editadas]
+
+
+def _comprobar_r22(request: PlanificacionRequest, previas: Resueltas, filas: dict[int, Fila], obra: _Obra) -> None:
+    """R22: el `planif` de cada partida de un paquete y (con `importe`) el total
+    de cada editada, como en la previa; y cada fila, la misma."""
+    for paquete in previas.paquetes:
+        for miembro in paquete.miembros:
+            fila = filas.get(miembro.paride)
+            if fila is None or (fila.ide, fila.planif) != (miembro.fila.ide, miembro.fila.planif):
+                raise _modificada()
+    for editada in previas.editadas:
+        fila = filas.get(editada.paride)
+        if fila is None or fila.ide != editada.fila.ide:
+            raise _modificada()
+        if request.unidad == "importe" and total_de_partida(fila.can, fila.pre, obra.decp, obra.deci) != (
+            total_de_partida(editada.fila.can, editada.fila.pre, obra.decp, obra.deci)
+        ):
+            raise _modificada()
+
+
+def _resumen_del_log(request: PlanificacionRequest, calculo: Calculo) -> dict[str, Any]:
+    """R24: solo codigos y cifras."""
+    plan = calculo.plan
+    return {"ambito": request.ambito, "editadas": len(calculo.resueltas.editadas),
+            "paquetes": sum(1 for p in plan.paquetes if p.meses), "movida": plan.movida,
+            "adelantada": plan.adelantada, "alargada": plan.alargada}
+
+
+def _aplanar(sentencia: tuple[str, list[Any]]) -> list[Any]:
+    return [sentencia[0], *sentencia[1]]
+
+
+_RELEIDAS_DEL_LOG = ("ide", "emp", "ori", "ope", "fec", "hor", "usu", "tab", "tip", "cod", "est", "tex")
+
+
+def _releer(
+    leer: Lector, cs: PlanificacionStatements, obra: _Obra, amb: int, ide_cabecera: int, calculo: Calculo,
+    fila_log: dict[str, Any],
+) -> None:
+    """R25: cabecera, cada fila escrita y el `log`, letra a letra; sin fiarse de
+    `rowcount`. Cualquier diferencia revierte."""
+    plan = calculo.plan
+    cabecera = [(int(f[0] or 0), int(f[1] or 0)) for f in leer(cs.releer_cabecera(ide_cabecera))]
+    releidas = {int(f[0]): f[1] for f in leer(cs.releer_filas(obra.ide, amb))}
+    log = [tuple(_normalizado(valor) for valor in f) for f in leer(cs.releer_log(fila_log["ide"]))]
+    esperado_log = [tuple(_normalizado(fila_log[columna]) for columna in _RELEIDAS_DEL_LOG)]
+    if (
+        cabecera != [(plan.plafec, plan.periodos)]
+        or any(releidas.get(ide) != texto for ide, texto in calculo.cambiadas.items())
+        or log != esperado_log
+    ):
+        raise PlanificacionError(
+            "La relectura no coincide con lo escrito: se ha revertido todo.",
+            codigo="filas_afectadas_inesperadas",
+        )
+
+
+def _normalizado(valor: Any) -> Any:
+    """La fila del `log` releida: los numeros como enteros y los textos sin
+    espacios de cola (una columna `char` los rellena). `planif` NO pasa por aqui:
+    se compara letra a letra."""
+    if isinstance(valor, str):
+        return valor.rstrip()
+    if valor is None or isinstance(valor, bool):
+        return valor
+    return int(valor)
+
+
+class _Contado:
+    """El cursor de la transaccion, contando sentencias y `UPDATE` (R28)."""
+
+    def __init__(self, cursor: Any) -> None:
+        self._cursor = cursor
+        self.sentencias = 0
+        self.updates = 0
+
+    def execute(self, sql: str, *params: Any) -> Any:
+        self.sentencias += 1
+        self.updates += sql.startswith("UPDATE ")
+        return self._cursor.execute(sql, *params)
+
+    def fetchall(self) -> Any:
+        return self._cursor.fetchall()
+
+
+def _es_colision_de_clave(exc: BaseException) -> bool:
+    """`pyodbc.IntegrityError` sin importar `pyodbc` (como F-006, F-008, F-009 y F-020)."""
+    return any(clase.__name__ == "IntegrityError" for clase in type(exc).__mro__)
 
 
 def _trazar_plan(traza: dict[str, Any], plan: PlanCabecera) -> None:
@@ -359,4 +567,4 @@ def filas_por_paride(filas: Sequence[Sequence[Any]]) -> dict[int, Fila]:
     return {int(f[1]): Fila(ide=int(f[0]), paride=int(f[1]), can=f[2], pre=f[3], planif=f[4]) for f in filas}
 
 
-__all__ = ["Calculo", "Lectura", "UpdatePlanificacionUseCase", "calcular", "respuesta"]
+__all__ = ["Calculo", "Lectura", "UpdatePlanificacionUseCase", "applocks", "calcular", "respuesta"]
