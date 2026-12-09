@@ -139,3 +139,39 @@ SELECT ide, paride, CAST(planif AS varchar(max)) AS planif FROM dbo.obrparpre WH
 ```
 
 Parámetros: `[828942]`, `[828942]`, `[<AAAAMMDD de hoy>]` y `[828942]`. Comprobadas contra producción (solo lectura) el 2026-12-02, las cuatro.
+
+## M116 · T0 en OBRA PRUEBA 5 (180501, `obr.ide` 1263034, COSTE fase 0), paso 1: editar (2026-12-09)
+
+Hecho por el humano en el escritorio, 17:45-17:48; medido por el líder solo con `sql/read` (las mismas consultas T0-a a T0-d,
+fotos fuera del repositorio). Antes, a las 17:36, negocio creó la fase 6 (ámbitos 3, 5 y 7, copia de la 5, sin planificación):
+ajeno a la prueba y descontado.
+
+**Qué escribe Sigrid al editar el reparto en la rejilla:** solo `obrparpre.planif` de la partida tocada (11.01, 11.02 y 11.03:
+una cadena por guardado). Nada más: cabecera `obrfasamb` (sigue `plafec` 20260601, `planif` 8), las otras 182 cadenas, VENTA,
+importes, `obr.blofaspla` y `log` (0 filas) igual. Confirma M111.
+
+| Partida | Antes | Después |
+|---|---|---|
+| 11.01 | `0\|0\|0\|0.49999998\|0.5\|1\|0\|0` | `0\|0\|0\|0.25\|0.12\|0.9\|1` (1.er guardado, 7 posiciones) → `0\|0\|0\|0.25\|0\|0.12\|0.5\|1` |
+| 11.02 | `0\|0\|0\|1\|0\|0\|0\|0` | `0.01\|0.1\|0.25\|0.9\|0\|0\|0\|1` |
+| 11.03 | `0\|0\|0\|0.0999999\|0.5\|1` | `0\|0\|0.05\|0.0999999\|0.5\|1` (sigue con 6 posiciones) |
+
+**Cómo lo lee Sigrid** (capturas del humano de la rejilla «por mes» y «a origen»; importes del capítulo 11 recalculados a mano
+con 11.01 a 11.05, cuadran al céntimo en los 8 meses):
+
+1. La cadena es **% acumulado a origen en tanto por uno**, la meta el usuario por mes o a origen (el escritorio deja elegir y
+   convierte; lo que guarda es siempre el acumulado).
+2. Un **0 intermedio** (con un valor > 0 detrás) es **0 % a origen literal**, no «sin dato»: octubre a origen del capítulo 11 es
+   19.280,82 (solo 11.03 al 50 % y 11.04 al 1,1 %), y el mes sale **negativo** «por mes» (−54.409,65). La rejilla pinta ese 0
+   como celda vacía: es una trampa para el usuario.
+3. Un **0 final** (sin nada > 0 detrás) y las **posiciones que faltan** en una cadena corta repiten el último valor: 11.05
+   (`…|1|0`) cuenta 100 % en enero y 11.03 (6 posiciones) cuenta 100 % en diciembre y enero.
+4. **Sigrid no valida** que el acumulado no baje: 11.01 graba 25 % → 0 → 12 % y lo enseña tal cual.
+5. Sigrid no siempre escribe N posiciones: a veces recorta la cola (7 de 8) y deja intactas las cadenas cortas.
+
+**Contra la spec v5: no hay contradicción.** R17 (repetir A(k) en los meses intermedios sin movimiento y `0` al final) da la
+misma lectura en Sigrid que la cadena de Sigrid (2 y 3); R16 (no rechazar acumulados que bajan) coincide con 4; las reglas
+`cero_tras_positivo`/`negativo` del datamart leen igual que Sigrid (0 intermedio = 0; 0 final = último positivo); R11c deja
+intactas las cadenas cortas, que Sigrid ya lee bien (3). Escribir siempre N posiciones (R17) no cambia la lectura (5).
+
+Pendiente: paso 2 (alargar hasta marzo de 2027) y paso 3 (adelantar a mayo de 2026).
