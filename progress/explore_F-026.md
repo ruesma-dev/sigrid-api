@@ -178,4 +178,13 @@ intactas las cadenas cortas, que Sigrid ya lee bien (3). Escribir siempre N posi
 8 → 9; `plafec` sigue 20260601. Ninguna cadena cambia (ni las de 8 posiciones ni las cortas), VENTA fase 0 sigue con 8
 periodos (cada ámbito lleva su cabecera), `log` vacío. Coincide con R11c.
 
-Pendiente: paso 3 (adelantar el inicio a mayo de 2026).
+**Paso 3, cambiar el inicio (18:20):** se pidió adelantar a mayo de 2026, pero el escritorio grabó `plafec` 20260601 →
+**20260701** (un mes **más tarde**); `planif` sigue 9. **Ninguna cadena cambia** (las 64 con reparto, las 112 en ceros y las 9
+vacías, idénticas), VENTA fase 0 igual, `log` vacío. Las cadenas son posicionales respecto a `plafec`, así que cambiar el inicio
+en el escritorio **desplaza toda la planificación** en el calendario (cada reparto cae un mes más tarde): es «desplazar», no
+«ampliar por delante».
+
+**Contradicción con la spec v5 (PARAR):** R11d supone que el escritorio, al mover el inicio, desplaza las cadenas para que cada
+valor siga en su mes. No lo hace. R11d sigue siendo la única forma de adelantar sin mover el reparto de las partidas no enviadas
+(D2 (a)), pero ya no «imita lo medido»: es una decisión del humano. Falta medir el sentido contrario (inicio antes), que por lo
+visto en este paso solo cambiaría `plafec`.
