@@ -174,4 +174,8 @@ misma lectura en Sigrid que la cadena de Sigrid (2 y 3); R16 (no rechazar acumul
 `cero_tras_positivo`/`negativo` del datamart leen igual que Sigrid (0 intermedio = 0; 0 final = último positivo); R11c deja
 intactas las cadenas cortas, que Sigrid ya lee bien (3). Escribir siempre N posiciones (R17) no cambia la lectura (5).
 
-Pendiente: paso 2 (alargar hasta marzo de 2027) y paso 3 (adelantar a mayo de 2026).
+**Paso 2, alargar (17:58):** el humano añadió un periodo al final. Solo cambia `obrfasamb.planif` de COSTE fase 0 (ide 9171):
+8 → 9; `plafec` sigue 20260601. Ninguna cadena cambia (ni las de 8 posiciones ni las cortas), VENTA fase 0 sigue con 8
+periodos (cada ámbito lleva su cabecera), `log` vacío. Coincide con R11c.
+
+Pendiente: paso 3 (adelantar el inicio a mayo de 2026).
