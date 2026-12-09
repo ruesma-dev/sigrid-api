@@ -130,6 +130,7 @@ def calcular(request: PlanificacionRequest, lectura: Lectura, decp: int | None, 
         [rango for editada in resueltas.editadas if (rango := _rango(editada)) is not None],
         [(p.indice, p.nuevo_inicio, [m.fila.ide for m in p.miembros]) for p in resueltas.paquetes],
         actuales,
+        filas_editadas={editada.fila.ide for editada in resueltas.editadas},
     )
     textos: dict[int, str | None] = {**actuales, **plan.cadenas}
     avisos = list(plan.avisos)

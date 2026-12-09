@@ -270,13 +270,35 @@ def test_f026_r11g_f_una_partida_un_mes_atras() -> None:
 
 
 def test_f026_r11g_g_capitulo_adelante_y_una_editada() -> None:
-    r = ejecutar(peticion(paquetes=[{"codigo_capitulo": "12", "nuevo_inicio": 202610}], unidad="porcentaje",
+    """Ejemplo G (v6.1): S sale solo de Y (octubre), d = +2; X editada, entera."""
+    r = ejecutar(peticion(paquetes=[{"codigo_capitulo": "12", "nuevo_inicio": 202612}], unidad="porcentaje",
                           partidas=[{"partida": X, "meses": [{"mes": 202605, "valor": 100}]}]))
-    assert r["paquetes"][0]["partidas"][0] == {
-        "partida": X, "codigo": "12.01", "cambia": True, "editada": True, "planif": "0|1|0|0|0|0|0|0|0|0"}
+    assert r["paquetes"] == [{
+        "indice": 0, "inicio_anterior": 202610, "inicio": 202612, "meses": 2, "sin_fila": 1,
+        "partidas": [
+            {"partida": X, "codigo": "12.01", "cambia": True, "editada": True, "planif": "0|1|0|0|0|0|0|0|0|0"},
+            {"partida": Y, "codigo": "12.02", "cambia": True, "editada": False,
+             "planif": "0|0|0|0|0|0|0|0|0.5|1"}]}]
     assert r["partidas"] == [{"partida": X, "codigo": "12.01", "cambia": True, "planif": "0|1|0|0|0|0|0|0|0|0"}]
     assert r["cabecera"]["periodos"] == 10
-    assert (r["filas_desplazadas"], r["partidas_no_enviadas"]) == (1, 4)
+    assert r["filas_desplazadas"] == 1
+    assert {"codigo": "paquete_movido", "indice": 0, "inicio_anterior": 202610, "inicio": 202612, "meses": 2,
+            "partidas": 1} in r["avisos"]
+
+
+def test_f026_r11g_g_con_202610_el_paquete_no_mueve() -> None:
+    r = ejecutar(peticion(paquetes=[{"codigo_capitulo": "12", "nuevo_inicio": 202610}], unidad="porcentaje",
+                          partidas=[{"partida": X, "meses": [{"mes": 202605, "valor": 100}]}]))
+    assert [(p["inicio_anterior"], p["meses"]) for p in r["paquetes"]] == [(202610, 0)]
+    assert r["paquetes"][0]["partidas"][1]["planif"] == "0|0|0|0|0|0|0.5|1|0" and r["filas_desplazadas"] == 0
+    assert r["cabecera"]["periodos"] == 9
+
+
+def test_f026_r11g_paquete_con_todas_editadas_no_mueve() -> None:
+    r = ejecutar(peticion(paquetes=[{"partidas": [{"partida": P}], "nuevo_inicio": 202610}], unidad="porcentaje",
+                          partidas=[{"partida": P, "meses": [{"mes": 202605, "valor": 100}]}]))
+    assert r["avisos"] == [{"codigo": "paquete_sin_reparto", "indice": 0}]
+    assert r["paquetes"][0]["meses"] == 0 and r["cabecera"]["periodos"] == 9
 
 
 def test_f026_r26_peticion_de_ejemplo_del_diseno_combinada() -> None:

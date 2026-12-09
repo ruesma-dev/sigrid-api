@@ -231,8 +231,15 @@ def test_f026_r18_un_paquete_se_lee_igual_d_meses_despues(nuevo_inicio: int, mie
     _mismo_en(DESPLAZABLES, despues, PLAFEC, plan.plafec, {ide: d for ide in plan.paquetes[0].con_reparto})
 
 
-def test_f026_r18_combinado_mover_ampliar_y_paquetes() -> None:
-    plan, despues = _aplicar(inicio=("mover", 202606), paquetes=[(0, 202605, [1, 2]), (1, 202703, [3, 4])])
+@pytest.mark.parametrize("inicio, paquetes", [
+    (("mover", 202606), [(0, 202607, [1, 2]), (1, 202703, [3, 4])]),
+    (("ampliar", 202602), [(0, 202601, [1, 2]), (1, 202703, [3, 4])]),
+], ids=["mover_y_paquetes", "ampliar_y_paquetes"])
+def test_f026_r18_combinado_cabecera_y_paquetes(inicio: tuple[str, int], paquetes: list[Any]) -> None:
+    """v6.1 (D13 (b)): `mover` ya no se combina con nada antes del nuevo inicio;
+    se combina con paquetes despues, y `ampliar` con paquetes antes."""
+    plan, despues = _aplicar(inicio=inicio, paquetes=paquetes)
+    assert all(p.meses for p in plan.paquetes)
     corrimiento = {ide: plan.movida for ide in DESPLAZABLES}
     for paquete in plan.paquetes:
         for ide in paquete.con_reparto:

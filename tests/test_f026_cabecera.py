@@ -41,10 +41,10 @@ CAPITULO_12 = (X, Y)
 def plan(
     *, inicio: tuple[str, int] | None = None, fin: int | None = None,
     editadas: Sequence[tuple[int, int]] = (), paquetes: Sequence[tuple[int, int, Sequence[int]]] = (),
-    cadenas: Mapping[int, str | None] = CADENAS, cab: Cabecera = CAB,
+    cadenas: Mapping[int, str | None] = CADENAS, cab: Cabecera = CAB, filas_editadas: Sequence[int] = (),
 ) -> PlanCabecera:
     entrada = InicioIn(modo=inicio[0], mes=inicio[1]) if inicio else None  # type: ignore[arg-type]
-    return plan_de_cabecera(cab, entrada, fin, editadas, paquetes, cadenas)
+    return plan_de_cabecera(cab, entrada, fin, editadas, paquetes, cadenas, filas_editadas=filas_editadas)
 
 
 def finales(resultado: PlanCabecera, cadenas: Mapping[int, str | None] = CADENAS) -> dict[int, str | None]:
@@ -257,10 +257,34 @@ def test_f026_r11g_capitulo_atras_sin_ampliar() -> None:
 # --- G · paquete y partida editada dentro (D16 (b)) -----------------------------------
 
 
-def test_f026_r11g_d16b_ejemplo_g_la_editada_cuenta_para_el_paquete() -> None:
-    r = plan(paquetes=[(0, 202610, CAPITULO_12)], editadas=[(202605, 202605)])
-    assert (r.periodos, r.plafec) == (10, 20260401)
-    assert r.paquetes[0].con_reparto == [X, Y] and r.paquetes[0].meses == 2
+def test_f026_r11g_d16b_ejemplo_g_la_editada_ni_cuenta_para_s_ni_se_desplaza() -> None:
+    """v6.1: S sale solo de Y (octubre); X, editada, no se desplaza (R17 la
+    escribe entera en el paso 6)."""
+    r = plan(paquetes=[(0, 202612, CAPITULO_12)], editadas=[(202605, 202605)], filas_editadas=[X])
+    assert (r.periodos, r.plafec, r.acciones) == (10, 20260401, ["alargada"])
+    paquete = r.paquetes[0]
+    assert (paquete.inicio_anterior, paquete.inicio, paquete.meses, paquete.con_reparto) == (202610, 202612, 2, [Y])
+    assert finales(r)[Y] == "0|0|0|0|0|0|0|0|0.5|1" and X not in r.cadenas
+    assert r.avisos[0] == {"codigo": "paquete_movido", "indice": 0, "inicio_anterior": 202610, "inicio": 202612,
+                           "meses": 2, "partidas": 1}
+
+
+def test_f026_r11g_d16b_ejemplo_g_repetir_y_con_d_cero() -> None:
+    movidas = {**CADENAS, X: "0|1|0|0|0|0|0|0|0|0", Y: "0|0|0|0|0|0|0|0|0.5|1"}
+    repetir = plan(paquetes=[(0, 202612, CAPITULO_12)], editadas=[(202605, 202605)], filas_editadas=[X],
+                   cadenas=movidas, cab=Cabecera(ide=9171, act=1, est=0, plafec=20260401, planif=10))
+    assert (repetir.periodos, repetir.cadenas, repetir.avisos, repetir.paquetes[0].meses) == (10, {}, [], 0)
+    d_cero = plan(paquetes=[(0, 202610, CAPITULO_12)], editadas=[(202605, 202605)], filas_editadas=[X])
+    assert (d_cero.paquetes[0].inicio_anterior, d_cero.paquetes[0].meses, d_cero.cadenas) == (202610, 0, {})
+
+
+@pytest.mark.parametrize("filas, editadas", [([X, Y], [X, Y]), ([P, NULA], [P])],
+                         ids=["todas_editadas", "editada_y_sin_reparto"])
+def test_f026_r11g_d16b_paquete_sin_no_editadas_con_reparto_no_mueve(filas: list[int], editadas: list[int]) -> None:
+    r = plan(paquetes=[(0, 202602, filas)], filas_editadas=editadas)
+    assert (r.plafec, r.periodos, r.cadenas, r.adelantada) == (20260401, 9, {}, 0)
+    assert r.avisos == [{"codigo": "paquete_sin_reparto", "indice": 0}]
+    assert (r.paquetes[0].inicio_anterior, r.paquetes[0].con_reparto) == (None, [])
 
 
 def test_f026_r11g_un_paquete_lejos_alarga() -> None:

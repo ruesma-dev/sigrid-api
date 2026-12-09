@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import re
 from collections import deque
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal, localcontext
@@ -560,11 +560,16 @@ def plan_de_cabecera(
     editadas: Sequence[tuple[int, int]],
     paquetes: Sequence[tuple[int, int, Sequence[int]]],
     cadenas: Mapping[int, str | None],
+    *,
+    filas_editadas: Collection[int] = (),
 ) -> PlanCabecera:
     """Los pasos 1-5 de design §7. `inicio` es `InicioIn` o `None`; `editadas`,
     el primer y el ultimo mes con valor ≠ 0 de cada partida editada con
     movimiento; `paquetes`, `(indice, nuevo_inicio, filas)`; `cadenas`, la
-    cadena actual de cada fila del ambito y fase 0. Meses de calendario."""
+    cadena actual de cada fila del ambito y fase 0; `filas_editadas`, las filas
+    de las partidas editadas, que en un paquete ni cuentan para S ni se
+    desplazan (D16 (b), v6.1: el paso 6 las escribe enteras). Meses de
+    calendario."""
     plafec, n = cabecera.plafec, cabecera.planif
     avisos: list[dict[str, Any]] = []
 
@@ -588,11 +593,12 @@ def plan_de_cabecera(
             avisos.append({"codigo": "planificacion_movida", "inicio_anterior": movimiento["inicio_anterior"],
                            "inicio": inicio.mes, "meses": movida})
 
-    # 2 · S y d de cada paquete, con el calendario del paso 1.
+    # 2 · S y d de cada paquete, con el calendario del paso 1, solo con sus
+    # partidas con reparto NO editadas (D16 (b), v6.1): asi el reintento da d = 0.
     planes: list[PaquetePlan] = []
     for indice, nuevo_inicio, filas in paquetes:
-        rangos = {ide: posiciones_con_reparto(cadenas.get(ide)) for ide in filas}
-        con_reparto = [ide for ide in filas if rangos[ide] is not None]
+        rangos = {ide: posiciones_con_reparto(cadenas.get(ide)) for ide in filas if ide not in filas_editadas}
+        con_reparto = [ide for ide in rangos if rangos[ide] is not None]
         if not con_reparto:
             planes.append(PaquetePlan(indice, None, None, 0, []))
             continue
