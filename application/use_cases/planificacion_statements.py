@@ -16,8 +16,12 @@ uno, separado por `|`, con la posicion 1 en el mes de `obrfasamb.plafec` y
 """
 from __future__ import annotations
 
+from collections import deque
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any
 
+from domain.models.planificacion_models import MesIn, PartidaRefIn, PlanificacionRequest
 from infrastructure.security.database_reference_guard import DatabaseReferenceGuard
 
 #: R10: la planificacion valorada es la de la fase 0.
@@ -146,3 +150,217 @@ class PlanificacionStatements:
     def actualizar_planif(self, filas: int) -> str:
         """EP4 con `filas` pares `(?, ?)` en el `VALUES`."""
         return self._validar(self.EP4_PLANIF.format(valores=", ".join(["(?, ?)"] * filas)))
+
+
+# --------------------------------------------------------------------------- #
+# T4 · Partidas, capitulos y paquetes (R12, R11g). El arbol de la obra (LP4) y
+# las filas del ambito y fase 0 (LP5) se resuelven en Python, sin CTE.
+# --------------------------------------------------------------------------- #
+
+TIP_CAPITULO = 0
+TIP_PARTIDA = 1
+#: R12: `candidatos` de un codigo ambiguo, como mucho estos `ide`.
+MAX_CANDIDATOS = 20
+
+
+@dataclass(frozen=True)
+class Nodo:
+    """Una fila de `obrparpar` (LP4): capitulo (`tip` 0) o partida (`tip` 1)."""
+
+    ide: int
+    padide: int
+    tip: int
+    cod: str
+
+
+@dataclass(frozen=True)
+class Fila:
+    """Una fila de `obrparpre` del ambito y fase 0 (LP5 / EP2)."""
+
+    ide: int
+    paride: int
+    can: float | None
+    pre: float | None
+    planif: str | None
+
+
+@dataclass(frozen=True)
+class Editada:
+    """R12: una partida de `partidas`, resuelta, con su fila y sus meses."""
+
+    indice: int
+    paride: int
+    codigo: str
+    fila: Fila
+    meses: tuple[MesIn, ...]
+
+
+@dataclass(frozen=True)
+class Miembro:
+    """R11g: una partida de un paquete con fila en el ambito."""
+
+    paride: int
+    codigo: str
+    fila: Fila
+
+
+@dataclass(frozen=True)
+class PaqueteResuelto:
+    indice: int
+    nuevo_inicio: int
+    miembros: list[Miembro]
+    sin_fila: int
+
+
+@dataclass(frozen=True)
+class Resueltas:
+    editadas: list[Editada]
+    paquetes: list[PaqueteResuelto]
+    fallos: list[dict[str, Any]]
+
+
+def _clave(texto: Any) -> str:
+    """Como `cod = ?` en SQL Server (CI y sin espacios de cola): sin espacios ni mayusculas."""
+    return str(texto or "").strip().casefold()
+
+
+def _referencia(ref: PartidaRefIn) -> dict[str, Any]:
+    return {"partida": ref.partida} if ref.partida is not None else {"codigo": ref.codigo}
+
+
+def descendientes(arbol: Sequence[Nodo], capitulo: int) -> list[int]:
+    """R11g: las partidas (`tip` 1) que cuelgan de `capitulo` por `padide`, a
+    cualquier nivel, sin la fila del capitulo. Un ciclo no cuelga (cada nodo se
+    visita una vez) y un huerfano no se alcanza. Ordenadas por `ide`."""
+    hijos: dict[int, list[Nodo]] = {}
+    for nodo in arbol:
+        hijos.setdefault(nodo.padide, []).append(nodo)
+    vistos = {capitulo}
+    pendientes = deque([capitulo])
+    partidas: list[int] = []
+    while pendientes:
+        for hijo in hijos.get(pendientes.popleft(), []):
+            if hijo.ide in vistos:
+                continue
+            vistos.add(hijo.ide)
+            if hijo.tip == TIP_PARTIDA:
+                partidas.append(hijo.ide)
+            pendientes.append(hijo.ide)
+    return sorted(partidas)
+
+
+class _Resolutor:
+    def __init__(self, arbol: Sequence[Nodo], filas: Mapping[int, Fila]) -> None:
+        self.filas = filas
+        self.nodos = {nodo.ide: nodo for nodo in arbol}
+        self.por_codigo: dict[str, list[Nodo]] = {}
+        for nodo in arbol:
+            self.por_codigo.setdefault(_clave(nodo.cod), []).append(nodo)
+        self.fallos: list[dict[str, Any]] = []
+
+    def fallo(self, lista: str, indice: int, ref: Mapping[str, Any], codigo: str, **extra: Any) -> None:
+        self.fallos.append({"lista": lista, "indice": indice, **ref, "codigo_fallo": codigo, **extra})
+
+    def _unico(
+        self, codigo: str, tip: int, lista: str, indice: int, clave: Mapping[str, Any], fallos: tuple[str, str, str]
+    ) -> Nodo | None:
+        """Por codigo: ninguno del `tip` (otro `tip` u ninguno), varios (con
+        `candidatos`) o el unico."""
+        no_es, no_encontrado, ambiguo = fallos
+        todos = self.por_codigo.get(_clave(codigo), [])
+        del_tip = [nodo for nodo in todos if nodo.tip == tip]
+        if not del_tip:
+            self.fallo(lista, indice, clave, no_es if todos else no_encontrado)
+            return None
+        if len(del_tip) > 1:
+            candidatos = sorted(nodo.ide for nodo in del_tip)[:MAX_CANDIDATOS]
+            self.fallo(lista, indice, clave, ambiguo, candidatos=candidatos)
+            return None
+        return del_tip[0]
+
+    def _por_ide(
+        self, ide: int, tip: int, lista: str, indice: int, clave: Mapping[str, Any], fallos: tuple[str, str]
+    ) -> Nodo | None:
+        no_encontrado, no_es = fallos
+        nodo = self.nodos.get(ide)
+        if nodo is None or nodo.tip != tip:
+            self.fallo(lista, indice, clave, no_encontrado if nodo is None else no_es)
+            return None
+        return nodo
+
+    def partida(self, ref: PartidaRefIn, lista: str, indice: int) -> Nodo | None:
+        clave = _referencia(ref)
+        if ref.partida is not None:
+            nodo = self._por_ide(ref.partida, TIP_PARTIDA, lista, indice, clave,
+                                 ("partida_no_encontrada", "no_es_partida"))
+        else:
+            nodo = self._unico(str(ref.codigo), TIP_PARTIDA, lista, indice, clave,
+                               ("no_es_partida", "partida_no_encontrada", "partida_ambigua"))
+        if nodo is not None and nodo.ide not in self.filas:
+            self.fallo(lista, indice, clave, "partida_sin_fila_en_ambito")
+            return None
+        return nodo
+
+    def capitulo(self, ide: int | None, codigo: str | None, indice: int) -> Nodo | None:
+        if ide is not None:
+            return self._por_ide(ide, TIP_CAPITULO, "paquetes", indice, {"capitulo": ide},
+                                 ("capitulo_no_encontrado", "no_es_capitulo"))
+        return self._unico(str(codigo), TIP_CAPITULO, "paquetes", indice, {"codigo": codigo},
+                           ("no_es_capitulo", "capitulo_no_encontrado", "capitulo_ambiguo"))
+
+    def miembro(self, nodo: Nodo) -> Miembro:
+        return Miembro(paride=nodo.ide, codigo=str(nodo.cod or "").strip(), fila=self.filas[nodo.ide])
+
+
+def resolver(arbol: Sequence[Nodo], filas: Mapping[int, Fila], request: PlanificacionRequest) -> Resueltas:
+    """R12: resuelve las partidas editadas y los paquetes y acumula TODOS los
+    fallos (`lista`, `indice`, la referencia y `codigo_fallo`). `filas` va por
+    `paride`. La misma partida dos veces en `partidas`, o en dos paquetes
+    (tambien via capitulos), es `partida_repetida`; editada y en un paquete no
+    (D16 (b)). Las hijas de un capitulo sin fila en el ambito se saltan y se
+    cuentan (`sin_fila`); una partida nombrada sin fila es un fallo."""
+    r = _Resolutor(arbol, filas)
+    editadas: list[Editada] = []
+    vistas: set[int] = set()
+    for indice, partida in enumerate(request.partidas):
+        nodo = r.partida(partida, "partidas", indice)
+        if nodo is None:
+            continue
+        if nodo.ide in vistas:
+            r.fallo("partidas", indice, _referencia(partida), "partida_repetida")
+            continue
+        vistas.add(nodo.ide)
+        miembro = r.miembro(nodo)
+        editadas.append(Editada(indice=indice, paride=nodo.ide, codigo=miembro.codigo, fila=miembro.fila,
+                                meses=tuple(partida.meses)))
+
+    paquetes: list[PaqueteResuelto] = []
+    en_paquetes: set[int] = set()
+    for indice, paquete in enumerate(request.paquetes):
+        miembros: list[Miembro] = []
+        sin_fila = 0
+        if paquete.partidas is not None:
+            for ref in paquete.partidas:
+                nodo = r.partida(ref, "paquetes", indice)
+                if nodo is None:
+                    continue
+                if nodo.ide in en_paquetes:
+                    r.fallo("paquetes", indice, _referencia(ref), "partida_repetida")
+                    continue
+                en_paquetes.add(nodo.ide)
+                miembros.append(r.miembro(nodo))
+        else:
+            capitulo = r.capitulo(paquete.capitulo, paquete.codigo_capitulo, indice)
+            if capitulo is None:
+                continue
+            for ide in descendientes(arbol, capitulo.ide):
+                if ide not in filas:
+                    sin_fila += 1
+                elif ide in en_paquetes:
+                    r.fallo("paquetes", indice, {"partida": ide}, "partida_repetida")
+                else:
+                    en_paquetes.add(ide)
+                    miembros.append(r.miembro(r.nodos[ide]))
+        paquetes.append(PaqueteResuelto(indice=indice, nuevo_inicio=paquete.nuevo_inicio,
+                                        miembros=miembros, sin_fila=sin_fila))
+    return Resueltas(editadas=editadas, paquetes=paquetes, fallos=r.fallos)
