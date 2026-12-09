@@ -10,15 +10,16 @@ desde aquí.
 ## F-026: spec v6 escrita (2026-12-09), `spec_ready`, espera la aprobación del humano
 
 Rama `feature/F-026-planificacion-valorada`. La v5 se aprobó el 2026-12-09; T0 (M116 en `progress/explore_F-026.md`, OBRA PRUEBA
-5) midió que cambiar el inicio en el escritorio solo cambia `plafec` (desplaza toda la planificación), así que la spec se rehízo
-a **v6** (resumen de cambios en `progress/spec_F-026_v6.md`): R11d se mantiene por D2 (no por imitar al escritorio) y se añade
-`nuevo_inicio` para mover la planificación en bloque (R11f, D12, decidida por el humano). `features.json`: `spec_ready`, sin
-`spec_aprobada` hasta el OK a la v6.
+5) midió que cambiar el inicio en el escritorio solo cambia `plafec` (desplaza toda la planificación), y el humano amplió el
+endpoint a seis operaciones combinables (mover el bloque, ampliar por delante, alargar, mover un paquete o una partida, editar).
+Spec rehecha a **v6** (resumen para el humano en `progress/spec_F-026_v6.md`): contrato con `cabecera.inicio` (`mover` o
+`ampliar`), `cabecera.fin`, `paquetes` con `nuevo_inicio` y `partidas`; orden fijo de seis pasos con ejemplos en `design.md` §7.
+`features.json`: `spec_ready`, sin `spec_aprobada` hasta el OK a la v6.
 
-- **Decisión abierta para el humano: D13** (partida con un mes antes de `nuevo_inicio`: (a) R11d sobre el inicio movido,
-  recomendado; (b) rechazo `mes_antes_del_inicio`). Ejemplo C de `design.md` §7.
-- T0 hecho. Siguen manuales T19 (previas tras desplegar) y T20 (grabación en OBRA PRUEBA 5, que ahora empieza en abril de 2026;
-  el datamart la reconstruye solo el fin de semana).
+- **Decisiones abiertas para el humano: D13-D17** (`design.md` §11; recomendada la (a) en todas): mes antes del inicio movido,
+  paquete por mes absoluto, `ampliar`/`fin` sin efecto, partida en dos operaciones, y medir antes «Desplazar» del escritorio (T0b).
+- T0 hecho. Manuales: T0b (si D17), T19 (previas tras desplegar) y T20 (grabación en OBRA PRUEBA 5, que ahora empieza en abril de
+  2026; el datamart la reconstruye solo el fin de semana).
 
 ## F-020 cerrada (2026-11-29) y desplegada: falta T19 (grabación de prueba)
 

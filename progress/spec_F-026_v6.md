@@ -1,45 +1,62 @@
 # F-026 · Spec v6 (2026-12-09), pendiente de aprobación del humano
 
-Sobre la v5 aprobada el 2026-12-09. Motivo: T0 (`explore_F-026.md` M116, OBRA PRUEBA 5, 180501, COSTE fase 0) midió que **cambiar el
-inicio en el escritorio solo cambia `obrfasamb.plafec`** (20260601 → 20260701 → 20260401), sin tocar N ni ninguna cadena: toda la
-planificación cambia de mes. La v5 decía que R11d «imita lo medido»: era falso. Editar y alargar, como la v5. La lectura de la
-rejilla de Sigrid coincide con R16-R17. Ahora la obra empieza en abril de 2026 (`plafec` 20260401, 9 periodos).
+Sobre la v5 aprobada el 2026-12-09. Dos motivos:
 
-## Lo que cambia
+1. **T0** (`explore_F-026.md` M116, OBRA PRUEBA 5, 180501, COSTE fase 0): cambiar el inicio en el escritorio **solo cambia
+   `obrfasamb.plafec`** (20260601 → 20260701 → 20260401), sin tocar N ni cadenas: toda la planificación cambia de mes. La v5 decía
+   que R11d «imita lo medido»: era falso. Editar y alargar, como la v5; la rejilla de Sigrid lee igual que R16-R17. La obra empieza
+   ahora en abril de 2026 (`plafec` 20260401, 9 periodos).
+2. **Ampliación del humano (2026-12-09):** el endpoint hace **seis operaciones combinables** en una petición y una transacción, con
+   previa y relectura: mover el bloque, ampliar por delante, alargar, mover un paquete (capítulo o partidas), mover una partida y
+   editar el reparto.
 
-- **R11d se mantiene (opción A del humano)**, con el porqué corregido: no imita al escritorio; es la única forma de cumplir D2 (las
-  partidas no enviadas no cambian de mes). El datamart lo lee idéntico mes a mes y no lee N (respuesta de `datamart-arnes`, M116).
-- **R11f nueva, mover en bloque (D12, decidida):** campo opcional `nuevo_inicio` (`AAAAMM`) → `plafec` = día 1 de ese mes, sin tocar
-  N ni cadenas, como el escritorio; en los dos sentidos; mismo mes = nada (`meses` 0, sin aviso, aunque `plafec` no sea día 1).
-  Aviso `planificacion_movida` (`inicio_anterior`, `inicio`, `meses` con signo).
-- **Combinación** (`design.md` §7, tabla de pasos y ejemplos A-E en OBRA PRUEBA 5): 1) mover; 2) R11d sobre el inicio ya movido;
-  3) R11c alargar; 4) R11e tope; las posiciones con la cabecera final. Sola o con partidas, en una transacción, con previa y
-  relectura. Solo mover: `UPDATE` de la cabecera y `log`, ninguna cadena.
-- **R2:** `nuevo_inicio` con formato `AAAAMM`; `partidas` puede faltar o venir vacía solo con `nuevo_inicio`; `unidad` obligatoria
-  solo si hay partidas. **R11b:** también rechaza la petición que solo mueve. **R11:** posiciones con la cabecera movida y ajustada.
-- **R20:** las no enviadas no cambian de cadena salvo los `0` de R11d; con `nuevo_inicio` cambian de mes en bloque (lo pedido).
-- **R21:** repetir el movimiento es idempotente. **R24 (`log`):** `movida ±m`, `adelantada d`, `alargada`; solo códigos y cifras.
-- **R26 (respuesta):** `cabecera.accion` pasa a `cabecera.acciones` (lista: `movida`, `adelantada`, `alargada`) y se añade
-  `cabecera.movimiento` (`inicio_anterior`, `inicio_pedido`, `meses`; null sin `nuevo_inicio`). **R28 (traza):** meses movidos.
-  **R30:** documentar `nuevo_inicio`.
-- **Riesgos (§9):** reversibilidad revisada (un movimiento se deshace con otra petición con el inicio anterior; lo que la API no
-  deshace es lo que amplían R11c-R11d); «retrasar `plafec`» sale de los descartados; nuevo riesgo «mover cambia de mes todo el
-  ámbito» (solo explícito, con previa, aviso y `log`). Abiertos del datamart, sin bloquear: si la pantalla corta en N (no afecta),
-  si `dncpro` toca `planif` (no medido), 180501 congelada entre semana (T20 lee el datamart tras el fin de semana).
-- **Decisiones:** D2, D4 y D9 con la nota de M116; **D12** decidida; **D13 abierta** (ver abajo).
-- **Tareas:** T0 marcada hecha (M116); T2, T5, T6 (`mover_inicio`, ejemplos A-E), T10, T12-T14, T18 con lo nuevo; T19 añade
-  previas de mover (atrás, adelante, mismo mes, con partida antes del nuevo inicio); T20 igual, en OBRA PRUEBA 5 ya en abril.
-- **Pregunta abierta 1** cerrada con M116.
+## Contrato nuevo (`design.md` §6)
 
-## Para el humano
+- `cabecera.inicio`: `{modo: "mover" | "ampliar", mes}`. **mover** = solo `plafec` (como el escritorio; todo cambia de mes; D12).
+  **ampliar** = R11d: `plafec` antes, N += e, e `0|` delante de toda cadena no vacía (nada cambia de mes). Dos modos con nombre
+  para que nunca se confundan.
+- `cabecera.fin`: `AAAAMM`, alargar (R11c).
+- `paquetes`: `[{capitulo | codigo_capitulo | partidas: [...], nuevo_inicio}]` (R11g). El primer mes con reparto del paquete pasa
+  a `nuevo_inicio`; todas sus partidas se desplazan el mismo d (adelante: `0|` delante; atrás: se quitan `0` de delante). Capítulo
+  = sus partidas descendientes por `padide` con fila en el ámbito, nunca la fila del capítulo (M112). Una partida = paquete de una.
+- `partidas` + `unidad`: editar, como antes. Desaparece `nuevo_inicio` en la raíz (de la primera v6) y `cabecera.accion` pasa a
+  `cabecera.acciones` (lista); la respuesta añade `movimiento` y `paquetes`.
 
-- **D13 (abierta):** si una partida trae un mes **antes del `nuevo_inicio`** pedido: (a) R11d sobre el inicio ya movido (el
-  `plafec` final queda antes del pedido, con los dos avisos; ejemplo C de `design.md` §7); (b) rechazo `mes_antes_del_inicio` sin
-  escribir. Recomendado (a): da lo mismo que mover y registrar en dos peticiones y no pierde nada.
-- Contrato de respuesta: `cabecera.accion` (texto) pasa a `cabecera.acciones` (lista), por las combinaciones con `movida`.
+## Orden de aplicación (`design.md` §7, tabla y ejemplos A-F en OBRA PRUEBA 5)
+
+1 mover → 2 calcular el d de cada paquete (calendario ya movido) → 3 ampliar si algo (ampliar, `nuevo_inicio` de paquete o mes
+editado) cae antes de `plafec` → 4 desplazar paquetes (atrás solo quita `0`, porque el paso 3 ya amplió) → 5 alargar si algo
+pasa del final (`fin`, editados, último valor de un paquete); se quitan los `0` finales sobrantes → 6 textos de las editadas.
+Nada acorta N ni retrasa `plafec` salvo `mover`. Todo es absoluto, así que repetir la petición da `sin_cambios`.
+
+## Requisitos que cambian
+
+R2 (validación del contrato nuevo), R7 (cuenta las partidas de paquetes), R11 (meses de calendario, primer/último mes con
+reparto), R11b (toda operación), **R11f** (mover), R11d (tres disparadores, porqué corregido: es la única forma de cumplir D2; el
+datamart lo lee igual mes a mes y no lee N), R11c (`fin`), **R11g nueva** (paquetes), R11e, R12 (capítulos, `capitulo_ambiguo`,
+conflictos entre operaciones, `lista` en el detalle), R17-R18 (las desplazadas conservan sus números; el oráculo comprueba que se
+leen igual en su mes nuevo), R20-R21, R22 (relee el `planif` de las partidas de paquetes), R24 (`log`: `paquetes n`, `movida ±m`,
+`adelantada d`, `alargada`, solo cifras), R26, R28, R30. Lecturas simplificadas: `LP4` el árbol entero y `LP5` todas las filas del
+ámbito (sin `IN` por trozos). Riesgos revisados: reversibilidad (mover y paquetes se deshacen con la petición inversa; lo que
+amplían R11d/R11c, no), mover cambia de mes todo el ámbito (solo explícito), abiertos del datamart (pantalla que corte en N: no
+afecta; `dncpro`: no medido; 180501 congelada entre semana: T20 lee tras el fin de semana). T0 hecho; T0b nuevo (si D17);
+T2-T6, T10, T12-T14, T18-T19 ampliadas; T20 igual. Tamaños: 147/150 y 240/250.
+
+## Para el humano: decisiones abiertas (recomendación)
+
+- **D13** — un mes editado o el `nuevo_inicio` de un paquete antes del inicio ya movido (ejemplo E): **(a) ampliar sobre el
+  inicio movido**, con avisos (da lo mismo que dos peticiones seguidas); (b) rechazo `mes_antes_del_inicio`.
+- **D14** — cómo se mueve un paquete: **(a) `nuevo_inicio` absoluto** (idempotente: un reintento tras un corte no mueve dos
+  veces; la respuesta da `meses` e `inicio_anterior` para deshacer); (b) `desplazar_meses` relativo; (c) los dos.
+- **D15** — `ampliar` o `fin` que no amplían nada: **(a) no hacen nada** (idempotente, nunca acorta); (b) rechazo.
+- **D16** — la misma partida en dos operaciones (editada y en un paquete, o en dos paquetes, también vía capítulo): **(a)
+  rechazo `partida_repetida`**; (b) primero el paquete y luego la edición.
+- **D17** — medir antes «Desplazar» del escritorio con una partida y un capítulo en OBRA PRUEBA 5 (T0b, solo lecturas del agente,
+  antes de T6): **(a) sí**; (b) no. Hoy no se sabe qué escribe (M115: su `log` no lleva parámetros); el diseño no depende de ello
+  (la lectura se comprueba con el oráculo), pero puede ajustar el recorte de `0`.
 
 ## Estado
 
-`harness/features.json`: F-026 de `in_progress` a `spec_ready` y sin `spec_aprobada` (la v6 necesita aprobación de nuevo; la v5
-consta aprobada el 2026-12-09 en las cabeceras); descripción y un criterio de aceptación con `nuevo_inicio`; `BACKLOG.md`
-regenerado. Tamaños: `requirements.md` 150 líneas, `design.md` 250 (en el tope los dos).
+`harness/features.json`: F-026 de `in_progress` a `spec_ready`, sin `spec_aprobada` (la v6 necesita aprobación; la v5 consta
+aprobada el 2026-12-09 en las cabeceras); descripción y un criterio de aceptación con las seis operaciones; `BACKLOG.md`
+regenerado. Commits en la rama: primera v6 (`95fecf9`, solo `nuevo_inicio`) y esta, que la sustituye.
