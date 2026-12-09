@@ -1,14 +1,12 @@
-# F-026 · Planificación valorada de la fase 0: reparto mensual por partida (v6, aprobada por el humano el 2026-12-09)
+# F-026 · Planificación valorada de la fase 0: reparto mensual por partida (v6.1, aprobada por el humano el 2026-12-09)
 
-Rigor **critico**. Cifras de [`explore_F-026.md`](../../progress/explore_F-026.md) (M108-M116); decisiones en `design.md` §11. COSTE
-(ámbito 3) o VENTA (7) de la fase 0, **un ámbito por petición** (D11); la API guarda el % ACUMULADO de Sigrid (`obrparpre.planif`).
-v3-v5 (2026-12-02 y 2026-12-09; v5 aprobada): D1-D11; no crea la planificación (D4). **v6 (2026-12-09), tras T0 (M116: cambiar el
-inicio en el escritorio solo cambia `plafec`) y la ampliación del humano:** seis operaciones combinables en una petición y una
-transacción: **mover el bloque** (solo `plafec`, R11f), **ampliar por delante** (R11d), **alargar** (R11c), **mover paquetes**
-(capítulo o partidas, R11g), mover una partida (paquete de una) y **editar** el reparto (R12-R17). Orden y ejemplos: `design.md` §7.
-**v6 aprobada por el humano el 2026-12-09**, con D13 (a), D14 (a), D15 (a), D16 (b) y D17 (a).
-Principio: **la app decide el reparto y las fechas; la API valida y registra** la mecánica de Sigrid (posiciones, cabecera, formato,
-transacción, `log`). No crea planificación, partidas ni filas, ni toca medición, precio, descomposición ni master (F-023).
+Rigor **critico**. Cifras de [`explore_F-026.md`](../../progress/explore_F-026.md) (M108-M117); decisiones en `design.md` §11. COSTE
+(3) o VENTA (7) de la fase 0, **un ámbito por petición** (D11); la API guarda el % ACUMULADO de Sigrid (`obrparpre.planif`); no crea
+la planificación (D4). **v6** (aprobada el 2026-12-09): seis operaciones combinables en una petición y una transacción: **mover el
+bloque** (R11f), **ampliar por delante** (R11d), **alargar** (R11c), **mover paquetes** o una partida (R11g) y **editar** (R12-R17);
+orden y ejemplos en `design.md` §7. **v6.1** (humano, 2026-12-09, tras la revisión): D13 (b) y el inicio del paquete sin sus
+editadas (D16), para que todo reintento dé `sin_cambios` (R21). Principio: **la app decide el reparto y las fechas; la API valida
+y registra** la mecánica de Sigrid. No crea partidas ni filas, ni toca medición, precio, descomposición ni master (F-023).
 
 ## Entrada, llaves y topes
 
@@ -41,27 +39,28 @@ R11. Con `plafec` > 0 y `planif` > 0, el sistema debe tomar `N` = `planif` y el 
 p = 12·(año(M) − año(plafec)) + (mes(M) − mes(plafec)) + 1. Todo mes de la petición es **de calendario** y se interpreta con la
 cabecera ya movida (R11f); las posiciones finales, con la cabecera final. «Primer/último mes con reparto» de una cadena = el de su
 primera/última posición ≠ 0; de una partida editada, su primer/último `valor` ≠ 0. (capa: unit)
-R11b. SI la fila del ámbito tiene `plafec` ≤ 0 o `planif` ≤ 0, ENTONCES `planificacion_no_creada`, sin escribir nada, sea cual sea la
-operación (D4: se crea en el escritorio). (capa: unit)
+R11b. SI la fila del ámbito tiene `plafec` ≤ 0 o `planif` ≤ 0, ENTONCES `planificacion_no_creada` sin escribir, con toda operación (D4). (capa: unit)
 R11f. **Mover el bloque** (D12): CON `cabecera.inicio` `{modo: "mover", mes}`, el sistema debe poner `plafec` = día 1 de `mes`
 **antes** de todo lo demás, sin tocar `N` ni cadenas (como el escritorio, M116: todo cambia m meses de calendario), y avisar
-`planificacion_movida` (`inicio_anterior`, `inicio`, `meses` = m con signo). Mismo mes que `plafec` → nada (`meses` 0, sin aviso). (capa: unit)
-R11d. **Ampliar por delante**: SI `cabecera.inicio` `{modo: "ampliar", mes}`, una partida editada o un paquete ya desplazado tiene
-reparto antes del mes de `plafec` (tras R11f), ENTONCES, con d = meses del más temprano a `plafec`: `plafec` = día 1 de ese mes,
+`planificacion_movida` (`inicio_anterior`, `inicio`, `meses` = m con signo). Mismo mes que `plafec` → nada (`meses` 0, sin aviso).
+SI además un mes editado o el `nuevo_inicio` de un paquete cae antes de `mes`, ENTONCES `mes_antes_del_inicio`, sin escribir nada
+(D13 (b)): la app manda dos peticiones, mover y luego lo demás, cada una idempotente. (capa: unit)
+R11d. **Ampliar por delante**: SI `cabecera.inicio` es `{modo: "ampliar", mes}` o, sin `mover`, un mes editado o el `nuevo_inicio`
+de un paquete cae antes del mes de `plafec`, ENTONCES, con d = meses del más temprano a `plafec`: `plafec` = día 1 de ese mes,
 `N` += d, y **toda** cadena no vacía del ámbito y fase 0 (capítulos incluidos) con d `0` delante, para que nada cambie de mes (D2);
-aviso `planificacion_adelantada` (`meses`, `filas_desplazadas`). `ampliar` a un mes igual o posterior al inicio: nada (nunca
-acorta). No imita al escritorio (M116): es la única forma de cumplir D2; el datamart lo lee igual mes a mes y no lee N. (capa: unit)
+aviso `planificacion_adelantada` (`meses`; `filas_desplazadas` = cadenas que reciben los `0`, editadas incluidas). `ampliar` a un mes
+igual o posterior al inicio: nada (nunca acorta). No imita al escritorio (M116): es la única forma de cumplir D2. (capa: unit)
 R11c. **Alargar**: SI `cabecera.fin`, el último mes con movimiento de una partida editada o el último con reparto de un paquete
 desplazado cae después del periodo N, ENTONCES `planif` = su posición, sin tocar cadenas (las cortas se leen igual, M115-M116), y
-aviso `planificacion_alargada` (`periodos_anteriores`, `periodos`). `fin` dentro de N: nada (nunca acorta). (capa: unit)
-R11g. **Mover paquetes** (D14): CON un paquete, el sistema debe tomar sus partidas con reparto (un capítulo: todas sus partidas
-descendientes por `padide` con fila en el ámbito, nunca la fila del capítulo, M112), su inicio S = el primer mes con reparto de
-cualquiera de ellas (calendario tras R11f) y d = `nuevo_inicio` − S en meses, y desplazar d posiciones la cadena de cada una: d > 0,
-d `0` delante; d < 0, quitar |d| posiciones de delante, que tras R11d son siempre `0`. Tras desplazar, los `0` finales más allá de N
-se quitan (se leen igual). Sin cambios en las demás (D2). `nuevo_inicio` = S → nada (idempotente). Un paquete sin partidas con
-reparto: aviso `paquete_sin_reparto`, nada. Aviso `paquete_movido` (`indice`, `inicio_anterior`, `inicio`, `meses`, `partidas`). Una
-partida del paquete que además se edita se mueve con él (cuenta para S y para R11c-R11d) y luego R17 sustituye su cadena entera:
-como mover y editar en dos peticiones seguidas (D16 (b)). (capa: unit)
+aviso `planificacion_alargada` (`periodos_anteriores` = N antes de alargar, ya ampliada; `periodos`; la N original va en la
+cabecera, R26). `fin` dentro de N: nada (nunca acorta). (capa: unit)
+R11g. **Mover paquetes** (D14): CON un paquete, el sistema debe tomar sus partidas con reparto **no editadas** en la petición (un
+capítulo: sus partidas descendientes por `padide` con fila en el ámbito, nunca la fila del capítulo, M112), su inicio S = el
+primer mes con reparto de cualquiera de ellas (calendario tras R11f) y d = `nuevo_inicio` − S en meses, y desplazar d posiciones la
+cadena de cada una: d > 0, d `0` delante; d < 0, quitar |d| posiciones de delante, que tras R11d son siempre `0`. Tras desplazar,
+los `0` finales más allá de N se quitan (se leen igual). Sin cambios en las demás (D2). `nuevo_inicio` = S → nada. Sin ninguna así
+(todas sin reparto o editadas): aviso `paquete_sin_reparto`, nada. Aviso `paquete_movido` (`indice`, `inicio_anterior`, `inicio`,
+`meses`, `partidas`). Una partida del paquete que se edita ni cuenta para S ni se desplaza: R17 la escribe entera (D16 (b)). (capa: unit)
 R11e. SI tras R11f, R11d, R11g y R11c `N` > 120, ENTONCES `periodos_fuera_de_rango` (máximo medido 39, M108). (capa: unit)
 
 ## Partidas y paquetes (D1 (c))
@@ -83,19 +82,19 @@ faltan), los `float` de Sigrid a `Decimal` con 15 cifras significativas, mitad h
 A(k) = R8(Σ importe(i ≤ k) / T). SI T = 0 y algún `valor` ≠ 0, ENTONCES fallo `total_partida_cero`. (capa: unit)
 R15. El reparto puede sumar cualquier cosa (D3 (b)). SI |Σ valor − 100| > 0,0001 (`porcentaje`) o |Σ importe − T| > 0,01 (`importe`),
 ENTONCES aviso `reparto_no_suma_total` (partida, `esperado`, `suma`, `diferencia`) y se escribe el acumulado real; dentro de la
-tolerancia, el último mes con movimiento se escribe `1` exacto. `meses` vacío o todo a 0 **vacía** el reparto (N ceros). (capa: unit)
-R16. Ningún acumulado se rechaza (D9 (b); Sigrid tampoco valida que baje, M116). SI la regla del datamart lo lee distinto de lo
-mandado, ENTONCES aviso `lectura_datamart_distinta` (partida, `meses`: `{mes, acumulado, datamart, motivo}`), con `datamart` = lo
-que leerá según `lectura_datamart` (copia de la regla de F-157) y `motivo`: `negativo` (A(k) < 0: lee 0 si hay un positivo
-después y, si no, el último positivo; 0 sin positivo antes); `cero_tras_positivo` (A(k) = 0 tras un positivo y sin positivo
-detrás: lee el último positivo); `mayor_250` (A(k) > 2,5: `datamart` null, lo descarta). Hay 36 y unas 412 en Sigrid (M115). (capa: unit)
+tolerancia, el último mes con movimiento se escribe `1` exacto. `meses` vacío o todo a 0 **vacía** el reparto (N ceros), sin
+aviso (D3: «100 % o vacía»). (capa: unit)
+R16. Ningún acumulado se rechaza (D9 (b); Sigrid tampoco, M116). SI la regla del datamart lo lee distinto de lo mandado, ENTONCES
+aviso `lectura_datamart_distinta` (partida, `meses`: `{mes, acumulado, datamart, motivo}`; `datamart` según `lectura_datamart`, copia
+de la regla de F-157): `negativo` (A(k) < 0: lee 0 si hay un positivo después, si no el último positivo; 0 sin positivo antes);
+`cero_tras_positivo` (0 tras un positivo y sin positivo detrás: el último positivo); `mayor_250` (> 2,5: null, lo descarta). (capa: unit)
 
 ## El texto de `planif`
 
 R17. El sistema debe escribir en el `planif` de una partida editada **exactamente N posiciones** separadas por `|`, formato de M110:
 `0` antes del primer mes con movimiento; A(k) desde ese mes hasta el último, repetido en los meses intermedios sin movimiento (`1`
 en el último si R15 lo pide); `0` después. Cada número con ≤ 8 decimales (mitad hacia arriba), punto decimal, sin ceros a la
-derecha ni exponente, `0` y `1` sin decimales y nunca `-0`. Las cadenas desplazadas (R11d, R11g) conservan sus números tal cual; una editada se escribe con R17 aunque esté en un paquete. (capa: unit)
+derecha ni exponente, `0` y `1` sin decimales y nunca `-0`. Las desplazadas (R11d, R11g) conservan sus números. (capa: unit)
 R18. Todo texto escrito, leído con la regla del datamart (`explotar_planif` de F-157, oráculo de test independiente de
 `lectura_datamart`), debe dar: en una partida editada, en cada mes que mandó la app, el A(k) a 6 decimales (salvo los meses de un
 aviso de R16, que dan su `datamart`); en una cadena desplazada, en cada mes, lo que daba antes en el mes − d (paquete, R11g) o en el
@@ -106,10 +105,12 @@ R19. CON `importe`, el sistema debe avisar `redondeo_de_planif` (partida, mes, d
 ## Partidas no afectadas, cambios e idempotencia (D2 (a))
 
 R20. Una partida no editada ni en un paquete no debe cambiar de mes (D2): su cadena solo recibe los `0` de R11d; con R11f cambian
-todas de mes, que es lo pedido. La respuesta cuenta `partidas_no_enviadas` y `no_enviadas_con_reparto`. (capa: unit)
+todas de mes, que es lo pedido. La respuesta cuenta `partidas_no_enviadas` y `no_enviadas_con_reparto` (solo `tip` 1, sin las filas
+de capítulo) y `filas_desplazadas` (filas no editadas que se reescriben por R11d o por un paquete). (capa: unit)
 R21. El sistema debe escribir solo las filas cuyo `planif` actual (`NULL` incluido) difiera del texto nuevo y la cabecera si cambia.
-SI nada difiere, ENTONCES `sin_cambios`, sin escribir nada (ni `log`): toda operación es absoluta (mes de inicio, mes de fin, nuevo
-inicio del paquete, reparto) y repetir la petición es idempotente. (capa: unit)
+SI nada difiere, ENTONCES `sin_cambios`, sin escribir nada (ni `log`): toda operación es absoluta y repetir la petición es
+idempotente. Criterio: cada ejemplo de `design.md` §6-§7 confirmado dos veces da `sin_cambios` la segunda, sin otra fila de
+`log` (el ejemplo E da el mismo rechazo las dos). (capa: unit)
 
 ## Transacción
 
@@ -122,7 +123,7 @@ R23. El sistema debe escribir solo `obrfasamb.plafec` y `planif` de esa fila (`U
 sentencia; nunca `INSERT` ni `DELETE`, ni otras columnas, fases, ámbitos, el master, `obrparpar` u `obr`. (capa: unit)
 R24. CUANDO se confirme con cambios, el sistema debe escribir una fila de `dbo.log` como las del escritorio (D5 (a), M111): `ope` 6,
 `tab` `con`, `tip` 42, `cod` y `res` de la obra, `est` 1, `emp`, `ori` 0, `usu`, `fec`/`hor` de Madrid, `ide` = `MAX` + 1 y `tex`
-«Acción : Planificación temporal (API)» con el ámbito, nº de partidas editadas, `paquetes n`, `movida ±m`, `adelantada d`,
+«Acción : Planificación temporal (API)» con el ámbito, nº de editadas, `paquetes n` (los que mueven), `movida ±m`, `adelantada d`,
 `alargada`: solo códigos y cifras, nunca cadenas ni valores. (capa: unit)
 R25. CUANDO se confirme, el sistema debe releer antes del COMMIT la cabecera, el `planif` de cada fila escrita y el `log`, sin fiarse
 de `rowcount`; SI no coincide letra a letra, ENTONCES revertir y `filas_afectadas_inesperadas`. Un choque de clave del `log` repite
@@ -136,8 +137,8 @@ R26. El sistema debe responder `estado` (`previsto`, `actualizado`, `sin_cambios
 `partidas_cambiadas`, `partidas_sin_cambios`, `filas_desplazadas`, `partidas_no_enviadas`, `no_enviadas_con_reparto`, `partidas`
 (`partida`, `codigo`, `cambia`, `planif`), `paquetes` (`indice`, `inicio_anterior`, `inicio`, `meses`, `partidas`: `{partida,
 codigo, cambia, editada, planif}`, la editada con su texto final por D16; `sin_fila`) y `avisos`. (capa: unit)
-R27. Los errores de dominio deben salir como 400 `details: {type, codigo[, partidas]}`; el 400 de validación, sin `input` ni
-`ctx`. Solo llevan cifras `esperado`/`diferencia`/`suma` y `candidatos` (`ide` de Sigrid), no un eco de la petición. (capa: unit)
+R27. Los errores de dominio salen como 400 `details: {type, codigo[, partidas]}` y el de validación sin `input` ni `ctx`; solo cifras
+`esperado`/`diferencia`/`suma` y `candidatos` (`ide` de Sigrid), nunca un eco de la petición. (capa: unit)
 R28. El sistema debe registrar una traza por petición (obra, `usu`, ámbito, unidad, partidas editadas, paquetes y partidas movidas,
 acciones y meses de cabecera, `commit`, `estado`, códigos, filas cambiadas y desplazadas, duraciones, sentencias) y **nunca**
 valores, importes ni textos de `planif`. (capa: unit)
@@ -146,5 +147,4 @@ cotas y el tope de 120 periodos son constantes medidas, no ajustes. (capa: unit)
 R30. `azure-apps/sigrid_api.md`, `docs/ARCHITECTURE.md` y el mapa de `CLAUDE.md` deben documentar la ruta, la llave, el contrato, las
 seis operaciones y su orden, la conversión, el formato, que no crea la planificación y que no mueve lo no afectado. (capa: unit)
 
-Criterios manuales: T0b (antes de T6, D17 (a)), T19 y T20 de `tasks.md` (T0 hecho, M116). Sin preguntas abiertas: D1-D17
-decididas (`design.md` §11).
+Criterios manuales: T19 y T20 de `tasks.md` (T0 y T0b hechos, M116-M117). Sin preguntas abiertas: D1-D17 decididas (§11).

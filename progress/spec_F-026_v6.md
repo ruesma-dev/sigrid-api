@@ -1,4 +1,4 @@
-# F-026 · Spec v6 (2026-12-09), pendiente de aprobación del humano
+# F-026 · Spec v6 y v6.1 (2026-12-09), aprobadas por el humano el 2026-12-09
 
 Sobre la v5 aprobada el 2026-12-09. Dos motivos:
 
@@ -22,10 +22,10 @@ Sobre la v5 aprobada el 2026-12-09. Dos motivos:
 - `partidas` + `unidad`: editar, como antes. Desaparece `nuevo_inicio` en la raíz (de la primera v6) y `cabecera.accion` pasa a
   `cabecera.acciones` (lista); la respuesta añade `movimiento` y `paquetes`.
 
-## Orden de aplicación (`design.md` §7, tabla y ejemplos A-F en OBRA PRUEBA 5)
+## Orden de aplicación (`design.md` §7, tabla y ejemplos A-G en OBRA PRUEBA 5)
 
 1 mover → 2 calcular el d de cada paquete (calendario ya movido) → 3 ampliar si algo (ampliar, `nuevo_inicio` de paquete o mes
-editado) cae antes de `plafec` → 4 desplazar paquetes (atrás solo quita `0`, porque el paso 3 ya amplió) → 5 alargar si algo
+editado) cae antes de `plafec` (con `mover`, rechazo desde la v6.1) → 4 desplazar paquetes (atrás solo quita `0`, porque el paso 3 ya amplió) → 5 alargar si algo
 pasa del final (`fin`, editados, último valor de un paquete); se quitan los `0` finales sobrantes → 6 textos de las editadas.
 Nada acorta N ni retrasa `plafec` salvo `mover`. Todo es absoluto, así que repetir la petición da `sin_cambios`.
 
@@ -33,7 +33,8 @@ Nada acorta N ni retrasa `plafec` salvo `mover`. Todo es absoluto, así que repe
 
 R2 (validación del contrato nuevo), R7 (cuenta las partidas de paquetes), R11 (meses de calendario, primer/último mes con
 reparto), R11b (toda operación), **R11f** (mover), R11d (tres disparadores, porqué corregido: es la única forma de cumplir D2; el
-datamart lo lee igual mes a mes y no lee N), R11c (`fin`), **R11g nueva** (paquetes), R11e, R12 (capítulos, `capitulo_ambiguo`,
+datamart lo lee igual mes a mes y no lee N. Era la «opción A» del humano; la B, hacer como el escritorio y cambiar solo `plafec`,
+movería de mes lo no enviado: hoy es la operación `mover`), R11c (`fin`), **R11g nueva** (paquetes), R11e, R12 (capítulos, `capitulo_ambiguo`,
 conflictos entre operaciones, `lista` en el detalle), R17-R18 (las desplazadas conservan sus números; el oráculo comprueba que se
 leen igual en su mes nuevo), R20-R21, R22 (relee el `planif` de las partidas de paquetes), R24 (`log`: `paquetes n`, `movida ±m`,
 `adelantada d`, `alargada`, solo cifras), R26, R28, R30. Lecturas simplificadas: `LP4` el árbol entero y `LP5` todas las filas del
@@ -42,18 +43,16 @@ amplían R11d/R11c, no), mover cambia de mes todo el ámbito (solo explícito), 
 afecta; `dncpro`: no medido; 180501 congelada entre semana: T20 lee tras el fin de semana). T0 hecho; T0b nuevo (si D17);
 T2-T6, T10, T12-T14, T18-T19 ampliadas; T20 igual. Tamaños: 147/150 y 240/250.
 
-## Para el humano: decisiones abiertas (recomendación)
+## Decisiones (todas resueltas por el humano el 2026-12-09)
 
-- **D13** — un mes editado o el `nuevo_inicio` de un paquete antes del inicio ya movido (ejemplo E): **(a) ampliar sobre el
-  inicio movido**, con avisos (da lo mismo que dos peticiones seguidas); (b) rechazo `mes_antes_del_inicio`.
-- **D14** — cómo se mueve un paquete: **(a) `nuevo_inicio` absoluto** (idempotente: un reintento tras un corte no mueve dos
-  veces; la respuesta da `meses` e `inicio_anterior` para deshacer); (b) `desplazar_meses` relativo; (c) los dos.
-- **D15** — `ampliar` o `fin` que no amplían nada: **(a) no hacen nada** (idempotente, nunca acorta); (b) rechazo.
-- **D16** — la misma partida en dos operaciones (editada y en un paquete, o en dos paquetes, también vía capítulo): **(a)
-  rechazo `partida_repetida`**; (b) primero el paquete y luego la edición.
-- **D17** — medir antes «Desplazar» del escritorio con una partida y un capítulo en OBRA PRUEBA 5 (T0b, solo lecturas del agente,
-  antes de T6): **(a) sí**; (b) no. Hoy no se sabe qué escribe (M115: su `log` no lleva parámetros); el diseño no depende de ello
-  (la lectura se comprueba con el oráculo), pero puede ajustar el recorte de `0`.
+- **D13** — mes editado o `nuevo_inicio` de paquete antes del inicio ya movido (ejemplo E): primero (a), ampliar sobre el inicio
+  movido; **en la v6.1, (b) rechazo `mes_antes_del_inicio`**, porque (a) no era idempotente.
+- **D14** — paquete por **`nuevo_inicio` absoluto** (a).
+- **D15** — `ampliar` o `fin` que no amplían: **no hacen nada** (a).
+- **D16** — editada y en un paquete: **(b), la edición gana** y sustituye la cadena; en la v6.1 la editada ya no cuenta para el
+  inicio del paquete ni se desplaza. En dos paquetes, o editada dos veces, sigue siendo `partida_repetida`.
+- **D17** — medir «Desplazar» del escritorio: **(a)**, hecho en T0b (M117: una partida, `0|` delante, como R11g; no hay
+  «desplazar capítulo»).
 
 ## Estado
 
@@ -69,3 +68,30 @@ Repetir `bash harness/init.sh` con la máquina libre antes de lanzar el implemen
 F-026.
 
 **Aprobada por el humano el 2026-12-09** con D13 (a), D14 (a), D15 (a), D16 (b) (primero se mueve el paquete y luego la edición, que gana; sigue siendo `partida_repetida` en dos paquetes o editada dos veces) y D17 (a) (T0b antes de T6); `features.json` en `in_progress` con `spec_aprobada` 2026-12-09.
+
+## v6.1 (2026-12-09), tras la revisión (`review_F-026_dominio.md`, `_ecosistema.md`, `_verificacion.md`)
+
+El reviewer reprodujo que los ejemplos E y G de `design.md` §7 rompían R21: un reintento volvía a escribir. Decisiones del humano
+del 2026-12-09:
+
+- **E (D13 (b)):** con `mover`, un mes editado o un `nuevo_inicio` de paquete antes del nuevo inicio da `mes_antes_del_inicio` y
+  no se escribe nada. La app manda dos peticiones, mover y luego editar, cada una idempotente (el par está en el ejemplo E).
+- **G (D16 (b)):** el inicio S del paquete se calcula **solo con sus partidas no editadas**, y la editada no se desplaza. Si todas
+  están editadas, el paquete no mueve nada. G rehecho con `nuevo_inicio` 202612.
+- **R21:** criterio nuevo. Cada ejemplo de §6-§7 enviado dos veces da `sin_cambios` la segunda (T25, con fase RED contra v6).
+- **Observaciones bajas, resueltas en la spec** (§6 «Cifras de la respuesta», R11c, R11d, R15, R20, R24):
+  - O1: `cabecera.periodos_anteriores` es la N original; el aviso de alargar da la N justo antes de alargar.
+  - O2: los dos `filas_desplazadas` quedan definidos (respuesta: no editadas reescritas; aviso de R11d: todas las que reciben `0`).
+  - O3: `partidas_no_enviadas` cuenta solo `tip` 1. **Esto cambia código.**
+  - O4: vaciar no avisa (D3).
+  - `paquetes n` del `log` cuenta los paquetes que mueven.
+- **Ecosistema:**
+  - O1: el criterio de `features.json` ya no dice «reparto incoherente rechazados».
+  - H5: este fichero ya dice que la spec está aprobada, con las decisiones resueltas y A-G.
+  - H6: la opción B de adelantar queda explicada aquí y en `design.md` §9. Está reconstruida del encargo del líder: confírmala con
+    el humano.
+- **Tareas nuevas T23-T27** (código y documentación de la v6.1); T17 (mutación) se lanza después.
+- El estado de `features.json` no cambia (`in_review`): el líder decide la vuelta a `in_progress`.
+- Tamaños: 150/150 y 249/250, en el tope.
+
+**v6.1 aprobada por el humano el 2026-12-09** (D13 (b), y el inicio del paquete sin editadas en D16 (b)).

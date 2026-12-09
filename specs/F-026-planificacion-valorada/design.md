@@ -1,18 +1,19 @@
-# F-026 · Diseño: `POST /api/sigrid/planificacion` (v6, aprobada por el humano el 2026-12-09)
+# F-026 · Diseño: `POST /api/sigrid/planificacion` (v6.1, aprobada por el humano el 2026-12-09)
 
 **Rigor: `critico`.** Disparadores de «Niveles de rigor» de `CHECKPOINTS.md`: **2** (escribe en producción: el SQL Server de
 Sigrid, `ruesma`, `obrparpre.planif`, `obrfasamb.plafec`/`planif` y `dbo.log`) y **4** (contrato público nuevo, para Control de
 Costes, Claude y otras apps). Requisitos: [`requirements.md`](requirements.md). Mediciones:
-[`explore_F-026.md`](../../progress/explore_F-026.md) (M108-M116). v3-v5: D1-D11 (v5 aprobada el 2026-12-09). **v6 (2026-12-09):**
+[`explore_F-026.md`](../../progress/explore_F-026.md) (M108-M117). v3-v5: D1-D11 (v5 aprobada el 2026-12-09). **v6 (2026-12-09):**
 T0 (M116) midió que el escritorio, al cambiar el inicio, solo cambia `plafec`; el humano amplía el endpoint a seis operaciones
-combinables (mover el bloque, ampliar por delante, alargar, mover paquetes o una partida, editar). D12-D17 decididas; v6 aprobada el 2026-12-09.
+combinables (mover el bloque, ampliar por delante, alargar, mover paquetes o una partida, editar). **v6.1** (humano, 2026-12-09, tras
+la revisión, que reprodujo que E y G de §7 rompían R21): D13 pasa a (b) y el inicio de un paquete se calcula sin sus editadas.
 
 ## 1. Respuesta corta
 
 | Pregunta | Respuesta (medida) |
 |---|---|
 | ¿Dónde guarda Sigrid el reparto? | `obrparpre.planif` (`text`) de la fila (obra, partida, ámbito, fase 0): % ACUMULADO por mes, `|`; anclado en `obrfasamb.plafec`, con `obrfasamb.planif` = nº de periodos (M108). Posición 1 = mes de `plafec`; el datamart no lee N (M116) |
-| ¿Qué escribe el escritorio? (T0, M116) | Editar: solo la cadena de esa partida. Alargar: solo `planif`. Cambiar el inicio (atrás o adelante): solo `plafec`, ninguna cadena ni N. Nunca `log`. «Desplazar» partidas o capítulos: sin medir: T0b antes de T6 (D17 (a)) |
+| ¿Qué escribe el escritorio? (T0, M116) | Editar: solo la cadena de esa partida. Alargar: solo `planif`. Cambiar el inicio (atrás o adelante): solo `plafec`, ninguna cadena ni N. Nunca `log`. «Desplazar» una partida: solo su cadena, con `0|` delante, como R11g; no hay «desplazar capítulo» (M117) |
 | ¿Qué manda la app? | Obra, un ámbito y una o varias operaciones: `cabecera.inicio` (`mover` o `ampliar`), `cabecera.fin`, `paquetes` (capítulo o partidas con su `nuevo_inicio`) y `partidas` editadas (unidad y `{mes, valor}`) |
 | ¿Qué pone la API? | El orden de §7, posiciones, acumulado, texto (M110), avisos, transacción, relectura y `log`; no crea la planificación (D4) |
 | ¿Qué no toca? | El mes de lo no afectado (D2), medición, precio, otras fases, master, estructura, la fila de `obrparpre` de un capítulo (salvo los `0` de R11d) |
@@ -103,8 +104,12 @@ def construir_log(*, emp, usu, obra_cod, obra_res, resumen, instante) -> dict   
 ```
 
 **Orden de validación** (cada fallo para ahí, salvo los de R12, que se acumulan): R7 → R6 `usu` → R8 obra → R9 bloqueo → R10 fila
-del ámbito → R11b planificación creada → R12 partidas, capítulos y conflictos → plan de cabecera (§7) → R11e → R13-R16 reparto →
-textos y diferencias (R17, R21) → previa o transacción.
+del ámbito → R11b planificación creada → R12 partidas, capítulos y conflictos → plan de cabecera (§7, con `mes_antes_del_inicio`) →
+R11e → R13-R16 reparto →
+textos y diferencias (R17, R21) → previa o transacción. **Cifras de la respuesta** (revisión, O1-O4): `cabecera.periodos_anteriores`
+es la N original y el aviso `planificacion_alargada` da la N justo antes de alargar (ya ampliada); `filas_desplazadas` de la respuesta
+son las filas no editadas reescritas por R11d o un paquete, y la del aviso de R11d, todas las que reciben `0` (editadas incluidas);
+`partidas_no_enviadas` y `no_enviadas_con_reparto` cuentan solo `tip` 1; vaciar no avisa `reparto_no_suma_total` (D3).
 
 ## 7. Orden de aplicación, conversión y texto
 
@@ -112,17 +117,17 @@ Todo mes de la petición es de calendario. `plafec`/`N` iniciales, cadenas actua
 
 | Paso | Qué | `plafec` | `N` | Cadenas |
 |---|---|---|---|---|
-| 1 · mover (R11f) | `inicio.modo` `mover`, mes ≠ el de `plafec` | día 1 de `mes` | igual | intactas: **todo** cambia m meses (como el escritorio) |
-| 2 · calcular | S de cada paquete con reparto (primer mes ≠ 0 de sus partidas, calendario del paso 1) y su d = `nuevo_inicio` − S | — | — | — |
-| 3 · ampliar (R11d) | el más temprano de `ampliar.mes`, los `nuevo_inicio` de paquetes con d ≠ 0 y los meses editados, antes de `plafec` (e meses) | día 1 de ese mes | `N + e` | **todas** las no vacías: e `0|` delante |
-| 4 · paquetes (R11g) | desplazar d cada cadena con reparto del paquete | igual | igual | solo las del paquete |
+| 1 · mover (R11f) | `inicio.modo` `mover`, mes ≠ el de `plafec`. Un mes editado o un `nuevo_inicio` antes de `mes` → `mes_antes_del_inicio`, sin escribir (D13 (b)) | día 1 de `mes` | igual | intactas: **todo** cambia m meses (como el escritorio) |
+| 2 · calcular | S de cada paquete (primer mes ≠ 0 de sus partidas con reparto **no editadas**, calendario del paso 1) y su d = `nuevo_inicio` − S | — | — | — |
+| 3 · ampliar (R11d) | sin `mover`: el más temprano de `ampliar.mes`, los `nuevo_inicio` de paquetes con d ≠ 0 y los meses editados, antes de `plafec` (e meses) | día 1 de ese mes | `N + e` | **todas** las no vacías: e `0|` delante |
+| 4 · paquetes (R11g) | desplazar d cada cadena con reparto no editada del paquete | igual | igual | solo esas |
 | 5 · alargar (R11c) | el más tardío de `fin`, los meses editados y el último ≠ 0 de las desplazadas, tras el periodo N | igual | su posición | intactas; las desplazadas pierden los `0` finales > N |
-| 6 · editar (R12-R17) | texto de N posiciones con la cabecera final | — | — | las editadas: R17 sustituye entera la cadena, aunque un paquete la haya desplazado (D16 (b)) |
+| 6 · editar (R12-R17) | texto de N posiciones con la cabecera final | — | — | las editadas: R17 escribe la cadena entera; la de un paquete no se desplaza (D16 (b)) |
 
 Tras el paso 5, `N` ≤ 120 (R11e). En el paso 4, d < 0 solo quita `0`: el paso 3 ya adelantó `plafec` lo bastante. Ningún paso
 acorta `N` ni retrasa `plafec`, salvo `mover`. Mover hacia atrás una partida con reparto en las primeras posiciones es siempre
-«ampliar y desplazar» (ejemplo F). Una partida editada y en un paquete se mueve con él (pasos 2-5, como si fueran dos peticiones) y el
-paso 6 la reescribe (ejemplo G). Cada paso es absoluto: repetir la petición da `sin_cambios` (R21).
+«ampliar y desplazar» (ejemplo F). Una partida editada no mueve su paquete ni se mueve con él (ejemplo G). Cada paso es absoluto y
+nada de lo que escribe cambia lo que lee el siguiente envío: cada ejemplo, enviado dos veces, da `sin_cambios` la segunda (R21).
 
 **Ejemplos** (OBRA PRUEBA 5, COSTE: `plafec` 20260401, N 9 = abril a diciembre de 2026). Partidas: P = `0|0|0.5|1|0|0|0|0|0`
 (junio 50 %, julio 100 %), Q = `1` (abril 100 %); capítulo 12 con X = `0|0|0|0|0.3|0.6|1|0|0` y Y = `0|0|0|0|0|0|0.5|1|0` (S = agosto).
@@ -134,13 +139,14 @@ paso 6 la reescribe (ejemplo G). Cada paso es absoluto: repetir la petición da 
 - **C · alargar:** `fin` 202703 → N 12; cadenas intactas. `fin` 202611: nada.
 - **D · capítulo 12 dos meses adelante:** `nuevo_inicio` 202610 → d = +2: X `0|0|0|0|0|0|0.3|0.6|1`, Y `0|0|0|0|0|0|0|0|0.5|1` (enero de
   2027 → N 10, `alargada`); los `0` finales sobrantes se quitan. P y Q intactas. Repetir: S = octubre, nada.
-- **E · mover y editar antes del nuevo inicio (D13):** `{mover, 202605}` y la partida 11.02 con 100 % en 202604 → paso 1: `plafec`
-  20260501; paso 3: e = 1, `plafec` 20260401, N 10, `0|` delante de todas. Lo no afectado queda un mes más tarde (lo pedido al
-  mover); 11.02, en abril. `acciones` `["movida", "adelantada"]`, `plafec` final ≠ `inicio_pedido`: los avisos lo dicen.
+- **E · mover y editar antes del nuevo inicio (D13 (b)):** `{mover, 202605}` y 11.02 con 100 % en 202604 → `mes_antes_del_inicio`,
+  nada escrito (con D13 (a), cada reintento volvía a mover y ampliar: N 10, 11, 12…). Lo mismo en dos peticiones, cada una
+  idempotente: (1) `{mover, 202605}` → `plafec` 20260501; (2) 11.02 en 202604 → ampliar 1: `plafec` 20260401, N 10, `0|` delante.
 - **F · Q un mes atrás (reparto en la posición 1):** paquete `{partidas: [Q], nuevo_inicio: 202603}` → d = −1; paso 3: e = 1,
   `plafec` 20260301, N 10, `0|` delante de todas (Q `0|1`); paso 4: Q pierde un `0` → `1` (marzo). Las demás, en su mes.
-- **G · capítulo 12 adelante y X editada (D16 (b)):** el paquete de D y X con 100 % en 202605 → pasos 2-5 como D (X y Y +2, N 10
-  por Y); paso 6: X = `0|1|0|0|0|0|0|0|0|0` (mayo, lo que manda la app). En la respuesta, X con `editada: true`.
+- **G · capítulo 12 con X editada (D16 (b)):** `nuevo_inicio` 202612 y X con 100 % en 202605 → S sale solo de Y (octubre), d = +2:
+  Y `0|0|0|0|0|0|0|0|0.5|1` (N 10); X = `0|1|0|0|0|0|0|0|0|0` (`editada: true`). Repetir: S = diciembre, nada. Con 202610 (el de D),
+  d = 0: Y ya empieza en octubre. Si todas las del paquete están editadas, el paquete no mueve nada (`paquete_sin_reparto`).
 
 **Conversión (R13-R16).** `mov[p]` = `valor` del mes p. `porcentaje`: `A(k) = Σ mov[i ≤ k] / 100` (exacto). `importe`: `A(k) =
 R8(Σ mov[i ≤ k] / T)` en precisión 40, dividiendo el acumulado. Dentro de la tolerancia de R15, el último mes con movimiento se fija
@@ -191,11 +197,11 @@ planificación de esa obra; el applock de `log` frena un instante a `sigrid/alba
 - **Mover el bloque cambia de mes todo el ámbito**, también lo que la app no ve: solo con `modo: "mover"` explícito, previa, aviso
   `planificacion_movida`, `movimiento` en la respuesta y `movida ±m` en el `log`. `ampliar` y `mover` son dos operaciones distintas
   sobre `plafec`: el nombre del modo lo hace explícito, nunca se deduce.
-- **R11d no es lo que hace el escritorio** (M116): se mantiene (opción A del humano, 2026-12-09) porque es la única forma de cumplir
-  D2; reescribe todas las cadenas no vacías del ámbito (hasta 3.361), en la misma transacción, con relectura.
+- **R11d no es lo que hace el escritorio** (M116): se mantiene (opción A del humano, 2026-12-09; la B era hacer como el
+  escritorio, solo `plafec`, que mueve de mes lo no enviado: hoy es la operación `mover`) porque es la única forma de cumplir D2; reescribe todas las cadenas no vacías del ámbito (hasta 3.361), en la misma transacción, con relectura.
 - **Paquetes:** el capítulo se resuelve en Python con el árbol (`padide`), sin CTE recursivo; un ciclo o un nodo huérfano se
-  ignora y se cuenta. La fila del capítulo no se desplaza (casi nunca tiene reparto, M112). Lo que hace «Desplazar» del escritorio
-  con partidas no está medido (M115: su `log` no lleva parámetros): T0b lo mide antes de T6 (D17 (a)); el diseño no depende de él (R18).
+  ignora y se cuenta. La fila del capítulo no se desplaza (casi nunca tiene reparto, M112). «Desplazar» del escritorio
+  con una partida pone `0|` delante de su cadena, como R11g (M117, T0b); hacia atrás no se midió y por capítulo no existe (R18).
 - **Abiertos del datamart (no bloquean, M116):** si la pantalla de Sigrid corta la cadena en N (R11d sube N; mover no lo cambia: no
   afecta); si la planificación de compras (`dncpro`) toca `planif` (no medido); 180501 se congela en el datamart entre semana (F-025
   del datamart): T20 lee `stg.plan_mensual_fase0` tras el fin de semana.
@@ -234,10 +240,10 @@ planificación de esa obra; el applock de `log` frena un instante a `sigrid/alba
 | D10 Sin fila de `obrfasamb` de fase 0 | (a) `fase_sin_cabecera`; (b) alta | (a) | (a) (humano, 2026-12-02) |
 | D11 Ámbitos por petición | (a) uno; (b) uno o dos | — | (a) (humano, 2026-12-09) |
 | D12 Mover el bloque | (a) mes de inicio nuevo, solo `plafec`; (b) no | — | (a), en los dos sentidos, idempotente, combinable y primero; v6 lo pone en `cabecera.inicio` con `modo: "mover"` (humano, 2026-12-09) |
-| D13 Mes editado o `nuevo_inicio` de paquete antes del inicio ya movido (ej. E) | (a) ampliar (R11d) sobre el inicio movido, con avisos; (b) rechazo `mes_antes_del_inicio` | (a): da lo mismo que dos peticiones seguidas y no pierde nada | (a) (humano, 2026-12-09) |
+| D13 Mes editado o `nuevo_inicio` de paquete antes del inicio ya movido (ej. E) | (a) ampliar (R11d) sobre el inicio movido, con avisos; (b) rechazo `mes_antes_del_inicio` | (a): da lo mismo que dos peticiones seguidas y no pierde nada | (b) (humano, 2026-12-09, v6.1): la (a), decidida antes ese día, no era idempotente (ejemplo E, revisión) |
 | D14 Cómo se mueve un paquete | (a) `nuevo_inicio` absoluto: el primer mes con reparto del paquete pasa ahí, todas sus partidas el mismo d; (b) `desplazar_meses` relativo; (c) los dos | (a): idempotente como el bloque (un reintento tras un corte no mueve dos veces); la respuesta da `meses` e `inicio_anterior` para deshacer | (a) (humano, 2026-12-09) |
 | D15 `ampliar` o `fin` que no amplían | (a) nada (idempotente); (b) rechazo | (a): nunca acorta y repetir no falla | (a) (humano, 2026-12-09) |
-| D16 Partida en dos operaciones (editada y en un paquete, o en dos paquetes) | (a) rechazo `partida_repetida`; (b) primero el paquete y luego la edición | (a): el resultado de (b) no es evidente para la app | (b): primero se mueve el paquete y luego se aplica la edición, que gana (ejemplo G) (humano, 2026-12-09). Sigue siendo `partida_repetida` la misma partida en dos paquetes (también vía capítulos: no hay orden con sentido entre dos `nuevo_inicio`) o editada dos veces |
+| D16 Partida en dos operaciones (editada y en un paquete, o en dos paquetes) | (a) rechazo `partida_repetida`; (b) primero el paquete y luego la edición | (a): el resultado de (b) no es evidente para la app | (b): la edición gana y sustituye la cadena entera; v6.1: la editada no cuenta para el inicio del paquete ni se desplaza, para que el reintento dé `sin_cambios` (ejemplo G) (humano, 2026-12-09). Sigue siendo `partida_repetida` la misma partida en dos paquetes (también vía capítulos: no hay orden con sentido entre dos `nuevo_inicio`) o editada dos veces |
 | D17 Medir «Desplazar» del escritorio (partida y capítulo) en OBRA PRUEBA 5 antes de T6 (T0b) | (a) sí, solo lecturas del agente; (b) no | (a): barato; si quita `0` finales o recorta distinto, se ajusta el formato, no el diseño | (a): T0b antes de T6 (humano, 2026-12-09) |
 
-**v5 y v6 aprobadas por el humano el 2026-12-09** (D1-D17 decididas).
+**v5, v6 y v6.1 aprobadas por el humano el 2026-12-09** (D1-D17 decididas).

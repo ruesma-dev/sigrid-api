@@ -13,6 +13,11 @@ Rama `feature/F-026-planificacion-valorada`. T0 (M116) y T0b (M117) medidos en O
 el 2026-12-09** (`progress/spec_F-026_v6.md`): D13 (a), D14 (a), D15 (a), D16 (b), D17 (a). Implementer: T1-T16 y T18, un
 commit por tarea (`progress/impl_F-026.md`); `azure-apps` en el commit `0acccac` (sin push).
 
+- **Spec v6.1 (2026-12-09, aprobada por el humano):** la revisión reprodujo que los ejemplos E y G rompían R21. D13 pasa a (b)
+  `mes_antes_del_inicio` y el inicio del paquete se calcula sin sus editadas; criterio nuevo de R21 (cada ejemplo dos veces da
+  `sin_cambios`); O1-O4 y el criterio de `features.json` resueltos. Tareas nuevas T23-T27 (código); resumen en
+  `progress/spec_F-026_v6.md` §v6.1.
+
 - **Siguiente:** reviewer contra `CHECKPOINTS.md` (T21); después, la pasada de campaña (T17, mutación) y, tras desplegar, T19 y T20
   (humano; comandos en `specs/F-026-planificacion-valorada/verificacion_manual.md`).
 - `bash harness/init.sh` dio rojo el 2026-12-09 por `test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo` (tiempos del arnés con la

@@ -481,7 +481,7 @@
         "Previa por defecto; commit:true con llave propia y autorización expresa",
         "Acepta % del mes o importe del mes por partida y guarda en planif el % acumulado con la regla que lee el datamart (F-157)",
         "Escribe en COSTE fase 0 o en VENTA fase 0, un ámbito por petición, en UNA transacción",
-        "Fase bloqueada, partida inexistente o reparto incoherente rechazados con código",
+        "Fase bloqueada, partida inexistente o ambigua, importe con total cero y mover con un mes antes del nuevo inicio rechazados con código; el reparto que no suma o que el datamart leerá distinto se graba con aviso (D3 (b), D9 (b))",
         "Mueve el bloque (solo plafec), amplía por delante, alarga y mueve paquetes o partidas sin mover las demás, combinable con la edición en una transacción e idempotente",
         "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
         "bash harness/init.sh en verde"
