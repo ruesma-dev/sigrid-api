@@ -60,3 +60,10 @@ T2-T6, T10, T12-T14, T18-T19 ampliadas; T20 igual. Tamaños: 147/150 y 240/250.
 `harness/features.json`: F-026 de `in_progress` a `spec_ready`, sin `spec_aprobada` (la v6 necesita aprobación; la v5 consta
 aprobada el 2026-12-09 en las cabeceras); descripción y un criterio de aceptación con las seis operaciones; `BACKLOG.md`
 regenerado. Commits en la rama: primera v6 (`95fecf9`, solo `nuevo_inicio`) y esta, que la sustituye.
+
+**`bash harness/init.sh` en ROJO por un test del arnés ajeno a la spec** (la v6 no toca Python): `tests/test_f059_ejecucion.py::
+test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo` (el nieto no llega a escribir `nieto.pid` en su timeout de 3 s), con 5.671 en
+verde, puerta de tamaño en verde (147/150, 240/250) y estados en verde. Falla también suelto (4,7 s), con la máquina saturada por
+varias suites de otros proyectos a la vez (`arnes-trabajo`, `partes`, `postventa`, `porcentajes`): parece carga, no regresión.
+Repetir `bash harness/init.sh` con la máquina libre antes de lanzar el implementer; si sigue en rojo, es del arnés (F-059), no de
+F-026.
