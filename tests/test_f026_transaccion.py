@@ -13,10 +13,12 @@ from __future__ import annotations
 import copy
 import json
 import logging
+import random
 from collections.abc import Callable
 from typing import Any
 
 import pytest
+from pydantic import ValidationError
 
 from application.use_cases.update_planificacion_use_case import (
     UpdatePlanificacionUseCase,
@@ -460,3 +462,127 @@ def test_f026_r25_la_relectura_del_log_ve_todas_sus_columnas_sin_truncar(columna
     mundo = Mundo()
     mundo.despues_de["tx_insert_log"] = lambda m: m.log[0].__setitem__(columna, valor)
     fallo(CAPITULO_12, mundo, "filas_afectadas_inesperadas")
+
+
+# --------------------------------------------------------------------------- #
+# R21 como propiedad (O3 de la re-revision del ciclo 1): version acotada del
+# generador del reviewer. Peticiones y mundos aleatorios con semilla fija, cada
+# peticion confirmada dos veces: la segunda da `sin_cambios` (o el mismo error)
+# sin tocar el ERP ni anadir `log`. En el ciclo 0 la propiedad se rompio justo
+# en combinaciones que no estaban entre los ejemplos fijos de T25.
+# --------------------------------------------------------------------------- #
+
+SEMILLA_R21 = 20261210
+CASOS_R21 = 200
+
+
+def _mes_mas(mes: int, k: int) -> int:
+    anio, m = divmod(mes // 100 * 12 + mes % 100 - 1 + k, 12)
+    return anio * 100 + m + 1
+
+
+def _cadena_al_azar(azar: random.Random, n: int) -> str | None:
+    """`NULL`, vacia, todo ceros, o un reparto de N posiciones o de unas pocas mas o menos."""
+    tipo = azar.random()
+    if tipo < 0.1:
+        return None
+    if tipo < 0.15:
+        return ""
+    if tipo < 0.2:
+        return "|".join(["0"] * azar.randint(1, n + 2))
+    largo = max(1, n + azar.choice([0, 0, 0, -2, -1, 1, 2]))
+    ini = azar.randint(1, largo)
+    fin = azar.randint(ini, largo)
+    tokens = []
+    for p in range(1, largo + 1):
+        if p < ini:
+            tokens.append("0")
+        elif p < fin:
+            tokens.append(azar.choice(["0.3", "0.5", "0.25", "0"]))
+        elif p == fin:
+            tokens.append("1")
+        else:
+            tokens.append(azar.choice(["0", "0", "1"]) if azar.random() < 0.2 else "0")
+    return "|".join(tokens)
+
+
+def _mundo_al_azar(azar: random.Random) -> tuple[Mundo, int, int]:
+    mundo = Mundo()
+    plafec_mes = azar.choice([202601, 202604, 202609, 202512])
+    n = azar.randint(2, 14)
+    dia = 1 if azar.random() < 0.85 else 15
+    mundo.fases[(OBRIDE, 3)] = [[77, 1, 0, plafec_mes * 100 + dia, n]]
+    for fila in mundo.filas[(OBRIDE, 3)].values():
+        fila[4] = _cadena_al_azar(azar, n)
+    return mundo, plafec_mes, n
+
+
+def _peticion_al_azar(azar: random.Random, plafec_mes: int, n: int) -> dict[str, Any]:
+    """`mover` o `ampliar` de -4 a +6 meses, `fin`, 0-2 paquetes y 0-2 editadas
+    con 0-3 meses (ceros, negativos, decimales; `importe` en el 20 %)."""
+    cuerpo: dict[str, Any] = {}
+    cabecera: dict[str, Any] = {}
+    r = azar.random()
+    if r < 0.3:
+        cabecera["inicio"] = {"modo": "mover", "mes": _mes_mas(plafec_mes, azar.randint(-4, 6))}
+    elif r < 0.5:
+        cabecera["inicio"] = {"modo": "ampliar", "mes": _mes_mas(plafec_mes, azar.randint(-4, 3))}
+    if azar.random() < 0.3:
+        cabecera["fin"] = _mes_mas(plafec_mes, azar.randint(0, n + 6))
+    if cabecera:
+        cuerpo["cabecera"] = cabecera
+    paquetes = []
+    for _ in range(azar.choice([0, 0, 1, 1, 2])):
+        tipo = azar.random()
+        nuevo = _mes_mas(plafec_mes, azar.randint(-5, n + 4))
+        if tipo < 0.3:
+            paquetes.append({"codigo_capitulo": azar.choice(["11", "12"]), "nuevo_inicio": nuevo})
+        else:
+            elegidas = azar.sample([P, Q, X, Y, W], azar.randint(1, 3))
+            paquetes.append({"partidas": [{"partida": s} for s in elegidas], "nuevo_inicio": nuevo})
+    if paquetes:
+        cuerpo["paquetes"] = paquetes
+    partidas = []
+    for s in azar.sample([P, Q, X, Y, W], azar.choice([0, 0, 1, 1, 2])):
+        meses = sorted(azar.sample(range(-5, n + 6), azar.randint(0, 3)))
+        valores = [azar.choice([0, 100, 50, -10, 40, 60, 33.333333, 25]) for _ in meses]
+        partidas.append({"partida": s, "meses": [{"mes": _mes_mas(plafec_mes, k), "valor": v}
+                                                 for k, v in zip(meses, valores, strict=True)]})
+    if partidas:
+        cuerpo["partidas"] = partidas
+        cuerpo["unidad"] = "porcentaje" if azar.random() < 0.8 else "importe"
+    if not cuerpo:
+        cuerpo["cabecera"] = {"fin": _mes_mas(plafec_mes, n + 1)}
+    return cuerpo
+
+
+def _foto(mundo: Mundo) -> Any:
+    return copy.deepcopy((mundo.fases, mundo.filas, mundo.log))
+
+
+def _enviar(cuerpo: dict[str, Any], mundo: Mundo) -> tuple[str, str]:
+    try:
+        return "ok", escribir(cuerpo, mundo)[0]["estado"]
+    except PlanificacionError as e:
+        return "error", e.codigo
+
+
+def test_f026_r21_propiedad_peticiones_al_azar_confirmadas_dos_veces() -> None:
+    azar = random.Random(SEMILLA_R21)
+    actualizados, no_idempotentes = 0, []
+    for caso in range(CASOS_R21):
+        mundo, plafec_mes, n = _mundo_al_azar(azar)
+        cuerpo = _peticion_al_azar(azar, plafec_mes, n)
+        try:
+            PlanificacionRequest.model_validate(peticion(commit=True, **cuerpo))
+        except ValidationError:
+            continue  # un 400 de forma no llega a escribir
+        primera = _enviar(cuerpo, mundo)
+        tras_la_primera = _foto(mundo)
+        segunda = _enviar(cuerpo, mundo)
+        esperada = primera if primera[0] == "error" else ("ok", "sin_cambios")
+        actualizados += primera == ("ok", "actualizado")
+        if segunda != esperada or _foto(mundo) != tras_la_primera:
+            no_idempotentes.append((caso, primera, segunda, cuerpo))
+    assert no_idempotentes == [], f"{len(no_idempotentes)} no idempotentes; primeros: {no_idempotentes[:3]}"
+    assert actualizados >= CASOS_R21 // 2, "el generador degenero: casi ninguna peticion graba"
