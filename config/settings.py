@@ -201,6 +201,16 @@ class Settings(BaseSettings):
         1200, alias="SIGRID_COMPARATIVO_MAX_LINEAS_OFERTA"
     )
 
+    # --- Planificacion valorada de la fase 0 (F-026) ---
+    # Solo la llave y el tope TECNICO de partidas nombradas (R4, R7, R29). La
+    # llave CERRADA: ninguna otra la abre. Tope por encima del maximo medido
+    # (3.361 partidas por obra y ambito, M114). Tolerancias, cotas y los 120
+    # periodos son constantes medidas del codigo, no ajustes.
+    sigrid_planificacion_write_enabled: bool = Field(
+        False, alias="SIGRID_PLANIFICACION_WRITE_ENABLED"
+    )
+    sigrid_planificacion_max_partidas: int = Field(8000, alias="SIGRID_PLANIFICACION_MAX_PARTIDAS")
+
     model_config = SettingsConfigDict(
         extra="ignore",
         case_sensitive=False,
