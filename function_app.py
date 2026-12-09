@@ -25,6 +25,7 @@ from application.use_cases.create_purchase_albaran_use_case import CreatePurchas
 from application.use_cases.execute_sql_command_use_case import ExecuteSqlCommandUseCase
 from application.use_cases.execute_sql_query_use_case import ExecuteSqlQueryUseCase
 from application.use_cases.read_document_use_case import ReadDocumentUseCase
+from application.use_cases.update_planificacion_use_case import UpdatePlanificacionUseCase
 from config.settings import Settings, get_settings
 from domain.models.albaran_compra_models import (
     AlbaranCompraError,
@@ -44,6 +45,7 @@ from domain.models.parte_reclamacion_models import (
     CreatePartesReclamacionRequest,
     ParteReclamacionError,
 )
+from domain.models.planificacion_models import PlanificacionError, PlanificacionRequest
 from domain.models.proforma_models import ProformaError, ProformaRequest
 from domain.models.proforma_origen_models import ProformaOrigenError
 from domain.models.sigrid_domain_models import AddContractLinesRequest
@@ -552,6 +554,77 @@ def _respuesta_comparativo_error(exc: ComparativoError) -> func.HttpResponse:
         "ComparativoError en sigrid/comparativo: codigo=%s fallos=%s",
         exc.codigo,
         [(fallo["indice"], fallo["codigo"]) for fallo in fallos],
+    )
+    details: dict[str, Any] = {**exc.details, "type": type(exc).__name__, "codigo": exc.codigo}
+    return error_response(str(exc), status_code=400, details=details)
+
+
+@app.route(route="sigrid/planificacion", methods=["POST"])
+def sigrid_planificacion(req: func.HttpRequest) -> func.HttpResponse:
+    """
+    Planificacion valorada de la fase 0 (F-026) de UNA obra en UN ambito (COSTE 3
+    o VENTA 7): `obrparpre.planif` (el % ACUMULADO de Sigrid) y la cabecera
+    `obrfasamb.plafec` / `planif`. Seis operaciones combinables, siempre en este
+    orden: mover el bloque, ampliar por delante, mover paquetes (capitulo o
+    partidas), alargar y editar el reparto (`porcentaje` o `importe`). La app
+    decide el reparto y las fechas; la API valida y registra. No crea la
+    planificacion ni filas; no mueve lo no afectado.
+
+    DRY-RUN por defecto (commit=false). El commit exige
+    SIGRID_PLANIFICACION_WRITE_ENABLED (R4), comprobada aqui despues de validar
+    el cuerpo y antes del caso de uso; ninguna otra llave la abre. Los errores de
+    dominio son 400 con `details.codigo` (y `partidas`); el cuerpo invalido, 400
+    «Solicitud invalida.» sin eco. Las trazas nunca llevan valores ni textos.
+    """
+    try:
+        deps = build_dependencies()
+        settings, repository = deps[0], deps[1]
+        body = req.get_json()
+        try:
+            request_model = PlanificacionRequest.model_validate(body)
+        except ValidationError as exc:
+            # Donde y que fallo, nunca los valores (R1, R27, R28).
+            logger.warning(
+                "ValidationError en sigrid/planificacion: %s",
+                [(error["loc"], error["type"]) for error in exc.errors()],
+            )
+            return _respuesta_factura_invalida(exc)
+        _exigir_escritura_de_planificacion(settings, request_model.commit)
+        use_case = UpdatePlanificacionUseCase(repository, settings)
+        return json_response(use_case.run(request_model))
+    except PlanificacionError as exc:
+        return _respuesta_planificacion_error(exc)
+    except ValueError as exc:
+        # Cuerpo que no es JSON o lectura truncada: el tipo, no el mensaje.
+        logger.warning("ValueError en sigrid/planificacion: %s", type(exc).__name__)
+        return error_response("Solicitud no procesable.", status_code=400, details={"type": type(exc).__name__})
+    except Exception as exc:  # noqa: BLE001  (sin traceback: su mensaje podria citar valores, R28)
+        logger.error("Error inesperado en sigrid/planificacion: %s", type(exc).__name__)
+        return error_response(
+            "Error interno ejecutando sigrid/planificacion.",
+            status_code=500,
+            details={"type": type(exc).__name__},
+        )
+
+
+def _exigir_escritura_de_planificacion(settings: Settings, commit: bool) -> None:
+    """R4: la llave propia del commit de sigrid/planificacion, despues de validar
+    el cuerpo y ANTES del caso de uso. Ninguna otra la abre; la previa no la mira."""
+    if commit and not settings.sigrid_planificacion_write_enabled:
+        raise PlanificacionError(
+            "Escritura de la planificacion desactivada (SIGRID_PLANIFICACION_WRITE_ENABLED=false): "
+            "no se ha escrito nada.",
+            codigo="escritura_planificacion_deshabilitada",
+        )
+
+
+def _respuesta_planificacion_error(exc: PlanificacionError) -> func.HttpResponse:
+    """R27: 400 con `details.codigo` y sus detalles (solo cifras y `ide`). Se
+    trazan solo los codigos (R28): nunca referencias ni valores de la peticion."""
+    logger.warning(
+        "PlanificacionError en sigrid/planificacion: codigo=%s fallos=%s",
+        exc.codigo,
+        [(fallo["lista"], fallo["indice"], fallo["codigo_fallo"]) for fallo in exc.details.get("partidas", [])],
     )
     details: dict[str, Any] = {**exc.details, "type": type(exc).__name__, "codigo": exc.codigo}
     return error_response(str(exc), status_code=400, details=details)

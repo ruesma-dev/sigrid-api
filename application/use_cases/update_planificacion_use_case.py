@@ -261,7 +261,7 @@ class UpdatePlanificacionUseCase:
         leer = self._lector(request)
         # 2. `usu` (R6) y 3. obra (R8).
         if not leer(cs.usuario(request.usu)):
-            raise PlanificacionError(f"El usuario '{request.usu}' no existe en dbo.usu.", codigo="usuario_no_valido")
+            raise PlanificacionError("El usuario no existe en dbo.usu.", codigo="usuario_no_valido")
         obra = self._obra(request, leer, cs)
         # 4. Bloqueo y fila del ambito (R9-R11b), 5. arbol y filas (LP4, LP5).
         lectura = leer_planificacion(leer, cs, obra.ide, request.ambito, obra.blofaspla)
@@ -300,7 +300,7 @@ class UpdatePlanificacionUseCase:
             )
         if request.database not in settings.allowed_write_databases:
             raise PlanificacionError(
-                f"La base '{request.database}' no esta permitida para escritura.",
+                "La base no esta permitida para escritura (ALLOWED_WRITE_DATABASES).",
                 codigo="base_de_datos_no_permitida",
             )
 
@@ -326,7 +326,7 @@ class UpdatePlanificacionUseCase:
         filas = leer(cs.obra(request.empresa, request.cod_obra))
         if len(filas) != 1:
             raise PlanificacionError(
-                f"La obra '{request.cod_obra}' no es una obra sin baja de la empresa ({len(filas)}).",
+                f"La obra no es una obra sin baja de la empresa ({len(filas)} coincidencias).",
                 codigo="obra_no_encontrada",
             )
         ide, cod, res, blofaspla, decp, deci = filas[0]
