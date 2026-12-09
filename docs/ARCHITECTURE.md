@@ -364,14 +364,16 @@ escritorio: `planificacion_no_creada`), ni partidas, ni filas, ni toca medición
 otras fases o ámbitos, el master, `obrparpar` u `obr`.
 
 Seis operaciones combinables, **siempre en este orden** (design §7): 1 mover el bloque
-(solo `plafec`, como el escritorio: todo cambia m meses); 2 calcular el inicio S y el
-desplazamiento d de cada paquete; 3 ampliar por delante (`0|` delante de **toda** cadena
-no vacía, N += e: nada cambia de mes); 4 mover paquetes (capítulo por `padide` o lista de
-partidas: d posiciones, atrás solo quita ceros; los `0` finales más allá de N se quitan);
+(solo `plafec`, como el escritorio: todo cambia m meses; con algo editado o un paquete
+antes del nuevo inicio, `mes_antes_del_inicio`: van en dos peticiones); 2 calcular el
+inicio S (con las partidas no editadas) y el desplazamiento d de cada paquete; 3 ampliar
+por delante, sin `mover` (`0|` delante de **toda** cadena no vacía, N += e: nada cambia
+de mes); 4 mover paquetes (capítulo por `padide` o lista de partidas: d posiciones, atrás
+solo quita ceros; los `0` finales más allá de N se quitan; la editada no se mueve);
 5 alargar (sube N; nunca acorta); 6 editar (`porcentaje` o `importe`: texto de N
 posiciones con el formato de la UI, `1` exacto en el último mes si la suma está dentro de
 la tolerancia). Lo no afectado no cambia de mes. Toda operación es absoluta: repetir la
-petición da `sin_cambios`. La app decide el reparto y las fechas; la API valida y
+petición da `sin_cambios` (un test confirma dos veces cada ejemplo del diseño). La app decide el reparto y las fechas; la API valida y
 registra. Lo que el datamart leería distinto (negativos, ceros tras un positivo, más de
 2,5) se avisa, no se rechaza (`lectura_datamart_distinta`, con la regla de F-157 copiada).
 
