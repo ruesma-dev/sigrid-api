@@ -199,7 +199,10 @@ def test_f026_r11_meses_con_reparto_con_plafec_a_mitad_de_mes() -> None:
 
 from decimal import Decimal
 
-from application.use_cases.planificacion_statements import decimal_de_sigrid, total_de_partida
+from application.use_cases.planificacion_statements import (
+    decimal_de_sigrid,
+    total_de_partida,
+)
 
 
 @pytest.mark.parametrize("valor, esperado", [
@@ -225,7 +228,7 @@ def test_f026_r14_mitad_hacia_arriba_en_precio_y_en_importe() -> None:
 def test_f026_r14_negativos_y_nulos() -> None:
     assert total_de_partida(1.0, -75245.0, 2, 2) == Decimal("-75245.00")
     assert total_de_partida(1.0, -0.125, 2, 2) == Decimal("-0.13")
-    assert total_de_partida(None, 10.0, 2, 2) == Decimal("0")
-    assert total_de_partida(2.0, None, 2, 2) == Decimal("0")
+    assert total_de_partida(None, 10.0, 2, 2) == Decimal(0)
+    assert total_de_partida(2.0, None, 2, 2) == Decimal(0)
     assert total_de_partida(1.0, 1.005, None, None) == Decimal("1.01")
-    assert total_de_partida(0.0, 99.0, 2, 2) == Decimal("0")
+    assert total_de_partida(0.0, 99.0, 2, 2) == Decimal(0)
