@@ -465,7 +465,7 @@ def test_f026_r19_partida_de_mas_de_2_millones_avisa() -> None:
 
 
 def test_f026_r19_el_peor_mes_y_negativos() -> None:
-    total = Decimal("-5000000")
+    total = Decimal(-5000000)
     avisos = _redondeos([(202610, -1_000_000.02), (202611, -1_000_000.07), (202612, -2_999_999.91)], total)
     assert avisos == [{"codigo": "redondeo_de_planif", "partida": 3, "mes": 202610, "diferencia": 0.02}]
 
@@ -489,3 +489,79 @@ def test_f026_r19_con_porcentaje_no_hay_aviso_de_redondeo() -> None:
 ])
 def test_f026_r20_tiene_reparto(texto: str | None, esperado: bool) -> None:
     assert tiene_reparto(texto) is esperado
+
+
+# --------------------------------------------------------------------------- #
+# T12 · UPDATE por bloques y la fila del `log` (R23, R24)
+# --------------------------------------------------------------------------- #
+
+from datetime import datetime, timezone
+
+from application.use_cases.planificacion_statements import (
+    LOG_COLUMNAS,
+    MAX_FILAS_POR_UPDATE,
+    construir_log,
+    en_bloques_update,
+    texto_del_log,
+)
+
+
+@pytest.mark.parametrize("cuantas, bloques", [(1, [1]), (1000, [1000]), (1001, [1000, 1]), (8000, [1000] * 8)])
+def test_f026_r23_update_por_bloques(cuantas: int, bloques: list[int]) -> None:
+    assert MAX_FILAS_POR_UPDATE == 1000
+    filas = [(100 + i, f"0|{i}") for i in range(cuantas)]
+    sentencias = en_bloques_update(filas, 1263034, 3)
+    assert [(len(params) - 3) // 2 for _sql, params in sentencias] == bloques
+    vistos: list[tuple[int, str]] = []
+    for sql, params in sentencias:
+        filas_bloque = (len(params) - 3) // 2
+        assert sql == S.actualizar_planif(filas_bloque)
+        assert sql.count("?") == len(params) <= 2099
+        assert params[-3:] == [1263034, 3, 0]
+        vistos += [(params[i], params[i + 1]) for i in range(0, len(params) - 3, 2)]
+    assert vistos == filas
+
+
+def test_f026_r23_sin_filas_no_hay_update() -> None:
+    assert en_bloques_update([], 1, 3) == []
+
+
+def test_f026_r24_texto_del_log_solo_codigos_y_cifras() -> None:
+    assert texto_del_log({"ambito": 3, "editadas": 2, "paquetes": 0, "movida": 0, "adelantada": 0,
+                          "alargada": False}) == "Acción : Planificación temporal (API), ámbito 3, partidas 2"
+    assert texto_del_log({"ambito": 7, "editadas": 0, "paquetes": 2, "movida": -3, "adelantada": 1,
+                          "alargada": True}) == (
+        "Acción : Planificación temporal (API), ámbito 7, partidas 0, paquetes 2, movida -3, adelantada 1, alargada")
+    assert texto_del_log({"ambito": 3, "editadas": 1, "paquetes": 1, "movida": 2, "adelantada": 0,
+                          "alargada": False}).endswith("paquetes 1, movida +2")
+
+
+def test_f026_r24_el_resumen_es_una_lista_blanca() -> None:
+    with pytest.raises(ValueError):
+        texto_del_log({"ambito": 3, "editadas": 1, "paquetes": 0, "movida": 0, "adelantada": 0,
+                       "alargada": False, "planif": "0|1"})
+    with pytest.raises(ValueError):
+        texto_del_log({"ambito": 3})
+
+
+def test_f026_r24_la_fila_del_log_como_las_del_escritorio() -> None:
+    resumen = {"ambito": 3, "editadas": 1, "paquetes": 0, "movida": 0, "adelantada": 0, "alargada": True}
+    fila = construir_log(emp=1, usu="prueba", obra_cod="180501", obra_res="OBRA PRUEBA 5", resumen=resumen,
+                         instante=datetime(2026, 12, 9, 17, 30, 5, tzinfo=timezone.utc))
+    assert tuple(fila) == LOG_COLUMNAS
+    assert fila == {
+        "ide": None, "emp": 1, "ori": 0, "ope": 6, "fec": 20261209, "hor": 183005, "usu": "prueba", "tab": "con",
+        "tip": 42, "cod": "180501", "res": "OBRA PRUEBA 5",
+        "tex": "Acción : Planificación temporal (API), ámbito 3, partidas 1, alargada", "est": 1, "err": None,
+    }
+
+
+def test_f026_r24_hora_de_madrid_en_verano_y_res_recortado() -> None:
+    resumen = {"ambito": 7, "editadas": 0, "paquetes": 0, "movida": 1, "adelantada": 0, "alargada": False}
+    fila = construir_log(emp=2, usu="u", obra_cod="0726", obra_res="R" * 300, resumen=resumen,
+                         instante=datetime(2026, 7, 1, 22, 15, 0, tzinfo=timezone.utc))
+    assert (fila["fec"], fila["hor"]) == (20260702, 1500)
+    assert fila["res"] == "R" * 128
+    fila = construir_log(emp=2, usu="u", obra_cod="0726", obra_res=None, resumen=resumen,
+                         instante=datetime(2026, 7, 1, 22, 15, 0, tzinfo=timezone.utc))
+    assert fila["res"] == ""

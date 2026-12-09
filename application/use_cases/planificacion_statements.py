@@ -20,9 +20,11 @@ import re
 from collections import deque
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 from typing import Any
 
+from application.use_cases.concepto_grafico_statements import hora_local_de_madrid
 from domain.models.planificacion_models import (
     MesIn,
     PartidaRefIn,
@@ -894,3 +896,68 @@ def texto_planif(acum: Sequence[Decimal], primera: int | None, ultima: int | Non
         else:
             tokens.append(formato_numero(acum[posicion - 1]))
     return "|".join(tokens)
+
+
+# --------------------------------------------------------------------------- #
+# T12 · UPDATE por bloques (R23) y la fila del `log` (R24, D5 (a), M111)
+# --------------------------------------------------------------------------- #
+
+#: R23: topes de SQL Server por sentencia: 2.100 parametros (uno de margen) y
+#: 1.000 filas en un `VALUES` (M93): 1.000 pares + obride, amb y fas = 2.003.
+MAX_PARAMETROS = 2099
+MAX_FILAS_POR_UPDATE = 1000
+
+LOG_OPE_PROCESO = 6
+LOG_TAB = "con"
+LOG_ORI = 0
+LOG_EST = 1
+LOG_ACCION = "Acción : Planificación temporal (API)"
+#: `log.res` es texto de 128 caracteres (diccionario de Sigrid).
+LARGO_RES_LOG = 128
+#: R24: lo unico que puede llevar el texto del `log`: codigos y cifras.
+RESUMEN_DEL_LOG: tuple[str, ...] = ("ambito", "editadas", "paquetes", "movida", "adelantada", "alargada")
+
+
+def en_bloques_update(filas: Sequence[tuple[int, str]], obride: int, amb: int) -> list[tuple[str, list[Any]]]:
+    """R23: `UPDATE ... FROM ... JOIN (VALUES (?, ?), ...)` con como mucho 1.000
+    filas `(ide de obrparpre, texto)` por sentencia, en su orden, filtrado por
+    `obride`, `amb` y la fase 0. Solo la columna `planif`."""
+    por_sentencia = min(MAX_FILAS_POR_UPDATE, (MAX_PARAMETROS - 3) // 2)
+    sentencias: list[tuple[str, list[Any]]] = []
+    for desde in range(0, len(filas), por_sentencia):
+        trozo = filas[desde:desde + por_sentencia]
+        sql = PlanificacionStatements.EP4_PLANIF.format(valores=", ".join(["(?, ?)"] * len(trozo)))
+        sentencias.append((sql, [valor for fila in trozo for valor in fila] + [obride, amb, FASE]))
+    return sentencias
+
+
+def texto_del_log(resumen: Mapping[str, Any]) -> str:
+    """R24: «Acción : Planificación temporal (API)» con el ambito, el numero de
+    partidas editadas y, si los hay, `paquetes n`, `movida ±m`, `adelantada d` y
+    `alargada`. Solo codigos y cifras: nunca cadenas ni valores."""
+    if set(resumen) != set(RESUMEN_DEL_LOG):
+        raise ValueError("El resumen del log solo lleva ambito, editadas, paquetes, movida, adelantada y alargada.")
+    partes = [f"{LOG_ACCION}, ámbito {int(resumen['ambito'])}", f"partidas {int(resumen['editadas'])}"]
+    if resumen["paquetes"]:
+        partes.append(f"paquetes {int(resumen['paquetes'])}")
+    if resumen["movida"]:
+        partes.append(f"movida {int(resumen['movida']):+d}")
+    if resumen["adelantada"]:
+        partes.append(f"adelantada {int(resumen['adelantada'])}")
+    if resumen["alargada"]:
+        partes.append("alargada")
+    return ", ".join(partes)
+
+
+def construir_log(
+    *, emp: int, usu: str, obra_cod: str, obra_res: str | None, resumen: Mapping[str, Any], instante: datetime
+) -> dict[str, Any]:
+    """R24: la fila del `log` como las del escritorio (M111): `ope` 6, `tab` `con`,
+    `tip` 42, `cod` y `res` de la obra, `est` 1, `ori` 0, fecha y hora de Madrid.
+    `ide` se pone dentro de la transaccion (`MAX` + 1)."""
+    local = hora_local_de_madrid(instante)
+    return {
+        "ide": None, "emp": emp, "ori": LOG_ORI, "ope": LOG_OPE_PROCESO, "fec": int(f"{local:%Y%m%d}"),
+        "hor": int(f"{local:%H%M%S}"), "usu": usu, "tab": LOG_TAB, "tip": TIP_OBRA, "cod": obra_cod,
+        "res": str(obra_res or "")[:LARGO_RES_LOG], "tex": texto_del_log(resumen), "est": LOG_EST, "err": None,
+    }
