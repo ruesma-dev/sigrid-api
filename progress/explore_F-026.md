@@ -186,5 +186,6 @@ en el escritorio **desplaza toda la planificación** en el calendario (cada repa
 
 **Contradicción con la spec v5 (PARAR):** R11d supone que el escritorio, al mover el inicio, desplaza las cadenas para que cada
 valor siga en su mes. No lo hace. R11d sigue siendo la única forma de adelantar sin mover el reparto de las partidas no enviadas
-(D2 (a)), pero ya no «imita lo medido»: es una decisión del humano. Falta medir el sentido contrario (inicio antes), que por lo
-visto en este paso solo cambiaría `plafec`.
+(D2 (a)), pero ya no «imita lo medido»: es una decisión del humano. **Paso 3 bis (18:32):** el humano adelanta el inicio: `plafec` 20260701 → **20260401**, `planif` 9, **ninguna cadena cambia**.
+Confirmado en los dos sentidos (el humano: «las fases no se mueven, solo cambia la fecha de inicio y eso hace que se adelante o
+atrase toda la plani»). Preguntado a `datamart-arnes` cómo lo lee el datamart.
