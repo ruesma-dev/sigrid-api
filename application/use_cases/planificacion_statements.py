@@ -233,7 +233,7 @@ def _clave(texto: Any) -> str:
     return str(texto or "").strip().casefold()
 
 
-def _referencia(ref: PartidaRefIn) -> dict[str, Any]:
+def referencia(ref: PartidaRefIn) -> dict[str, Any]:
     return {"partida": ref.partida} if ref.partida is not None else {"codigo": ref.codigo}
 
 
@@ -298,7 +298,7 @@ class _Resolutor:
         return nodo
 
     def partida(self, ref: PartidaRefIn, lista: str, indice: int) -> Nodo | None:
-        clave = _referencia(ref)
+        clave = referencia(ref)
         if ref.partida is not None:
             nodo = self._por_ide(ref.partida, TIP_PARTIDA, lista, indice, clave,
                                  ("partida_no_encontrada", "no_es_partida"))
@@ -336,7 +336,7 @@ def resolver(arbol: Sequence[Nodo], filas: Mapping[int, Fila], request: Planific
         if nodo is None:
             continue
         if nodo.ide in vistas:
-            r.fallo("partidas", indice, _referencia(partida), "partida_repetida")
+            r.fallo("partidas", indice, referencia(partida), "partida_repetida")
             continue
         vistas.add(nodo.ide)
         miembro = r.miembro(nodo)
@@ -354,7 +354,7 @@ def resolver(arbol: Sequence[Nodo], filas: Mapping[int, Fila], request: Planific
                 if nodo is None:
                     continue
                 if nodo.ide in en_paquetes:
-                    r.fallo("paquetes", indice, _referencia(ref), "partida_repetida")
+                    r.fallo("paquetes", indice, referencia(ref), "partida_repetida")
                     continue
                 en_paquetes.add(nodo.ide)
                 miembros.append(r.miembro(nodo))
