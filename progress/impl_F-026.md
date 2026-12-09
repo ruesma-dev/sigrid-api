@@ -1,7 +1,8 @@
 # F-026 · Informe del implementer (`critico`)
 
-Rama `feature/F-026-planificacion-valorada`, spec v6 (aprobada el 2026-12-09). Hechas T0b (M117) y T1-T16 y T18, un commit
-por tarea. **Pendientes:** T17 (mutación, en la pasada de campaña), T19-T20 (manuales del humano), T21 (reviewer) y T22.
+Rama `feature/F-026-planificacion-valorada`, spec v6.1 (aprobada el 2026-12-09). Hechas T0b (M117), T1-T16, T18 y, en el
+**ciclo 1** (abajo), T23-T27, un commit por tarea. **Pendientes:** T17 (mutación, en la pasada de campaña), T19-T20 (manuales
+del humano), T21 (re-revisión) y T22.
 
 ## Hecho
 
@@ -142,11 +143,53 @@ operaciones, su orden y ejemplos, §10 consumidor previsto) y `sigrid_conocimien
 `-CABECERA` y `-ESCRIBIR` con M116 y M117; YAML validado). **Sin push**: lo hace el humano (`git -C ../azure-apps pull` y
 después `push`). `datamart_*.yaml` sin tocar.
 
+## Ciclo 1 (CHANGES_REQUESTED de los cuatro reviewers, spec v6.1)
+
+| Qué | Cambio | Commit |
+|---|---|---|
+| T23 · D13 (b) | `plan_de_cabecera` paso 1: con `mover`, un mes editado (`valor` ≠ 0) o un `nuevo_inicio` antes de `inicio.mes` → `mes_antes_del_inicio` (también con `mover` al mismo mes), sin escribir ni abrir transacción; código nuevo en `CODIGOS_PLANIFICACION` | `5eca6c3` |
+| T24 · D16 (b) | `plan_de_cabecera(..., filas_editadas=)`: S y el desplazamiento solo con las partidas no editadas; todas editadas o sin reparto → `paquete_sin_reparto` | `2257c9f` |
+| T25 · R21 | `test_f026_r21_cada_ejemplo_confirmado_dos_veces_...` (A, deshacer A, B, C, D, par de E, F, G, G con d 0, paquete con editada, §6) y E en una petición dos veces | `14d9e52` |
+| T26 · O1-O4, R26 | `partidas_no_enviadas`/`no_enviadas_con_reparto` solo `tip` 1 (O3); tests de O1, O2, `paquetes n` y R26 entero (verificación H1) | `5ddc1fd` |
+| Escritura H1-H2 | `EP7_LOG` relee las 14 columnas (`res`; `err` es `text`: CAST); `_normalizado` no trunca un no entero | `3852aae` |
+| T27 y verificación H2-H4 | `verificacion_manual.md` sin `jq` (Python del `.venv`, probado con datos falsos), previas dos veces, E y G en T19, T20 con lectura, ensayo `max_affected_rows` 1 y grabación con tope exacto; `ARCHITECTURE.md`; `current.md` | `3a888be` |
+| Ecosistema H1-H4 + v6.1 | `azure-apps` `4a238a5` (commit aparte, sin push, tras `pull --rebase` sin conflicto): §8.13 con tabla de 8 avisos, límites de formato, ejemplos con `cabecera`, E y G, idempotencia, cifras O1-O3, `mes_antes_del_inicio`; `S-PRE-PLANIF-ESCRIBIR` enlaza §8.13, sin el contrato, motivo corregido (YAML validado). `datamart_*.yaml` sin tocar | `4a238a5` |
+
+Decisión: «mes editado» de R11f = mes con `valor` ≠ 0 (criterio de R11/R11d; un 0 fuera de 1..N no cambia nada). El test del
+oráculo «mover, ampliar y paquetes» combinaba `mover` con un paquete antes del inicio (ya rechazo): se parte en mover + paquetes
+después y ampliar + paquetes antes. Escritura H3 (tildes del `log` en la relectura) y H4 (escritorio abierto tras `ampliar`, D8)
+quedan como avisos en T20 de `verificacion_manual.md` (pasos 4 y 6) y para el resumen al humano.
+
+**Fase RED** (`.venv/Scripts/python -m pytest <ficheros> -q -p no:cacheprovider`, contra el código de antes de cada cambio):
+
+```text
+T25 (contra v6, 761aa04) tests/test_f026_transaccion.py -k r21
+  [G]        AssertionError: (1, {'acciones': ['alargada'], ... 'periodos_anteriores': 12 ...}) 'actualizado' == 'sin_cambios'
+  [G_d0]     AssertionError: (1, {... 'periodos_anteriores': 10 ...}, [... 'planificacion_alargada' ... 'periodos': 15}])
+  [par_editado_dentro] AssertionError: (1, {...}, [{'codigo': 'paquete_movido', 'inicio_anterior': 202605, 'inicio': 202607 ...
+  ejemplo_e_da_el_mismo_rechazo   Failed: DID NOT RAISE PlanificacionError
+  ejemplos_e_y_g_dejan_lo_del_diseno   assert [[77, 1, 0, 20260401, 12]] == [[77, 1, 0, 20260401, 10]]
+  → 5 failed, 11 passed
+T23 tests/test_f026_cabecera.py tests/test_f026_use_case.py -k "r11f or r11d"
+  6 × [ejemplo_e|una_de_dos|paquete|paquete_sin_reparto|atras|mismo_mes] Failed: DID NOT RAISE PlanificacionError
+  use_case [False]/[True]/paquete: DID NOT RAISE; con commit, AssertionError: La previa no abre transaccion → 9 failed, 16 passed
+T24 tests/test_f026_use_case.py -k r11g
+  g_capitulo_adelante: {'inicio_anterior': 202608, 'inicio': 202612, 'meses': 4, ...} != {... 202610 ... 'meses': 2 ...}
+  g_con_202610: [(202608, 2)] == [(202610, 0)];  todas_editadas: 'paquete_movido' ... != 'paquete_sin_reparto' → 3 failed
+T26 tests/test_f026_use_case.py   (6, 5) == (5, 4); (2, 4, 3) == (2, 3, 2); (3, 2, 1) == (3, 1, 0); (5, 5, 0) == (4, 4, 0)
+  → 4 failed, 51 passed
+H1-H2 tests/test_f026_transaccion.py -k todas_sus_columnas  [res|err_numero|err_texto|hor_no_entero|fec_no_entero]
+  5 × Failed: DID NOT RAISE PlanificacionError → 5 failed
+```
+
+R26 (verificación H1) prueba código ya correcto: su RED es la rotura. Con el test nuevo, B16 (sin `obra`) → 1 failed, B22 (sin
+`ambito`) → 1 failed, B26 (`indice` 0) → 2 failed (antes, 468 passed con las tres).
+
 ## Evidencias
 
 | Evidencia | Valor medido |
 |---|---|
-| Tests de F-026 | **468** en verde (settings 5, models 100, statements 128, paquetes 15, cabecera 48, oráculo 54, use_case 48, transaccion 42, route 28), sin red ni BBDD |
+| Tests de F-026 | **505** en verde tras el ciclo 1 (settings 5, models 100, statements 128, paquetes 15, cabecera 58, oráculo 55, use_case 55, transaccion 61, route 28; antes 468), sin red ni BBDD |
 | Suite completa | 7134 passed, 47 skipped, 0 failed |
 | Cobertura de las líneas cambiadas | **100,0 %** (970/970; umbral 90 % del nivel crítico). Módulos nuevos al 100 % con solo los tests de F-026 (`coverage run`) |
 | Tiempo de la suite | 2547,18 s (0:42:27) con medición de cobertura; los tests de F-026 solos, ~50 s |
