@@ -182,7 +182,7 @@ def test_f026_r11f_a_mover_el_bloque() -> None:
                              "movimiento": {"inicio_anterior": 202604, "inicio_pedido": 202606, "meses": 2}}
     assert (r["mes_inicial"], r["mes_final"]) == (202606, 202702)
     assert (r["filas_desplazadas"], r["partidas"], r["paquetes"]) == (0, [], [])
-    assert (r["partidas_no_enviadas"], r["no_enviadas_con_reparto"]) == (6, 5)
+    assert (r["partidas_no_enviadas"], r["no_enviadas_con_reparto"]) == (5, 4)  # solo `tip` 1 (O3)
     assert r["avisos"] == [{"codigo": "planificacion_movida", "inicio_anterior": 202604, "inicio": 202606,
                             "meses": 2}]
 
@@ -220,7 +220,7 @@ def test_f026_r11g_d_capitulo_dos_meses_adelante() -> None:
             {"partida": Y, "codigo": "12.02", "cambia": True, "editada": False,
              "planif": "0|0|0|0|0|0|0|0|0.5|1"}]}]
     assert (r["cabecera"]["periodos"], r["cabecera"]["acciones"]) == (10, ["alargada"])
-    assert (r["filas_desplazadas"], r["partidas_no_enviadas"], r["no_enviadas_con_reparto"]) == (2, 4, 3)
+    assert (r["filas_desplazadas"], r["partidas_no_enviadas"], r["no_enviadas_con_reparto"]) == (2, 3, 2)
     assert [a["codigo"] for a in r["avisos"]] == ["paquete_movido", "planificacion_alargada"]
 
 
@@ -258,6 +258,8 @@ def test_f026_r11d_e_la_segunda_peticion_del_par_amplia() -> None:
     assert r["partidas"] == [{"partida": Q, "codigo": "11.02", "cambia": True, "planif": "1|0|0|0|0|0|0|0|0|0"}]
     assert (r["partidas_enviadas"], r["partidas_cambiadas"], r["partidas_sin_cambios"]) == (1, 1, 0)
     assert r["filas_desplazadas"] == 4  # P, X, Y y el capitulo: `0|` delante
+    # O2: el aviso de R11d cuenta todas las que reciben `0`, la editada incluida.
+    assert {"codigo": "planificacion_adelantada", "meses": 1, "filas_desplazadas": 5} in r["avisos"]
 
 
 def test_f026_r11g_f_una_partida_un_mes_atras() -> None:
@@ -317,9 +319,41 @@ def test_f026_r26_peticion_de_ejemplo_del_diseno_combinada() -> None:
     assert [p["planif"] for p in r["paquetes"][0]["partidas"]] == [
         "0|0|0|0|0|0.3|0.6|1|0", "0|0|0|0|0|0|0|0.5|1"]
     assert r["paquetes"][1]["partidas"][0]["planif"] == "0|0.5|1|0|0|0|0|0"
-    assert (r["filas_desplazadas"], r["partidas_no_enviadas"], r["no_enviadas_con_reparto"]) == (3, 2, 1)
+    assert (r["filas_desplazadas"], r["partidas_no_enviadas"], r["no_enviadas_con_reparto"]) == (3, 1, 0)
     assert [a["codigo"] for a in r["avisos"]] == [
         "planificacion_movida", "paquete_movido", "paquete_movido", "planificacion_alargada"]
+    # R26 (revision, H1): el contrato publico entero, no solo lo que cambia.
+    assert set(r) == {
+        "ok", "estado", "committed", "dry_run", "obra", "ambito", "cabecera", "mes_inicial", "mes_final",
+        "partidas_enviadas", "partidas_cambiadas", "partidas_sin_cambios", "filas_desplazadas",
+        "partidas_no_enviadas", "no_enviadas_con_reparto", "partidas", "paquetes", "avisos"}
+    assert (r["obra"], r["ambito"]) == ({"cod": COD_OBRA, "ide": OBRIDE}, 3)
+    assert set(r["cabecera"]) == {"acciones", "plafec_anterior", "periodos_anteriores", "plafec", "periodos",
+                                  "movimiento"}
+    assert [p["indice"] for p in r["paquetes"]] == [0, 1]
+    assert all(set(p) == {"indice", "inicio_anterior", "inicio", "meses", "partidas", "sin_fila"}
+               for p in r["paquetes"])
+    assert all(set(m) == {"partida", "codigo", "cambia", "editada", "planif"}
+               for p in r["paquetes"] for m in p["partidas"])
+    assert all(set(e) == {"partida", "codigo", "cambia", "planif"} for e in r["partidas"])
+    assert (r["mes_inicial"], r["mes_final"]) == (202605, 202703)
+    assert (r["partidas_enviadas"], r["partidas_cambiadas"], r["partidas_sin_cambios"]) == (1, 1, 0)
+
+
+def test_f026_r26_indice_de_cada_paquete_con_uno_que_no_mueve() -> None:
+    r = ejecutar(peticion(paquetes=[{"partidas": [{"partida": W}], "nuevo_inicio": 202610},
+                                    {"codigo_capitulo": "12", "nuevo_inicio": 202610},
+                                    {"partidas": [{"partida": P}], "nuevo_inicio": 202606}]))
+    assert [(p["indice"], p["meses"]) for p in r["paquetes"]] == [(0, 0), (1, 2), (2, 0)]
+    assert [a.get("indice") for a in r["avisos"] if a["codigo"].startswith("paquete_")] == [0, 1]
+
+
+def test_f026_r11c_o1_periodos_anteriores_de_cabecera_y_del_aviso() -> None:
+    """O1: la cabecera da la N original; el aviso de alargar, la N justo antes
+    de alargar (ya ampliada)."""
+    r = ejecutar(peticion(cabecera={"inicio": {"modo": "ampliar", "mes": 202602}, "fin": 202703}))
+    assert (r["cabecera"]["periodos_anteriores"], r["cabecera"]["periodos"]) == (9, 14)
+    assert {"codigo": "planificacion_alargada", "periodos_anteriores": 11, "periodos": 14} in r["avisos"]
 
 
 # --------------------------------------------------------------------------- #
@@ -368,7 +402,7 @@ def test_f026_r21_editar_lo_mismo_es_sin_cambios() -> None:
 def test_f026_r20_editar_una_null_la_escribe() -> None:
     r = ejecutar(peticion(unidad="porcentaje", partidas=[{"partida": W, "meses": [{"mes": 202612, "valor": 100}]}]))
     assert r["partidas"][0] == {"partida": W, "codigo": "11.03", "cambia": True, "planif": "0|0|0|0|0|0|0|0|1"}
-    assert (r["partidas_no_enviadas"], r["no_enviadas_con_reparto"], r["filas_desplazadas"]) == (5, 5, 0)
+    assert (r["partidas_no_enviadas"], r["no_enviadas_con_reparto"], r["filas_desplazadas"]) == (4, 4, 0)
 
 
 def test_f026_r12_partida_nombrada_sin_fila_en_el_ambito() -> None:

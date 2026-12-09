@@ -439,3 +439,13 @@ def test_f026_reloj_por_defecto_en_utc() -> None:
     from application.use_cases import update_planificacion_use_case as modulo
 
     assert modulo._ahora_utc().tzinfo is timezone.utc
+
+
+def test_f026_r24_paquetes_del_log_son_los_que_mueven() -> None:
+    """R24 (v6.1): `paquetes n` cuenta los paquetes que mueven; uno sin reparto
+    o ya en su sitio no."""
+    r, repo = escribir({"paquetes": [{"partidas": [{"partida": W}], "nuevo_inicio": 202610},
+                                     {"codigo_capitulo": "12", "nuevo_inicio": 202610},
+                                     {"partidas": [{"partida": P}], "nuevo_inicio": 202606}]})
+    assert [p["meses"] for p in r["paquetes"]] == [0, 2, 0]
+    assert repo.mundo.log[0]["tex"] == "Acción : Planificación temporal (API), ámbito 3, partidas 0, paquetes 1, alargada"

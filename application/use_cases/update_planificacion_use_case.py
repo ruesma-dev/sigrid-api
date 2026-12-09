@@ -25,6 +25,7 @@ from decimal import Decimal
 from typing import Any
 
 from application.use_cases.planificacion_statements import (
+    TIP_PARTIDA,
     Cabecera,
     Editada,
     Fila,
@@ -158,7 +159,10 @@ def respuesta(
     plan, resueltas, textos = calculo.plan, calculo.resueltas, calculo.textos
     editadas = {e.fila.ide for e in resueltas.editadas}
     miembros = {m.fila.ide for p in resueltas.paquetes for m in p.miembros}
-    no_enviadas = [f for f in lectura.filas.values() if f.ide not in editadas and f.ide not in miembros]
+    # R20 (O3): solo partidas (`tip` 1); las filas de capitulo no cuentan.
+    partidas = {nodo.ide for nodo in lectura.arbol if nodo.tip == TIP_PARTIDA}
+    no_enviadas = [f for f in lectura.filas.values()
+                   if f.paride in partidas and f.ide not in editadas and f.ide not in miembros]
     planes = {p.indice: p for p in plan.paquetes}
     committed = estado == "actualizado"
     return {
