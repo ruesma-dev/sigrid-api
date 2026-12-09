@@ -197,3 +197,13 @@ proceso reescribe cadenas al cambiar el inicio. No leen N: leen la cadena entera
 delante) su lectura sale idéntica mes a mes. Abierto: si la pantalla de Sigrid corta en N (R11d sube N a N+d, así que no
 afecta); si la planificación de compras (`dncpro`) toca `planif` (no medido). 180501, por tener seis dígitos, se congela en el
 datamart (F-025): solo se reconstruye el fin de semana.
+
+## M117 · T0b en OBRA PRUEBA 5: desplazar una partida en el escritorio (2026-12-09, 19:34)
+
+Cabecera COSTE fase 0 al empezar: `plafec` 20260401, `planif` 9. El humano desplaza la partida 11.01 un mes más tarde. Sigrid
+reescribe **solo su cadena**, poniendo un `0|` delante (`0|0|0|0.25|0|0.12|0.5|1` → `0|0|0|0|0.25|0|0.12|0.5|1`, de 8 a 9
+posiciones = N). Cabecera, las otras 184 cadenas, VENTA e importes igual; `log` vacío. Coincide con R11g hacia adelante.
+
+**Sigrid no tiene «desplazar capítulo»** (el humano): se hace a mano partida a partida, moviendo sus %. El paso B (capítulo atrás)
+no se hace: no hay operación del escritorio que medir. Mover un paquete hacia atrás (quitar `0` de delante) y el caso límite de
+una partida con valor en la posición 1 quedan definidos solo por la spec v6 (R11d + R11g) y por el oráculo de lectura. T0b hecha.
