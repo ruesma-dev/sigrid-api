@@ -173,6 +173,71 @@ def test_f026_r21_repetir_la_peticion_da_sin_cambios() -> None:
     assert r["estado"] == "sin_cambios" and repo.transacciones == [] and len(mundo.log) == 1
 
 
+#: design §6-§7 (v6.1): cada ejemplo, como la secuencia de peticiones que lo
+#: forma (E es el rechazo y su par: mover y luego editar).
+EJEMPLOS: dict[str, list[dict[str, Any]]] = {
+    "A": [{"cabecera": {"inicio": {"modo": "mover", "mes": 202606}}}],
+    "A_deshacer": [{"cabecera": {"inicio": {"modo": "mover", "mes": 202606}}},
+                   {"cabecera": {"inicio": {"modo": "mover", "mes": 202604}}}],
+    "B": [{"cabecera": {"inicio": {"modo": "ampliar", "mes": 202602}}}],
+    "C": [{"cabecera": {"fin": 202703}}],
+    "D": [CAPITULO_12],
+    "E_par": [{"cabecera": {"inicio": {"modo": "mover", "mes": 202605}}},
+              {"unidad": "porcentaje", "partidas": [{"codigo": "11.02", "meses": [{"mes": 202604, "valor": 100}]}]}],
+    "F": [{"paquetes": [{"partidas": [{"partida": Q}], "nuevo_inicio": 202603}]}],
+    "G": [{"paquetes": [{"codigo_capitulo": "12", "nuevo_inicio": 202612}], "unidad": "porcentaje",
+           "partidas": [{"partida": X, "meses": [{"mes": 202605, "valor": 100}]}]}],
+    "G_d0": [{"paquetes": [{"codigo_capitulo": "12", "nuevo_inicio": 202610}], "unidad": "porcentaje",
+              "partidas": [{"partida": X, "meses": [{"mes": 202605, "valor": 100}]}]}],
+    "par_editado_dentro": [{"paquetes": [{"partidas": [{"partida": P}, {"partida": W}], "nuevo_inicio": 202607}],
+                            "unidad": "porcentaje",
+                            "partidas": [{"partida": W, "meses": [{"mes": 202605, "valor": 100}]}]}],
+    "§6": [{"cabecera": {"inicio": {"modo": "mover", "mes": 202605}, "fin": 202703},
+            "paquetes": [{"codigo_capitulo": "12", "nuevo_inicio": 202610},
+                         {"partidas": [{"partida": P}], "nuevo_inicio": 202606}],
+            "unidad": "porcentaje",
+            "partidas": [{"codigo": "11.02", "meses": [{"mes": 202605, "valor": 40}, {"mes": 202607, "valor": 60}]}]}],
+}
+
+
+@pytest.mark.parametrize("nombre", list(EJEMPLOS))
+def test_f026_r21_cada_ejemplo_confirmado_dos_veces_da_sin_cambios_la_segunda(nombre: str) -> None:
+    """R21 (v6.1): toda operacion es absoluta. Cada peticion del ejemplo,
+    confirmada dos veces seguidas (un reintento tras un corte), escribe la
+    primera y da `sin_cambios` la segunda, sin otra fila de `log`."""
+    mundo = Mundo()
+    for vez, cuerpo in enumerate(EJEMPLOS[nombre], start=1):
+        primera, _repo = escribir(cuerpo, mundo)
+        assert primera["estado"] == "actualizado" and len(mundo.log) == vez
+        foto = copy.deepcopy((mundo.fases, mundo.filas))
+        segunda, repo = escribir(cuerpo, mundo)
+        assert segunda["estado"] == "sin_cambios", (vez, segunda["cabecera"], segunda["avisos"])
+        assert len(mundo.log) == vez and repo.transacciones == [] and (mundo.fases, mundo.filas) == foto
+
+
+def test_f026_r21_ejemplo_e_da_el_mismo_rechazo_las_dos_veces() -> None:
+    """D13 (b): mover y editar antes del nuevo inicio, en una peticion: rechazo
+    sin escribir, igual en el reintento."""
+    cuerpo = {**EJEMPLOS["E_par"][0], **EJEMPLOS["E_par"][1]}
+    mundo = Mundo()
+    for _vez in (1, 2):
+        repo = fallo(cuerpo, mundo, "mes_antes_del_inicio")
+        assert repo.transacciones == [] and mundo.log == []
+
+
+def test_f026_r21_ejemplos_e_y_g_dejan_lo_del_diseno() -> None:
+    mundo = Mundo()
+    for cuerpo in EJEMPLOS["E_par"]:
+        escribir(cuerpo, mundo)
+    assert mundo.fases[(OBRIDE, 3)] == [[77, 1, 0, 20260401, 10]]
+    assert (mundo.cadena(Q), mundo.cadena(P)) == ("1|0|0|0|0|0|0|0|0|0", "0|0|0|0.5|1|0|0|0|0|0")
+    mundo = Mundo()
+    r, _repo = escribir(EJEMPLOS["G"][0], mundo)
+    assert mundo.fases[(OBRIDE, 3)] == [[77, 1, 0, 20260401, 10]]
+    assert (mundo.cadena(X), mundo.cadena(Y)) == ("0|1|0|0|0|0|0|0|0|0", "0|0|0|0|0|0|0|0|0.5|1")
+    assert [(p["inicio_anterior"], p["inicio"], p["meses"]) for p in r["paquetes"]] == [(202610, 202612, 2)]
+
+
 def test_f026_r21_sin_cambios_dentro_revierte_sin_escribir_ni_log() -> None:
     mundo = Mundo()
     mundo.antes_de["tx_filas"] = lambda m: m.poner(Q, "0|1|0|0|0|0|0|0|0")
