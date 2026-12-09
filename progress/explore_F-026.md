@@ -159,7 +159,7 @@ importes, `obr.blofaspla` y `log` (0 filas) igual. Confirma M111.
 **Cómo lo lee Sigrid** (capturas del humano de la rejilla «por mes» y «a origen»; importes del capítulo 11 recalculados a mano
 con 11.01 a 11.05, cuadran al céntimo en los 8 meses):
 
-1. La cadena es **% acumulado a origen en tanto por uno**, la meta el usuario por mes o a origen (el escritorio deja elegir y
+1. La cadena es **% acumulado a origen en tanto por uno**, la teclee el usuario por mes o a origen (el escritorio deja elegir y
    convierte; lo que guarda es siempre el acumulado).
 2. Un **0 intermedio** (con un valor > 0 detrás) es **0 % a origen literal**, no «sin dato»: octubre a origen del capítulo 11 es
    19.280,82 (solo 11.03 al 50 % y 11.04 al 1,1 %), y el mes sale **negativo** «por mes» (−54.409,65). La rejilla pinta ese 0
