@@ -20,7 +20,7 @@ import re
 from collections import deque
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 from typing import Any
 
 from domain.models.planificacion_models import (
@@ -640,3 +640,31 @@ def plan_de_cabecera(
         cadenas={ide: texto for ide, texto in nuevas.items() if texto != cadenas[ide]},
         filas_ampliadas=filas_ampliadas, avisos=avisos,
     )
+
+
+# --------------------------------------------------------------------------- #
+# T7 · Total de la partida en el ambito (R14, M112): como el datamart.
+# --------------------------------------------------------------------------- #
+
+#: R14: `decp`/`deci` de la obra cuando faltan.
+DECIMALES_POR_DEFECTO = 2
+
+
+def decimal_de_sigrid(valor: float | None) -> Decimal:
+    """Un `float` de Sigrid con 15 cifras significativas, como `float8::numeric`
+    del datamart (`format(x, ".15g")`). `NULL` es 0."""
+    return Decimal(0) if valor is None else Decimal(format(valor, ".15g"))
+
+
+def _redondear(valor: Decimal, decimales: int) -> Decimal:
+    return valor.quantize(Decimal(1).scaleb(-decimales), rounding=ROUND_HALF_UP)
+
+
+def total_de_partida(can: float | None, pre: float | None, decp: int | None, deci: int | None) -> Decimal:
+    """R14: T = R_deci(can · R_decp(pre)), mitad hacia arriba (`impcoe` no
+    interviene: 0 en toda la fase 0, M112)."""
+    decp = DECIMALES_POR_DEFECTO if decp is None else int(decp)
+    deci = DECIMALES_POR_DEFECTO if deci is None else int(deci)
+    with localcontext() as contexto:
+        contexto.prec = 40
+        return _redondear(decimal_de_sigrid(can) * _redondear(decimal_de_sigrid(pre), decp), deci)

@@ -191,3 +191,41 @@ def test_f026_r11_meses_con_reparto_con_plafec_a_mitad_de_mes() -> None:
     assert meses_con_reparto("0|1", 20260929) == (202610, 202610)
     assert posiciones_con_reparto("0|1|0") == (2, 2)
     assert posiciones_con_reparto("0|0") is None
+
+
+# --------------------------------------------------------------------------- #
+# T7 · total de la partida (R14, M112)
+# --------------------------------------------------------------------------- #
+
+from decimal import Decimal
+
+from application.use_cases.planificacion_statements import decimal_de_sigrid, total_de_partida
+
+
+@pytest.mark.parametrize("valor, esperado", [
+    (30503.350000000002, "30503.35"), (None, "0"), (0.1 + 0.2, "0.3"), (-75245.0, "-75245"),
+    (1e-20, "1E-20"), (123456789012.34567, "123456789012.346"),
+])
+def test_f026_r14_decimal_de_sigrid_con_15_cifras(valor: float | None, esperado: str) -> None:
+    assert decimal_de_sigrid(valor) == Decimal(esperado)
+
+
+def test_f026_r14_total_del_caso_de_m112() -> None:
+    assert total_de_partida(2.0, 30503.350000000002, 3, 2) == Decimal("61006.70")
+    assert total_de_partida(1.0, 30503.350000000002, 4, 2) == Decimal("30503.35")
+
+
+def test_f026_r14_mitad_hacia_arriba_en_precio_y_en_importe() -> None:
+    assert total_de_partida(1.0, 1.005, 2, 2) == Decimal("1.01")
+    assert total_de_partida(3.0, 0.333, 3, 2) == Decimal("1.00")
+    assert total_de_partida(1.0, 0.125, 2, 2) == Decimal("0.13")
+    assert total_de_partida(0.5, 0.25, 2, 1) == Decimal("0.1")
+
+
+def test_f026_r14_negativos_y_nulos() -> None:
+    assert total_de_partida(1.0, -75245.0, 2, 2) == Decimal("-75245.00")
+    assert total_de_partida(1.0, -0.125, 2, 2) == Decimal("-0.13")
+    assert total_de_partida(None, 10.0, 2, 2) == Decimal("0")
+    assert total_de_partida(2.0, None, 2, 2) == Decimal("0")
+    assert total_de_partida(1.0, 1.005, None, None) == Decimal("1.01")
+    assert total_de_partida(0.0, 99.0, 2, 2) == Decimal("0")
