@@ -668,3 +668,198 @@ def total_de_partida(can: float | None, pre: float | None, decp: int | None, dec
     with localcontext() as contexto:
         contexto.prec = 40
         return _redondear(decimal_de_sigrid(can) * _redondear(decimal_de_sigrid(pre), decp), deci)
+
+
+# --------------------------------------------------------------------------- #
+# T8 · Conversion a % acumulado (R13-R16, D3 (b), D7 (a), D9 (b)). Solo compara:
+# nada se rechaza salvo `total_partida_cero`.
+# --------------------------------------------------------------------------- #
+
+#: R15: tolerancias de la suma del reparto. Constantes medidas, no ajustes (R29).
+TOLERANCIA_PORCENTAJE = Decimal("0.0001")
+TOLERANCIA_IMPORTE = Decimal("0.01")
+#: R19: diferencia de importe a partir de la cual se avisa del redondeo.
+TOLERANCIA_REDONDEO = Decimal("0.01")
+#: R16: el datamart descarta los acumulados de mas de 2,5 (F-157, `conservar`).
+TOPE_DATAMART = Decimal("2.5")
+_CIEN = Decimal(100)
+_OCHO_DECIMALES = Decimal("1E-8")
+_SEIS_DECIMALES = Decimal("0.000001")
+
+
+def _valor(mes: MesIn) -> Decimal:
+    """El valor tal como lo escribio la app (`repr`, ya validado en R2)."""
+    return Decimal(repr(mes.valor))
+
+
+@dataclass(frozen=True)
+class Reparto:
+    """R13-R15: A(1..N) (con el `1` exacto del ultimo mes con movimiento si la
+    suma esta dentro de la tolerancia), la primera y la ultima posicion con
+    movimiento (`None` si se vacia) y la suma frente a lo esperado."""
+
+    acumulados: list[Decimal]
+    primera: int | None
+    ultima: int | None
+    suma: Decimal
+    esperado: Decimal
+    dentro: bool
+
+    @property
+    def vacia(self) -> bool:
+        return self.primera is None
+
+
+def movimientos(meses: Sequence[MesIn], plafec: int, n: int) -> dict[int, Decimal]:
+    """Posicion -> valor del mes, solo los distintos de 0. Un mes a 0 fuera de
+    1..N no importa; uno con movimiento fuera es un error interno (el plan ya
+    amplio y alargo para que quepa)."""
+    resultado: dict[int, Decimal] = {}
+    for mes in meses:
+        valor = _valor(mes)
+        if valor == 0:
+            continue
+        posicion = posicion_de_mes(mes.mes, plafec)
+        if not 1 <= posicion <= n:
+            raise ValueError("Un mes con movimiento cae fuera de la planificacion tras el plan de cabecera.")
+        resultado[posicion] = valor
+    return resultado
+
+
+def acumulados(
+    meses: Sequence[MesIn], unidad: str, n: int, plafec: int, total: Decimal | None
+) -> Reparto:
+    """R13 (`porcentaje`: A(k) = suma de valor(i <= k) / 100, exacto) y R14
+    (`importe`: A(k) = R8(suma de importe(i <= k) / T), precision 40); R15
+    (dentro de la tolerancia, el ultimo mes con movimiento y los siguientes
+    valen 1)."""
+    mov = movimientos(meses, plafec, n)
+    suma = sum((_valor(mes) for mes in meses), Decimal(0))
+    porcentaje = unidad == "porcentaje"
+    esperado = _CIEN if porcentaje else (total or Decimal(0))
+    tolerancia = TOLERANCIA_PORCENTAJE if porcentaje else TOLERANCIA_IMPORTE
+    primera, ultima = (min(mov), max(mov)) if mov else (None, None)
+    dentro = bool(mov) and abs(suma - esperado) <= tolerancia
+    serie: list[Decimal] = []
+    acumulado = Decimal(0)
+    with localcontext() as contexto:
+        contexto.prec = 40
+        for posicion in range(1, n + 1):
+            acumulado += mov.get(posicion, Decimal(0))
+            if porcentaje:
+                valor = acumulado / _CIEN
+            elif esperado == 0:
+                valor = Decimal(0)
+            else:
+                valor = (acumulado / esperado).quantize(_OCHO_DECIMALES, rounding=ROUND_HALF_UP)
+            if dentro and ultima is not None and posicion >= ultima:
+                valor = Decimal(1)
+            serie.append(valor)
+    return Reparto(acumulados=serie, primera=primera, ultima=ultima, suma=suma, esperado=esperado, dentro=dentro)
+
+
+def fallo_de_total(referencia: dict[str, Any], meses: Sequence[MesIn], total: Decimal) -> dict[str, Any] | None:
+    """R14: con `importe`, T = 0 y algun valor distinto de 0 no se puede convertir."""
+    if total != 0 or all(_valor(mes) == 0 for mes in meses):
+        return None
+    suma = sum((_valor(mes) for mes in meses), Decimal(0))
+    return {**referencia, "codigo_fallo": "total_partida_cero", "esperado": 0.0, "diferencia": float(suma)}
+
+
+_NUMERO_DATAMART = re.compile(r"-?[0-9]+([.,][0-9]+)?")
+
+
+def lectura_datamart(texto: str | None) -> dict[int, Decimal | None]:
+    """R16: lo que lee el datamart en cada posicion (regla de F-157, copiada):
+    las posiciones vacias se quitan sin renumerar; un valor que no es numero
+    cuenta como no positivo; positivo, literal a 6 decimales; no positivo con un
+    positivo despues, 0; si no, el ultimo positivo (0 sin positivo antes). Mas
+    de 2,5 se descarta (`None`)."""
+    if texto is None:
+        return {}
+    posiciones: list[tuple[int, Decimal | None]] = []
+    for posicion, token in enumerate(texto.split("|"), start=1):
+        if not token.strip():
+            continue
+        valor = (
+            Decimal(token.replace(",", ".")).quantize(_SEIS_DECIMALES, rounding=ROUND_HALF_UP)
+            if _NUMERO_DATAMART.fullmatch(token) else None
+        )
+        posiciones.append((posicion, valor))
+    positivo_despues = [False] * len(posiciones)
+    hay = False
+    for i in range(len(posiciones) - 1, -1, -1):
+        positivo_despues[i] = hay
+        valor = posiciones[i][1]
+        hay = hay or (valor is not None and valor > 0)
+    lectura: dict[int, Decimal | None] = {}
+    ultimo_positivo: Decimal | None = None
+    for i, (posicion, valor) in enumerate(posiciones):
+        if valor is not None and valor > 0:
+            ultimo_positivo = efectivo = valor
+        elif positivo_despues[i] or ultimo_positivo is None:
+            efectivo = Decimal(0)
+        else:
+            efectivo = ultimo_positivo
+        lectura[posicion] = None if efectivo > TOPE_DATAMART else efectivo
+    return lectura
+
+
+def _motivo(acumulado: Decimal) -> str:
+    if acumulado > TOPE_DATAMART:
+        return "mayor_250"
+    return "negativo" if acumulado < 0 else "cero_tras_positivo"
+
+
+def avisos_de_reparto(
+    partida: int, meses: Sequence[MesIn], reparto: Reparto, texto: str, plafec: int, unidad: str,
+    total: Decimal | None,
+) -> list[dict[str, Any]]:
+    """R15 (`reparto_no_suma_total`), R16 (`lectura_datamart_distinta`, en los
+    meses que mando la app dentro de 1..N) y R19 (`redondeo_de_planif`). Solo
+    compara: nada se rechaza (D9 (b)). Es la parte de avisos de
+    `fallos_y_avisos_de_reparto` de design §6; el fallo es `fallo_de_total`."""
+    if reparto.vacia:
+        return []
+    avisos: list[dict[str, Any]] = []
+    if not reparto.dentro:
+        avisos.append({"codigo": "reparto_no_suma_total", "partida": partida, "esperado": float(reparto.esperado),
+                       "suma": float(reparto.suma), "diferencia": float(reparto.suma - reparto.esperado)})
+    lectura = lectura_datamart(texto)
+    distintos: list[dict[str, Any]] = []
+    for mes in sorted(meses, key=lambda m: m.mes):
+        posicion = posicion_de_mes(mes.mes, plafec)
+        if not 1 <= posicion <= len(reparto.acumulados):
+            continue
+        acumulado = reparto.acumulados[posicion - 1]
+        datamart = lectura.get(posicion, Decimal(0))
+        if datamart != _redondear(acumulado, 6):
+            distintos.append({"mes": mes.mes, "acumulado": float(acumulado),
+                              "datamart": None if datamart is None else float(datamart),
+                              "motivo": _motivo(acumulado)})
+    if distintos:
+        avisos.append({"codigo": "lectura_datamart_distinta", "partida": partida, "meses": distintos})
+    if unidad == "importe" and total:
+        redondeo = _peor_redondeo(meses, reparto, plafec, total)
+        if redondeo is not None:
+            avisos.append({"codigo": "redondeo_de_planif", "partida": partida, **redondeo})
+    return avisos
+
+
+def _peor_redondeo(meses: Sequence[MesIn], reparto: Reparto, plafec: int, total: Decimal) -> dict[str, Any] | None:
+    """R19: el mes en que |R2(T * A(k)) - suma de importe(i <= k)| mas pasa de 0,01."""
+    mov = movimientos(meses, plafec, len(reparto.acumulados))
+    peor: tuple[Decimal, int] | None = None
+    acumulado = Decimal(0)
+    with localcontext() as contexto:
+        contexto.prec = 40
+        for posicion in range(1, len(reparto.acumulados) + 1):
+            acumulado += mov.get(posicion, Decimal(0))
+            if reparto.primera is None or not reparto.primera <= posicion <= (reparto.ultima or 0):
+                continue
+            diferencia = _redondear(total * reparto.acumulados[posicion - 1], 2) - acumulado
+            if abs(diferencia) > TOLERANCIA_REDONDEO and (peor is None or abs(diferencia) > abs(peor[0])):
+                peor = (diferencia, posicion)
+    if peor is None:
+        return None
+    return {"mes": mes_de_posicion(peor[1], plafec), "diferencia": float(peor[0])}

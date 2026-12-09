@@ -232,3 +232,149 @@ def test_f026_r14_negativos_y_nulos() -> None:
     assert total_de_partida(2.0, None, 2, 2) == Decimal(0)
     assert total_de_partida(1.0, 1.005, None, None) == Decimal("1.01")
     assert total_de_partida(0.0, 99.0, 2, 2) == Decimal(0)
+
+
+# --------------------------------------------------------------------------- #
+# T8 · conversion a % acumulado, total cero, suma y lectura del datamart (R13-R16)
+# --------------------------------------------------------------------------- #
+
+from application.use_cases.planificacion_statements import (
+    TOLERANCIA_IMPORTE,
+    TOLERANCIA_PORCENTAJE,
+    acumulados,
+    avisos_de_reparto,
+    fallo_de_total,
+    lectura_datamart,
+)
+from domain.models.planificacion_models import MesIn
+
+D = Decimal
+PLAFEC_EJEMPLO = 20261001  # design §7: N 8, mes 1 = 202610
+
+
+def meses(*pares: tuple[int, float]) -> list[MesIn]:
+    return [MesIn(mes=mes, valor=valor) for mes, valor in pares]
+
+
+def test_f026_r13_porcentaje_del_ejemplo_del_diseno() -> None:
+    r = acumulados(meses((202611, 40), (202612, 35.5), (202702, 24.5)), "porcentaje", 8, PLAFEC_EJEMPLO, None)
+    assert r.acumulados == [D(0), D("0.4"), D("0.755"), D("0.755"), D(1), D(1), D(1), D(1)]
+    assert (r.primera, r.ultima, r.suma, r.esperado, r.dentro) == (2, 5, D(100), D(100), True)
+
+
+def test_f026_r15_porcentaje_que_no_suma_100_escribe_el_acumulado_real() -> None:
+    r = acumulados(meses((202611, 40), (202612, 35.5), (202702, 14.5)), "porcentaje", 8, PLAFEC_EJEMPLO, None)
+    assert r.acumulados[4:] == [D("0.9")] * 4 and not r.dentro
+    texto = "0|0.4|0.755|0.755|0.9|0|0|0"
+    assert avisos_de_reparto(7, meses((202611, 40), (202612, 35.5), (202702, 14.5)), r, texto,
+                             PLAFEC_EJEMPLO, "porcentaje", None) == [
+        {"codigo": "reparto_no_suma_total", "partida": 7, "esperado": 100.0, "suma": 90.0, "diferencia": -10.0}]
+
+
+@pytest.mark.parametrize("ultimo, dentro", [
+    (60.0001, True), (59.9999, True), (60.000101, False), (59.999899, False), (60, True)])
+def test_f026_r15_borde_de_la_tolerancia_del_porcentaje(ultimo: float, dentro: bool) -> None:
+    assert TOLERANCIA_PORCENTAJE == D("0.0001")
+    r = acumulados(meses((202610, 40), (202611, ultimo)), "porcentaje", 3, PLAFEC_EJEMPLO, None)
+    assert r.dentro is dentro
+    assert (r.acumulados[1] == 1) is dentro
+
+
+@pytest.mark.parametrize("ultimo, dentro", [(500.01, True), (499.99, True), (500.02, False), (499.98, False)])
+def test_f026_r15_borde_de_la_tolerancia_del_importe(ultimo: float, dentro: bool) -> None:
+    assert TOLERANCIA_IMPORTE == D("0.01")
+    r = acumulados(meses((202610, 250), (202611, 250), (202612, ultimo)), "importe", 4, PLAFEC_EJEMPLO, D(1000))
+    assert r.dentro is dentro and r.esperado == D(1000)
+    assert r.acumulados[:2] == [D("0.25"), D("0.5")]
+    assert (r.acumulados[2] == 1) is dentro and (r.acumulados[3] == 1) is dentro
+
+
+def test_f026_r14_importe_a_ocho_decimales_dividiendo_el_acumulado() -> None:
+    r = acumulados(meses((202610, 1), (202611, 1), (202612, 1)), "importe", 3, PLAFEC_EJEMPLO, D(3))
+    assert r.acumulados == [D("0.33333333"), D("0.66666667"), D(1)]
+    r = acumulados(meses((202610, -1), (202612, -2)), "importe", 3, PLAFEC_EJEMPLO, D(-3))
+    assert r.acumulados == [D("0.33333333"), D("0.33333333"), D(1)]
+
+
+def test_f026_r15_vaciar_con_meses_vacios_o_a_cero() -> None:
+    for entrada in ([], meses((202611, 0), (202612, 0))):
+        r = acumulados(entrada, "porcentaje", 8, PLAFEC_EJEMPLO, None)
+        assert r.acumulados == [D(0)] * 8 and r.primera is None and r.ultima is None
+        assert avisos_de_reparto(7, entrada, r, "0|0|0|0|0|0|0|0", PLAFEC_EJEMPLO, "porcentaje", None) == []
+    r = acumulados(meses((202611, 0)), "importe", 2, PLAFEC_EJEMPLO, D(0))
+    assert r.acumulados == [D(0), D(0)]
+
+
+def test_f026_r14_total_partida_cero() -> None:
+    assert fallo_de_total({"lista": "partidas", "indice": 2, "codigo": "11.02"},
+                          meses((202611, 10), (202612, -2.5)), D(0)) == {
+        "lista": "partidas", "indice": 2, "codigo": "11.02", "codigo_fallo": "total_partida_cero",
+        "esperado": 0.0, "diferencia": 7.5}
+    assert fallo_de_total({"lista": "partidas", "indice": 0, "partida": 5}, meses((202611, 0)), D(0)) is None
+    assert fallo_de_total({"lista": "partidas", "indice": 0, "partida": 5}, meses((202611, 3)), D(1)) is None
+
+
+def test_f026_r13_meses_a_cero_fuera_del_periodo_se_ignoran() -> None:
+    r = acumulados(meses((202001, 0), (202611, 100), (203001, 0)), "porcentaje", 3, PLAFEC_EJEMPLO, None)
+    assert r.acumulados == [D(0), D(1), D(1)]
+
+
+def test_f026_r13_un_mes_con_movimiento_fuera_del_periodo_es_un_error_interno() -> None:
+    with pytest.raises(ValueError):
+        acumulados(meses((202701, 100)), "porcentaje", 3, PLAFEC_EJEMPLO, None)
+
+
+@pytest.mark.parametrize("texto, esperado", [
+    ("0|0|0.15|0.85|1", {1: D(0), 2: D(0), 3: D("0.15"), 4: D("0.85"), 5: D(1)}),
+    ("0.33|0.33|0|1", {1: D("0.33"), 2: D("0.33"), 3: D(0), 4: D(1)}),
+    ("0|0.5|1|0", {1: D(0), 2: D("0.5"), 3: D(1), 4: D(1)}),
+    ("0.5|-0.3|0.3", {1: D("0.5"), 2: D(0), 3: D("0.3")}),
+    ("0.5|-0.3", {1: D("0.5"), 2: D("0.5")}),
+    ("-0.1|1", {1: D(0), 2: D(1)}),
+    ("3|0", {1: None, 2: None}),
+    ("0,5|1", {1: D("0.5"), 2: D(1)}),
+    ("0.12345650|x| 1", {1: D("0.123457"), 2: D("0.123457"), 3: D("0.123457")}),
+    ("0||1", {1: D(0), 3: D(1)}),
+    ("", {}),
+    (None, {}),
+])
+def test_f026_r16_lectura_datamart(texto: str | None, esperado: dict[int, Decimal | None]) -> None:
+    assert lectura_datamart(texto) == esperado
+
+
+def _avisos_datamart(valores: list[tuple[int, float]], texto: str, n: int) -> list[dict[str, object]]:
+    entrada = meses(*valores)
+    r = acumulados(entrada, "porcentaje", n, PLAFEC_EJEMPLO, None)
+    return [a for a in avisos_de_reparto(9, entrada, r, texto, PLAFEC_EJEMPLO, "porcentaje", None)
+            if a["codigo"] == "lectura_datamart_distinta"]
+
+
+def test_f026_r16_negativo_con_positivo_despues() -> None:
+    assert _avisos_datamart([(202610, 50), (202611, -80), (202612, 60)], "0.5|-0.3|0.3", 3) == [
+        {"codigo": "lectura_datamart_distinta", "partida": 9, "meses": [
+            {"mes": 202611, "acumulado": -0.3, "datamart": 0.0, "motivo": "negativo"}]}]
+
+
+def test_f026_r16_negativo_sin_positivo_despues_y_sin_positivo_antes() -> None:
+    assert _avisos_datamart([(202610, 50), (202611, -80)], "0.5|-0.3|0", 3)[0]["meses"] == [
+        {"mes": 202611, "acumulado": -0.3, "datamart": 0.5, "motivo": "negativo"}]
+    assert _avisos_datamart([(202610, 50), (202611, -80), (202612, 0)], "0.5|-0.3|0", 3)[0]["meses"] == [
+        {"mes": 202611, "acumulado": -0.3, "datamart": 0.5, "motivo": "negativo"},
+        {"mes": 202612, "acumulado": -0.3, "datamart": 0.5, "motivo": "negativo"}]
+    avisos = _avisos_datamart([(202610, -10), (202611, 110)], "-0.1|1|0", 3)
+    assert avisos[0]["meses"] == [{"mes": 202610, "acumulado": -0.1, "datamart": 0.0, "motivo": "negativo"}]
+
+
+def test_f026_r16_cero_tras_positivo() -> None:
+    assert _avisos_datamart([(202610, 50), (202611, -50)], "0.5|0|0", 3)[0]["meses"] == [
+        {"mes": 202611, "acumulado": 0.0, "datamart": 0.5, "motivo": "cero_tras_positivo"}]
+
+
+def test_f026_r16_mayor_de_250() -> None:
+    assert _avisos_datamart([(202610, 300)], "3|0|0", 3)[0]["meses"] == [
+        {"mes": 202610, "acumulado": 3.0, "datamart": None, "motivo": "mayor_250"}]
+
+
+def test_f026_r16_d9b_lo_normal_no_avisa_y_nada_se_rechaza() -> None:
+    assert _avisos_datamart([(202610, 40), (202612, 60)], "0.4|0.4|1", 3) == []
+    assert _avisos_datamart([(202610, 0), (202611, 100), (202612, 0)], "0|1|0", 3) == []
