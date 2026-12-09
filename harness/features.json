@@ -475,7 +475,7 @@
     {
       "id": "F-026",
       "title": "Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0)",
-      "description": "Alta del 2026-12-01 a petición del humano; se separa de F-023, que queda para estructura, presupuesto y master. Escribe la planificación temporal por partida (obrparpre.planif, % ACUMULADO por periodo separado por '|', anclado en obrfasamb.plafec) en la fase 0 de COSTE (ámbito 3) o de VENTA (ámbito 7): un ámbito por petición (decidido por el humano el 2026-12-09). Entrada (decidido por el humano): por partida, un valor por mes, en % del mes o en importe del mes; la API acumula y convierte al % acumulado que guarda Sigrid (con importe, dividiendo por el total de la partida en ese ámbito). Regla de lectura de referencia: datamart-seg-anual etl_sigrid/domain/planif.py (F-157). Común a los endpoints de dominio: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué escribe Sigrid al guardar la planificación desde la UI: unidad de periodo de la fase, otros campos o tablas que toca, partidas no enviadas, fase bloqueada (blofaspla). Medido en T0 (2026-12-09, M116): cambiar el inicio en el escritorio solo cambia obrfasamb.plafec y desplaza toda la planificación; por decisión del humano (2026-12-09) el endpoint hace seis operaciones combinables en una petición y una transacción: mover el bloque (solo plafec, en los dos sentidos), ampliar por delante (ceros delante en todas las cadenas, R11d), alargar al final, mover un paquete (capítulo o conjunto de partidas) o una partida d meses sin mover las demás, y editar el reparto. Spec v6 pendiente de aprobación.",
+      "description": "Alta del 2026-12-01 a petición del humano; se separa de F-023, que queda para estructura, presupuesto y master. Escribe la planificación temporal por partida (obrparpre.planif, % ACUMULADO por periodo separado por '|', anclado en obrfasamb.plafec) en la fase 0 de COSTE (ámbito 3) o de VENTA (ámbito 7): un ámbito por petición (decidido por el humano el 2026-12-09). Entrada (decidido por el humano): por partida, un valor por mes, en % del mes o en importe del mes; la API acumula y convierte al % acumulado que guarda Sigrid (con importe, dividiendo por el total de la partida en ese ámbito). Regla de lectura de referencia: datamart-seg-anual etl_sigrid/domain/planif.py (F-157). Común a los endpoints de dominio: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué escribe Sigrid al guardar la planificación desde la UI: unidad de periodo de la fase, otros campos o tablas que toca, partidas no enviadas, fase bloqueada (blofaspla). Medido en T0 (2026-12-09, M116): cambiar el inicio en el escritorio solo cambia obrfasamb.plafec y desplaza toda la planificación; por decisión del humano (2026-12-09) el endpoint hace seis operaciones combinables en una petición y una transacción: mover el bloque (solo plafec, en los dos sentidos), ampliar por delante (ceros delante en todas las cadenas, R11d), alargar al final, mover un paquete (capítulo o conjunto de partidas) o una partida d meses sin mover las demás, y editar el reparto. Spec v6 aprobada por el humano el 2026-12-09.",
       "acceptance": [
         "Spec aprobada por el humano con el modelo de filas medido en producción (solo lectura)",
         "Previa por defecto; commit:true con llave propia y autorización expresa",
@@ -486,11 +486,12 @@
         "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
         "bash harness/init.sh en verde"
       ],
-      "status": "spec_ready",
+      "status": "in_progress",
       "sdd": true,
       "rigor": "critico",
       "priority": 1,
-      "branch": "feature/F-026-planificacion-valorada"
+      "branch": "feature/F-026-planificacion-valorada",
+      "spec_aprobada": "2026-12-09"
     },
     {
       "id": "F-027",

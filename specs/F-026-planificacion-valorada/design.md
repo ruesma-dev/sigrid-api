@@ -1,18 +1,18 @@
-# F-026 · Diseño: `POST /api/sigrid/planificacion` (v6, pendiente de aprobación del humano)
+# F-026 · Diseño: `POST /api/sigrid/planificacion` (v6, aprobada por el humano el 2026-12-09)
 
 **Rigor: `critico`.** Disparadores de «Niveles de rigor» de `CHECKPOINTS.md`: **2** (escribe en producción: el SQL Server de
 Sigrid, `ruesma`, `obrparpre.planif`, `obrfasamb.plafec`/`planif` y `dbo.log`) y **4** (contrato público nuevo, para Control de
 Costes, Claude y otras apps). Requisitos: [`requirements.md`](requirements.md). Mediciones:
 [`explore_F-026.md`](../../progress/explore_F-026.md) (M108-M116). v3-v5: D1-D11 (v5 aprobada el 2026-12-09). **v6 (2026-12-09):**
 T0 (M116) midió que el escritorio, al cambiar el inicio, solo cambia `plafec`; el humano amplía el endpoint a seis operaciones
-combinables (mover el bloque, ampliar por delante, alargar, mover paquetes o una partida, editar). D12 decidida; D13-D17 abiertas.
+combinables (mover el bloque, ampliar por delante, alargar, mover paquetes o una partida, editar). D12-D17 decididas; v6 aprobada el 2026-12-09.
 
 ## 1. Respuesta corta
 
 | Pregunta | Respuesta (medida) |
 |---|---|
 | ¿Dónde guarda Sigrid el reparto? | `obrparpre.planif` (`text`) de la fila (obra, partida, ámbito, fase 0): % ACUMULADO por mes, `|`; anclado en `obrfasamb.plafec`, con `obrfasamb.planif` = nº de periodos (M108). Posición 1 = mes de `plafec`; el datamart no lee N (M116) |
-| ¿Qué escribe el escritorio? (T0, M116) | Editar: solo la cadena de esa partida. Alargar: solo `planif`. Cambiar el inicio (atrás o adelante): solo `plafec`, ninguna cadena ni N. Nunca `log`. «Desplazar» partidas o capítulos: sin medir (D17) |
+| ¿Qué escribe el escritorio? (T0, M116) | Editar: solo la cadena de esa partida. Alargar: solo `planif`. Cambiar el inicio (atrás o adelante): solo `plafec`, ninguna cadena ni N. Nunca `log`. «Desplazar» partidas o capítulos: sin medir: T0b antes de T6 (D17 (a)) |
 | ¿Qué manda la app? | Obra, un ámbito y una o varias operaciones: `cabecera.inicio` (`mover` o `ampliar`), `cabecera.fin`, `paquetes` (capítulo o partidas con su `nuevo_inicio`) y `partidas` editadas (unidad y `{mes, valor}`) |
 | ¿Qué pone la API? | El orden de §7, posiciones, acumulado, texto (M110), avisos, transacción, relectura y `log`; no crea la planificación (D4) |
 | ¿Qué no toca? | El mes de lo no afectado (D2), medición, precio, otras fases, master, estructura, la fila de `obrparpre` de un capítulo (salvo los `0` de R11d) |
@@ -117,11 +117,12 @@ Todo mes de la petición es de calendario. `plafec`/`N` iniciales, cadenas actua
 | 3 · ampliar (R11d) | el más temprano de `ampliar.mes`, los `nuevo_inicio` de paquetes con d ≠ 0 y los meses editados, antes de `plafec` (e meses) | día 1 de ese mes | `N + e` | **todas** las no vacías: e `0|` delante |
 | 4 · paquetes (R11g) | desplazar d cada cadena con reparto del paquete | igual | igual | solo las del paquete |
 | 5 · alargar (R11c) | el más tardío de `fin`, los meses editados y el último ≠ 0 de las desplazadas, tras el periodo N | igual | su posición | intactas; las desplazadas pierden los `0` finales > N |
-| 6 · editar (R12-R17) | texto de N posiciones con la cabecera final | — | — | las editadas |
+| 6 · editar (R12-R17) | texto de N posiciones con la cabecera final | — | — | las editadas: R17 sustituye entera la cadena, aunque un paquete la haya desplazado (D16 (b)) |
 
 Tras el paso 5, `N` ≤ 120 (R11e). En el paso 4, d < 0 solo quita `0`: el paso 3 ya adelantó `plafec` lo bastante. Ningún paso
 acorta `N` ni retrasa `plafec`, salvo `mover`. Mover hacia atrás una partida con reparto en las primeras posiciones es siempre
-«ampliar y desplazar» (ejemplo F). Cada paso es absoluto: repetir la petición da `sin_cambios` (R21).
+«ampliar y desplazar» (ejemplo F). Una partida editada y en un paquete se mueve con él (pasos 2-5, como si fueran dos peticiones) y el
+paso 6 la reescribe (ejemplo G). Cada paso es absoluto: repetir la petición da `sin_cambios` (R21).
 
 **Ejemplos** (OBRA PRUEBA 5, COSTE: `plafec` 20260401, N 9 = abril a diciembre de 2026). Partidas: P = `0|0|0.5|1|0|0|0|0|0`
 (junio 50 %, julio 100 %), Q = `1` (abril 100 %); capítulo 12 con X = `0|0|0|0|0.3|0.6|1|0|0` y Y = `0|0|0|0|0|0|0.5|1|0` (S = agosto).
@@ -138,6 +139,8 @@ acorta `N` ni retrasa `plafec`, salvo `mover`. Mover hacia atrás una partida co
   mover); 11.02, en abril. `acciones` `["movida", "adelantada"]`, `plafec` final ≠ `inicio_pedido`: los avisos lo dicen.
 - **F · Q un mes atrás (reparto en la posición 1):** paquete `{partidas: [Q], nuevo_inicio: 202603}` → d = −1; paso 3: e = 1,
   `plafec` 20260301, N 10, `0|` delante de todas (Q `0|1`); paso 4: Q pierde un `0` → `1` (marzo). Las demás, en su mes.
+- **G · capítulo 12 adelante y X editada (D16 (b)):** el paquete de D y X con 100 % en 202605 → pasos 2-5 como D (X y Y +2, N 10
+  por Y); paso 6: X = `0|1|0|0|0|0|0|0|0|0` (mayo, lo que manda la app). En la respuesta, X con `editada: true`.
 
 **Conversión (R13-R16).** `mov[p]` = `valor` del mes p. `porcentaje`: `A(k) = Σ mov[i ≤ k] / 100` (exacto). `importe`: `A(k) =
 R8(Σ mov[i ≤ k] / T)` en precisión 40, dividiendo el acumulado. Dentro de la tolerancia de R15, el último mes con movimiento se fija
@@ -192,7 +195,7 @@ planificación de esa obra; el applock de `log` frena un instante a `sigrid/alba
   D2; reescribe todas las cadenas no vacías del ámbito (hasta 3.361), en la misma transacción, con relectura.
 - **Paquetes:** el capítulo se resuelve en Python con el árbol (`padide`), sin CTE recursivo; un ciclo o un nodo huérfano se
   ignora y se cuenta. La fila del capítulo no se desplaza (casi nunca tiene reparto, M112). Lo que hace «Desplazar» del escritorio
-  con partidas no está medido (M115: su `log` no lleva parámetros): D17 propone medirlo; el diseño no depende de él (R18).
+  con partidas no está medido (M115: su `log` no lleva parámetros): T0b lo mide antes de T6 (D17 (a)); el diseño no depende de él (R18).
 - **Abiertos del datamart (no bloquean, M116):** si la pantalla de Sigrid corta la cadena en N (R11d sube N; mover no lo cambia: no
   afecta); si la planificación de compras (`dncpro`) toca `planif` (no medido); 180501 se congela en el datamart entre semana (F-025
   del datamart): T20 lee `stg.plan_mensual_fase0` tras el fin de semana.
@@ -231,10 +234,10 @@ planificación de esa obra; el applock de `log` frena un instante a `sigrid/alba
 | D10 Sin fila de `obrfasamb` de fase 0 | (a) `fase_sin_cabecera`; (b) alta | (a) | (a) (humano, 2026-12-02) |
 | D11 Ámbitos por petición | (a) uno; (b) uno o dos | — | (a) (humano, 2026-12-09) |
 | D12 Mover el bloque | (a) mes de inicio nuevo, solo `plafec`; (b) no | — | (a), en los dos sentidos, idempotente, combinable y primero; v6 lo pone en `cabecera.inicio` con `modo: "mover"` (humano, 2026-12-09) |
-| D13 Mes editado o `nuevo_inicio` de paquete antes del inicio ya movido (ej. E) | (a) ampliar (R11d) sobre el inicio movido, con avisos; (b) rechazo `mes_antes_del_inicio` | (a): da lo mismo que dos peticiones seguidas y no pierde nada | |
-| D14 Cómo se mueve un paquete | (a) `nuevo_inicio` absoluto: el primer mes con reparto del paquete pasa ahí, todas sus partidas el mismo d; (b) `desplazar_meses` relativo; (c) los dos | (a): idempotente como el bloque (un reintento tras un corte no mueve dos veces); la respuesta da `meses` e `inicio_anterior` para deshacer | |
-| D15 `ampliar` o `fin` que no amplían | (a) nada (idempotente); (b) rechazo | (a): nunca acorta y repetir no falla | |
-| D16 Partida en dos operaciones (editada y en un paquete, o en dos paquetes) | (a) rechazo `partida_repetida`; (b) primero el paquete y luego la edición | (a): el resultado de (b) no es evidente para la app | |
-| D17 Medir «Desplazar» del escritorio (partida y capítulo) en OBRA PRUEBA 5 antes de T6 (T0b) | (a) sí, solo lecturas del agente; (b) no | (a): barato; si quita `0` finales o recorta distinto, se ajusta el formato, no el diseño | |
+| D13 Mes editado o `nuevo_inicio` de paquete antes del inicio ya movido (ej. E) | (a) ampliar (R11d) sobre el inicio movido, con avisos; (b) rechazo `mes_antes_del_inicio` | (a): da lo mismo que dos peticiones seguidas y no pierde nada | (a) (humano, 2026-12-09) |
+| D14 Cómo se mueve un paquete | (a) `nuevo_inicio` absoluto: el primer mes con reparto del paquete pasa ahí, todas sus partidas el mismo d; (b) `desplazar_meses` relativo; (c) los dos | (a): idempotente como el bloque (un reintento tras un corte no mueve dos veces); la respuesta da `meses` e `inicio_anterior` para deshacer | (a) (humano, 2026-12-09) |
+| D15 `ampliar` o `fin` que no amplían | (a) nada (idempotente); (b) rechazo | (a): nunca acorta y repetir no falla | (a) (humano, 2026-12-09) |
+| D16 Partida en dos operaciones (editada y en un paquete, o en dos paquetes) | (a) rechazo `partida_repetida`; (b) primero el paquete y luego la edición | (a): el resultado de (b) no es evidente para la app | (b): primero se mueve el paquete y luego se aplica la edición, que gana (ejemplo G) (humano, 2026-12-09). Sigue siendo `partida_repetida` la misma partida en dos paquetes (también vía capítulos: no hay orden con sentido entre dos `nuevo_inicio`) o editada dos veces |
+| D17 Medir «Desplazar» del escritorio (partida y capítulo) en OBRA PRUEBA 5 antes de T6 (T0b) | (a) sí, solo lecturas del agente; (b) no | (a): barato; si quita `0` finales o recorta distinto, se ajusta el formato, no el diseño | (a): T0b antes de T6 (humano, 2026-12-09) |
 
-**v5 aprobada por el humano el 2026-12-09. v6 pendiente de su aprobación** (D12 decidida; D13-D17 abiertas).
+**v5 y v6 aprobadas por el humano el 2026-12-09** (D1-D17 decididas).

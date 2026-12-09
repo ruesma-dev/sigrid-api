@@ -7,19 +7,19 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-026: spec v6 escrita (2026-12-09), `spec_ready`, espera la aprobación del humano
+## F-026: spec v6 aprobada (2026-12-09), `in_progress`
 
-Rama `feature/F-026-planificacion-valorada`. La v5 se aprobó el 2026-12-09; T0 (M116 en `progress/explore_F-026.md`, OBRA PRUEBA
-5) midió que cambiar el inicio en el escritorio solo cambia `plafec` (desplaza toda la planificación), y el humano amplió el
-endpoint a seis operaciones combinables (mover el bloque, ampliar por delante, alargar, mover un paquete o una partida, editar).
-Spec rehecha a **v6** (resumen para el humano en `progress/spec_F-026_v6.md`): contrato con `cabecera.inicio` (`mover` o
-`ampliar`), `cabecera.fin`, `paquetes` con `nuevo_inicio` y `partidas`; orden fijo de seis pasos con ejemplos en `design.md` §7.
-`features.json`: `spec_ready`, sin `spec_aprobada` hasta el OK a la v6.
+Rama `feature/F-026-planificacion-valorada`. T0 (M116 en `progress/explore_F-026.md`, OBRA PRUEBA 5) midió que cambiar el inicio
+en el escritorio solo cambia `plafec`; el humano amplió el endpoint a seis operaciones combinables (mover el bloque, ampliar por
+delante, alargar, mover un paquete o una partida, editar). Spec **v6 aprobada por el humano el 2026-12-09** (resumen en
+`progress/spec_F-026_v6.md`): D13 (a), D14 (a), D15 (a), D16 (b) (el paquete se mueve y luego gana la edición), D17 (a).
+`features.json`: `in_progress`, `spec_aprobada` 2026-12-09.
 
-- **Decisiones abiertas para el humano: D13-D17** (`design.md` §11; recomendada la (a) en todas): mes antes del inicio movido,
-  paquete por mes absoluto, `ampliar`/`fin` sin efecto, partida en dos operaciones, y medir antes «Desplazar» del escritorio (T0b).
-- T0 hecho. Manuales: T0b (si D17), T19 (previas tras desplegar) y T20 (grabación en OBRA PRUEBA 5, que ahora empieza en abril de
-  2026; el datamart la reconstruye solo el fin de semana).
+- **Siguiente:** T0b (el humano usa «Desplazar» del escritorio con una partida y un capítulo en OBRA PRUEBA 5; el agente lee antes
+  y después) antes de T6; T1-T5 pueden ir antes. Manuales después: T19 (previas tras desplegar) y T20 (grabación en OBRA PRUEBA 5,
+  que empieza en abril de 2026; el datamart la reconstruye solo el fin de semana).
+- `bash harness/init.sh` dio rojo el 2026-12-09 solo por `test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo` (test del arnés que
+  depende del tiempo, con la máquina saturada; la spec no toca Python): repetirlo con la máquina libre antes del implementer.
 
 ## F-020 cerrada (2026-11-29) y desplegada: falta T19 (grabación de prueba)
 

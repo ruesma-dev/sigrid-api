@@ -67,3 +67,5 @@ verde, puerta de tamaño en verde (147/150, 240/250) y estados en verde. Falla t
 varias suites de otros proyectos a la vez (`arnes-trabajo`, `partes`, `postventa`, `porcentajes`): parece carga, no regresión.
 Repetir `bash harness/init.sh` con la máquina libre antes de lanzar el implementer; si sigue en rojo, es del arnés (F-059), no de
 F-026.
+
+**Aprobada por el humano el 2026-12-09** con D13 (a), D14 (a), D15 (a), D16 (b) (primero se mueve el paquete y luego la edición, que gana; sigue siendo `partida_repetida` en dos paquetes o editada dos veces) y D17 (a) (T0b antes de T6); `features.json` en `in_progress` con `spec_aprobada` 2026-12-09.
