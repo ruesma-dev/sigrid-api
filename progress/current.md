@@ -7,19 +7,36 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-026: spec v6 aprobada (2026-12-09), `in_progress`
+## F-026: spec v6 aprobada (2026-12-09), `in_progress`: implementada (T0b-T16 y T18), falta revisión
 
-Rama `feature/F-026-planificacion-valorada`. T0 (M116 en `progress/explore_F-026.md`, OBRA PRUEBA 5) midió que cambiar el inicio
-en el escritorio solo cambia `plafec`; el humano amplió el endpoint a seis operaciones combinables (mover el bloque, ampliar por
-delante, alargar, mover un paquete o una partida, editar). Spec **v6 aprobada por el humano el 2026-12-09** (resumen en
-`progress/spec_F-026_v6.md`): D13 (a), D14 (a), D15 (a), D16 (b) (el paquete se mueve y luego gana la edición), D17 (a).
-`features.json`: `in_progress`, `spec_aprobada` 2026-12-09.
+Rama `feature/F-026-planificacion-valorada`. T0 (M116) y T0b (M117) medidos en OBRA PRUEBA 5. Spec **v6 aprobada por el humano
+el 2026-12-09** (`progress/spec_F-026_v6.md`): D13 (a), D14 (a), D15 (a), D16 (b), D17 (a). Implementer: T1-T16 y T18, un
+commit por tarea (`progress/impl_F-026.md`); `azure-apps` en el commit `0acccac` (sin push).
 
-- **Siguiente:** T0b (el humano usa «Desplazar» del escritorio con una partida y un capítulo en OBRA PRUEBA 5; el agente lee antes
-  y después) antes de T6; T1-T5 pueden ir antes. Manuales después: T19 (previas tras desplegar) y T20 (grabación en OBRA PRUEBA 5,
-  que empieza en abril de 2026; el datamart la reconstruye solo el fin de semana).
-- `bash harness/init.sh` dio rojo el 2026-12-09 solo por `test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo` (test del arnés que
-  depende del tiempo, con la máquina saturada; la spec no toca Python): repetirlo con la máquina libre antes del implementer.
+- **Siguiente:** reviewer contra `CHECKPOINTS.md` (T21); después, la pasada de campaña (T17, mutación) y, tras desplegar, T19 y T20
+  (humano; comandos en `specs/F-026-planificacion-valorada/verificacion_manual.md`).
+- `bash harness/init.sh` dio rojo el 2026-12-09 por `test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo` (tiempos del arnés con la
+  máquina cargada), una vez al empezar.
+
+**Decisiones y desviaciones del implementer (justificadas):**
+- `.env.example` no existe en el repositorio (F-020 tampoco lo tiene): los ajustes nuevos van en `config/settings.py` y
+  `local.settings.sample.json`; no se crea el fichero.
+- `hora_local_de_madrid` se importa de `concepto_grafico_statements`, donde está definida (`albaran_compra_statements`, que cita
+  design §2, solo la reexporta).
+- Paso 4 (paquetes): los `0` finales más allá de N se quitan con la N vigente en el paso 4 (antes de alargar), como da el ejemplo D
+  y dice R11g («Tras desplazar»); la tabla de §7 lo pinta en el paso 5: se lee igual.
+- R7 cuenta solo las partidas nombradas (en `partidas` y en las listas de los paquetes); un capítulo no cuenta.
+- Los miembros de un paquete son todas sus partidas resueltas con fila; solo se desplazan las que tienen reparto. Ninguna cuenta
+  como «no enviada». `filas_desplazadas` = filas no editadas cuyo texto cambia; `partidas_cambiadas` / `_sin_cambios`, solo las
+  editadas. Lo no numérico de una cadena cuenta como reparto (no se toca a ciegas).
+- Vaciar (`meses` vacío o a 0) no da `reparto_no_suma_total`. R16 se evalúa solo en los meses enviados dentro de 1..N.
+- `paquetes n` del `log` cuenta los paquetes que se movieron (d ≠ 0).
+- `sin_cambios` también vale con `commit: true` (no abre transacción); si aparece dentro, una excepción interna hace ROLLBACK
+  sin `log` y responde `sin_cambios`.
+- Relectura del `log` (R25): enteros como `int` y textos sin espacios de cola (una columna `char` los rellena; `hor` puede
+  llegar como `Decimal`); `planif` y la cabecera, letra a letra. Si no, una relectura exacta revertiría siempre en producción.
+- Los mensajes de error no repiten `usu`, `cod_obra` ni `database` (R27); el 500 de la ruta solo lleva el tipo (R28).
+- `planificacion_modificada` también si cambia el conjunto de filas de un paquete o de una editada (una partida gana o pierde fila).
 
 ## F-020 cerrada (2026-11-29) y desplegada: falta T19 (grabación de prueba)
 
