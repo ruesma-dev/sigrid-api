@@ -1,13 +1,14 @@
-# F-026 · Planificación valorada de la fase 0: reparto mensual por partida (v3)
+# F-026 · Planificación valorada de la fase 0: reparto mensual por partida (v4)
 
 Rigor **critico**. Cifras de [`explore_F-026.md`](../../progress/explore_F-026.md) (M108-M115). Decidido por el humano (2026-12-01):
 fase 0 de COSTE (ámbito 3), de VENTA (ámbito 7) o de las dos según la petición; por partida, un valor por mes en **% del mes** o en
 **importe del mes**; la API acumula y guarda el % ACUMULADO de Sigrid (`obrparpre.planif`); con importe divide por el total de la
-partida en ese ámbito. v3 (2026-12-02): D1 = (c), D3 = (b), D4 = (b) con aviso, D9 = (b), D10 = (a), el resto (a); obras CER
-admitidas (`design.md` §11).
+partida en ese ámbito. v3 (2026-12-02): D1 = (c), D3 = (b), D9 = (b), D10 = (a), el resto (a); obras CER admitidas (`design.md` §11).
+**v4 (2026-12-09): D4 cambia: el endpoint no crea la planificación, solo la edita; un ámbito sin ella se rechaza con
+`planificacion_no_creada` (R11b). Alargar y adelantar siguen con aviso.**
 Principio: **la app decide el reparto; la API valida y registra**; suya es la mecánica de Sigrid (posiciones, cabecera de la
-planificación, formato del texto, transacción, `log`). F-026 **no** crea partidas, filas de `obrparpre` ni de `obrfasamb`, ni toca
-medición, precio, descomposición ni master (F-023). Todas las decisiones están tomadas.
+planificación, formato del texto, transacción, `log`). F-026 **no** crea la planificación, partidas, filas de `obrparpre` ni de
+`obrfasamb`, ni toca medición, precio, descomposición ni master (F-023). Todas las decisiones están tomadas.
 
 ## Entrada, llaves y topes
 
@@ -27,7 +28,7 @@ R6. SI `usu` no es un `dbo.usu.cod` existente, ENTONCES `usuario_no_valido`. (ca
 R7. SI la suma de partidas de todos los bloques supera `SIGRID_PLANIFICACION_MAX_PARTIDAS` (defecto 8.000; máximo medido 3.361 por
 obra y ámbito, M114), ENTONCES `demasiadas_partidas`, aun en previa. (capa: unit)
 
-## Obra y cabecera de la planificación (D4 (b), D6, D10)
+## Obra y cabecera de la planificación (D4, D6, D10)
 
 R8. El sistema debe resolver `cod_obra` como `con.tip 42` de `empresa` sin baja; ninguna o más de una da `obra_no_encontrada`. El
 estado de la obra no se mira (las CER se replanifican). (capa: unit)
@@ -38,17 +39,15 @@ ninguna fila → `fase_sin_cabecera` (D10 = (a): crearla es estructura, 190 obra
 R11. Con `plafec` > 0 y `planif` > 0, el sistema debe tomar `N` = `obrfasamb.planif` y el mes 1 = el `AAAAMM` de `plafec`; el `mes` M
 ocupa p = 12·(año(M) − año(plafec)) + (mes(M) − mes(plafec)) + 1. Cada ámbito usa su fila (COSTE y VENTA difieren en 11 de 144
 obras, M109). Solo cuentan para la ventana los meses con `valor` ≠ 0 («meses con movimiento»). (capa: unit)
-R11b. **Crear** (D4 (b)): SI `plafec` ≤ 0 o `planif` ≤ 0 y el bloque trae algún mes con movimiento, ENTONCES el sistema debe poner
-`plafec` = día 1 del primer mes con movimiento del bloque y `planif` = meses hasta el último, y avisar `planificacion_creada`
-(`ambito`, `plafec`, `periodos`). SI alguna partida del ámbito ya tiene reparto, ENTONCES `reparto_sin_cabecera` (como «Crear» del
-escritorio, que lo rechaza; hoy 0 casos, M115). (capa: unit)
+R11b. **Sin planificación** (D4, 2026-12-09): SI la fila de `obrfasamb` del ámbito pedido tiene `plafec` ≤ 0 o `planif` ≤ 0,
+ENTONCES el sistema debe rechazar con `planificacion_no_creada` (`details.ambito`), traiga o no meses con movimiento, y no escribir
+nada en ningún ámbito (como R10: el fallo para la petición entera). El endpoint no crea la planificación: se crea en el escritorio. (capa: unit)
 R11c. **Alargar**: SI el último mes con movimiento cae después del periodo N, ENTONCES `planif` = su posición, sin tocar ninguna
 cadena (las cortas se leen igual, M115), y aviso `planificacion_alargada` (`ambito`, `periodos_anteriores`, `periodos`). (capa: unit)
 R11d. **Adelantar**: SI el primer mes con movimiento cae antes del mes de `plafec` (d meses), ENTONCES `plafec` = día 1 de ese mes,
 `planif` += d, y **toda** cadena no vacía del ámbito y fase 0 (enviada o no, capítulos incluidos) se escribe con d posiciones `0`
 delante, sin cambiar su reparto (D2 (a)); aviso `planificacion_adelantada` (`ambito`, `meses`, `filas_desplazadas`). (capa: unit)
-R11e. SI tras R11b-R11d `N` > 120, ENTONCES `periodos_fuera_de_rango` (máximo medido 39, M108). Una partida vaciada en un ámbito
-sin planificación no crea nada ni cambia (no puede tener reparto, M115). (capa: unit)
+R11e. SI tras R11c-R11d `N` > 120, ENTONCES `periodos_fuera_de_rango` (máximo medido 39, M108). (capa: unit)
 
 ## Partidas (D1 (c))
 
@@ -105,7 +104,7 @@ planif = ?`) y `obrparpre.planif` con `UPDATE … FROM … JOIN (VALUES (?, ?), 
 por sentencia; nunca `INSERT` ni `DELETE`, ni otras columnas, fases, ámbitos, el master, `obrparpar` u `obr`. (capa: unit)
 R24. CUANDO se confirme con cambios, el sistema debe escribir una fila de `dbo.log` como las acciones de planificación del escritorio
 (D5 (a), M111): `ope` 6, `tab` `con`, `tip` 42, `cod` y `res` de la obra, `est` 1, `emp`, `ori` 0, `usu`, `fec`/`hor` de Madrid y `tex`
-«Acción : Planificación temporal (API)» con, por ámbito, nº de partidas y `creada`, `alargada` o `adelantada n`; `ide` = `MAX` + 1. (capa: unit)
+«Acción : Planificación temporal (API)» con, por ámbito, nº de partidas y `alargada` o `adelantada n`; `ide` = `MAX` + 1. (capa: unit)
 R25. CUANDO se confirme, el sistema debe releer antes del COMMIT la cabecera, el `planif` de cada fila escrita y el `log`, sin fiarse
 de `rowcount`; SI no coincide letra a letra, ENTONCES revertir y `filas_afectadas_inesperadas`. Un choque de clave del `log` repite
 hasta `DOMAIN_WRITE_MAX_RETRIES`; agotados, `colision_de_clave` con el ERP intacto. (capa: unit)
@@ -113,7 +112,7 @@ hasta `DOMAIN_WRITE_MAX_RETRIES`; agotados, `colision_de_clave` con el ERP intac
 ## Respuesta, traza, compatibilidad y documentación
 
 R26. El sistema debe responder `estado` (`previsto`, `actualizado`, `sin_cambios`), `committed`, `dry_run`, `obra` (`cod`, `ide`) y,
-por ámbito, `ambito`, `cabecera` (`accion`: `ninguna`, `creada`, `alargada`, `adelantada` o combinación; `plafec`, `periodos` antes y
+por ámbito, `ambito`, `cabecera` (`accion`: `ninguna`, `alargada`, `adelantada` o las dos; `plafec`, `periodos` antes y
 después), `mes_inicial`, `mes_final`, `partidas_enviadas`, `partidas_cambiadas`, `partidas_sin_cambios`, `filas_desplazadas`,
 `partidas_no_enviadas`, `no_enviadas_con_reparto` y `partidas` (`partida`, `codigo`, `cambia`, `planif`); más `avisos`. (capa: unit)
 R27. Los errores de dominio deben salir como 400 `details: {type, codigo[, ambito][, partidas]}`; el 400 de validación, sin `input` ni
@@ -124,14 +123,15 @@ R28. El sistema debe registrar una traza por petición (obra, `usu`, ámbitos, u
 R29. El sistema debe dejar sin cambios las rutas existentes y arrancar con los ajustes nuevos ausentes y la llave falsa. Tolerancias,
 cotas y el tope de 120 periodos son constantes medidas, no ajustes. (capa: unit)
 R30. `azure-apps/sigrid_api.md`, `docs/ARCHITECTURE.md` y el mapa de `CLAUDE.md` deben documentar la ruta, la llave, el contrato,
-la conversión, el formato, que la API crea, alarga y adelanta la planificación (con aviso) y que no cambia el reparto no enviado. (capa: unit)
+la conversión, el formato, que la API no crea la planificación (`planificacion_no_creada`), que la alarga y la adelanta (con
+aviso) y que no cambia el reparto no enviado. (capa: unit)
 
-Criterios manuales: T0 (qué escribe el escritorio al crear, editar, alargar y desplazar; antes de implementar) y T19-T20 de `tasks.md`.
+Criterios manuales: T0 (qué escribe el escritorio al editar, alargar y adelantar; antes de implementar) y T19-T20 de `tasks.md`.
 
 ## Preguntas abiertas (solo las contesta el humano; recomendación entre paréntesis)
 
-1. **¿Qué hace el escritorio al crear, alargar y desplazar?** No se ve leyendo (M115). R11b-R11d imitan lo medido (`plafec` día 1,
-   cadenas cortas intactas) y suponen que desplazar mueve las cadenas. (T0 en la 0404 antes de implementar; si difiere, se rehace.)
-2. **Partidas no enviadas al crear:** «Crear» del escritorio deja cadena en todas; la API solo en las enviadas (D2). Las demás quedan
-   sin reparto y el escritorio ya no deja «Crear» otra vez. (Aceptarlo: el reparto lo decide la app.)
-   **Decidido: se acepta (humano, 2026-12-02).**
+1. **¿Qué hace el escritorio al editar, alargar y adelantar?** No se ve leyendo (M115). R11c-R11d imitan lo medido (`plafec` día 1,
+   cadenas cortas intactas) y suponen que adelantar mueve las cadenas. (T0 en OBRA PRUEBA 5, 180501, antes de implementar; si
+   difiere, se rehace.) Lo que escribe «Crear» ya no aplica: el endpoint no crea (D4, 2026-12-09).
+2. **Partidas no enviadas al crear:** decidida el 2026-12-02 (se aceptaba que quedasen sin cadena); **ya no aplica** desde el
+   2026-12-09: el endpoint no crea la planificación (D4).

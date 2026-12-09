@@ -1,9 +1,10 @@
-# F-026 · Diseño: `POST /api/sigrid/planificacion` (v3)
+# F-026 · Diseño: `POST /api/sigrid/planificacion` (v4)
 
 **Rigor: `critico`.** Disparadores de «Niveles de rigor» de `CHECKPOINTS.md`: **2** (escribe en producción: el SQL Server de
 Sigrid, `ruesma`, `obrparpre.planif`, `obrfasamb.plafec`/`planif` y `dbo.log`) y **4** (contrato público nuevo, para Control de
 Costes, Claude y otras apps). Requisitos: [`requirements.md`](requirements.md). Mediciones:
-[`explore_F-026.md`](../../progress/explore_F-026.md) (M108-M115). v3 (2026-12-02): D1-D10 decididas (§11).
+[`explore_F-026.md`](../../progress/explore_F-026.md) (M108-M115). v3 (2026-12-02): D1-D10 decididas (§11). v4 (2026-12-09): D4
+cambia, el endpoint no crea la planificación (`planificacion_no_creada`); T0 y T20 en OBRA PRUEBA 5 (180501).
 
 ## 1. Respuesta corta
 
@@ -11,9 +12,9 @@ Costes, Claude y otras apps). Requisitos: [`requirements.md`](requirements.md). 
 |---|---|
 | ¿Dónde guarda Sigrid el reparto? | `obrparpre.planif` (`text`) de la fila (obra, partida, ámbito, fase 0): % ACUMULADO por mes, `|`; anclado en `obrfasamb.plafec`, con `obrfasamb.planif` = nº de periodos (M108) |
 | ¿Periodo? | El mes. Posición 1 = mes de `plafec` (M108; el datamart, validado al céntimo, igual) |
-| ¿Qué más cambia? | Nada medible: sin totales derivados, sin `log` de la rejilla (M111). «Crear» solo actualiza `plafec`/`planif` de una fila que ya existe (M115). T0 lo confirma |
+| ¿Qué más cambia? | Nada medible: sin totales derivados, sin `log` de la rejilla (M111). T0 confirma qué escriben editar, alargar y adelantar |
 | ¿Qué manda la app? | Obra, ámbito(s), unidad y, por partida (`ide` o código), `{mes, valor}` |
-| ¿Qué pone la API? | Posiciones, acumulado, texto con el formato de Sigrid (M110), crear/alargar/adelantar la cabecera con aviso, transacción, relectura y `log` |
+| ¿Qué pone la API? | Posiciones, acumulado, texto con el formato de Sigrid (M110), alargar/adelantar la cabecera con aviso (no la crea: `planificacion_no_creada`, D4), transacción, relectura y `log` |
 | ¿Qué no toca? | El reparto de las partidas no enviadas (solo las desplaza al adelantar), medición, precio, otras fases, master, estructura |
 
 ## 2. Encaje en la arquitectura
@@ -24,7 +25,7 @@ texto. Del código existente solo **importa** `hora_local_de_madrid` (`albaran_c
 `input`/`ctx` de F-008/F-020. Infraestructura: nada nuevo.
 
 **Límite de microservicio:** dentro. Escritura de dominio sobre Sigrid; el reparto es del llamante, que lee Sigrid por `sql/read`.
-Crear la fila de `obrfasamb` o el presupuesto es estructura (F-023, D10).
+Crear la fila de `obrfasamb` o el presupuesto es estructura (F-023, D10); crear la planificación temporal es del escritorio (D4).
 
 ## 3. Ficheros a crear
 
@@ -97,7 +98,7 @@ class UpdatePlanificacionUseCase:
     def run(self, request: PlanificacionRequest) -> dict[str, Any]: ...
 
 def posicion_de_mes(mes: int, plafec: int) -> int                                   # R11
-def ventana(cabecera: Cabecera, meses_con_movimiento: set[int]) -> CambioDeCabecera   # R11b-R11e: plafec, N, d, accion
+def ventana(cabecera: Cabecera, meses_con_movimiento: set[int]) -> CambioDeCabecera   # R11c-R11e: plafec, N, d, accion
 def desplazar(texto: str | None, d: int) -> str | None                              # R11d: d «0|» delante; None/vacía igual
 def decimal_de_sigrid(valor: float | None) -> Decimal                               # 15 cifras significativas (R14)
 def total_de_partida(can: float, pre: float, decp: int, deci: int) -> Decimal       # R14
@@ -106,14 +107,15 @@ def fallos_y_avisos_de_reparto(...) -> tuple[list[dict], list[dict]]            
 def lectura_datamart(texto: str) -> list[tuple[int, Decimal]]                       # R16: la regla de F-157, para el aviso
 def texto_planif(acum: Sequence[Decimal], primera: int, ultima: int, n: int, uno_final: bool) -> str  # R17
 def formato_numero(valor: Decimal) -> str                                           # R17
-def tiene_reparto(texto: str | None) -> bool                                        # R11b, R20
+def tiene_reparto(texto: str | None) -> bool                                        # R20
 def en_bloques_update(filas: Sequence[tuple[int, str]], obride: int, amb: int) -> list[tuple[str, list]]  # R23
 def construir_log(*, emp, usu, obra_cod, obra_res, resumen, instante) -> dict      # R24
 ```
 
 **Orden de validación** (cada fallo para ahí, salvo los de partida, que se acumulan): R7 → R6 `usu` → R8 obra → R9 bloqueo → R10
-fila de cada ámbito → R12 partidas (resolución, `tip`, fila) → ventana (R11-R11e) → R13-R16 reparto → textos, desplazamientos y
-diferencias (R17, R21) → previa o transacción.
+fila de cada ámbito → R11b planificación creada en cada ámbito → R12 partidas (resolución, `tip`, fila) → ventana (R11, R11c-R11e)
+→ R13-R16 reparto → textos, desplazamientos y diferencias (R17, R21) → previa o transacción. Un fallo de un ámbito (R10, R11b)
+rechaza la petición entera, aunque el otro ámbito sea válido: nada se escribe.
 
 ## 7. Ventana, conversión y texto
 
@@ -121,7 +123,7 @@ diferencias (R17, R21) → previa o transacción.
 
 | Cabecera | Condición | `plafec` | `N` | Cadenas existentes |
 |---|---|---|---|---|
-| sin crear | hay movimiento | día 1 de `min` | `max − min + 1` | ninguna con reparto (si no, `reparto_sin_cabecera`) |
+| sin crear (`plafec` ≤ 0 o `planif` ≤ 0) | cualquiera | — | — | rechazo `planificacion_no_creada` (R11b, D4): no se escribe nada |
 | creada | `min` < mes de `plafec` (d meses) | día 1 de `min` | `N + d` | **todas** las no vacías: d `0|` delante |
 | creada | `max` > periodo N | igual | posición de `max` | intactas (cortas, como Sigrid, M115) |
 
@@ -179,15 +181,16 @@ mide `duracion_transaccion_ms` y `sentencias` (R28); T20 los anota.
 - **Escritura en PRODUCCIÓN sin entorno de pruebas.** Llave cerrada y previa por defecto. Reversible salvo la cabecera: antes de
   grabar (T20) se guardan `plafec`, `planif` y las cadenas fuera del repositorio; la API puede reescribir cadenas, pero no
   **retrasa** `plafec` ni acorta: deshacer una cabecera se hace en el escritorio o con `sql/write` autorizado.
-- **Lo que no se ve (M115):** si «Desplazar» del escritorio no mueve las cadenas como R11d, o «Crear» escribe algo más, la API no lo
-  imitaría. T0 lo mide en la 0404 antes de implementar; si difiere, **para y se vuelve a proponer**.
+- **Lo que no se ve (M115):** si «Desplazar» del escritorio no mueve las cadenas como R11d, o alargar escribe algo más, la API no lo
+  imitaría. T0 lo mide en OBRA PRUEBA 5 (180501, COSTE fase 0, ya planificada) antes de implementar; si difiere, **para y se vuelve
+  a proponer**.
 - **Adelantar reescribe todas las cadenas del ámbito** (hasta 3.361): es la única forma de que cada valor siga en su mes con un
   `plafec` anterior. Va en la misma transacción, con relectura, y se avisa con `filas_desplazadas`.
-- **Partidas no enviadas al crear** quedan sin cadena (D2); el escritorio deja cadena en todas y ya no permite «Crear» otra vez.
+- **Ámbito sin planificación:** se rechaza (`planificacion_no_creada`); primero hay que crearla en el escritorio (D4).
 - **Carrera con el escritorio:** gana el último (D8); dentro de la transacción las filas están bloqueadas.
 - **Precisión:** 8 decimales como Sigrid; en partidas de más de 2 M€ el importe releído puede diferir algún céntimo (R19).
 - **Descartado:** acumulado repetido hasta el final (la UI pone ceros; se lee igual); reparto en fracciones (D7); retrasar `plafec`
-  o acortar `N` (nunca hace falta para registrar lo mandado); dar de alta la fila de `obrfasamb` (D10).
+  o acortar `N` (nunca hace falta para registrar lo mandado); dar de alta la fila de `obrfasamb` (D10); crear la planificación (D4).
 - **Fuera de alcance:** copiar, consolidar o eliminar la planificación; fases ≠ 0; master; ámbitos ≠ 3 y 7; capítulos; `rob`/`roe`.
 
 ## 10. Frontera
@@ -208,9 +211,9 @@ mide `duracion_transaccion_ms` y `sentencias` (R28); T20 los anota.
 | Decisión | Opciones | Recomendado | Decidido |
 |---|---|---|---|
 | D1 Cómo identifica la app la partida | (a) `obrparpar.ide`; (b) código, con `partida_ambigua` si se repite; (c) cualquiera de los dos | (a) | (c): `partida` o `codigo`, uno por partida; código repetido → `partida_ambigua` con `candidatos` (humano, 2026-12-02) |
-| D2 Partidas que no vienen | (a) no se tocan, y se cuentan; (b) se vacían | (a) | (a); al adelantar se desplazan sin cambiar su reparto; al crear, las no enviadas quedan sin cadena (humano, 2026-12-02) |
+| D2 Partidas que no vienen | (a) no se tocan, y se cuentan; (b) se vacían | (a) | (a); al adelantar se desplazan sin cambiar su reparto (humano, 2026-12-02; lo de «al crear» dejó de aplicar con D4 el 2026-12-09) |
 | D3 Suma del reparto | (a) 100 % o el total, o vacía; (b) cualquier suma, con aviso | (a) | (b): aviso `reparto_no_suma_total` (humano, 2026-12-02) |
-| D4 Planificación sin crear o meses fuera | (a) rechazo; (b) la API la crea o la alarga | (a) | (b) con aviso: crear, alargar y adelantar (humano, 2026-12-02) |
+| D4 Planificación sin crear o meses fuera | (a) rechazo; (b) la API la crea o la alarga | (a) | Sin crear: (a), rechazo `planificacion_no_creada` (R11b); meses fuera: (b) con aviso, alargar y adelantar (humano, 2026-12-09; el 2026-12-02 era (b) también para crear). Porqué: el endpoint edita siempre una planificación temporal de COSTE o VENTA fase 0 que ya existe; crearla es del escritorio. Así no imita un «Crear» que no se ha medido ni deja sin cadena las partidas no enviadas |
 | D5 Anotación en `dbo.log` | (a) una fila `ope 6` por petición con cambios; (b) ninguna | (a) | (a) (humano, 2026-12-02) |
 | D6 `obr.blofaspla` ≠ 0 | (a) rechazo; (b) se ignora | (a) | (a) (humano, 2026-12-02) |
 | D7 Unidad del porcentaje | (a) puntos (12,5 = 12,5 %); (b) fracción | (a) | (a) (humano, 2026-12-02) |
