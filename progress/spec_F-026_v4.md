@@ -35,3 +35,27 @@ con sus avisos. T0 y T20 pasan a OBRA PRUEBA 5 (180501, `obr.ide` 1263034, empre
 - R11b rechaza aunque el bloque solo vacíe partidas, porque la decisión dice «rechaza ese ámbito» sin condición.
 - `progress/explore_F-026.md` no se ha tocado (sus consultas de T0 siguen con 828942 y '0404'; T0 dice qué sustituir).
 - Estado de `features.json` sin cambiar.
+
+## v5 (2026-12-09, aprobada por el humano)
+
+Decisión nueva: **un ámbito por petición** (D11, «se pedirá de uno en uno; no graba dos a la vez»). OK del humano a que R11b
+rechace también cuando la petición solo vacía partidas. Con esto la spec queda **aprobada el 2026-12-09** (cabecera de los tres
+ficheros y §11 de `design.md`).
+
+- **Contrato**: fuera la lista `planificaciones`; `ambito` (3 | 7), `unidad` y `partidas` pasan a la raíz del cuerpo. La respuesta
+  también es plana (`ambito`, `cabecera`, … sin lista `ambitos`).
+- **R2**: falta `ambito`, no es el entero 3 o 7, llega una lista (`[3, 7]`) o el campo `planificaciones` → 400 sin `codigo`, como
+  el resto de la validación (R1); `partidas` vacía también; la repetición de partida es «en la petición».
+- **R7** (nº de partidas de la petición), **R10** (la fila del ámbito pedido, sin `details.ambito`), **R11**, **R11b** (sin la
+  regla «el fallo de un ámbito rechaza la petición entera»; incluye el solo vaciar), **R11c/R11d/R12/R15/R16** (avisos y fallos sin
+  campo `ambito`), **R20**, **R22** (una transacción, una fila de `obrfasamb`; `planificacion_modificada` sin `ambito`), **R24**
+  (el `log` lleva el ámbito), **R26** (respuesta plana), **R27** (`details` sin `ambito`), **R28** (ámbito y unidad).
+- **Diseño**: §1, §6 (tabla de la petición, ejemplos de petición, respuesta y error, orden de validación), §7, §8 (`LP3` con
+  `amb = ?`, `LP6`/`LP7` del ámbito), §11 con **D11** y la nota del OK en D4, y la línea de aprobación.
+- **Tareas**: T2 (validación del `ambito` único, sin bloques), T5, T12, T13 (sin el rechazo entero de dos ámbitos), T19 (COSTE y
+  VENTA en peticiones separadas, una con `[3, 7]`, sin planificación con meses y solo vaciando).
+- **`harness/features.json`**: descripción y un criterio de F-026 decían «o de las dos» / «o las dos»; ahora «un ámbito por
+  petición». Estado sin tocar; `BACKLOG.md` regenerado. El campo `spec_aprobada` sigue en 2026-12-02: no se cambió (no estaba
+  en el encargo); el líder decide si pasa a 2026-12-09.
+
+Preguntas abiertas: ninguna nueva. La 1 (qué escribe el escritorio al editar, alargar y adelantar) sigue siendo la medición de T0.

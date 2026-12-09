@@ -1,10 +1,11 @@
-# F-026 · Diseño: `POST /api/sigrid/planificacion` (v4)
+# F-026 · Diseño: `POST /api/sigrid/planificacion` (v5, aprobada el 2026-12-09)
 
 **Rigor: `critico`.** Disparadores de «Niveles de rigor» de `CHECKPOINTS.md`: **2** (escribe en producción: el SQL Server de
 Sigrid, `ruesma`, `obrparpre.planif`, `obrfasamb.plafec`/`planif` y `dbo.log`) y **4** (contrato público nuevo, para Control de
 Costes, Claude y otras apps). Requisitos: [`requirements.md`](requirements.md). Mediciones:
 [`explore_F-026.md`](../../progress/explore_F-026.md) (M108-M115). v3 (2026-12-02): D1-D10 decididas (§11). v4 (2026-12-09): D4
-cambia, el endpoint no crea la planificación (`planificacion_no_creada`); T0 y T20 en OBRA PRUEBA 5 (180501).
+cambia, el endpoint no crea la planificación (`planificacion_no_creada`); T0 y T20 en OBRA PRUEBA 5 (180501). **v5, aprobada por el
+humano el 2026-12-09:** un ámbito por petición (D11) y R11b también al solo vaciar (D4).
 
 ## 1. Respuesta corta
 
@@ -13,7 +14,7 @@ cambia, el endpoint no crea la planificación (`planificacion_no_creada`); T0 y 
 | ¿Dónde guarda Sigrid el reparto? | `obrparpre.planif` (`text`) de la fila (obra, partida, ámbito, fase 0): % ACUMULADO por mes, `|`; anclado en `obrfasamb.plafec`, con `obrfasamb.planif` = nº de periodos (M108) |
 | ¿Periodo? | El mes. Posición 1 = mes de `plafec` (M108; el datamart, validado al céntimo, igual) |
 | ¿Qué más cambia? | Nada medible: sin totales derivados, sin `log` de la rejilla (M111). T0 confirma qué escriben editar, alargar y adelantar |
-| ¿Qué manda la app? | Obra, ámbito(s), unidad y, por partida (`ide` o código), `{mes, valor}` |
+| ¿Qué manda la app? | Obra, un ámbito (COSTE o VENTA), unidad y, por partida (`ide` o código), `{mes, valor}` |
 | ¿Qué pone la API? | Posiciones, acumulado, texto con el formato de Sigrid (M110), alargar/adelantar la cabecera con aviso (no la crea: `planificacion_no_creada`, D4), transacción, relectura y `log` |
 | ¿Qué no toca? | El reparto de las partidas no enviadas (solo las desplaza al adelantar), medición, precio, otras fases, master, estructura |
 
@@ -62,34 +63,30 @@ Crear la fila de `obrfasamb` o el presupuesto es estructura (F-023, D10); crear 
 |---|---|
 | `database`, `usu` (≤ 24), `commit` (defecto `false`) | R3-R6 |
 | `empresa` (> 0), `cod_obra` (1-24) | R8 |
-| `planificaciones` (1-2): `{ambito: 3 \| 7, unidad: "porcentaje" \| "importe", partidas: [...]}` | Un bloque por ámbito (R2) |
+| `ambito` (entero 3 \| 7), `unidad` (`"porcentaje"` \| `"importe"`) | Un solo ámbito por petición (D11); lista u otro valor → 400 (R2) |
 | `partidas` (≥ 1): `{partida: int > 0}` **o** `{codigo: str 1-24}` (uno y solo uno), más `meses: [{mes: AAAAMM, valor}]` (0-120) | D1 (c); `meses` vacío = vaciar (R15) |
 
 ```json
 {"database": "ruesma", "usu": "prueba", "commit": false, "empresa": 1, "cod_obra": "0726",
- "planificaciones": [
-  {"ambito": 3, "unidad": "porcentaje", "partidas": [
-    {"partida": 1234567, "meses": [{"mes": 202611, "valor": 40}, {"mes": 202612, "valor": 35.5}, {"mes": 202702, "valor": 24.5}]},
-    {"codigo": "02.03.01", "meses": []}]},
-  {"ambito": 7, "unidad": "importe", "partidas": [
-    {"codigo": "02.03.01", "meses": [{"mes": 202609, "valor": 1500.00}, {"mes": 202701, "valor": 2250.00}]}]}]}
+ "ambito": 3, "unidad": "porcentaje", "partidas": [
+  {"partida": 1234567, "meses": [{"mes": 202611, "valor": 40}, {"mes": 202612, "valor": 35.5}, {"mes": 202702, "valor": 24.5}]},
+  {"codigo": "02.03.01", "meses": []}]}
 ```
 
-**Respuesta** (envoltorio `ok` de las demás rutas). Ilustrativa: COSTE con `plafec` 20261001 y 8 periodos; VENTA adelantada un mes:
+**Respuesta** (envoltorio `ok` de las demás rutas). Ilustrativa: COSTE con `plafec` 20261001 y 8 periodos:
 
 ```json
 {"ok": true, "estado": "previsto", "committed": false, "dry_run": true, "obra": {"cod": "0726", "ide": 2817778},
- "ambitos": [{"ambito": 3, "cabecera": {"accion": "ninguna", "plafec_anterior": 20261001, "periodos_anteriores": 8,
-     "plafec": 20261001, "periodos": 8}, "mes_inicial": 202610, "mes_final": 202705,
-   "partidas_enviadas": 2, "partidas_cambiadas": 2, "partidas_sin_cambios": 0, "filas_desplazadas": 0,
-   "partidas_no_enviadas": 1549, "no_enviadas_con_reparto": 1350,
-   "partidas": [{"partida": 1234567, "codigo": "01.01", "cambia": true, "planif": "0|0.4|0.755|0.755|1|0|0|0"}, "..."]},
-  {"ambito": 7, "cabecera": {"accion": "adelantada", "plafec_anterior": 20261001, "plafec": 20260901, "...": "..."}, "...": "..."}],
- "avisos": [{"codigo": "planificacion_adelantada", "ambito": 7, "meses": 1, "filas_desplazadas": 1551}]}
+ "ambito": 3, "cabecera": {"accion": "ninguna", "plafec_anterior": 20261001, "periodos_anteriores": 8,
+   "plafec": 20261001, "periodos": 8}, "mes_inicial": 202610, "mes_final": 202705,
+ "partidas_enviadas": 2, "partidas_cambiadas": 2, "partidas_sin_cambios": 0, "filas_desplazadas": 0,
+ "partidas_no_enviadas": 1549, "no_enviadas_con_reparto": 1350,
+ "partidas": [{"partida": 1234567, "codigo": "01.01", "cambia": true, "planif": "0|0.4|0.755|0.755|1|0|0|0"}, "..."],
+ "avisos": []}
 ```
 
 Error: `{"ok": false, "error": "…", "details": {"type": "PlanificacionError", "codigo": "partidas_no_validas", "partidas":
-[{"ambito": 3, "indice": 1, "codigo": "02.03.01", "codigo_fallo": "partida_ambigua", "candidatos": [416901, 418112]}]}}`.
+[{"indice": 1, "codigo": "02.03.01", "codigo_fallo": "partida_ambigua", "candidatos": [416901, 418112]}]}}`.
 `candidatos` son `ide` de Sigrid (que la app lee igual por `sql/read`), no un eco de la petición: R1 prohíbe repetir lo que llegó.
 
 ```python
@@ -113,13 +110,12 @@ def construir_log(*, emp, usu, obra_cod, obra_res, resumen, instante) -> dict   
 ```
 
 **Orden de validación** (cada fallo para ahí, salvo los de partida, que se acumulan): R7 → R6 `usu` → R8 obra → R9 bloqueo → R10
-fila de cada ámbito → R11b planificación creada en cada ámbito → R12 partidas (resolución, `tip`, fila) → ventana (R11, R11c-R11e)
-→ R13-R16 reparto → textos, desplazamientos y diferencias (R17, R21) → previa o transacción. Un fallo de un ámbito (R10, R11b)
-rechaza la petición entera, aunque el otro ámbito sea válido: nada se escribe.
+fila del ámbito → R11b planificación creada → R12 partidas (resolución, `tip`, fila) → ventana (R11, R11c-R11e) → R13-R16 reparto
+→ textos, desplazamientos y diferencias (R17, R21) → previa o transacción.
 
 ## 7. Ventana, conversión y texto
 
-**Ventana (R11-R11e)**, por ámbito, con los meses con movimiento de todas las partidas del bloque (`min`, `max`):
+**Ventana (R11-R11e)**, con los meses con movimiento de todas las partidas de la petición (`min`, `max`):
 
 | Cabecera | Condición | `plafec` | `N` | Cadenas existentes |
 |---|---|---|---|---|
@@ -155,10 +151,10 @@ pre.quantize(10^-decp)).quantize(10^-deci)`, mitad hacia arriba. `impcoe` no int
 Sin SQL de esquema ni fichero `NN_*.sql`: DML parametrizado en constantes Python, capa application, contra `ruesma`.
 
 **Lecturas (antes de la transacción):** `LP1` `usu`; `LP2` obra (`con` 42 sin baja + `obr.blofaspla`, `decp`, `deci`, `con.res`);
-`LP3` `obrfasamb` de fase 0 y `amb IN (3, 7)` (`ide`, `amb`, `act`, `est`, `plafec`, `planif`); `LP4` `obrparpar` por `ide IN (…)`
-(`ide`, `obride`, `tip`, `cod`); `LP5` `obrparpar` de la obra por `cod IN (…)` (`ide`, `tip`, `cod`); `LP6` `obrparpre` de fase 0 de
-las partidas (`ide`, `paride`, `can`, `pre`, `CAST(planif AS varchar(max))`); `LP7` por ámbito, filas con `planif` no vacío
-(`ide`, `planif`) cuando haya que adelantar, y recuentos de R20. Los `IN` en trozos de ≤ 2.000.
+`LP3` `obrfasamb` de fase 0 y `amb = ?` (`ide`, `amb`, `act`, `est`, `plafec`, `planif`); `LP4` `obrparpar` por `ide IN (…)`
+(`ide`, `obride`, `tip`, `cod`); `LP5` `obrparpar` de la obra por `cod IN (…)` (`ide`, `tip`, `cod`); `LP6` `obrparpre` del
+ámbito y fase 0 de las partidas (`ide`, `paride`, `can`, `pre`, `CAST(planif AS varchar(max))`); `LP7` filas del ámbito con
+`planif` no vacío (`ide`, `planif`) cuando haya que adelantar, y recuentos de R20. Los `IN` en trozos de ≤ 2.000.
 
 **Transacción (`run_in_write_transaction`, `work` reentrante).** Applocks en orden fijo: `SIGRID_PLANIF_<obr.ide>` y
 `SIGRID_IDE_log` (el último, como en F-008/F-009/F-020). Dentro:
@@ -172,7 +168,7 @@ las partidas (`ide`, `paride`, `can`, `pre`, `CAST(planif AS varchar(max))`); `L
 5. `EP5` `MAX(ide)` de `log` con `UPDLOCK, HOLDLOCK` y `EP6` `INSERT` de la fila de R24.
 6. `EP7` relectura (R25): cabecera, `ide` y `CAST(planif AS varchar(max))` de lo escrito y el `log`; letra a letra.
 
-Al tope (8.000 enviadas, o 3.361 desplazadas por ámbito): ≤ 16 `UPDATE`. Mientras dura, el `UPDLOCK` hace esperar al escritorio que
+Al tope (8.000 enviadas, o 3.361 desplazadas): ≤ 16 `UPDATE`. Mientras dura, el `UPDLOCK` hace esperar al escritorio que
 guarde la planificación de esa obra; el applock de `log` frena un instante a `sigrid/albaran`, `factura` y `comparativo`. La traza
 mide `duracion_transaccion_ms` y `sentencias` (R28); T20 los anota.
 
@@ -213,10 +209,13 @@ mide `duracion_transaccion_ms` y `sentencias` (R28); T20 los anota.
 | D1 Cómo identifica la app la partida | (a) `obrparpar.ide`; (b) código, con `partida_ambigua` si se repite; (c) cualquiera de los dos | (a) | (c): `partida` o `codigo`, uno por partida; código repetido → `partida_ambigua` con `candidatos` (humano, 2026-12-02) |
 | D2 Partidas que no vienen | (a) no se tocan, y se cuentan; (b) se vacían | (a) | (a); al adelantar se desplazan sin cambiar su reparto (humano, 2026-12-02; lo de «al crear» dejó de aplicar con D4 el 2026-12-09) |
 | D3 Suma del reparto | (a) 100 % o el total, o vacía; (b) cualquier suma, con aviso | (a) | (b): aviso `reparto_no_suma_total` (humano, 2026-12-02) |
-| D4 Planificación sin crear o meses fuera | (a) rechazo; (b) la API la crea o la alarga | (a) | Sin crear: (a), rechazo `planificacion_no_creada` (R11b); meses fuera: (b) con aviso, alargar y adelantar (humano, 2026-12-09; el 2026-12-02 era (b) también para crear). Porqué: el endpoint edita siempre una planificación temporal de COSTE o VENTA fase 0 que ya existe; crearla es del escritorio. Así no imita un «Crear» que no se ha medido ni deja sin cadena las partidas no enviadas |
+| D4 Planificación sin crear o meses fuera | (a) rechazo; (b) la API la crea o la alarga | (a) | Sin crear: (a), rechazo `planificacion_no_creada` (R11b); meses fuera: (b) con aviso, alargar y adelantar (humano, 2026-12-09; el 2026-12-02 era (b) también para crear). Porqué: el endpoint edita siempre una planificación temporal de COSTE o VENTA fase 0 que ya existe; crearla es del escritorio. Así no imita un «Crear» que no se ha medido ni deja sin cadena las partidas no enviadas. El rechazo vale también cuando la petición solo vacía partidas (OK del humano, 2026-12-09) |
 | D5 Anotación en `dbo.log` | (a) una fila `ope 6` por petición con cambios; (b) ninguna | (a) | (a) (humano, 2026-12-02) |
 | D6 `obr.blofaspla` ≠ 0 | (a) rechazo; (b) se ignora | (a) | (a) (humano, 2026-12-02) |
 | D7 Unidad del porcentaje | (a) puntos (12,5 = 12,5 %); (b) fracción | (a) | (a) (humano, 2026-12-02) |
 | D8 Concurrencia con el escritorio | (a) gana el último; (b) precondición con el `planif` leído | (a) | (a) (humano, 2026-12-02) |
 | D9 Acumulados que el datamart no lee como se mandan | (a) rechazar negativos y el final 0 tras un positivo; avisar de los > 250 %; (b) avisar de todo | (a): un negativo o un 0 final se leen como otra cosa (0 o el último positivo); > 250 % se guarda y se lee bien, solo el datamart lo descarta. En Sigrid: 36 negativas de 167.477 (M115) | (b): se guarda tal cual y se avisa con lo que leerá el datamart (`lectura_datamart_distinta`, R16) (humano, 2026-12-02) |
 | D10 Ámbito sin fila de `obrfasamb` de fase 0 | (a) rechazo `fase_sin_cabecera`; (b) la API da de alta la fila | (a): la fila se crea con el presupuesto y lleva su origen (`oriamb`, `orifas`); es estructura (F-023). 190 obras, 168 EST y 3 ECU (M115) | (a) (humano, 2026-12-02) |
+| D11 Ámbitos por petición | (a) uno: COSTE o VENTA; (b) uno o los dos en una transacción | — (la v1-v4 traían (b), pedido el 2026-12-01) | (a): «se pedirá de uno en uno; se le dice a la API cuál es y graba ese; no graba dos a la vez». `ambito` es un campo único; una lista u otro valor → 400 de validación (R2) (humano, 2026-12-09) |
+
+**Spec aprobada por el humano el 2026-12-09 (v5).**
