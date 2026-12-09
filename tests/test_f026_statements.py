@@ -94,6 +94,16 @@ def test_f026_r23_r24_r25_escrituras_y_relecturas_con_sus_parametros() -> None:
     assert "UPDLOCK" not in S.EP7_FILAS and "CAST(tex AS varchar(max))" in S.EP7_LOG
 
 
+def test_f026_r25_ep7_log_relee_las_columnas_en_el_orden_de_log_columnas() -> None:
+    """O1 del ciclo 1: el doble contesta en el orden de `LOG_COLUMNAS` sea cual
+    sea el SELECT; contra Sigrid, un SELECT reordenado revertiria toda grabacion."""
+    from application.use_cases.planificacion_statements import LOG_COLUMNAS
+
+    texto = {"tex", "err"}
+    columnas = [f"CAST({c} AS varchar(max))" if c in texto else c for c in LOG_COLUMNAS]
+    assert S.EP7_LOG == f"SELECT {', '.join(columnas)} FROM dbo.log WHERE ide = ?"
+
+
 def test_f026_r23_otra_base_nombrada_en_la_sql_se_rechaza() -> None:
     with pytest.raises(DatabaseReferenceError):
         PlanificacionStatements(database="ruesma")._validar("SELECT * FROM ruesma_rep.dbo.gra WHERE ide = ?")
