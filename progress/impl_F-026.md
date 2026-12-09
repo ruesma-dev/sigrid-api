@@ -182,6 +182,11 @@ H1-H2 tests/test_f026_transaccion.py -k todas_sus_columnas  [res|err_numero|err_
   5 × Failed: DID NOT RAISE PlanificacionError → 5 failed
 ```
 
+**`bash harness/init.sh` del ciclo 1** (tal cual, sobre `d11f4f1`): la primera cayó solo en
+`test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo` (`FileNotFoundError` de `nieto.pid`, tiempos del arnés: 1 failed, 6176
+passed); repetida una vez, **ENTORNO LISTO**, exit 0: `7171 passed, 47 skipped in 2065.32s`; `PUERTA COBERTURA` 100,0 %
+(976/976); `PUERTA TAMAÑO` 150/150, 249/250, impl 197/220; `CARRIL` y `CAPA E2E` N/A.
+
 R26 (verificación H1) prueba código ya correcto: su RED es la rotura. Con el test nuevo, B16 (sin `obra`) → 1 failed, B22 (sin
 `ambito`) → 1 failed, B26 (`indice` 0) → 2 failed (antes, 468 passed con las tres).
 
@@ -190,8 +195,8 @@ R26 (verificación H1) prueba código ya correcto: su RED es la rotura. Con el t
 | Evidencia | Valor medido |
 |---|---|
 | Tests de F-026 | **505** en verde tras el ciclo 1 (settings 5, models 100, statements 128, paquetes 15, cabecera 58, oráculo 55, use_case 55, transaccion 61, route 28; antes 468), sin red ni BBDD |
-| Suite completa | 7134 passed, 47 skipped, 0 failed |
-| Cobertura de las líneas cambiadas | **100,0 %** (970/970; umbral 90 % del nivel crítico). Módulos nuevos al 100 % con solo los tests de F-026 (`coverage run`) |
-| Tiempo de la suite | 2547,18 s (0:42:27) con medición de cobertura; los tests de F-026 solos, ~50 s |
+| Suite completa | Ciclo 1: 7171 passed, 47 skipped, 0 failed (antes 7134) |
+| Cobertura de las líneas cambiadas | **100,0 %** (ciclo 1: 976/976; antes 970/970; umbral 90 % del nivel crítico). Módulos nuevos al 100 % con solo los tests de F-026 (`coverage run`) |
+| Tiempo de la suite | Ciclo 1: 2065,32 s (0:34:25) con medición de cobertura (antes 2547,18 s); los tests de F-026 solos, ~50 s |
 | Mutación (T17) | **Pendiente de la pasada de campaña** (no se lanza al terminar, por protocolo): el líder relanza tras el APPROVED |
 | Capa e2e | N/A (línea `CAPA E2E` de `init.sh`: sin `harness/servicios.json`) |
