@@ -863,3 +863,34 @@ def _peor_redondeo(meses: Sequence[MesIn], reparto: Reparto, plafec: int, total:
     if peor is None:
         return None
     return {"mes": mes_de_posicion(peor[1], plafec), "diferencia": float(peor[0])}
+
+
+# --------------------------------------------------------------------------- #
+# T9 · El texto de `planif` (R17, M110): N posiciones, `|`, punto decimal, como
+# mucho 8 decimales, sin ceros a la derecha ni exponente, nunca `-0`.
+# --------------------------------------------------------------------------- #
+
+
+def formato_numero(valor: Decimal) -> str:
+    """R17: mitad hacia arriba a 8 decimales; `0` y `1` sin decimales."""
+    with localcontext() as contexto:
+        contexto.prec = 60
+        texto = format(valor.quantize(_OCHO_DECIMALES, rounding=ROUND_HALF_UP), "f")
+    if "." in texto:
+        texto = texto.rstrip("0").rstrip(".")
+    return "0" if texto in ("-0", "") else texto
+
+
+def texto_planif(acum: Sequence[Decimal], primera: int | None, ultima: int | None, n: int, uno_final: bool) -> str:
+    """R17: `0` antes de la primera posicion con movimiento; A(k) desde ella hasta
+    la ultima (repetido en las intermedias sin movimiento); `1` en la ultima si
+    `uno_final` (R15); `0` despues. Exactamente `n` posiciones."""
+    tokens: list[str] = []
+    for posicion in range(1, n + 1):
+        if primera is None or ultima is None or not primera <= posicion <= ultima:
+            tokens.append("0")
+        elif posicion == ultima and uno_final:
+            tokens.append("1")
+        else:
+            tokens.append(formato_numero(acum[posicion - 1]))
+    return "|".join(tokens)

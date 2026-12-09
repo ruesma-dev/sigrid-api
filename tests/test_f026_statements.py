@@ -378,3 +378,66 @@ def test_f026_r16_mayor_de_250() -> None:
 def test_f026_r16_d9b_lo_normal_no_avisa_y_nada_se_rechaza() -> None:
     assert _avisos_datamart([(202610, 40), (202612, 60)], "0.4|0.4|1", 3) == []
     assert _avisos_datamart([(202610, 0), (202611, 100), (202612, 0)], "0|1|0", 3) == []
+
+
+# --------------------------------------------------------------------------- #
+# T9 · el texto de `planif` (R17, M110)
+# --------------------------------------------------------------------------- #
+
+from application.use_cases.planificacion_statements import formato_numero, texto_planif
+
+
+@pytest.mark.parametrize("valor, texto", [
+    ("0", "0"), ("1", "1"), ("0.5", "0.5"), ("0.755", "0.755"), ("0.035714285714", "0.03571429"),
+    ("1.000022971", "1.00002297"), ("-0.000000001", "0"), ("-0.000000004999", "0"), ("-0.5", "-0.5"),
+    ("1E+2", "100"), ("1E-9", "0"), ("0.000000005", "0.00000001"), ("1E-8", "0.00000001"),
+    ("12345678.123456789", "12345678.12345679"), ("2.50000000", "2.5"), ("10", "10"), ("-0", "0"),
+    ("0.99999999", "0.99999999"), ("0.999999995", "1"), ("-1.5", "-1.5"),
+])
+def test_f026_r17_formato_numero(valor: str, texto: str) -> None:
+    assert formato_numero(Decimal(valor)) == texto
+
+
+def test_f026_r17_formato_sin_exponente_ni_coma_ni_ceros_a_la_derecha() -> None:
+    for valor in ("1E-7", "3.14159265358979", "123.4", "7E+5", "0.10000000"):
+        texto = formato_numero(Decimal(valor))
+        assert "E" not in texto and "e" not in texto and "," not in texto
+        assert not ("." in texto and texto.endswith("0")) and not texto.endswith(".")
+        assert re.fullmatch(r"-?[0-9]+(\.[0-9]{1,8})?", texto)
+
+
+def _texto(valores: list[tuple[int, float]], n: int = 8, unidad: str = "porcentaje",
+           total: Decimal | None = None) -> str:
+    r = acumulados(meses(*valores), unidad, n, PLAFEC_EJEMPLO, total)
+    return texto_planif(r.acumulados, r.primera, r.ultima, n, r.dentro)
+
+
+def test_f026_r17_ejemplo_del_diseno() -> None:
+    assert _texto([(202611, 40), (202612, 35.5), (202702, 24.5)]) == "0|0.4|0.755|0.755|1|0|0|0"
+    assert _texto([(202611, 40), (202612, 35.5), (202702, 14.5)]) == "0|0.4|0.755|0.755|0.9|0|0|0"
+
+
+def test_f026_r17_exactamente_n_posiciones() -> None:
+    for n in (1, 2, 8, 39, 120):
+        assert _texto([(202610, 100)], n=n).count("|") == n - 1
+    assert _texto([], n=5) == "0|0|0|0|0"
+
+
+def test_f026_r17_negativos_intermedios_y_ceros() -> None:
+    assert _texto([(202610, 50), (202611, -80), (202612, 60)], n=4) == "0.5|-0.3|0.3|0"
+    assert _texto([(202610, 50), (202611, -50)], n=3) == "0.5|0|0"
+    assert _texto([(202610, 0), (202612, 100), (202701, 0)], n=4) == "0|0|1|0"
+
+
+def test_f026_r17_uno_exacto_solo_dentro_de_la_tolerancia() -> None:
+    assert _texto([(202610, 33.33333), (202611, 66.66667)], n=3) == "0.3333333|1|0"
+    assert _texto([(202610, 33.333), (202611, 66.666)], n=3) == "0.33333|0.99999|0"
+    assert texto_planif([Decimal("0.4"), Decimal("0.99999")], 1, 2, 3, True) == "0.4|1|0"
+    assert texto_planif([Decimal("0.4"), Decimal("0.99999")], 1, 2, 3, False) == "0.4|0.99999|0"
+
+
+def test_f026_r17_importe_con_ocho_decimales() -> None:
+    assert _texto([(202610, 1), (202611, 1), (202612, 1)], n=4, unidad="importe", total=Decimal(3)) == (
+        "0.33333333|0.66666667|1|0")
+    assert _texto([(202610, 10), (202612, 10)], n=4, unidad="importe", total=Decimal(30)) == (
+        "0.33333333|0.33333333|0.66666667|0")
