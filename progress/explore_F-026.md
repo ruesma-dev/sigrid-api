@@ -189,3 +189,11 @@ valor siga en su mes. No lo hace. R11d sigue siendo la única forma de adelantar
 (D2 (a)), pero ya no «imita lo medido»: es una decisión del humano. **Paso 3 bis (18:32):** el humano adelanta el inicio: `plafec` 20260701 → **20260401**, `planif` 9, **ninguna cadena cambia**.
 Confirmado en los dos sentidos (el humano: «las fases no se mueven, solo cambia la fecha de inicio y eso hace que se adelante o
 atrase toda la plani»). Preguntado a `datamart-arnes` cómo lo lee el datamart.
+
+**Respuesta de `datamart-arnes` (2026-12-09, sobre su código; lo medido de cambiar el inicio es solo nuestro M116):** la
+posición k es el mes `plafec` + (k−1), recalculado en cada construcción (`stg/09_plan_mensual_fase0.sql`; con dos filas de
+cabecera, la de `ide` mayor); no guardan histórico de `planif` ni de `plafec` (foto del día), así que nunca vieron si algún
+proceso reescribe cadenas al cambiar el inicio. No leen N: leen la cadena entera. Con R11d (adelantar `plafec` d meses y d «0|»
+delante) su lectura sale idéntica mes a mes. Abierto: si la pantalla de Sigrid corta en N (R11d sube N a N+d, así que no
+afecta); si la planificación de compras (`dncpro`) toca `planif` (no medido). 180501, por tener seis dígitos, se congela en el
+datamart (F-025): solo se reconstruye el fin de semana.
