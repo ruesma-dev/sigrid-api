@@ -441,3 +441,51 @@ def test_f026_r17_importe_con_ocho_decimales() -> None:
         "0.33333333|0.66666667|1|0")
     assert _texto([(202610, 10), (202612, 10)], n=4, unidad="importe", total=Decimal(30)) == (
         "0.33333333|0.33333333|0.66666667|0")
+
+
+# --------------------------------------------------------------------------- #
+# T11 · redondeo de `planif` y `tiene_reparto` (R19, R20)
+# --------------------------------------------------------------------------- #
+
+from application.use_cases.planificacion_statements import tiene_reparto
+
+
+def _redondeos(valores: list[tuple[int, float]], total: Decimal) -> list[dict[str, object]]:
+    entrada = meses(*valores)
+    r = acumulados(entrada, "importe", 4, PLAFEC_EJEMPLO, total)
+    texto = texto_planif(r.acumulados, r.primera, r.ultima, 4, r.dentro)
+    return [a for a in avisos_de_reparto(3, entrada, r, texto, PLAFEC_EJEMPLO, "importe", total)
+            if a["codigo"] == "redondeo_de_planif"]
+
+
+def test_f026_r19_partida_de_mas_de_2_millones_avisa() -> None:
+    total = total_de_partida(1.0, 5_000_000.0, 2, 2)
+    assert _redondeos([(202610, 1_000_000.02), (202611, 3_999_999.98)], total) == [
+        {"codigo": "redondeo_de_planif", "partida": 3, "mes": 202610, "diferencia": -0.02}]
+
+
+def test_f026_r19_el_peor_mes_y_negativos() -> None:
+    total = Decimal("-5000000")
+    avisos = _redondeos([(202610, -1_000_000.02), (202611, -1_000_000.07), (202612, -2_999_999.91)], total)
+    assert avisos == [{"codigo": "redondeo_de_planif", "partida": 3, "mes": 202610, "diferencia": 0.02}]
+
+
+def test_f026_r19_partida_de_10000_no_avisa() -> None:
+    total = total_de_partida(1.0, 10_000.0, 2, 2)
+    assert _redondeos([(202610, 3333.33), (202611, 3333.33), (202612, 3333.34)], total) == []
+    assert _redondeos([(202610, 1234.57), (202612, 4321.09)], total) == []
+
+
+def test_f026_r19_con_porcentaje_no_hay_aviso_de_redondeo() -> None:
+    entrada = meses((202610, 33.333333), (202611, 66.666667))
+    r = acumulados(entrada, "porcentaje", 2, PLAFEC_EJEMPLO, None)
+    texto = texto_planif(r.acumulados, r.primera, r.ultima, 2, r.dentro)
+    assert avisos_de_reparto(3, entrada, r, texto, PLAFEC_EJEMPLO, "porcentaje", None) == []
+
+
+@pytest.mark.parametrize("texto, esperado", [
+    (None, False), ("", False), ("0", False), ("0|0|0", False), ("0.0|0|0.00", False), ("0||0", False),
+    ("0|0.5", True), ("-0.1", True), ("1", True), ("0|0.00000001|0", True),
+])
+def test_f026_r20_tiene_reparto(texto: str | None, esperado: bool) -> None:
+    assert tiene_reparto(texto) is esperado
