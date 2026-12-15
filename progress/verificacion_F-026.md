@@ -40,7 +40,22 @@ Cada previa se envió **dos veces: las dos respuestas, idénticas en todas**.
 
 **Después:** cabecera y cadenas de los dos ámbitos releídas e **iguales** a las de antes (184 y 180 filas). Nada escrito.
 
-## T20 · grabación autorizada
+## T20 · grabación autorizada (2026-12-15, líder)
 
-Pendiente de la autorización expresa del humano. OBRA PRUEBA 5 se queda en abril de 2026 con 9 periodos (decisión del humano del
-2026-12-15).
+**Autorizada por el humano en el chat** («ok», 2026-12-15) para esta acción concreta: COSTE de OBRA PRUEBA 5, `01.01.03` 40 % en
+202604 y 60 % en 202606, `01.02.02` 100 % en 202605 y `fin` 202701. Sin restauración posterior (obra de pruebas, decisión del humano).
+
+1. Copia previa releída: cabecera COSTE `plafec` 20260401, N 9; `01.01.03` `0.2|0.7|1`, `01.02.02` `0|0|0.327|0.904|1`.
+2. Previa del cuerpo: `previsto`, `alargada` (N 9 → 10), las dos partidas como se esperaban; se grabó solo porque coincidía.
+3. Con `commit: true`: **200 `actualizado`, `committed: true`**. La relectura del `log` con tildes (`Acción`, `Planificación`,
+   `ámbito`) casó letra a letra: no revirtió.
+4. Relectura: cabecera COSTE N 10 (VENTA igual); en COSTE **solo cambian las 2 filas enviadas** (`01.01.03` →
+   `0.4|0.4|1|0|0|0|0|0|0|0`, `01.02.02` → `0|1|0|0|0|0|0|0|0|0`); las otras 182 y las 180 de VENTA, iguales.
+5. Repetir la grabación: `sin_cambios`, `committed: false`, sin fila nueva en el `log`.
+6. `log`: **una** fila, `ide` 8696358, `ope` 6, 20261215 13:22:00, `usu` `prueba`, `con`/42/`180501`, `res` «OBRA PRUEBA 5»,
+   «Acción : Planificación temporal (API), ámbito 3, partidas 2, alargada», `est` 1, `err` NULL. **Se queda** (nunca `DELETE`).
+7. Application Insights: `duracion_transaccion_ms` 213,1, `duracion_trabajo_ms` 109,4, 9 sentencias (2 `UPDATE` de `planif`),
+   `duracion_ms` 469,7. La repetición: 311,2 ms sin transacción.
+
+**Pendiente (humano):** ver en el escritorio la rejilla «por mes» y «a origen» de `01.01.03` y `01.02.02` y los 10 periodos; y,
+tras la reconstrucción del fin de semana, `stg.plan_mensual_fase0` de 180501 con esos % por mes.
