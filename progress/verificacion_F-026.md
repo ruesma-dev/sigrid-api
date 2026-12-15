@@ -57,5 +57,13 @@ Cada previa se envió **dos veces: las dos respuestas, idénticas en todas**.
 7. Application Insights: `duracion_transaccion_ms` 213,1, `duracion_trabajo_ms` 109,4, 9 sentencias (2 `UPDATE` de `planif`),
    `duracion_ms` 469,7. La repetición: 311,2 ms sin transacción.
 
-**Pendiente (humano):** ver en el escritorio la rejilla «por mes» y «a origen» de `01.01.03` y `01.02.02` y los 10 periodos; y,
-tras la reconstrucción del fin de semana, `stg.plan_mensual_fase0` de 180501 con esos % por mes.
+**Escritorio (2026-12-15, captura del humano de las 16:25, revisada por el líder):** «Planificación en el tiempo (por
+partidas)», ámbito COSTE, fase 0, con **10 columnas, de (1) Abr 26 a (10) Ene 27**.
+- `01.01.03` muestra 40 % · 40 % · 100 % (a origen): 40 % en abril, 0 % en mayo y 60 % en junio, como se pidió.
+- `01.01` cuadra con sus 4 partidas: 13.752,00 · 47.832,00 · 68.400,00 (40 + 12.000 + 80 + 1.632 en abril).
+- `01.02` (plegada) lleva **3.859,56 en mayo**, que es `01.02.02` al 100 % (169,95 × 22,71, leído de `obrparpre` ide 4542740);
+  las otras cinco partidas de `01.02` tienen 0 en mayo.
+- Del periodo 9 al 10 los acumulados se repiten (el 0 final repite el último valor). Nada fuera de lo grabado se ve alterado.
+
+**Pendiente:** tras la reconstrucción del fin de semana, `stg.plan_mensual_fase0` de 180501 con esos % por mes; después,
+marcar T20 en `tasks.md`.
