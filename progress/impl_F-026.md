@@ -95,23 +95,12 @@ Verde después de cada tarea: ver «Evidencias».
 
 ## Salida de `bash harness/init.sh`
 
-`bash harness/init.sh` (tal cual, 2026-12-09, tras el commit `12b9fb3`): **ENTORNO LISTO**, exit 0.
+Cierre de T16 (`12b9fb3`, 2026-12-09): **ENTORNO LISTO**, `7134 passed, 47 skipped` (2547 s), `PUERTA COBERTURA` 100,0 %
+(970/970). Ciclo 1 (`d11f4f1`): la primera cayó solo en `test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo` (`nieto.pid`,
+tiempos del arnés: 1 failed, 6176 passed); repetida una vez, **ENTORNO LISTO**: `7171 passed, 47 skipped` (2065 s), 100,0 %
+(976/976), impl 197/220. Los ficheros nuevos y tocados de F-026 pasan `ruff` limpios.
 
-```text
-7134 passed, 47 skipped, 1 warning in 2547.18s (0:42:27)
-[OK] pytest en verde (con medición de cobertura)
-[OK] PUERTA COBERTURA: 100.0% de 970 líneas cambiadas cubiertas (970/970, umbral 90% (del nivel critico), nivel critico;
-     diff desde 8431961d16, merge-base con dev)
-[OK] PUERTA TAMAÑO: F-026 dentro de los topes (requirements 150/150, design 243/250, impl 131/220)
-[OK] PUERTA CARRIL: N/A (F-026 es de nivel critico: no declara límites)
-[OK] CAPA E2E: N/A (sin harness/servicios.json: declara el proyecto como servicio para usar la capa e2e)
-[OK] Rama actual: feature/F-026-planificacion-valorada
-[AVISO] ruff: 114 avisos (deuda previa, no bloquea)
-```
-
-La ejecución de precondición (al empezar) dio rojo solo por `test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo`
-(`FileNotFoundError` de `nieto.pid`, tiempos del arnés con la máquina cargada; la cobertura cayó en rojo porque pytest paró
-ahí). Esta ejecución, la de cierre, pasa entera sin repetir nada. Los ficheros nuevos y tocados de F-026 pasan `ruff` limpios.
+**Pasada de campaña** (tal cual, sin `PYTEST_ADDOPTS`): INIT_PENDIENTE
 
 ## Verificaciones MANUAL pendientes
 
@@ -180,11 +169,6 @@ H1-H2 tests/test_f026_transaccion.py -k todas_sus_columnas  [res|err_numero|err_
   5 × Failed: DID NOT RAISE PlanificacionError → 5 failed
 ```
 
-**`bash harness/init.sh` del ciclo 1** (tal cual, sobre `d11f4f1`): la primera cayó solo en
-`test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo` (`FileNotFoundError` de `nieto.pid`, tiempos del arnés: 1 failed, 6176
-passed); repetida una vez, **ENTORNO LISTO**, exit 0: `7171 passed, 47 skipped in 2065.32s`; `PUERTA COBERTURA` 100,0 %
-(976/976); `PUERTA TAMAÑO` 150/150, 249/250, impl 197/220; `CARRIL` y `CAPA E2E` N/A.
-
 R26 (verificación H1) prueba código ya correcto: su RED es la rotura. Con el test nuevo, B16 (sin `obra`) → 1 failed, B22 (sin
 `ambito`) → 1 failed, B26 (`indice` 0) → 2 failed (antes, 468 passed con las tres).
 
@@ -216,15 +200,18 @@ humano** (nivel crítico). Ningún código de producción cambia; ningún códig
 el rojo es del arnés, `test_f059_plantillas.py::test_f059_r19_pytest_no_colecta_nada_del_payload` (colecta desde el temp y
 se cruzó con el `mutacion_F-999_*` de otra campaña), y **sin mutantes también cae** (`1 failed, 10 passed`, `TimeoutExpired`).
 
-**Incremental** (mismo `PYTEST_ADDOPTS`, `--incremental`, en un worktree desechable): INCREMENTAL_PENDIENTE
+**Incremental** (la orden de arriba con `--rama feature/F-026-planificacion-valorada --incremental`, en un worktree desechable
+de `fd4ded1`, 669 tests): 25 reevaluados (18 mueren; 7 siguen vivos, revalidados), 17 muertos de control (salen muertos
+los 17) y 152 reutilizados → **194 evaluados, 187 muertos, 7 supervivientes**, 0 timeouts, 2294,3 s; los 7 análisis traídos,
+y los de los 18 muertos, en un anexo de `progress/mutacion_F-026.md`.
 
 ## Evidencias
 
 | Evidencia | Valor medido |
 |---|---|
-| Tests de F-026 | **505** en verde tras el ciclo 1 (settings 5, models 100, statements 128, paquetes 15, cabecera 58, oráculo 55, use_case 55, transaccion 61, route 28; antes 468), sin red ni BBDD |
+| Tests de F-026 | **525** con los 20 de `test_f026_mutacion.py` (T17); **505** en verde tras el ciclo 1 (settings 5, models 100, statements 128, paquetes 15, cabecera 58, oráculo 55, use_case 55, transaccion 61, route 28; antes 468), sin red ni BBDD |
 | Suite completa | Ciclo 1: 7171 passed, 47 skipped, 0 failed (antes 7134) |
 | Cobertura de las líneas cambiadas | **100,0 %** (ciclo 1: 976/976; antes 970/970; umbral 90 % del nivel crítico). Módulos nuevos al 100 % con solo los tests de F-026 (`coverage run`) |
 | Tiempo de la suite | Ciclo 1: 2065,32 s (0:34:25) con medición de cobertura (antes 2547,18 s); los tests de F-026 solos, ~50 s |
-| Mutación (T17) | INCREMENTAL_FILA |
+| Mutación (T17) | 660 generados, 194 evaluados (60 % de 323, semilla 20261030): **187 muertos, 7 supervivientes equivalentes** (análisis y diferencial en `progress/mutacion_F-026.md`), 0 timeouts; **1 worker**, 2294,3 s la incremental (base 159,2 s, media 54,6 s), 5063,7 s la primera. Solo `test_f026_*` (`PYTEST_ADDOPTS`, ver «Pasada de campaña») |
 | Capa e2e | N/A (línea `CAPA E2E` de `init.sh`: sin `harness/servicios.json`) |
