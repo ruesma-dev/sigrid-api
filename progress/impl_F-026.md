@@ -196,7 +196,7 @@ ausente = 0 (:854), `ensure_ascii` de la traza (:261), `padide` NULL (:569) y la
 `progress/mutacion_F-026_diferencial.py` (mutante en memoria, semilla 20261215, 720.000 casos, 0 diferencias dentro del
 dominio): estrictos :364, :679, :863 y modelos :204; por invariante del modelo :303 (`partida` > 0), :632 (`nuevo_inicio`
 AAAAMM; sus 52 diferencias son todas fuera de dominio) y modelos :205 (`fin` AAAAMM). **Necesitan la aceptación escrita del
-humano** (nivel crítico). Ningún código de producción cambia; ningún código muerto que proponer.
+humano** (nivel crítico): hasta entonces T17 sigue sin marcar en `tasks.md`. Ningún cambio de producción ni código muerto.
 
 **Los 7 juntos, suite entera** (worktree desechable, sin `PYTEST_ADDOPTS`): `1 failed, 7192 passed, 47 skipped in 2454.79s`;
 el rojo es del arnés, `test_f059_plantillas.py::test_f059_r19_pytest_no_colecta_nada_del_payload` (colecta desde el temp y
