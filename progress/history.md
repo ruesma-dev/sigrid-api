@@ -550,3 +550,47 @@ techo de los enteros de la petición (`ente`, `necesidad`…) y anotar statement
   memoria), tarda de 12 a 30 horas y no tiene contador de progreso: no se estima su duración.
 - Con 1 worker la campaña muta el propio árbol: ni commits ni ediciones mientras corre.
 - El conector de correo no devuelve adjuntos binarios: los ficheros que mandan por correo los guarda el humano en disco.
+
+## F-026 · planificación valorada de la fase 0 (`POST sigrid/planificacion`)
+
+**Cerrada el 2026-12-15** con el OK del humano a la PARADA 2 («ok»). Rigor `critico`, `sdd`. Rama
+`feature/F-026-planificacion-valorada`, mergeada a `dev`. **Sin desplegar al cerrar** (lo lanza el humano, con la llave
+`SIGRID_PLANIFICACION_WRITE_ENABLED` cerrada). T0 (M116) y T0b (M117) medidos en OBRA PRUEBA 5 (solo lectura). Spec v6 aprobada
+el 2026-12-09 (D13 (a), D14 (a), D15 (a), D16 (b), D17 (a)) y v6.1 el mismo día (D13 pasa a (b) `mes_antes_del_inicio`; el
+inicio del paquete se calcula sin sus editadas; R21: cada ejemplo dos veces da `sin_cambios`).
+
+- Seis operaciones combinables en una transacción: mover el bloque (solo `plafec`), ampliar por delante, alargar, desplazar un
+  paquete (capítulo o conjunto de partidas) o una partida, y editar el reparto en % o importe del mes. Previa por defecto.
+- Revisión: ciclo 1 de CHANGES_REQUESTED (T23-T27) y re-revisión APPROVED (`progress/review_F-026_ciclo1_codigo.md`,
+  `149ca88`; documentación en `review_F-026_ciclo1_docs.md`). Evidencias de la campaña APPROVED
+  (`progress/review_F-026_evidencias_T17.md`; O1 corregida por el líder en `66a43c6`/`cff0667`; O2, automejora de C4 bis, propuesta).
+- Mutación (T17): 660 generados, 194 evaluados, 187 muertos y 7 equivalentes **aceptados por escrito por el humano el 2026-12-15**
+  (statements :303, :364, :632, :679, :863; modelos :204, :205). La campaña corrió con `PYTEST_ADDOPTS` filtrando a
+  `test_f026_*` porque con la suite entera la línea base caía por tests de tiempos del arnés con la máquina cargada.
+- `init.sh` de cierre en verde sobre `07dfe62`: 7193 passed, 47 skipped; cobertura 100 % (976/976).
+- `azure-apps/sigrid_api.md` §8.13: `0acccac`, `4a238a5`, `646c5b8`, ya en `origin/main`.
+- **Pendiente tras desplegar (humano):** T19 (previas en una obra planificada real, p. ej. la 0726) y T20 (una grabación
+  autorizada en OBRA PRUEBA 5, que se queda en abril de 2026 con 9 periodos por decisión del humano del 2026-12-15). Comandos en
+  `specs/F-026-planificacion-valorada/verificacion_manual.md`.
+
+**Decisiones y desviaciones del implementer (justificadas):**
+- `.env.example` no existe en el repositorio (F-020 tampoco lo tiene): los ajustes nuevos van en `config/settings.py` y
+  `local.settings.sample.json`; no se crea el fichero.
+- `hora_local_de_madrid` se importa de `concepto_grafico_statements`, donde está definida (`albaran_compra_statements`, que cita
+  design §2, solo la reexporta).
+- Paso 4 (paquetes): los `0` finales más allá de N se quitan con la N vigente en el paso 4 (antes de alargar), como da el ejemplo D
+  y dice R11g («Tras desplazar»); la tabla de §7 lo pinta en el paso 5: se lee igual.
+- R7 cuenta solo las partidas nombradas (en `partidas` y en las listas de los paquetes); un capítulo no cuenta.
+- Los miembros de un paquete son todas sus partidas resueltas con fila; solo se desplazan las que tienen reparto. Ninguna cuenta
+  como «no enviada». `filas_desplazadas` = filas no editadas cuyo texto cambia; `partidas_cambiadas` / `_sin_cambios`, solo las
+  editadas. Lo no numérico de una cadena cuenta como reparto (no se toca a ciegas).
+- Vaciar (`meses` vacío o a 0) no da `reparto_no_suma_total`. R16 se evalúa solo en los meses enviados dentro de 1..N.
+- `paquetes n` del `log` cuenta los paquetes que se movieron (d ≠ 0).
+- v6.1: con `mover`, «un mes editado» es un mes con `valor` ≠ 0 (el mismo criterio que R11 y R11d); un `nuevo_inicio` antes del
+  nuevo inicio rechaza aunque el paquete no tenga reparto. El rechazo vale aunque `mover` no mueva (mismo mes).
+- `sin_cambios` también vale con `commit: true` (no abre transacción); si aparece dentro, una excepción interna hace ROLLBACK
+  sin `log` y responde `sin_cambios`.
+- Relectura del `log` (R25), sus 14 columnas (ciclo 1): enteros como `int` (un no entero se deja tal cual) y textos sin espacios de cola (una columna `char` los rellena; `hor` puede
+  llegar como `Decimal`); `planif` y la cabecera, letra a letra. Si no, una relectura exacta revertiría siempre en producción.
+- Los mensajes de error no repiten `usu`, `cod_obra` ni `database` (R27); el 500 de la ruta solo lleva el tipo (R28).
+- `planificacion_modificada` también si cambia el conjunto de filas de un paquete o de una editada (una partida gana o pierde fila).

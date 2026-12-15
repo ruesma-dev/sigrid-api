@@ -3,13 +3,11 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **27 features**, 10 abiertas y 17 terminadas. Por columna: 1 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 9 en Backlog y 17 en Done.
+Resumen: **27 features**, 9 abiertas y 18 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 9 en Backlog y 18 en Done.
 
 ## Review
 
-| # | Feature | La tiene | Prioridad | Rigor | Rama |
-|---|---|---|---|---|---|
-| F-026 | Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0) | humano | 1 | critico | `feature/F-026-planificacion-valorada` |
+_Nada esperando revisión._
 
 ## Blocked
 
@@ -45,6 +43,7 @@ _Nada comprometido._
 
 | # | Feature | Cierre | OK humano | Prioridad | Rigor |
 |---|---|---|---|---|---|
+| F-026 | Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0) | 2026-12-15 | 2026-12-15 | 1 | critico |
 | F-020 | Endpoint de dominio para dar de alta un comparativo con sus ofertas | 2026-11-29 | 2026-11-29 | 17 | critico |
 | F-025 | sigrid/albaran: IVA por línea mandado por la app y líneas que no heredan de la plantilla | 2026-11-28 | 2026-11-28 | 1 | critico |
 | F-008 | Endpoint de dominio para registrar facturas de compra | 2026-11-24 | 2026-11-24 | 10 | critico |
@@ -70,12 +69,6 @@ _Nada comprometido._
 estado **pendiente** · prioridad 1 · rigor `estandar` · SDD no · rama `feature/F-001-calentamiento`
 
 Feature trivial para validar el circuito completo del arnés en este repositorio (rama, acceptance, implementer, reviewer, cierre). Anade un test unitario sobre SqlWriteGuard que fije por escrito la regla que hoy solo vive en configuracion: una peticion de escritura contra una base fuera de ALLOWED_WRITE_DATABASES (p.ej. ruesma_rep) se rechaza.
-
-### F-026 · Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0)
-
-estado **en revisión humana** · spec aprobada el 2026-12-09 · prioridad 1 · rigor `critico` · SDD sí · rama `feature/F-026-planificacion-valorada`
-
-Alta del 2026-12-01 a petición del humano; se separa de F-023, que queda para estructura, presupuesto y master. Escribe la planificación temporal por partida (obrparpre.planif, % ACUMULADO por periodo separado por '|', anclado en obrfasamb.plafec) en la fase 0 de COSTE (ámbito 3) o de VENTA (ámbito 7): un ámbito por petición (decidido por el humano el 2026-12-09). Entrada (decidido por el humano): por partida, un valor por mes, en % del mes o en importe del mes; la API acumula y convierte al % acumulado que guarda Sigrid (con importe, dividiendo por el total de la partida en ese ámbito). Regla de lectura de referencia: datamart-seg-anual etl_sigrid/domain/planif.py (F-157). Común a los endpoints de dominio: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué escribe Sigrid al guardar la planificación desde la UI: unidad de periodo de la fase, otros campos o tablas que toca, partidas no enviadas, fase bloqueada (blofaspla). Medido en T0 (2026-12-09, M116): cambiar el inicio en el escritorio solo cambia obrfasamb.plafec y desplaza toda la planificación; por decisión del humano (2026-12-09) el endpoint hace seis operaciones combinables en una petición y una transacción: mover el bloque (solo plafec, en los dos sentidos), ampliar por delante (ceros delante en todas las cadenas, R11d), alargar al final, mover un paquete (capítulo o conjunto de partidas) o una partida d meses sin mover las demás, y editar el reparto. Spec v6 aprobada por el humano el 2026-12-09.
 
 ### F-027 · Previa de sql/write: ensayo con ROLLBACK que devuelve las filas afectadas por sentencia
 
@@ -124,6 +117,12 @@ Alta del 2026-11-24 (correo de Fermín del 2026-11-20). Recibe el contrato, el e
 estado **pendiente** · prioridad 21 · rigor `critico` · SDD sí · rama `feature/F-023-presupuesto-obra`
 
 Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Escribe en un ámbito y fase de una obra (auxobramb): el presupuesto (coste o venta) y el master con la versión NO cerrada (rechaza fases o versiones cerradas). Crea también estructura: capítulos y partidas en obrparpar (árbol común a todos los ámbitos) y sus filas de obrparpre con medición y precio, más la descomposición si la hay. Precedente: la conversión a mano de descompuestos en partidas de la obra 0728 por sql/write (2026-11-24). Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI. El 2026-12-01 la valorada (planificación temporal por partida) se separó a F-026.
+
+### F-026 · Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0)
+
+estado **terminada** · cerrada el 2026-12-15 · spec aprobada el 2026-12-09 · OK del humano el 2026-12-15 · prioridad 1 · rigor `critico` · SDD sí · rama `feature/F-026-planificacion-valorada`
+
+Alta del 2026-12-01 a petición del humano; se separa de F-023, que queda para estructura, presupuesto y master. Escribe la planificación temporal por partida (obrparpre.planif, % ACUMULADO por periodo separado por '|', anclado en obrfasamb.plafec) en la fase 0 de COSTE (ámbito 3) o de VENTA (ámbito 7): un ámbito por petición (decidido por el humano el 2026-12-09). Entrada (decidido por el humano): por partida, un valor por mes, en % del mes o en importe del mes; la API acumula y convierte al % acumulado que guarda Sigrid (con importe, dividiendo por el total de la partida en ese ámbito). Regla de lectura de referencia: datamart-seg-anual etl_sigrid/domain/planif.py (F-157). Común a los endpoints de dominio: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué escribe Sigrid al guardar la planificación desde la UI: unidad de periodo de la fase, otros campos o tablas que toca, partidas no enviadas, fase bloqueada (blofaspla). Medido en T0 (2026-12-09, M116): cambiar el inicio en el escritorio solo cambia obrfasamb.plafec y desplaza toda la planificación; por decisión del humano (2026-12-09) el endpoint hace seis operaciones combinables en una petición y una transacción: mover el bloque (solo plafec, en los dos sentidos), ampliar por delante (ceros delante en todas las cadenas, R11d), alargar al final, mover un paquete (capítulo o conjunto de partidas) o una partida d meses sin mover las demás, y editar el reparto. Spec v6 aprobada por el humano el 2026-12-09.
 
 ### F-020 · Endpoint de dominio para dar de alta un comparativo con sus ofertas
 

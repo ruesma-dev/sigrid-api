@@ -7,56 +7,18 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-026: spec v6.1 aprobada (2026-12-09), `human_review`: T17 cerrada, falta la PARADA 2 del humano
+## F-026 cerrada (2026-12-15) y mergeada a `dev`: falta desplegar, T19 y T20
 
-Rama `feature/F-026-planificacion-valorada`. T0 (M116) y T0b (M117) medidos en OBRA PRUEBA 5. Spec **v6 aprobada por el humano
-el 2026-12-09** (`progress/spec_F-026_v6.md`): D13 (a), D14 (a), D15 (a), D16 (b), D17 (a). Implementer: T1-T16 y T18, un
-commit por tarea (`progress/impl_F-026.md`); `azure-apps` en el commit `0acccac` (sin push).
+**Estado (2026-12-15): `done`, con el OK del humano a la PARADA 2** («ok»), tras aceptar por escrito los 7 equivalentes de la
+campaña. Resumen completo en `progress/history.md`. **Sin desplegar**: el humano sube `dev` y lanza `func publish` con la llave
+`SIGRID_PLANIFICACION_WRITE_ENABLED` cerrada.
 
-- **Spec v6.1 (2026-12-09, aprobada por el humano):** la revisión reprodujo que los ejemplos E y G rompían R21. D13 pasa a (b)
-  `mes_antes_del_inicio` y el inicio del paquete se calcula sin sus editadas; criterio nuevo de R21 (cada ejemplo dos veces da
-  `sin_cambios`); O1-O4 y el criterio de `features.json` resueltos. Tareas nuevas T23-T27 (código); resumen en
-  `progress/spec_F-026_v6.md` §v6.1.
-
-- **Ciclo 1 (implementer, 2026-12-09):** T23 (`mes_antes_del_inicio`), T24 (S sin las editadas), T25 (cada ejemplo dos veces da
-  `sin_cambios`, con fase RED contra v6), T26 (O3 cambia código: no enviadas solo `tip` 1; R26 con el contrato entero) y T27
-  (`azure-apps` `4a238a5`: §8.13 con los 8 avisos, límites de formato, ejemplos con `cabecera`, v6.1; `S-PRE-PLANIF-ESCRIBIR`
-  enlaza §8.13). Escritura H1-H2: la relectura del `log` ve sus 14 columnas y no trunca. `verificacion_manual.md` sin `jq`, con
-  E y G en T19 y la restauración de T20 con lectura, ensayo (tope 1) y grabación. Detalle: `progress/impl_F-026.md` «Ciclo 1».
-- **Pasada de campaña (T17, 2026-12-15):** de los 25 supervivientes, 18 eran huecos reales y mueren con
-  `tests/test_f026_mutacion.py`; 7 son equivalentes medidos (`progress/mutacion_F-026_diferencial.py`), **aceptados por escrito
-  por el humano el 2026-12-15** («ok acepto», nivel crítico): statements :303, :364, :632, :679, :863 y modelos :204, :205. Ningún cambio
-  de producción. Detalle: `progress/impl_F-026.md` «Pasada de campaña» y `progress/mutacion_F-026.md`.
-- **Revisión de evidencias (2026-12-15):** APPROVED (`progress/review_F-026_evidencias_T17.md`); su O1 (la entrada 13 citaba
-  otro test) la corrigió el líder con el RED reproducido (`66a43c6`, `cff0667`). O2, propuesta de automejora de C4 bis, sin aplicar.
-- **Siguiente:** PARADA 2 (OK del humano para integrar y desplegar) y, tras desplegar, T19 y
-  T20 (humano; comandos en `specs/F-026-planificacion-valorada/verificacion_manual.md`).
-- **Push (humano):** `azure-apps` `main` va 6 por delante de `origin/main`: `0acccac` y `4a238a5` de F-026 y cuatro de otros
-  proyectos (F-089 de `partes`, F-070 de `postventa`): el push los sube todos.
-- `bash harness/init.sh` dio rojo el 2026-12-09 por `test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo` (tiempos del arnés con la
-  máquina cargada), una vez al empezar.
-
-**Decisiones y desviaciones del implementer (justificadas):**
-- `.env.example` no existe en el repositorio (F-020 tampoco lo tiene): los ajustes nuevos van en `config/settings.py` y
-  `local.settings.sample.json`; no se crea el fichero.
-- `hora_local_de_madrid` se importa de `concepto_grafico_statements`, donde está definida (`albaran_compra_statements`, que cita
-  design §2, solo la reexporta).
-- Paso 4 (paquetes): los `0` finales más allá de N se quitan con la N vigente en el paso 4 (antes de alargar), como da el ejemplo D
-  y dice R11g («Tras desplazar»); la tabla de §7 lo pinta en el paso 5: se lee igual.
-- R7 cuenta solo las partidas nombradas (en `partidas` y en las listas de los paquetes); un capítulo no cuenta.
-- Los miembros de un paquete son todas sus partidas resueltas con fila; solo se desplazan las que tienen reparto. Ninguna cuenta
-  como «no enviada». `filas_desplazadas` = filas no editadas cuyo texto cambia; `partidas_cambiadas` / `_sin_cambios`, solo las
-  editadas. Lo no numérico de una cadena cuenta como reparto (no se toca a ciegas).
-- Vaciar (`meses` vacío o a 0) no da `reparto_no_suma_total`. R16 se evalúa solo en los meses enviados dentro de 1..N.
-- `paquetes n` del `log` cuenta los paquetes que se movieron (d ≠ 0).
-- v6.1: con `mover`, «un mes editado» es un mes con `valor` ≠ 0 (el mismo criterio que R11 y R11d); un `nuevo_inicio` antes del
-  nuevo inicio rechaza aunque el paquete no tenga reparto. El rechazo vale aunque `mover` no mueva (mismo mes).
-- `sin_cambios` también vale con `commit: true` (no abre transacción); si aparece dentro, una excepción interna hace ROLLBACK
-  sin `log` y responde `sin_cambios`.
-- Relectura del `log` (R25), sus 14 columnas (ciclo 1): enteros como `int` (un no entero se deja tal cual) y textos sin espacios de cola (una columna `char` los rellena; `hor` puede
-  llegar como `Decimal`); `planif` y la cabecera, letra a letra. Si no, una relectura exacta revertiría siempre en producción.
-- Los mensajes de error no repiten `usu`, `cod_obra` ni `database` (R27); el 500 de la ruta solo lleva el tipo (R28).
-- `planificacion_modificada` también si cambia el conjunto de filas de un paquete o de una editada (una partida gana o pierde fila).
+- **Falta T19** (humano, tras desplegar): previas en una obra planificada real (p. ej. la 0726), con E y G.
+- **Falta T20** (humano): una grabación autorizada expresamente en OBRA PRUEBA 5 (180501, `obr.ide` 1263034, COSTE fase 0), que
+  se queda en abril de 2026 con 9 periodos (decisión del humano del 2026-12-15). Comandos en
+  `specs/F-026-planificacion-valorada/verificacion_manual.md`. Después, marcar T19 y T20 en `tasks.md`.
+- **Propuesta sin aplicar:** O2 de `progress/review_F-026_evidencias_T17.md` (C4 bis: citar el test que falla primero con cada
+  mutante), para `arnes-base` si el humano la quiere.
 
 ## F-020 cerrada (2026-11-29) y desplegada: falta T19 (grabación de prueba)
 
@@ -182,7 +144,7 @@ negocio (Financiero las anula en el escritorio o bloquea los pagos); desde la AP
 
 ## Lo siguiente en el backlog
 
-Activa: **F-026** (`in_review`, ciclo 1 de CHANGES_REQUESTED hecho; re-revisión en curso). En `pending`: F-024 (firmas del comparativo), F-021 (contrato con PDF), F-022 (estado
+Ninguna activa: F-026 `done` (2026-12-15), falta desplegar. En `pending`: F-027 (previa de `sql/write`), F-024 (firmas del comparativo), F-021 (contrato con PDF), F-022 (estado
 del contrato), F-023 (presupuesto, valorada y master), y F-001, F-013, F-014 y F-017. Comprometer cualquiera es decisión del humano.
 
 ## Serie de albaranes de compra: asientos de enero con código antiguo (fuera de feature)
@@ -227,8 +189,8 @@ mensaje de Sigrid no se ha visto). El enlace albarán-asiento va por identificad
 
 ## Prompt para retomar
 
-> Lee `CLAUDE.md` y `progress/current.md`. F-026 activa (`in_review`, rama `feature/F-026-planificacion-valorada`): ciclo 1
-> de CHANGES_REQUESTED hecho (`progress/impl_F-026.md` «Ciclo 1»); re-revisión en curso (`progress/review_F-026_ciclo1_*.md`) y luego T17. F-020 y F-025 están `done`, en `dev` y desplegadas. F-020: T18 bien; falta T19, la
+> Lee `CLAUDE.md` y `progress/current.md`. F-026 `done` y en `dev` (2026-12-15): falta que el humano despliegue y haga T19
+> y T20 (`specs/F-026-planificacion-valorada/verificacion_manual.md`). F-020 y F-025 están `done`, en `dev` y desplegadas. F-020: T18 bien; falta T19, la
 > grabación de prueba en la 0404 (autorizada el 2026-11-29, fuera de horas de oficina; `progress/verificacion_F-020.md` §3).
 > F-025: el albarán de prueba `AC26/34402` espera la revisión y la anulación del humano en el escritorio; luego, aviso a albaranes
 > y proformas. F-024: falta analizar `Comp_Docs.xjs` (`progress/explore_F-024.md`).
