@@ -7,7 +7,7 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-026 cerrada (2026-12-15) y desplegada (llave ABIERTA): T19 hecha, falta T20
+## F-026 cerrada (2026-12-15) y desplegada (llave ABIERTA): T19 hecha, T20 grabada (falta ver escritorio y datamart)
 
 **Estado (2026-12-15): `done`, con el OK del humano a la PARADA 2** («ok»), tras aceptar por escrito los 7 equivalentes de la
 campaña. Resumen completo en `progress/history.md`.
@@ -15,9 +15,9 @@ campaña. Resumen completo en `progress/history.md`.
 - **Desplegada el 2026-12-15** (`dev` `840a33b`) con `SIGRID_PLANIFICACION_WRITE_ENABLED=true` por orden del humano.
 - **T19 hecha (2026-12-15):** 16 previas, todas como se esperaba, en OBRA PRUEBA 5 (la 0726 solo la 1: el humano no quiere
   pruebas en obras reales); la 13 sin hacer. Obra releída sin cambios. `progress/verificacion_F-026.md`.
-- **Falta T20** (humano): una grabación autorizada expresamente en OBRA PRUEBA 5 (180501, `obr.ide` 1263034, COSTE fase 0), que
-  se queda en abril de 2026 con 9 periodos (decisión del humano del 2026-12-15). Comandos en
-  `specs/F-026-planificacion-valorada/verificacion_manual.md`. Después, marcar T19 y T20 en `tasks.md`.
+- **T20 grabada (2026-12-15)** en OBRA PRUEBA 5 con autorización del humano: `actualizado`, solo las 2 partidas y la cabecera
+  (N 10), repetición `sin_cambios`, una fila de `log` (8696358). Falta que el humano lo vea en el escritorio y, tras el fin de
+  semana, cotejar el datamart; después marcar T20 en `tasks.md`. `progress/verificacion_F-026.md`.
 - **Propuesta sin aplicar:** O2 de `progress/review_F-026_evidencias_T17.md` (C4 bis: citar el test que falla primero con cada
   mutante), para `arnes-base` si el humano la quiere.
 
@@ -190,8 +190,8 @@ mensaje de Sigrid no se ha visto). El enlace albarán-asiento va por identificad
 
 ## Prompt para retomar
 
-> Lee `CLAUDE.md` y `progress/current.md`. F-026 `done`, desplegada con la llave abierta y T19 hecha (2026-12-15): falta T20,
-> la grabación autorizada en OBRA PRUEBA 5 (`progress/verificacion_F-026.md`). F-020 y F-025 están `done`, en `dev` y desplegadas. F-020: T18 bien; falta T19, la
+> Lee `CLAUDE.md` y `progress/current.md`. F-026 `done`, desplegada con la llave abierta y T19 hecha (2026-12-15): T20 grabada;
+> falta verla en el escritorio y cotejar el datamart tras el fin de semana (`progress/verificacion_F-026.md`). F-020 y F-025 están `done`, en `dev` y desplegadas. F-020: T18 bien; falta T19, la
 > grabación de prueba en la 0404 (autorizada el 2026-11-29, fuera de horas de oficina; `progress/verificacion_F-020.md` §3).
 > F-025: el albarán de prueba `AC26/34402` espera la revisión y la anulación del humano en el escritorio; luego, aviso a albaranes
 > y proformas. F-024: falta analizar `Comp_Docs.xjs` (`progress/explore_F-024.md`).
