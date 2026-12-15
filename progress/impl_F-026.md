@@ -1,8 +1,8 @@
 # F-026 · Informe del implementer (`critico`)
 
 Rama `feature/F-026-planificacion-valorada`, spec v6.1 (aprobada el 2026-12-09). Hechas T0b (M117), T1-T16, T18 y, en el
-**ciclo 1** (abajo), T23-T27, un commit por tarea. **Pendientes:** T17 (mutación, en la pasada de campaña), T19-T20 (manuales
-del humano), T21 (re-revisión) y T22.
+**ciclo 1** (abajo), T23-T27, un commit por tarea, y T17 (**pasada de campaña**, abajo). **Pendientes:** T19-T20 (manuales
+del humano), T21 (reviewer de evidencias) y T22.
 
 ## Hecho
 
@@ -26,9 +26,7 @@ propia `SIGRID_PLANIFICACION_WRITE_ENABLED`, **cerrada por defecto**. Ninguna es
 | `docs/ARCHITECTURE.md`, `CLAUDE.md` (mapa), `verificacion_manual.md`, `progress/current.md` | Documentación y T19-T20 | T18 `437c424` |
 | `azure-apps`: `sigrid_api.md` §4, §7.6, §8 (tabla), §8.13, §10; `sigrid_conocimiento/presupuesto.yaml` `S-PRE-PLANIF-*` | Ecosistema | `0acccac` (sin push) |
 
-Commits de la rama: `2df012b` T1, `b6ad09c` T2, `fa1c2fc` T3, `d2e6712` T4, `da79b77` T5, `7b5a82d` T6, `65f4462` T7 (+ estilo
-`031665a`), `10510e3` T8, `3b2c965` T9, `5d1e043` T10, `59672e0` T11, `6b3419b` T12, `33fd6a3` T13, `ec76f29` T14, `d5dad27`
-T15, `437c424` T18, `12b9fb3` T16 (tests de las últimas ramas sin cubrir).
+Commits de la rama, uno por tarea: `git log --oneline 8431961..feature/F-026-planificacion-valorada`.
 
 ## Decisiones de diseño (detalle en `progress/current.md`)
 
@@ -190,6 +188,36 @@ passed); repetida una vez, **ENTORNO LISTO**, exit 0: `7171 passed, 47 skipped i
 R26 (verificación H1) prueba código ya correcto: su RED es la rotura. Con el test nuevo, B16 (sin `obra`) → 1 failed, B22 (sin
 `ambito`) → 1 failed, B26 (`indice` 0) → 2 failed (antes, 468 passed con las tres).
 
+## Pasada de campaña (T17, 2026-12-14/15)
+
+**Retoques previos a la campaña** (ya en git, del ciclo 1 del código): `3ccf48b` (orden de las columnas de `EP7_LOG`, O1),
+`eddce84` (R21 como propiedad: 200 peticiones al azar, semilla fija, O3), `5b761b7` (spec: «mes editado» = `valor` ≠ 0 y el
+rechazo de D13 (b) también con mover al mismo mes), `aec1f94` (`verificacion_manual.md`) y `azure-apps` `646c5b8` (sin push).
+
+**Campaña** (la lanzó el líder, `31e0268`, HEAD medido `aec1f94`): `PYTEST_ADDOPTS="--ignore-glob=*test_[!f]*.py
+--ignore-glob=*test_f[!0]*.py --ignore-glob=*test_f0[!2]*.py --ignore-glob=*test_f02[!6]*.py" .venv/Scripts/python -m
+harness.mutacion --feature F-026 --workers 1 --con-seleccion --timeout 900`. Solo los `test_f026_*` (649): con la suite
+entera, `tests/test_cache_suites_init_sh.py` caía con la máquina cargada y tumbaba la base o el mapa (dos intentos), a ~12
+min por mutante. El filtro solo puede dar supervivientes de más, nunca muertos falsos. 660 generados, 323 candidatos, 194
+evaluados (60 %, semilla 20261030): **169 muertos, 25 supervivientes**, 0 timeouts.
+
+**Los 25, reproducidos a mano** en un worktree desechable (`test_f026_*`: los 25 exit 0, `646 passed`); análisis de cada uno en
+`progress/mutacion_F-026.md`. **18 huecos reales**, muertos con `tests/test_f026_mutacion.py` (20 tests, `7c7bc33`), cada uno
+con su RED sobre el mutante (`1 failed`, traza en su análisis): `frozen` de los cinco dataclass de lo leído (:186, :197, :217,
+caso de uso :68, :78), `capitulo` 0 (:315), precisión 40/40/60 en sus bordes (:688, :874, :896), `vacia` (:729), posición
+ausente = 0 (:854), `ensure_ascii` de la traza (:261), `padide` NULL (:569) y la petición (`partida` 1, `capitulo` estricto,
+`codigo_capitulo` y `database` de un carácter, `fin` 0). **7 equivalentes** medidos con
+`progress/mutacion_F-026_diferencial.py` (mutante en memoria, semilla 20261215, 720.000 casos, 0 diferencias dentro del
+dominio): estrictos :364, :679, :863 y modelos :204; por invariante del modelo :303 (`partida` > 0), :632 (`nuevo_inicio`
+AAAAMM; sus 52 diferencias son todas fuera de dominio) y modelos :205 (`fin` AAAAMM). **Necesitan la aceptación escrita del
+humano** (nivel crítico). Ningún código de producción cambia; ningún código muerto que proponer.
+
+**Los 7 juntos, suite entera** (worktree desechable, sin `PYTEST_ADDOPTS`): `1 failed, 7192 passed, 47 skipped in 2454.79s`;
+el rojo es del arnés, `test_f059_plantillas.py::test_f059_r19_pytest_no_colecta_nada_del_payload` (colecta desde el temp y
+se cruzó con el `mutacion_F-999_*` de otra campaña), y **sin mutantes también cae** (`1 failed, 10 passed`, `TimeoutExpired`).
+
+**Incremental** (mismo `PYTEST_ADDOPTS`, `--incremental`, en un worktree desechable): INCREMENTAL_PENDIENTE
+
 ## Evidencias
 
 | Evidencia | Valor medido |
@@ -198,5 +226,5 @@ R26 (verificación H1) prueba código ya correcto: su RED es la rotura. Con el t
 | Suite completa | Ciclo 1: 7171 passed, 47 skipped, 0 failed (antes 7134) |
 | Cobertura de las líneas cambiadas | **100,0 %** (ciclo 1: 976/976; antes 970/970; umbral 90 % del nivel crítico). Módulos nuevos al 100 % con solo los tests de F-026 (`coverage run`) |
 | Tiempo de la suite | Ciclo 1: 2065,32 s (0:34:25) con medición de cobertura (antes 2547,18 s); los tests de F-026 solos, ~50 s |
-| Mutación (T17) | **Pendiente de la pasada de campaña** (no se lanza al terminar, por protocolo): el líder relanza tras el APPROVED |
+| Mutación (T17) | INCREMENTAL_FILA |
 | Capa e2e | N/A (línea `CAPA E2E` de `init.sh`: sin `harness/servicios.json`) |
