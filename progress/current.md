@@ -7,7 +7,7 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-026: spec v6.1 aprobada (2026-12-09), `in_review`: pasada de campaña (T17) hecha, falta el reviewer de evidencias
+## F-026: spec v6.1 aprobada (2026-12-09), `human_review`: T17 cerrada, falta la PARADA 2 del humano
 
 Rama `feature/F-026-planificacion-valorada`. T0 (M116) y T0b (M117) medidos en OBRA PRUEBA 5. Spec **v6 aprobada por el humano
 el 2026-12-09** (`progress/spec_F-026_v6.md`): D13 (a), D14 (a), D15 (a), D16 (b), D17 (a). Implementer: T1-T16 y T18, un
@@ -24,10 +24,12 @@ commit por tarea (`progress/impl_F-026.md`); `azure-apps` en el commit `0acccac`
   enlaza §8.13). Escritura H1-H2: la relectura del `log` ve sus 14 columnas y no trunca. `verificacion_manual.md` sin `jq`, con
   E y G en T19 y la restauración de T20 con lectura, ensayo (tope 1) y grabación. Detalle: `progress/impl_F-026.md` «Ciclo 1».
 - **Pasada de campaña (T17, 2026-12-15):** de los 25 supervivientes, 18 eran huecos reales y mueren con
-  `tests/test_f026_mutacion.py`; 7 son equivalentes medidos (`progress/mutacion_F-026_diferencial.py`) y **necesitan la
-  aceptación escrita del humano** (nivel crítico): statements :303, :364, :632, :679, :863 y modelos :204, :205. Ningún cambio
+  `tests/test_f026_mutacion.py`; 7 son equivalentes medidos (`progress/mutacion_F-026_diferencial.py`), **aceptados por escrito
+  por el humano el 2026-12-15** («ok acepto», nivel crítico): statements :303, :364, :632, :679, :863 y modelos :204, :205. Ningún cambio
   de producción. Detalle: `progress/impl_F-026.md` «Pasada de campaña» y `progress/mutacion_F-026.md`.
-- **Siguiente:** reviewer de evidencias (mutación); después la PARADA 2 (aceptar los 7 equivalentes) y, tras desplegar, T19 y
+- **Revisión de evidencias (2026-12-15):** APPROVED (`progress/review_F-026_evidencias_T17.md`); su O1 (la entrada 13 citaba
+  otro test) la corrigió el líder con el RED reproducido (`66a43c6`, `cff0667`). O2, propuesta de automejora de C4 bis, sin aplicar.
+- **Siguiente:** PARADA 2 (OK del humano para integrar y desplegar) y, tras desplegar, T19 y
   T20 (humano; comandos en `specs/F-026-planificacion-valorada/verificacion_manual.md`).
 - **Push (humano):** `azure-apps` `main` va 6 por delante de `origin/main`: `0acccac` y `4a238a5` de F-026 y cuatro de otros
   proyectos (F-089 de `partes`, F-070 de `postventa`): el push los sube todos.
