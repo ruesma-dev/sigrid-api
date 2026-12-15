@@ -100,7 +100,9 @@ Cierre de T16 (`12b9fb3`, 2026-12-09): **ENTORNO LISTO**, `7134 passed, 47 skipp
 tiempos del arnés: 1 failed, 6176 passed); repetida una vez, **ENTORNO LISTO**: `7171 passed, 47 skipped` (2065 s), 100,0 %
 (976/976), impl 197/220. Los ficheros nuevos y tocados de F-026 pasan `ruff` limpios.
 
-**Pasada de campaña** (tal cual, sin `PYTEST_ADDOPTS`): INIT_PENDIENTE
+**Pasada de campaña** (tal cual, sin `PYTEST_ADDOPTS`, sobre `63f314d`, 2026-12-15): **ENTORNO LISTO**, exit 0 a la primera:
+`7193 passed, 47 skipped in 1892.33s`; `PUERTA COBERTURA` 100,0 % (976/976); `PUERTA TAMAÑO` 150/150, 250/250, impl 217/220;
+`CARRIL` y `CAPA E2E` N/A; ruff 114 avisos (los de siempre).
 
 ## Verificaciones MANUAL pendientes
 
@@ -210,8 +212,8 @@ y los de los 18 muertos, en un anexo de `progress/mutacion_F-026.md`.
 | Evidencia | Valor medido |
 |---|---|
 | Tests de F-026 | **525** con los 20 de `test_f026_mutacion.py` (T17); **505** en verde tras el ciclo 1 (settings 5, models 100, statements 128, paquetes 15, cabecera 58, oráculo 55, use_case 55, transaccion 61, route 28; antes 468), sin red ni BBDD |
-| Suite completa | Ciclo 1: 7171 passed, 47 skipped, 0 failed (antes 7134) |
+| Suite completa | T17: 7193 passed, 47 skipped, 0 failed. Ciclo 1: 7171 passed, 47 skipped, 0 failed (antes 7134) |
 | Cobertura de las líneas cambiadas | **100,0 %** (ciclo 1: 976/976; antes 970/970; umbral 90 % del nivel crítico). Módulos nuevos al 100 % con solo los tests de F-026 (`coverage run`) |
-| Tiempo de la suite | Ciclo 1: 2065,32 s (0:34:25) con medición de cobertura (antes 2547,18 s); los tests de F-026 solos, ~50 s |
+| Tiempo de la suite | T17: 1892,33 s con cobertura. Ciclo 1: 2065,32 s (0:34:25) con medición de cobertura (antes 2547,18 s); los tests de F-026 solos, ~50 s |
 | Mutación (T17) | 660 generados, 194 evaluados (60 % de 323, semilla 20261030): **187 muertos, 7 supervivientes equivalentes** (análisis y diferencial en `progress/mutacion_F-026.md`), 0 timeouts; **1 worker**, 2294,3 s la incremental (base 159,2 s, media 54,6 s), 5063,7 s la primera. Solo `test_f026_*` (`PYTEST_ADDOPTS`, ver «Pasada de campaña») |
 | Capa e2e | N/A (línea `CAPA E2E` de `init.sh`: sin `harness/servicios.json`) |
