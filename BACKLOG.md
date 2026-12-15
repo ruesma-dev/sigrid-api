@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **25 features**, 8 abiertas y 17 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 8 en Backlog y 17 en Done.
+Resumen: **27 features**, 9 abiertas y 18 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 9 en Backlog y 18 en Done.
 
 ## Review
 
@@ -30,18 +30,20 @@ _Nada comprometido._
 | # | Feature | Prioridad | Rigor | Rama |
 |---|---|---|---|---|
 | F-001 | Test de calentamiento: el guardia de escritura rechaza una base no permitida | 1 | estandar | `feature/F-001-calentamiento` |
+| F-027 | Previa de sql/write: ensayo con ROLLBACK que devuelve las filas afectadas por sentencia | 2 | critico | `feature/F-027-previa-sql-write` |
 | F-013 | sql/read aplica timeout_seconds como tope de la consulta, no solo del login | 13 | critico | `feature/F-013-sql-read-timeout` |
 | F-014 | Los dry-run de dominio validan la base contra ALLOWED_DATABASES | 14 | critico | `feature/F-014-dry-run-valida-base` |
 | F-017 | Partidas con el código repetido en la obra: líneas sin contrato de sigrid/proforma | 16 | critico | `feature/F-017-partidas-repetidas` |
 | F-024 | Endpoint de dominio para lanzar las firmas de un comparativo | 18 | critico | `feature/F-024-lanzar-firmas-comparativo` |
 | F-021 | Endpoint de dominio para dar de alta un contrato de compra desde un comparativo, con su PDF | 19 | critico | `feature/F-021-alta-contrato` |
 | F-022 | Endpoint de dominio para cambiar el estado de un contrato de compra | 20 | critico | `feature/F-022-estado-contrato` |
-| F-023 | Endpoint de dominio para escribir el presupuesto de una obra: presupuesto, valorada y master no cerrado | 21 | critico | `feature/F-023-presupuesto-obra` |
+| F-023 | Endpoint de dominio para escribir el presupuesto de una obra: presupuesto y master no cerrado | 21 | critico | `feature/F-023-presupuesto-obra` |
 
 ## Done
 
 | # | Feature | Cierre | OK humano | Prioridad | Rigor |
 |---|---|---|---|---|---|
+| F-026 | Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0) | 2026-12-15 | 2026-12-15 | 1 | critico |
 | F-020 | Endpoint de dominio para dar de alta un comparativo con sus ofertas | 2026-11-29 | 2026-11-29 | 17 | critico |
 | F-025 | sigrid/albaran: IVA por línea mandado por la app y líneas que no heredan de la plantilla | 2026-11-28 | 2026-11-28 | 1 | critico |
 | F-008 | Endpoint de dominio para registrar facturas de compra | 2026-11-24 | 2026-11-24 | 10 | critico |
@@ -67,6 +69,12 @@ _Nada comprometido._
 estado **pendiente** · prioridad 1 · rigor `estandar` · SDD no · rama `feature/F-001-calentamiento`
 
 Feature trivial para validar el circuito completo del arnés en este repositorio (rama, acceptance, implementer, reviewer, cierre). Anade un test unitario sobre SqlWriteGuard que fije por escrito la regla que hoy solo vive en configuracion: una peticion de escritura contra una base fuera de ALLOWED_WRITE_DATABASES (p.ej. ruesma_rep) se rechaza.
+
+### F-027 · Previa de sql/write: ensayo con ROLLBACK que devuelve las filas afectadas por sentencia
+
+estado **pendiente** · prioridad 2 · rigor `critico` · SDD sí · rama `feature/F-027-previa-sql-write`
+
+Alta del 2026-12-02 a petición del humano. El humano ha decidido que mcp-sigrid admita de momento SQL libre de lectura y de escritura, por perfiles de Entra aparte (sql_lectura, sql_escritura), siempre con previa y confirmación. Hoy sql/write graba sin ensayo, así que la previa no tiene en qué apoyarse. Esta feature añade a sql/write un modo previa (por defecto o con un campo explícito, a decidir en la spec): ejecuta el lote en UNA transacción, devuelve las filas afectadas por sentencia y hace siempre ROLLBACK; la confirmación es la misma petición con commit. Se mantienen el tope max_affected_rows, el WHERE obligatorio, la lista de bases y que user_rw no tiene DELETE. La spec decide además si sql/write registra quién lanza cada sentencia (la persona que llega desde mcp-sigrid) y si se cambia el comportamiento por defecto de sql/write para los clientes actuales. La spec decide también cómo convive un INSERT libre con la reserva de ide y de código de serie de los endpoints de dominio (applocks SIGRID_IDE_<tabla> y SIGRID_SERIE_<tip>, regla S-ESC-RESERVA-IDE de azure-apps/sigrid_conocimiento): hoy sql/write no los toma y un MAX(ide)+1 libre puede chocar con un alta de la API. Cruza frontera: azure-apps/sigrid_api.md y mcp_sigrid.md.
 
 ### F-013 · sql/read aplica timeout_seconds como tope de la consulta, no solo del login
 
@@ -104,17 +112,23 @@ estado **pendiente** · prioridad 20 · rigor `critico` · SDD sí · rama `feat
 
 Alta del 2026-11-24 (correo de Fermín del 2026-11-20). Recibe el contrato, el estado de destino del catálogo conest tip 44 (1 PFP, 3 EPF, 5 RFP, 6 COMD, 7 FIR, 8 TER, 9 RES), el usuario y una referencia externa. Escribe con.est y su paso en el historial de procesos de Sigrid (quién y cuándo), para que se vea igual que hecho desde Sigrid; valida que la transición sea válida. Medido en el datamart: en confir, ord vale siempre 0; fir = 0 es firma pendiente y un rol repite firma con los reenvíos. Fuera, sin alta: firma de escalón (rechazo y vuelta al anterior) y alta de proveedor desde un contacto temporal. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.
 
-### F-023 · Endpoint de dominio para escribir el presupuesto de una obra: presupuesto, valorada y master no cerrado
+### F-023 · Endpoint de dominio para escribir el presupuesto de una obra: presupuesto y master no cerrado
 
 estado **pendiente** · prioridad 21 · rigor `critico` · SDD sí · rama `feature/F-023-presupuesto-obra`
 
-Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Escribe en un ámbito y fase de una obra (auxobramb): el presupuesto (coste o venta), la valorada (planificación temporal de toda la obra, por cuatrimestres) y el master con la versión NO cerrada (rechaza fases o versiones cerradas). Crea también estructura: capítulos y partidas en obrparpar (árbol común a todos los ámbitos) y sus filas de obrparpre con medición y precio, más la descomposición si la hay. Precedente: la conversión a mano de descompuestos en partidas de la obra 0728 por sql/write (2026-11-24). Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.
+Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Escribe en un ámbito y fase de una obra (auxobramb): el presupuesto (coste o venta) y el master con la versión NO cerrada (rechaza fases o versiones cerradas). Crea también estructura: capítulos y partidas en obrparpar (árbol común a todos los ámbitos) y sus filas de obrparpre con medición y precio, más la descomposición si la hay. Precedente: la conversión a mano de descompuestos en partidas de la obra 0728 por sql/write (2026-11-24). Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI. El 2026-12-01 la valorada (planificación temporal por partida) se separó a F-026.
+
+### F-026 · Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0)
+
+estado **terminada** · cerrada el 2026-12-15 · spec aprobada el 2026-12-09 · OK del humano el 2026-12-15 · prioridad 1 · rigor `critico` · SDD sí · rama `feature/F-026-planificacion-valorada`
+
+Alta del 2026-12-01 a petición del humano; se separa de F-023, que queda para estructura, presupuesto y master. Escribe la planificación temporal por partida (obrparpre.planif, % ACUMULADO por periodo separado por '|', anclado en obrfasamb.plafec) en la fase 0 de COSTE (ámbito 3) o de VENTA (ámbito 7): un ámbito por petición (decidido por el humano el 2026-12-09). Entrada (decidido por el humano): por partida, un valor por mes, en % del mes o en importe del mes; la API acumula y convierte al % acumulado que guarda Sigrid (con importe, dividiendo por el total de la partida en ese ámbito). Regla de lectura de referencia: datamart-seg-anual etl_sigrid/domain/planif.py (F-157). Común a los endpoints de dominio: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué escribe Sigrid al guardar la planificación desde la UI: unidad de periodo de la fase, otros campos o tablas que toca, partidas no enviadas, fase bloqueada (blofaspla). Medido en T0 (2026-12-09, M116): cambiar el inicio en el escritorio solo cambia obrfasamb.plafec y desplaza toda la planificación; por decisión del humano (2026-12-09) el endpoint hace seis operaciones combinables en una petición y una transacción: mover el bloque (solo plafec, en los dos sentidos), ampliar por delante (ceros delante en todas las cadenas, R11d), alargar al final, mover un paquete (capítulo o conjunto de partidas) o una partida d meses sin mover las demás, y editar el reparto. Spec v6 aprobada por el humano el 2026-12-09.
 
 ### F-020 · Endpoint de dominio para dar de alta un comparativo con sus ofertas
 
 estado **terminada** · cerrada el 2026-11-29 · spec aprobada el 2026-11-26 · OK del humano el 2026-11-29 · prioridad 17 · rigor `critico` · SDD sí · rama `feature/F-020-alta-comparativo`
 
-Alta del 2026-11-24 a petición del humano y de la app de Compras (correo de Fermín González del 2026-11-20, «Compras: lista inicial de endpoints de escritura en sigrid-api», transmitido por la sesión de datamart-seg-anual). Llamantes: Claude y varias apps (la primera, Compras). Recibe la obra (empresa + código), la actividad, el tipo de contrato y las líneas (partida, unidad, cantidad y precio de referencia); los proveedores invitados, cada uno con su oferta y sus líneas; las ofertas de referencia OFICINA TÉCNICA y OBJETIVO (proveedores ficticios, azure-apps/sigrid_api.md §9.6) y una referencia externa. Escribe con (tip 46), com, comlin, comprv y dco (tip 12) con sus líneas. Devuelve el ide y el código del comparativo. Medido en el datamart (2026-11-24): el proveedor de una oferta es dco.entide, no comprv.prvide. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.
+Alta del 2026-11-24 a petición del humano y de la app de Compras (correo de Fermín González del 2026-11-20, «Compras: lista inicial de endpoints de escritura en sigrid-api», transmitido por la sesión de datamart-seg-anual). Llamantes: Claude y varias apps (la primera, Compras). Recibe la obra (empresa + código), la actividad, el tipo de contrato y las líneas (partida, unidad, cantidad y precio de referencia); los proveedores invitados, cada uno con su oferta y sus líneas; las ofertas de referencia OFICINA TÉCNICA y OBJETIVO (proveedores ficticios, azure-apps/sigrid_conocimiento, S-COM-OFERTANTE) y una referencia externa. Escribe con (tip 46), com, comlin, comprv y dco (tip 12) con sus líneas. Devuelve el ide y el código del comparativo. Medido en el datamart (2026-11-24): el proveedor de una oferta es dco.entide, no comprv.prvide. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.
 
 ### F-025 · sigrid/albaran: IVA por línea mandado por la app y líneas que no heredan de la plantilla
 

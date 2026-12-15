@@ -7,6 +7,19 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
+## F-026 cerrada (2026-12-15) y mergeada a `dev`: falta desplegar, T19 y T20
+
+**Estado (2026-12-15): `done`, con el OK del humano a la PARADA 2** («ok»), tras aceptar por escrito los 7 equivalentes de la
+campaña. Resumen completo en `progress/history.md`. **Sin desplegar**: el humano sube `dev` y lanza `func publish` con la llave
+`SIGRID_PLANIFICACION_WRITE_ENABLED` cerrada.
+
+- **Falta T19** (humano, tras desplegar): previas en una obra planificada real (p. ej. la 0726), con E y G.
+- **Falta T20** (humano): una grabación autorizada expresamente en OBRA PRUEBA 5 (180501, `obr.ide` 1263034, COSTE fase 0), que
+  se queda en abril de 2026 con 9 periodos (decisión del humano del 2026-12-15). Comandos en
+  `specs/F-026-planificacion-valorada/verificacion_manual.md`. Después, marcar T19 y T20 en `tasks.md`.
+- **Propuesta sin aplicar:** O2 de `progress/review_F-026_evidencias_T17.md` (C4 bis: citar el test que falla primero con cada
+  mutante), para `arnes-base` si el humano la quiere.
+
 ## F-020 cerrada (2026-11-29) y desplegada: falta T19 (grabación de prueba)
 
 **Estado (2026-11-29): `done`, con el OK del humano a la PARADA 2** («ok», 2026-11-29), que **acepta los cinco equivalentes** de la
@@ -131,7 +144,7 @@ negocio (Financiero las anula en el escritorio o bloquea los pagos); desde la AP
 
 ## Lo siguiente en el backlog
 
-Ninguna activa (F-025 cerrada el 2026-11-28 y F-020 el 2026-11-29). En `pending`: F-024 (firmas del comparativo), F-021 (contrato con PDF), F-022 (estado
+Ninguna activa: F-026 `done` (2026-12-15), falta desplegar. En `pending`: F-027 (previa de `sql/write`), F-024 (firmas del comparativo), F-021 (contrato con PDF), F-022 (estado
 del contrato), F-023 (presupuesto, valorada y master), y F-001, F-013, F-014 y F-017. Comprometer cualquiera es decisión del humano.
 
 ## Serie de albaranes de compra: asientos de enero con código antiguo (fuera de feature)
@@ -176,7 +189,8 @@ mensaje de Sigrid no se ha visto). El enlace albarán-asiento va por identificad
 
 ## Prompt para retomar
 
-> Lee `CLAUDE.md` y `progress/current.md`. F-020 y F-025 están `done`, en `dev` y desplegadas. F-020: T18 bien; falta T19, la
+> Lee `CLAUDE.md` y `progress/current.md`. F-026 `done` y en `dev` (2026-12-15): falta que el humano despliegue y haga T19
+> y T20 (`specs/F-026-planificacion-valorada/verificacion_manual.md`). F-020 y F-025 están `done`, en `dev` y desplegadas. F-020: T18 bien; falta T19, la
 > grabación de prueba en la 0404 (autorizada el 2026-11-29, fuera de horas de oficina; `progress/verificacion_F-020.md` §3).
 > F-025: el albarán de prueba `AC26/34402` espera la revisión y la anulación del humano en el escritorio; luego, aviso a albaranes
 > y proformas. F-024: falta analizar `Comp_Docs.xjs` (`progress/explore_F-024.md`).

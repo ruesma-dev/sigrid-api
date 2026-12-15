@@ -31,8 +31,8 @@ Hexagonal, con las dependencias apuntando siempre al dominio.
   Rutas: `sql/read`, `sql/write`, `sigrid/contrato-lineas`, `sigrid/albaran`,
   `sigrid/albaran-directo`, `sigrid/concepto-grafico`,
   `sigrid/partes-reclamacion`, `sigrid/proforma` (F-007; a origen, F-016),
-  `sigrid/factura` (F-008), `sigrid/comparativo` (F-020), `documents/read`,
-  `diagnostics/tcp`.
+  `sigrid/factura` (F-008), `sigrid/comparativo` (F-020), `sigrid/planificacion`
+  (F-026), `documents/read`, `diagnostics/tcp`.
   `build_dependencies()` devuelve una tupla de **ocho** posiciones (la 6 es el
   albarán clásico y la 7 el modo extendido, F-009); las rutas que no la usan
   entera la desempaquetan igual.
@@ -45,7 +45,8 @@ Hexagonal, con las dependencias apuntando siempre al dominio.
     `proforma_models` (proforma de mes, F-007), `proforma_origen_models`
     (códigos y respuesta de la proforma a origen, F-016), `factura_models`
     (factura de compra FR y FRGG, F-008), `comparativo_models` (comparativo de
-    ofertas con sus ofertas, F-020).
+    ofertas con sus ofertas, F-020), `planificacion_models` (planificación
+    valorada de la fase 0, F-026).
   - `ports/sql_repository.py`: interfaz `SqlRepository`.
 - **`application/use_cases/`** — un caso de uso por capacidad:
   `execute_sql_query_use_case`, `execute_sql_command_use_case`,
@@ -60,7 +61,8 @@ Hexagonal, con las dependencias apuntando siempre al dominio.
   modo a origen, F-016), `create_factura_use_case` (alta de factura de compra, con
   los puros `factura_statements` y `factura_lineas`; F-008),
   `create_comparativo_use_case` (alta de comparativo con sus ofertas, con el puro
-  `comparativo_statements`; F-020).
+  `comparativo_statements`; F-020), `update_planificacion_use_case` (planificación
+  valorada de la fase 0, con el puro `planificacion_statements`; F-026).
 - **`infrastructure/`** — `repositories/sql_server_repository.py` (adaptador
   pyodbc, elige credencial de lectura o escritura según la operación),
   `security/` (guardias) y `serialization/json_encoder.py`.
@@ -72,7 +74,8 @@ Hexagonal, con las dependencias apuntando siempre al dominio.
   sale como texto en vez de un 500 y lo demás sale idéntico. No traza: la traza
   de cada `except ValidationError` sigue en su ruta. `sigrid/factura` (F-008) construye
   el suyo con la misma forma pero sin `input` ni `ctx` (sin eco de valores, su R1), y
-  `sigrid/comparativo` (F-020) reutiliza ese mismo constructor (su R35).
+  `sigrid/comparativo` (F-020) y `sigrid/planificacion` (F-026) reutilizan ese mismo
+  constructor (sus R35 y R27).
 - **`config/settings.py`** — `Settings` (pydantic-settings) leído de `.env` en
   local y de App Settings en Azure.
 
@@ -350,6 +353,53 @@ lo recibido. De las fichas copia (D13) `natide`/`cueide` del producto (cuenta ú
   ninguno). 400 de validación sin `input` ni `ctx`. La traza lleva obra, prefijo, `usu`,
   serie, estados, `commit`, estado, `cod`, nº de líneas y ofertas, códigos y duraciones;
   nunca textos, nombres, CIF ni importes.
+
+### `sigrid/planificacion` (F-026): planificación valorada de la fase 0
+
+Escribe el reparto mensual de las partidas de UNA obra en UN ámbito (COSTE 3 o VENTA 7)
+de la fase 0: `obrparpre.planif` (el % **acumulado** de cada mes en tanto por uno,
+separado por `|`, con la posición 1 en el mes de `obrfasamb.plafec`) y la cabecera
+`obrfasamb.plafec` / `planif` (N periodos). **No crea** la planificación (se crea en el
+escritorio: `planificacion_no_creada`), ni partidas, ni filas, ni toca medición, precio,
+otras fases o ámbitos, el master, `obrparpar` u `obr`.
+
+Seis operaciones combinables, **siempre en este orden** (design §7): 1 mover el bloque
+(solo `plafec`, como el escritorio: todo cambia m meses; con algo editado o un paquete
+antes del nuevo inicio, `mes_antes_del_inicio`: van en dos peticiones); 2 calcular el
+inicio S (con las partidas no editadas) y el desplazamiento d de cada paquete; 3 ampliar
+por delante, sin `mover` (`0|` delante de **toda** cadena no vacía, N += e: nada cambia
+de mes); 4 mover paquetes (capítulo por `padide` o lista de partidas: d posiciones, atrás
+solo quita ceros; los `0` finales más allá de N se quitan; la editada no se mueve);
+5 alargar (sube N; nunca acorta); 6 editar (`porcentaje` o `importe`: texto de N
+posiciones con el formato de la UI, `1` exacto en el último mes si la suma está dentro de
+la tolerancia). Lo no afectado no cambia de mes. Toda operación es absoluta: repetir la
+petición da `sin_cambios` (un test confirma dos veces cada ejemplo del diseño). La app decide el reparto y las fechas; la API valida y
+registra. Lo que el datamart leería distinto (negativos, ceros tras un positivo, más de
+2,5) se avisa, no se rechaza (`lectura_datamart_distinta`, con la regla de F-157 copiada).
+
+- *domain*: `planificacion_models` — `PlanificacionRequest` (`extra="forbid"`, números
+  estrictos, un ámbito, al menos una operación), `PlanificacionError` con `codigo` y
+  `details.partidas` (todos los fallos de partidas, capítulos y paquetes juntos).
+- *application*: `planificacion_statements` (puro: SQL constante `LP1`-`LP5` y
+  `EP1`-`EP7` con `?`, validado con `DatabaseReferenceGuard`; resolución de partidas y
+  capítulos, plan de cabecera, desplazamientos, conversión en `Decimal`, texto, avisos,
+  `UPDATE` por bloques y fila del `log`) y `update_planificacion_use_case` (orden de
+  validación de design §6; la previa solo lee).
+- **Transacción**: `run_in_write_transaction` con applocks `SIGRID_PLANIF_<obr.ide>` y
+  `SIGRID_IDE_log`; dentro, relee `obr.blofaspla`, la fila de `obrfasamb` y las de
+  `obrparpre` del ámbito con `UPDLOCK, HOLDLOCK` (`planificacion_modificada` si cambió
+  algo de lo vigilado), recalcula con lo releído, `UPDATE` de la cabecera solo si cambia,
+  `UPDATE … FROM … JOIN (VALUES …)` solo de `planif` en bloques de 1.000 filas, un `log`
+  `ope` 6 como los del escritorio (`MAX` + 1) y relectura antes del COMMIT
+  (`filas_afectadas_inesperadas`). Ningún `INSERT` salvo el `log`, ningún `DELETE`.
+- **Ruta**: llave propia `SIGRID_PLANIFICACION_WRITE_ENABLED` (defecto `false`), tras
+  validar el cuerpo y antes del caso de uso; además `SIGRID_DOMAIN_WRITE_ENABLED`,
+  credenciales de escritura y la base en `ALLOWED_WRITE_DATABASES`. Tope de partidas
+  nombradas `SIGRID_PLANIFICACION_MAX_PARTIDAS` (8.000). 400 de validación sin `input` ni
+  `ctx`; los mensajes de error no repiten la petición. La traza lleva obra, `usu`,
+  ámbito, unidad, cuántas partidas y paquetes, acciones y meses de cabecera, `commit`,
+  estado, códigos, filas, duraciones y sentencias; nunca valores, importes ni textos de
+  `planif`.
 
 ## Semántica de dominio imprescindible
 

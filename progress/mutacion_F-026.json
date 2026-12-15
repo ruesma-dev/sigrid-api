@@ -1,0 +1,1766 @@
+{
+ "version": 1,
+ "criterio": "codigo_1",
+ "fiable": true,
+ "feature": "F-026",
+ "sha": "fd4ded11fe883ea301fe669e45db29ed77557b76",
+ "nivel": "critico",
+ "regla": {
+  "por_linea": true,
+  "fraccion": 0.6,
+  "suelo": 100,
+  "techo": 300,
+  "origen": "nivel"
+ },
+ "semilla": 20261030,
+ "generados": 660,
+ "candidatos": 323,
+ "evaluados": [
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 37,
+   "col": 7,
+   "operador": "entero",
+   "original": "FASE = 0",
+   "mutado": "FASE = 1",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 83,
+   "col": 35,
+   "operador": "aritmetico",
+   "original": "f\"VALUES ({', '.join(['?'] * len(LOG_COLUMNAS))})\"",
+   "mutado": "f\"VALUES ({', '.join(['?'] // len(LOG_COLUMNAS))})\"",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 162,
+   "col": 81,
+   "operador": "aritmetico",
+   "original": "return self._validar(self.EP4_PLANIF.format(valores=\", \".join([\"(?, ?)\"] * filas)))",
+   "mutado": "return self._validar(self.EP4_PLANIF.format(valores=\", \".join([\"(?, ?)\"] // filas)))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 170,
+   "col": 15,
+   "operador": "entero",
+   "original": "TIP_CAPITULO = 0",
+   "mutado": "TIP_CAPITULO = 1",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 171,
+   "col": 14,
+   "operador": "entero",
+   "original": "TIP_PARTIDA = 1",
+   "mutado": "TIP_PARTIDA = 2",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 173,
+   "col": 17,
+   "operador": "entero",
+   "original": "MAX_CANDIDATOS = 20",
+   "mutado": "MAX_CANDIDATOS = 21",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 186,
+   "col": 18,
+   "operador": "booleano",
+   "original": "@dataclass(frozen=True)",
+   "mutado": "@dataclass(frozen=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 197,
+   "col": 18,
+   "operador": "booleano",
+   "original": "@dataclass(frozen=True)",
+   "mutado": "@dataclass(frozen=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 217,
+   "col": 18,
+   "operador": "booleano",
+   "original": "@dataclass(frozen=True)",
+   "mutado": "@dataclass(frozen=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 234,
+   "col": 21,
+   "operador": "logico",
+   "original": "return str(texto or \"\").strip().casefold()",
+   "mutado": "return str(texto and \"\").strip().casefold()",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 251,
+   "col": 10,
+   "operador": "negacion",
+   "original": "while pendientes:",
+   "mutado": "while not pendientes:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 256,
+   "col": 24,
+   "operador": "comparacion",
+   "original": "if hijo.tip == TIP_PARTIDA:",
+   "mutado": "if hijo.tip != TIP_PARTIDA:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 285,
+   "col": 24,
+   "operador": "comparacion",
+   "original": "if len(del_tip) > 1:",
+   "mutado": "if len(del_tip) >= 1:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 289,
+   "col": 23,
+   "operador": "entero",
+   "original": "return del_tip[0]",
+   "mutado": "return del_tip[1]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 296,
+   "col": 24,
+   "operador": "logico",
+   "original": "if nodo is None or nodo.tip != tip:",
+   "mutado": "if nodo is None and nodo.tip != tip:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 297,
+   "col": 67,
+   "operador": "comparacion",
+   "original": "self.fallo(lista, indice, clave, no_encontrado if nodo is None else no_es)",
+   "mutado": "self.fallo(lista, indice, clave, no_encontrado if nodo is not None else no_es)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 303,
+   "col": 11,
+   "operador": "veracidad",
+   "original": "if ref.partida is not None:",
+   "mutado": "if ref.partida:",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 315,
+   "col": 11,
+   "operador": "veracidad",
+   "original": "if ide is not None:",
+   "mutado": "if ide:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 322,
+   "col": 60,
+   "operador": "logico",
+   "original": "return Miembro(paride=nodo.ide, codigo=str(nodo.cod or \"\").strip(), fila=self.filas[nodo.ide])",
+   "mutado": "return Miembro(paride=nodo.ide, codigo=str(nodo.cod and \"\").strip(), fila=self.filas[nodo.ide])",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 339,
+   "col": 20,
+   "operador": "comparacion",
+   "original": "if nodo.ide in vistas:",
+   "mutado": "if nodo.ide not in vistas:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 355,
+   "col": 24,
+   "operador": "comparacion",
+   "original": "if nodo is None:",
+   "mutado": "if nodo is not None:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 357,
+   "col": 28,
+   "operador": "comparacion",
+   "original": "if nodo.ide in en_paquetes:",
+   "mutado": "if nodo.ide not in en_paquetes:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 364,
+   "col": 15,
+   "operador": "veracidad",
+   "original": "if capitulo is None:",
+   "mutado": "if not capitulo:",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 367,
+   "col": 23,
+   "operador": "comparacion",
+   "original": "if ide not in filas:",
+   "mutado": "if ide in filas:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 368,
+   "col": 32,
+   "operador": "entero",
+   "original": "sin_fila += 1",
+   "mutado": "sin_fila += 2",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 369,
+   "col": 25,
+   "operador": "comparacion",
+   "original": "elif ide in en_paquetes:",
+   "mutado": "elif ide not in en_paquetes:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 396,
+   "col": 21,
+   "operador": "logico",
+   "original": "return int(valor or 0)",
+   "mutado": "return int(valor and 0)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 402,
+   "col": 26,
+   "operador": "comparacion",
+   "original": "if _entero(blofaspla) != 0:",
+   "mutado": "if _entero(blofaspla) == 0:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 405,
+   "col": 7,
+   "operador": "not",
+   "original": "if not filas:",
+   "mutado": "if filas:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 411,
+   "col": 71,
+   "operador": "entero",
+   "original": "ide, act, est, plafec, planif = (_entero(valor) for valor in filas[0])",
+   "mutado": "ide, act, est, plafec, planif = (_entero(valor) for valor in filas[1])",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 412,
+   "col": 14,
+   "operador": "entero",
+   "original": "if act != 1:",
+   "mutado": "if act != 2:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 425,
+   "col": 31,
+   "operador": "entero",
+   "original": "anio, numero = divmod(mes, 100)",
+   "mutado": "anio, numero = divmod(mes, 101)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 426,
+   "col": 18,
+   "operador": "entero",
+   "original": "return anio * 12 + numero - 1",
+   "mutado": "return anio * 13 + numero - 1",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 431,
+   "col": 26,
+   "operador": "aritmetico",
+   "original": "return _indice(hasta) - _indice(desde)",
+   "mutado": "return _indice(hasta) + _indice(desde)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 437,
+   "col": 30,
+   "operador": "aritmetico",
+   "original": "return meses_entre(plafec // 100, mes) + 1",
+   "mutado": "return meses_entre(plafec * 100, mes) + 1",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 442,
+   "col": 31,
+   "operador": "aritmetico",
+   "original": "return anio * 100 + numero + 1",
+   "mutado": "return anio * 100 + numero - 1",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 451,
+   "col": 48,
+   "operador": "ternario",
+   "original": "return Decimal(limpio.replace(\",\", \".\")) if _NUMERO.fullmatch(limpio) else None",
+   "mutado": "return Decimal(limpio.replace(\",\", \".\")) if not _NUMERO.fullmatch(limpio) else None",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 458,
+   "col": 15,
+   "operador": "booleano",
+   "original": "return True",
+   "mutado": "return False",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 460,
+   "col": 17,
+   "operador": "comparacion",
+   "original": "return valor is not None and valor == 0",
+   "mutado": "return valor is None and valor == 0",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 464,
+   "col": 31,
+   "operador": "logico",
+   "original": "return [] if texto is None or not texto.strip() else texto.split(\"|\")",
+   "mutado": "return [] if texto is None and not texto.strip() else texto.split(\"|\")",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 469,
+   "col": 67,
+   "operador": "not",
+   "original": "con = [p for p, token in enumerate(_tokens(texto), start=1) if not _es_cero(token)]",
+   "mutado": "con = [p for p, token in enumerate(_tokens(texto), start=1) if _es_cero(token)]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 470,
+   "col": 16,
+   "operador": "entero",
+   "original": "return (con[0], con[-1]) if con else None",
+   "mutado": "return (con[1], con[-1]) if con else None",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 476,
+   "col": 18,
+   "operador": "comparacion",
+   "original": "if posiciones is None:",
+   "mutado": "if posiciones is not None:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 478,
+   "col": 38,
+   "operador": "entero",
+   "original": "return mes_de_posicion(posiciones[0], plafec), mes_de_posicion(posiciones[1], plafec)",
+   "mutado": "return mes_de_posicion(posiciones[1], plafec), mes_de_posicion(posiciones[1], plafec)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 483,
+   "col": 41,
+   "operador": "comparacion",
+   "original": "return posiciones_con_reparto(texto) is not None",
+   "mutado": "return posiciones_con_reparto(texto) is None",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 504,
+   "col": 26,
+   "operador": "entero",
+   "original": "if not tokens or d == 0:",
+   "mutado": "if not tokens or d == 1:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 507,
+   "col": 23,
+   "operador": "aritmetico",
+   "original": "tokens = [\"0\"] * d + tokens",
+   "mutado": "tokens = [\"0\"] // d + tokens",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 510,
+   "col": 11,
+   "operador": "negacion",
+   "original": "if len(delante) < -d or not all(_es_cero(token) for token in delante):",
+   "mutado": "if not (len(delante) < -d or not all(_es_cero(token) for token in delante)):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 513,
+   "col": 12,
+   "operador": "comparacion",
+   "original": "while n is not None and len(tokens) > n and _es_cero(tokens[-1]):",
+   "mutado": "while n is None and len(tokens) > n and _es_cero(tokens[-1]):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 549,
+   "col": 79,
+   "operador": "comparacion",
+   "original": "hechas = ((\"movida\", self.movida != 0), (\"adelantada\", self.adelantada > 0), (\"alargada\", self.alargada))",
+   "mutado": "hechas = ((\"movida\", self.movida != 0), (\"adelantada\", self.adelantada >= 0), (\"alargada\", self.alargada))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 583,
+   "col": 64,
+   "operador": "aritmetico",
+   "original": "anteriores = [primero for primero, _ultimo in editadas] + [nuevo for _i, nuevo, _f in paquetes]",
+   "mutado": "anteriores = [primero for primero, _ultimo in editadas] - [nuevo for _i, nuevo, _f in paquetes]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 591,
+   "col": 48,
+   "operador": "aritmetico",
+   "original": "movimiento = {\"inicio_anterior\": plafec // 100, \"inicio_pedido\": inicio.mes, \"meses\": movida}",
+   "mutado": "movimiento = {\"inicio_anterior\": plafec * 100, \"inicio_pedido\": inicio.mes, \"meses\": movida}",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 601,
+   "col": 88,
+   "operador": "comparacion",
+   "original": "rangos = {ide: posiciones_con_reparto(cadenas.get(ide)) for ide in filas if ide not in filas_editadas}",
+   "mutado": "rangos = {ide: posiciones_con_reparto(cadenas.get(ide)) for ide in filas if ide in filas_editadas}",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 602,
+   "col": 60,
+   "operador": "comparacion",
+   "original": "con_reparto = [ide for ide in rangos if rangos[ide] is not None]",
+   "mutado": "con_reparto = [ide for ide in rangos if rangos[ide] is None]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 603,
+   "col": 11,
+   "operador": "not",
+   "original": "if not con_reparto:",
+   "mutado": "if con_reparto:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 604,
+   "col": 58,
+   "operador": "entero",
+   "original": "planes.append(PaquetePlan(indice, None, None, 0, []))",
+   "mutado": "planes.append(PaquetePlan(indice, None, None, 1, []))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 606,
+   "col": 51,
+   "operador": "entero",
+   "original": "inicio_s = mes_de_posicion(min(rangos[ide][0] for ide in con_reparto), plafec)  # type: ignore[index]",
+   "mutado": "inicio_s = mes_de_posicion(min(rangos[ide][1] for ide in con_reparto), plafec)  # type: ignore[index]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 613,
+   "col": 14,
+   "operador": "aritmetico",
+   "original": "tempranos += [p.inicio for p in planes if p.meses and p.inicio is not None]",
+   "mutado": "tempranos -= [p.inicio for p in planes if p.meses and p.inicio is not None]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 614,
+   "col": 14,
+   "operador": "comparacion",
+   "original": "if inicio is not None and inicio.modo == \"ampliar\":",
+   "mutado": "if inicio is None and inicio.modo == \"ampliar\":",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 617,
+   "col": 35,
+   "operador": "entero",
+   "original": "adelantada = filas_ampliadas = 0",
+   "mutado": "adelantada = filas_ampliadas = 1",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 618,
+   "col": 17,
+   "operador": "logico",
+   "original": "if tempranos and meses_entre(min(tempranos), plafec // 100) > 0:",
+   "mutado": "if tempranos or meses_entre(min(tempranos), plafec // 100) > 0:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 620,
+   "col": 35,
+   "operador": "aritmetico",
+   "original": "plafec, n = min(tempranos) * 100 + 1, n + adelantada",
+   "mutado": "plafec, n = min(tempranos) // 100 + 1, n + adelantada",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 632,
+   "col": 11,
+   "operador": "veracidad",
+   "original": "if p.inicio is None:",
+   "mutado": "if not p.inicio:",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 644,
+   "col": 11,
+   "operador": "comparacion",
+   "original": "if fin is not None:",
+   "mutado": "if fin is None:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 646,
+   "col": 15,
+   "operador": "booleano",
+   "original": "alargada = False",
+   "mutado": "alargada = True",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 647,
+   "col": 57,
+   "operador": "comparacion",
+   "original": "if tardios and posicion_de_mes(max(tardios), plafec) > n:",
+   "mutado": "if tardios and posicion_de_mes(max(tardios), plafec) >= n:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 649,
+   "col": 51,
+   "operador": "minmax",
+   "original": "\"periodos\": posicion_de_mes(max(tardios), plafec)})",
+   "mutado": "\"periodos\": posicion_de_mes(min(tardios), plafec)})",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 650,
+   "col": 61,
+   "operador": "booleano",
+   "original": "n, alargada = posicion_de_mes(max(tardios), plafec), True",
+   "mutado": "n, alargada = posicion_de_mes(max(tardios), plafec), False",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 659,
+   "col": 70,
+   "operador": "comparacion",
+   "original": "cadenas={ide: texto for ide, texto in nuevas.items() if texto != cadenas[ide]},",
+   "mutado": "cadenas={ide: texto for ide, texto in nuevas.items() if texto == cadenas[ide]},",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 669,
+   "col": 24,
+   "operador": "entero",
+   "original": "DECIMALES_POR_DEFECTO = 2",
+   "mutado": "DECIMALES_POR_DEFECTO = 3",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 675,
+   "col": 31,
+   "operador": "comparacion",
+   "original": "return Decimal(0) if valor is None else Decimal(format(valor, \".15g\"))",
+   "mutado": "return Decimal(0) if valor is not None else Decimal(format(valor, \".15g\"))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 679,
+   "col": 34,
+   "operador": "entero",
+   "original": "return valor.quantize(Decimal(1).scaleb(-decimales), rounding=ROUND_HALF_UP)",
+   "mutado": "return valor.quantize(Decimal(2).scaleb(-decimales), rounding=ROUND_HALF_UP)",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 685,
+   "col": 41,
+   "operador": "comparacion",
+   "original": "decp = DECIMALES_POR_DEFECTO if decp is None else int(decp)",
+   "mutado": "decp = DECIMALES_POR_DEFECTO if decp is not None else int(decp)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 688,
+   "col": 24,
+   "operador": "entero",
+   "original": "contexto.prec = 40",
+   "mutado": "contexto.prec = 41",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 729,
+   "col": 15,
+   "operador": "veracidad",
+   "original": "return self.primera is None",
+   "mutado": "return not self.primera",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 757,
+   "col": 24,
+   "operador": "comparacion",
+   "original": "porcentaje = unidad == \"porcentaje\"",
+   "mutado": "porcentaje = unidad != \"porcentaje\"",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 758,
+   "col": 24,
+   "operador": "ternario",
+   "original": "esperado = _CIEN if porcentaje else (total or Decimal(0))",
+   "mutado": "esperado = _CIEN if not porcentaje else (total or Decimal(0))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 759,
+   "col": 42,
+   "operador": "ternario",
+   "original": "tolerancia = TOLERANCIA_PORCENTAJE if porcentaje else TOLERANCIA_IMPORTE",
+   "mutado": "tolerancia = TOLERANCIA_PORCENTAJE if not porcentaje else TOLERANCIA_IMPORTE",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 760,
+   "col": 23,
+   "operador": "minmax",
+   "original": "primera, ultima = (min(mov), max(mov)) if mov else (None, None)",
+   "mutado": "primera, ultima = (max(mov), max(mov)) if mov else (None, None)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 769,
+   "col": 34,
+   "operador": "aritmetico",
+   "original": "valor = acumulado / _CIEN",
+   "mutado": "valor = acumulado * _CIEN",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 773,
+   "col": 35,
+   "operador": "aritmetico",
+   "original": "valor = (acumulado / esperado).quantize(_OCHO_DECIMALES, rounding=ROUND_HALF_UP)",
+   "mutado": "valor = (acumulado * esperado).quantize(_OCHO_DECIMALES, rounding=ROUND_HALF_UP)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 774,
+   "col": 15,
+   "operador": "negacion",
+   "original": "if dentro and ultima is not None and posicion >= ultima:",
+   "mutado": "if not (dentro and ultima is not None and posicion >= ultima):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 775,
+   "col": 32,
+   "operador": "entero",
+   "original": "valor = Decimal(1)",
+   "mutado": "valor = Decimal(2)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 782,
+   "col": 13,
+   "operador": "comparacion",
+   "original": "if total != 0 or all(_valor(mes) == 0 for mes in meses):",
+   "mutado": "if total == 0 or all(_valor(mes) == 0 for mes in meses):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 801,
+   "col": 11,
+   "operador": "not",
+   "original": "if not token.strip():",
+   "mutado": "if token.strip():",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 805,
+   "col": 15,
+   "operador": "ternario",
+   "original": "if _NUMERO_DATAMART.fullmatch(token) else None",
+   "mutado": "if not _NUMERO_DATAMART.fullmatch(token) else None",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 810,
+   "col": 45,
+   "operador": "entero",
+   "original": "for i in range(len(posiciones) - 1, -1, -1):",
+   "mutado": "for i in range(len(posiciones) - 1, -1, -2):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 817,
+   "col": 17,
+   "operador": "comparacion",
+   "original": "if valor is not None and valor > 0:",
+   "mutado": "if valor is None and valor > 0:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 819,
+   "col": 33,
+   "operador": "logico",
+   "original": "elif positivo_despues[i] or ultimo_positivo is None:",
+   "mutado": "elif positivo_despues[i] and ultimo_positivo is None:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 820,
+   "col": 31,
+   "operador": "entero",
+   "original": "efectivo = Decimal(0)",
+   "mutado": "efectivo = Decimal(1)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 830,
+   "col": 25,
+   "operador": "ternario",
+   "original": "return \"negativo\" if acumulado < 0 else \"cero_tras_positivo\"",
+   "mutado": "return \"negativo\" if not (acumulado < 0) else \"cero_tras_positivo\"",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 841,
+   "col": 7,
+   "operador": "negacion",
+   "original": "if reparto.vacia:",
+   "mutado": "if not reparto.vacia:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 844,
+   "col": 7,
+   "operador": "not",
+   "original": "if not reparto.dentro:",
+   "mutado": "if reparto.dentro:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 853,
+   "col": 48,
+   "operador": "aritmetico",
+   "original": "acumulado = reparto.acumulados[posicion - 1]",
+   "mutado": "acumulado = reparto.acumulados[posicion + 1]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 854,
+   "col": 49,
+   "operador": "entero",
+   "original": "datamart = lectura.get(posicion, Decimal(0))",
+   "mutado": "datamart = lectura.get(posicion, Decimal(1))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 855,
+   "col": 45,
+   "operador": "entero",
+   "original": "if datamart != _redondear(acumulado, 6):",
+   "mutado": "if datamart != _redondear(acumulado, 7):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 857,
+   "col": 59,
+   "operador": "comparacion",
+   "original": "\"datamart\": None if datamart is None else float(datamart),",
+   "mutado": "\"datamart\": None if datamart is not None else float(datamart),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 861,
+   "col": 14,
+   "operador": "comparacion",
+   "original": "if unidad == \"importe\" and total:",
+   "mutado": "if unidad != \"importe\" and total:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 863,
+   "col": 11,
+   "operador": "veracidad",
+   "original": "if redondeo is not None:",
+   "mutado": "if redondeo:",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 874,
+   "col": 24,
+   "operador": "entero",
+   "original": "contexto.prec = 40",
+   "mutado": "contexto.prec = 41",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 876,
+   "col": 51,
+   "operador": "entero",
+   "original": "acumulado += mov.get(posicion, Decimal(0))",
+   "mutado": "acumulado += mov.get(posicion, Decimal(1))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 877,
+   "col": 93,
+   "operador": "logico",
+   "original": "if reparto.primera is None or not reparto.primera <= posicion <= (reparto.ultima or 0):",
+   "mutado": "if reparto.primera is None or not reparto.primera <= posicion <= (reparto.ultima and 0):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 880,
+   "col": 71,
+   "operador": "logico",
+   "original": "if abs(diferencia) > TOLERANCIA_REDONDEO and (peor is None or abs(diferencia) > abs(peor[0])):",
+   "mutado": "if abs(diferencia) > TOLERANCIA_REDONDEO and (peor is None and abs(diferencia) > abs(peor[0])):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 896,
+   "col": 24,
+   "operador": "entero",
+   "original": "contexto.prec = 60",
+   "mutado": "contexto.prec = 61",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 898,
+   "col": 11,
+   "operador": "comparacion",
+   "original": "if \".\" in texto:",
+   "mutado": "if \".\" not in texto:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 900,
+   "col": 24,
+   "operador": "comparacion",
+   "original": "return \"0\" if texto in (\"-0\", \"\") else texto",
+   "mutado": "return \"0\" if texto not in (\"-0\", \"\") else texto",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 908,
+   "col": 26,
+   "operador": "entero",
+   "original": "for posicion in range(1, n + 1):",
+   "mutado": "for posicion in range(2, n + 1):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 911,
+   "col": 32,
+   "operador": "logico",
+   "original": "elif posicion == ultima and uno_final:",
+   "mutado": "elif posicion == ultima or uno_final:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 927,
+   "col": 18,
+   "operador": "entero",
+   "original": "LOG_OPE_PROCESO = 6",
+   "mutado": "LOG_OPE_PROCESO = 7",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 929,
+   "col": 10,
+   "operador": "entero",
+   "original": "LOG_ORI = 0",
+   "mutado": "LOG_ORI = 1",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 933,
+   "col": 16,
+   "operador": "entero",
+   "original": "LARGO_RES_LOG = 128",
+   "mutado": "LARGO_RES_LOG = 129",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 942,
+   "col": 20,
+   "operador": "minmax",
+   "original": "por_sentencia = min(MAX_FILAS_POR_UPDATE, (MAX_PARAMETROS - 3) // 2)",
+   "mutado": "por_sentencia = max(MAX_FILAS_POR_UPDATE, (MAX_PARAMETROS - 3) // 2)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 944,
+   "col": 23,
+   "operador": "entero",
+   "original": "for desde in range(0, len(filas), por_sentencia):",
+   "mutado": "for desde in range(1, len(filas), por_sentencia):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 945,
+   "col": 34,
+   "operador": "aritmetico",
+   "original": "trozo = filas[desde:desde + por_sentencia]",
+   "mutado": "trozo = filas[desde:desde - por_sentencia]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 955,
+   "col": 20,
+   "operador": "comparacion",
+   "original": "if set(resumen) != set(RESUMEN_DEL_LOG):",
+   "mutado": "if set(resumen) == set(RESUMEN_DEL_LOG):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 960,
+   "col": 7,
+   "operador": "negacion",
+   "original": "if resumen[\"movida\"]:",
+   "mutado": "if not resumen[\"movida\"]:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 962,
+   "col": 7,
+   "operador": "negacion",
+   "original": "if resumen[\"adelantada\"]:",
+   "mutado": "if not resumen[\"adelantada\"]:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 964,
+   "col": 7,
+   "operador": "negacion",
+   "original": "if resumen[\"alargada\"]:",
+   "mutado": "if not resumen[\"alargada\"]:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/planificacion_statements.py",
+   "linea": 979,
+   "col": 28,
+   "operador": "logico",
+   "original": "\"res\": str(obra_res or \"\")[:LARGO_RES_LOG], \"tex\": texto_del_log(resumen), \"est\": LOG_EST, \"err\": None,",
+   "mutado": "\"res\": str(obra_res and \"\")[:LARGO_RES_LOG], \"tex\": texto_del_log(resumen), \"est\": LOG_EST, \"err\": None,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 68,
+   "col": 18,
+   "operador": "booleano",
+   "original": "@dataclass(frozen=True)",
+   "mutado": "@dataclass(frozen=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 78,
+   "col": 18,
+   "operador": "booleano",
+   "original": "@dataclass(frozen=True)",
+   "mutado": "@dataclass(frozen=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 102,
+   "col": 32,
+   "operador": "logico",
+   "original": "return self.plan.cambia or bool(self.cambiadas)",
+   "mutado": "return self.plan.cambia and bool(self.cambiadas)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 110,
+   "col": 29,
+   "operador": "comparacion",
+   "original": "importe = request.unidad == \"importe\"",
+   "mutado": "importe = request.unidad != \"importe\"",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 115,
+   "col": 11,
+   "operador": "veracidad",
+   "original": "if total is not None:",
+   "mutado": "if total:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 121,
+   "col": 7,
+   "operador": "negacion",
+   "original": "if fallos:",
+   "mutado": "if not fallos:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 141,
+   "col": 59,
+   "operador": "logico",
+   "original": "reparto = acumulados(editada.meses, request.unidad or \"porcentaje\", plan.periodos, plan.plafec, total)",
+   "mutado": "reparto = acumulados(editada.meses, request.unidad and \"porcentaje\", plan.periodos, plan.plafec, total)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 164,
+   "col": 63,
+   "operador": "comparacion",
+   "original": "partidas = {nodo.ide for nodo in lectura.arbol if nodo.tip == TIP_PARTIDA}",
+   "mutado": "partidas = {nodo.ide for nodo in lectura.arbol if nodo.tip != TIP_PARTIDA}",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 168,
+   "col": 23,
+   "operador": "comparacion",
+   "original": "committed = estado == \"actualizado\"",
+   "mutado": "committed = estado != \"actualizado\"",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 173,
+   "col": 19,
+   "operador": "not",
+   "original": "\"dry_run\": not committed,",
+   "mutado": "\"dry_run\": committed,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 181,
+   "col": 35,
+   "operador": "aritmetico",
+   "original": "\"mes_inicial\": plan.plafec // 100,",
+   "mutado": "\"mes_inicial\": plan.plafec * 100,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 184,
+   "col": 45,
+   "operador": "comparacion",
+   "original": "\"partidas_cambiadas\": sum(e.fila.ide in calculo.cambiadas for e in resueltas.editadas),",
+   "mutado": "\"partidas_cambiadas\": sum(e.fila.ide not in calculo.cambiadas for e in resueltas.editadas),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 185,
+   "col": 47,
+   "operador": "comparacion",
+   "original": "\"partidas_sin_cambios\": sum(e.fila.ide not in calculo.cambiadas for e in resueltas.editadas),",
+   "mutado": "\"partidas_sin_cambios\": sum(e.fila.ide in calculo.cambiadas for e in resueltas.editadas),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 186,
+   "col": 37,
+   "operador": "comparacion",
+   "original": "\"filas_desplazadas\": sum(ide not in editadas for ide in calculo.cambiadas),",
+   "mutado": "\"filas_desplazadas\": sum(ide in editadas for ide in calculo.cambiadas),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 261,
+   "col": 51,
+   "operador": "booleano",
+   "original": "logger.info(json.dumps(traza, ensure_ascii=False, default=str))",
+   "mutado": "logger.info(json.dumps(traza, ensure_ascii=True, default=str))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 277,
+   "col": 11,
+   "operador": "not",
+   "original": "if not calculo.cambia:",
+   "mutado": "if calculo.cambia:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 279,
+   "col": 11,
+   "operador": "negacion",
+   "original": "if request.commit:",
+   "mutado": "if not request.commit:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 289,
+   "col": 38,
+   "operador": "comparacion",
+   "original": "if request.partidas_nombradas > tope:",
+   "mutado": "if request.partidas_nombradas >= tope:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 294,
+   "col": 11,
+   "operador": "not",
+   "original": "if not request.commit:",
+   "mutado": "if request.commit:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 296,
+   "col": 11,
+   "operador": "not",
+   "original": "if not (",
+   "mutado": "if (",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 300,
+   "col": 12,
+   "operador": "logico",
+   "original": "and settings.sql_server_write_password",
+   "mutado": "or settings.sql_server_write_password",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 307,
+   "col": 28,
+   "operador": "comparacion",
+   "original": "if request.database not in settings.allowed_write_databases:",
+   "mutado": "if request.database in settings.allowed_write_databases:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 333,
+   "col": 22,
+   "operador": "comparacion",
+   "original": "if len(filas) != 1:",
+   "mutado": "if len(filas) == 1:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 338,
+   "col": 53,
+   "operador": "entero",
+   "original": "ide, cod, res, blofaspla, decp, deci = filas[0]",
+   "mutado": "ide, cod, res, blofaspla, decp, deci = filas[1]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 381,
+   "col": 15,
+   "operador": "negacion",
+   "original": "if _es_colision_de_clave(exc):",
+   "mutado": "if not _es_colision_de_clave(exc):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 400,
+   "col": 37,
+   "operador": "entero",
+   "original": "cursor.execute(sentencia[0], *sentencia[1])",
+   "mutado": "cursor.execute(sentencia[1], *sentencia[1])",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 406,
+   "col": 26,
+   "operador": "comparacion",
+   "original": "if len(cabeceras) != 1:",
+   "mutado": "if len(cabeceras) == 1:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 409,
+   "col": 43,
+   "operador": "entero",
+   "original": "cabecera = Cabecera(*(int(valor or 0) for valor in fila_cabecera))",
+   "mutado": "cabecera = Cabecera(*(int(valor or 1) for valor in fila_cabecera))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 410,
+   "col": 26,
+   "operador": "logico",
+   "original": "if (int(blofaspla or 0), cabecera) != (previa.blofaspla, previa.cabecera):",
+   "mutado": "if (int(blofaspla and 0), cabecera) != (previa.blofaspla, previa.cabecera):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 416,
+   "col": 40,
+   "operador": "comparacion",
+   "original": "if _miembros(calculo.resueltas) != _miembros(calculo_previo.resueltas):",
+   "mutado": "if _miembros(calculo.resueltas) == _miembros(calculo_previo.resueltas):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 418,
+   "col": 11,
+   "operador": "not",
+   "original": "if not calculo.cambia:",
+   "mutado": "if calculo.cambia:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 424,
+   "col": 11,
+   "operador": "negacion",
+   "original": "if plan.cambia:",
+   "mutado": "if not plan.cambia:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 434,
+   "col": 52,
+   "operador": "entero",
+   "original": "fila_log[\"ide\"] = int(leer(cs.max_log())[0][0])",
+   "mutado": "fila_log[\"ide\"] = int(leer(cs.max_log())[0][1])",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 463,
+   "col": 98,
+   "operador": "aritmetico",
+   "original": "return [(p.indice, [m.fila.ide for m in p.miembros], p.sin_fila) for p in resueltas.paquetes] + [",
+   "mutado": "return [(p.indice, [m.fila.ide for m in p.miembros], p.sin_fila) for p in resueltas.paquetes] - [",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 473,
+   "col": 20,
+   "operador": "comparacion",
+   "original": "if fila is None or (fila.ide, fila.planif) != (miembro.fila.ide, miembro.fila.planif):",
+   "mutado": "if fila is not None or (fila.ide, fila.planif) != (miembro.fila.ide, miembro.fila.planif):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 479,
+   "col": 39,
+   "operador": "logico",
+   "original": "if request.unidad == \"importe\" and total_de_partida(fila.can, fila.pre, obra.decp, obra.deci) != (",
+   "mutado": "if request.unidad == \"importe\" or total_de_partida(fila.can, fila.pre, obra.decp, obra.deci) != (",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 489,
+   "col": 28,
+   "operador": "entero",
+   "original": "\"paquetes\": sum(1 for p in plan.paquetes if p.meses), \"movida\": plan.movida,",
+   "mutado": "\"paquetes\": sum(2 for p in plan.paquetes if p.meses), \"movida\": plan.movida,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 494,
+   "col": 22,
+   "operador": "entero",
+   "original": "return [sentencia[0], *sentencia[1]]",
+   "mutado": "return [sentencia[1], *sentencia[1]]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 508,
+   "col": 26,
+   "operador": "logico",
+   "original": "cabecera = [(int(f[0] or 0), int(f[1] or 0)) for f in leer(cs.releer_cabecera(ide_cabecera))]",
+   "mutado": "cabecera = [(int(f[0] and 0), int(f[1] or 0)) for f in leer(cs.releer_cabecera(ide_cabecera))]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 509,
+   "col": 22,
+   "operador": "entero",
+   "original": "releidas = {int(f[0]): f[1] for f in leer(cs.releer_filas(obra.ide, amb))}",
+   "mutado": "releidas = {int(f[1]): f[1] for f in leer(cs.releer_filas(obra.ide, amb))}",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 514,
+   "col": 8,
+   "operador": "logico",
+   "original": "or any(releidas.get(ide) != texto for ide, texto in calculo.cambiadas.items())",
+   "mutado": "and any(releidas.get(ide) != texto for ide, texto in calculo.cambiadas.items())",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 533,
+   "col": 31,
+   "operador": "comparacion",
+   "original": "return int(valor) if valor == int(valor) else valor",
+   "mutado": "return int(valor) if valor != int(valor) else valor",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 542,
+   "col": 23,
+   "operador": "entero",
+   "original": "self.updates = 0",
+   "mutado": "self.updates = 1",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 545,
+   "col": 27,
+   "operador": "entero",
+   "original": "self.sentencias += 1",
+   "mutado": "self.sentencias += 2",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 546,
+   "col": 21,
+   "operador": "aritmetico",
+   "original": "self.updates += sql.startswith(\"UPDATE \")",
+   "mutado": "self.updates -= sql.startswith(\"UPDATE \")",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 555,
+   "col": 30,
+   "operador": "comparacion",
+   "original": "return any(clase.__name__ == \"IntegrityError\" for clase in type(exc).__mro__)",
+   "mutado": "return any(clase.__name__ != \"IntegrityError\" for clase in type(exc).__mro__)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/update_planificacion_use_case.py",
+   "linea": 569,
+   "col": 52,
+   "operador": "entero",
+   "original": "arbol = [Nodo(ide=int(f[0]), padide=int(f[1] or 0), tip=int(f[2] or 0), cod=str(f[3] or \"\"))",
+   "mutado": "arbol = [Nodo(ide=int(f[0]), padide=int(f[1] or 1), tip=int(f[2] or 0), cod=str(f[3] or \"\"))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "config/settings.py",
+   "linea": 210,
+   "col": 8,
+   "operador": "booleano",
+   "original": "False, alias=\"SIGRID_PLANIFICACION_WRITE_ENABLED\"",
+   "mutado": "True, alias=\"SIGRID_PLANIFICACION_WRITE_ENABLED\"",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 74,
+   "col": 20,
+   "operador": "entero",
+   "original": "DECIMALES_IMPORTE = 2",
+   "mutado": "DECIMALES_IMPORTE = 3",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 76,
+   "col": 14,
+   "operador": "entero",
+   "original": "ANIO_MINIMO = 2000",
+   "mutado": "ANIO_MINIMO = 2001",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 82,
+   "col": 30,
+   "operador": "entero",
+   "original": "anio, mes = divmod(valor, 100)",
+   "mutado": "anio, mes = divmod(valor, 101)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 83,
+   "col": 47,
+   "operador": "logico",
+   "original": "if not (ANIO_MINIMO <= anio <= ANIO_MAXIMO and 1 <= mes <= 12):",
+   "mutado": "if not (ANIO_MINIMO <= anio <= ANIO_MAXIMO or 1 <= mes <= 12):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 95,
+   "col": 60,
+   "operador": "booleano",
+   "original": "model_config = ConfigDict(extra=\"forbid\", allow_inf_nan=False, str_strip_whitespace=True)",
+   "mutado": "model_config = ConfigDict(extra=\"forbid\", allow_inf_nan=True, str_strip_whitespace=True)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 101,
+   "col": 33,
+   "operador": "booleano",
+   "original": "mes: int = Field(..., strict=True)",
+   "mutado": "mes: int = Field(..., strict=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 113,
+   "col": 49,
+   "operador": "entero",
+   "original": "partida: int | None = Field(default=None, gt=0, strict=True)",
+   "mutado": "partida: int | None = Field(default=None, gt=1, strict=True)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 118,
+   "col": 34,
+   "operador": "comparacion",
+   "original": "if (self.partida is None) == (self.codigo is None):",
+   "mutado": "if (self.partida is None) != (self.codigo is None):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 140,
+   "col": 60,
+   "operador": "booleano",
+   "original": "capitulo: int | None = Field(default=None, gt=0, strict=True)",
+   "mutado": "capitulo: int | None = Field(default=None, gt=0, strict=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 141,
+   "col": 65,
+   "operador": "entero",
+   "original": "codigo_capitulo: str | None = Field(default=None, min_length=1, max_length=24)",
+   "mutado": "codigo_capitulo: str | None = Field(default=None, min_length=2, max_length=24)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 142,
+   "col": 73,
+   "operador": "entero",
+   "original": "partidas: list[PartidaRefIn] | None = Field(default=None, min_length=1)",
+   "mutado": "partidas: list[PartidaRefIn] | None = Field(default=None, min_length=2)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 143,
+   "col": 42,
+   "operador": "booleano",
+   "original": "nuevo_inicio: int = Field(..., strict=True)",
+   "mutado": "nuevo_inicio: int = Field(..., strict=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 153,
+   "col": 25,
+   "operador": "comparacion",
+   "original": "if sum(elegidos) != 1:",
+   "mutado": "if sum(elegidos) == 1:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 177,
+   "col": 23,
+   "operador": "veracidad",
+   "original": "return None if valor is None else _mes_aaaamm(valor)",
+   "mutado": "return None if not valor else _mes_aaaamm(valor)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 181,
+   "col": 42,
+   "operador": "entero",
+   "original": "database: str = Field(..., min_length=1, max_length=128)",
+   "mutado": "database: str = Field(..., min_length=2, max_length=128)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 183,
+   "col": 33,
+   "operador": "booleano",
+   "original": "commit: bool = Field(default=False, strict=True)",
+   "mutado": "commit: bool = Field(default=True, strict=True)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 184,
+   "col": 43,
+   "operador": "booleano",
+   "original": "empresa: int = Field(..., gt=0, strict=True)",
+   "mutado": "empresa: int = Field(..., gt=0, strict=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 186,
+   "col": 36,
+   "operador": "booleano",
+   "original": "ambito: int = Field(..., strict=True)",
+   "mutado": "ambito: int = Field(..., strict=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 204,
+   "col": 12,
+   "operador": "veracidad",
+   "original": "cabecera is not None and cabecera.inicio is not None,",
+   "mutado": "cabecera and cabecera.inicio is not None,",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 205,
+   "col": 37,
+   "operador": "veracidad",
+   "original": "cabecera is not None and cabecera.fin is not None,",
+   "mutado": "cabecera is not None and cabecera.fin,",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 209,
+   "col": 11,
+   "operador": "not",
+   "original": "if not any(operaciones):",
+   "mutado": "if any(operaciones):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 211,
+   "col": 11,
+   "operador": "not",
+   "original": "if not self.partidas:",
+   "mutado": "if self.partidas:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 228,
+   "col": 55,
+   "operador": "logico",
+   "original": "return len(self.partidas) + sum(len(p.partidas or []) for p in self.paquetes)",
+   "mutado": "return len(self.partidas) + sum(len(p.partidas and []) for p in self.paquetes)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/planificacion_models.py",
+   "linea": 238,
+   "col": 18,
+   "operador": "comparacion",
+   "original": "if codigo not in self.codigos:",
+   "mutado": "if codigo in self.codigos:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "function_app.py",
+   "linea": 600,
+   "col": 70,
+   "operador": "entero",
+   "original": "return error_response(\"Solicitud no procesable.\", status_code=400, details={\"type\": type(exc).__name__})",
+   "mutado": "return error_response(\"Solicitud no procesable.\", status_code=401, details={\"type\": type(exc).__name__})",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "function_app.py",
+   "linea": 613,
+   "col": 18,
+   "operador": "not",
+   "original": "if commit and not settings.sigrid_planificacion_write_enabled:",
+   "mutado": "if commit and settings.sigrid_planificacion_write_enabled:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "function_app.py",
+   "linea": 630,
+   "col": 48,
+   "operador": "entero",
+   "original": "return error_response(str(exc), status_code=400, details=details)",
+   "mutado": "return error_response(str(exc), status_code=401, details=details)",
+   "veredicto": "muerto"
+  }
+ ]
+}
