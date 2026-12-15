@@ -1,4 +1,5 @@
 # progress/mutacion_F-026_diferencial.py
+# ruff: noqa  -- script de medición de la campaña (progress/), no código del producto
 """F-026 T17 · diferencial original contra mutante de los siete supervivientes
 declarados equivalentes (4, 6, 7, 8, 12, 24 y 25 de la campaña de `aec1f94`).
 
