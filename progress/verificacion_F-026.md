@@ -65,5 +65,6 @@ partidas)», ámbito COSTE, fase 0, con **10 columnas, de (1) Abr 26 a (10) Ene 
   las otras cinco partidas de `01.02` tienen 0 en mayo.
 - Del periodo 9 al 10 los acumulados se repiten (el 0 final repite el último valor). Nada fuera de lo grabado se ve alterado.
 
-**Pendiente:** tras la reconstrucción del fin de semana, `stg.plan_mensual_fase0` de 180501 con esos % por mes; después,
-marcar T20 en `tasks.md`.
+**T20 cerrada (2026-12-15, decisión del humano):** «lo importante es que se ha guardado en sigrid». El datamart no se coteja:
+la foto de 180501 es del 2026-12-12 03:05 UTC (`_meta.v_frescura_obra`: congelada, «ventana», código de seis dígitos) y
+todavía trae lo anterior a T20. La obra no se restaura (obra de pruebas, decisión del humano).
