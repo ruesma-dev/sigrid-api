@@ -426,7 +426,7 @@
         "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
         "bash harness/init.sh en verde"
       ],
-      "status": "spec_ready",
+      "status": "todo",
       "sdd": true,
       "rigor": "critico",
       "priority": 21,
@@ -513,6 +513,23 @@
       "rigor": "critico",
       "priority": 2,
       "branch": "feature/F-027-previa-sql-write"
+    },
+    {
+      "id": "F-029",
+      "title": "Endpoint de dominio para mover capítulos y partidas del presupuesto de una obra (cambiar padre y posición)",
+      "description": "Alta del 2026-12-16 a petición del humano, al decidir D3 de F-023: F-023 edita resumen, unidad y texto de un nodo existente, pero mover un capítulo o partida (padre, pos) en el árbol común obrparpar se registra como feature aparte. El árbol es común a todos los ámbitos y su ruta decide la categoría CD/CI/CP del datamart: la spec mide qué hace el escritorio al mover y qué lecturas se ven afectadas. Común: previa por defecto y commit:true con autorización expresa; llave propia cerrada; una transacción; idempotencia; relectura antes del COMMIT. Depende de F-023.",
+      "acceptance": [
+        "Spec aprobada por el humano con el movimiento medido en el escritorio (OBRA PRUEBA 5)",
+        "Previa por defecto; commit:true con llave propia y autorización expresa",
+        "Un movimiento que rompe el árbol (ciclo, padre de otra obra) rechazado con código",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
+        "bash harness/init.sh en verde"
+      ],
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "priority": 23,
+      "branch": "feature/F-029-mover-nodos-presupuesto"
     }
   ]
 }

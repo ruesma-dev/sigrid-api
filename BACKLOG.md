@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **27 features**, 9 abiertas y 18 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 1 en Spec aprobada, 0 en To do, 8 en Backlog y 18 en Done.
+Resumen: **28 features**, 10 abiertas y 18 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 1 en To do, 9 en Backlog y 18 en Done.
 
 ## Review
 
@@ -19,13 +19,13 @@ _Ninguna feature en implementación._
 
 ## Spec aprobada
 
-| # | Feature | Spec aprobada | Prioridad | Rigor | Rama |
-|---|---|---|---|---|---|
-| F-023 | Endpoint de dominio para escribir el presupuesto de una obra: COSTE, VENTA y CERTIFICACIÓN fase 0 | pendiente de tu aprobación | 21 | critico | `feature/F-023-presupuesto-obra` |
+_Ninguna feature con la spec lista._
 
 ## To do
 
-_Nada comprometido._
+| # | Feature | Prioridad | Rigor | Rama |
+|---|---|---|---|---|
+| F-023 | Endpoint de dominio para escribir el presupuesto de una obra: COSTE, VENTA y CERTIFICACIÓN fase 0 | 21 | critico | `feature/F-023-presupuesto-obra` |
 
 ## Backlog
 
@@ -39,6 +39,7 @@ _Nada comprometido._
 | F-024 | Endpoint de dominio para lanzar las firmas de un comparativo | 18 | critico | `feature/F-024-lanzar-firmas-comparativo` |
 | F-021 | Endpoint de dominio para dar de alta un contrato de compra desde un comparativo, con su PDF | 19 | critico | `feature/F-021-alta-contrato` |
 | F-022 | Endpoint de dominio para cambiar el estado de un contrato de compra | 20 | critico | `feature/F-022-estado-contrato` |
+| F-029 | Endpoint de dominio para mover capítulos y partidas del presupuesto de una obra (cambiar padre y posición) | 23 | critico | `feature/F-029-mover-nodos-presupuesto` |
 
 ## Done
 
@@ -115,9 +116,15 @@ Alta del 2026-11-24 (correo de Fermín del 2026-11-20). Recibe el contrato, el e
 
 ### F-023 · Endpoint de dominio para escribir el presupuesto de una obra: COSTE, VENTA y CERTIFICACIÓN fase 0
 
-estado **spec lista** · prioridad 21 · rigor `critico` · SDD sí · rama `feature/F-023-presupuesto-obra`
+estado **to do (comprometida)** · prioridad 21 · rigor `critico` · SDD sí · rama `feature/F-023-presupuesto-obra`
 
 Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Alcance decidido por el humano el 2026-12-16: COSTE (3), VENTA (7) y CERTIFICACIÓN (5), solo fase 0; el master queda fuera. En esos ámbitos, «todo»: crea capítulos y partidas en obrparpar (árbol común a todos los ámbitos), edita resumen, unidad y texto de los existentes, y escribe en obrparpre medición, precio y la descomposición completa (des: factor, código alternativo o «código 2», naturaleza, texto largo). En COSTE recalcula la cantidad de las líneas de la planificación de compras (dncpro.can) al cambiar la medición si el escritorio lo hace (T0); el alta y edición de la planificación de compras se propone como feature aparte (D15). Precedente: la conversión a mano de descompuestos en partidas de la obra 0728 por sql/write (2026-11-24). Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide bajo applock; idempotencia por contenido (clave obra-padre-código); relectura antes del COMMIT. La spec mide antes en producción (solo lectura) y T0 mide el escritorio en OBRA PRUEBA 5. El 2026-12-01 la valorada (planificación temporal por partida) se separó a F-026.
+
+### F-029 · Endpoint de dominio para mover capítulos y partidas del presupuesto de una obra (cambiar padre y posición)
+
+estado **pendiente** · prioridad 23 · rigor `critico` · SDD sí · rama `feature/F-029-mover-nodos-presupuesto`
+
+Alta del 2026-12-16 a petición del humano, al decidir D3 de F-023: F-023 edita resumen, unidad y texto de un nodo existente, pero mover un capítulo o partida (padre, pos) en el árbol común obrparpar se registra como feature aparte. El árbol es común a todos los ámbitos y su ruta decide la categoría CD/CI/CP del datamart: la spec mide qué hace el escritorio al mover y qué lecturas se ven afectadas. Común: previa por defecto y commit:true con autorización expresa; llave propia cerrada; una transacción; idempotencia; relectura antes del COMMIT. Depende de F-023.
 
 ### F-026 · Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0)
 
