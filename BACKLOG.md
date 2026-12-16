@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **28 features**, 10 abiertas y 18 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 1 en To do, 9 en Backlog y 18 en Done.
+Resumen: **29 features**, 11 abiertas y 18 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 1 en To do, 10 en Backlog y 18 en Done.
 
 ## Review
 
@@ -40,6 +40,7 @@ _Ninguna feature con la spec lista._
 | F-021 | Endpoint de dominio para dar de alta un contrato de compra desde un comparativo, con su PDF | 19 | critico | `feature/F-021-alta-contrato` |
 | F-022 | Endpoint de dominio para cambiar el estado de un contrato de compra | 20 | critico | `feature/F-022-estado-contrato` |
 | F-029 | Endpoint de dominio para mover capítulos y partidas del presupuesto de una obra (cambiar padre y posición) | 23 | critico | `feature/F-029-mover-nodos-presupuesto` |
+| F-031 | Endpoint de dominio para escribir la planificación de compras de COSTE fase 0 (líneas dncpro de la necesidad de la obra) | 24 | critico | `feature/F-031-planificacion-compras` |
 
 ## Done
 
@@ -125,6 +126,12 @@ Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Alc
 estado **pendiente** · prioridad 23 · rigor `critico` · SDD sí · rama `feature/F-029-mover-nodos-presupuesto`
 
 Alta del 2026-12-16 a petición del humano, al decidir D3 de F-023: F-023 edita resumen, unidad y texto de un nodo existente, pero mover un capítulo o partida (padre, pos) en el árbol común obrparpar se registra como feature aparte. El árbol es común a todos los ámbitos y su ruta decide la categoría CD/CI/CP del datamart: la spec mide qué hace el escritorio al mover y qué lecturas se ven afectadas. Común: previa por defecto y commit:true con autorización expresa; llave propia cerrada; una transacción; idempotencia; relectura antes del COMMIT. Depende de F-023.
+
+### F-031 · Endpoint de dominio para escribir la planificación de compras de COSTE fase 0 (líneas dncpro de la necesidad de la obra)
+
+estado **pendiente** · prioridad 24 · rigor `critico` · SDD sí · rama `feature/F-031-planificacion-compras`
+
+Alta del 2026-12-16 por decisión del humano (D20 (c) de F-023): la descomposición de COSTE es la planificación de compras (dncpro de obr.dncide), salvo Oficina técnica; F-023 la deja fuera y esta feature la escribe: alta, edición y sustitución de líneas (producto, naturaleza, canren, factor, cod2, precio, proveedor), identificadas por dncpro.ide. Parte de lo ya medido en F-023 (PR18-PR19, PR29, revisión independiente: regla de caaide = centro de la obra + sufijo de auxpronat.caagascod; línea comprometida = adjudicada o referenciada desde comlin, dcopro, ctrpro, dcppro, dcapro, dcfpro; quitar líneas solo desde el escritorio, D21 (b)). Necesita su T0 en el escritorio (OBRA PRUEBA 5). Previa por defecto, commit:true con autorización expresa, llave propia, una transacción, idempotencia, relectura antes del COMMIT. Depende de F-023.
 
 ### F-026 · Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0)
 

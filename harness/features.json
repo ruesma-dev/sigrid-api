@@ -532,6 +532,23 @@
       "rigor": "critico",
       "priority": 23,
       "branch": "feature/F-029-mover-nodos-presupuesto"
+    },
+    {
+      "id": "F-031",
+      "title": "Endpoint de dominio para escribir la planificación de compras de COSTE fase 0 (líneas dncpro de la necesidad de la obra)",
+      "description": "Alta del 2026-12-16 por decisión del humano (D20 (c) de F-023): la descomposición de COSTE es la planificación de compras (dncpro de obr.dncide), salvo Oficina técnica; F-023 la deja fuera y esta feature la escribe: alta, edición y sustitución de líneas (producto, naturaleza, canren, factor, cod2, precio, proveedor), identificadas por dncpro.ide. Parte de lo ya medido en F-023 (PR18-PR19, PR29, revisión independiente: regla de caaide = centro de la obra + sufijo de auxpronat.caagascod; línea comprometida = adjudicada o referenciada desde comlin, dcopro, ctrpro, dcppro, dcapro, dcfpro; quitar líneas solo desde el escritorio, D21 (b)). Necesita su T0 en el escritorio (OBRA PRUEBA 5). Previa por defecto, commit:true con autorización expresa, llave propia, una transacción, idempotencia, relectura antes del COMMIT. Depende de F-023.",
+      "acceptance": [
+        "Spec aprobada por el humano con el alta de líneas medida en el escritorio (OBRA PRUEBA 5)",
+        "Las líneas comprometidas no cambian producto, naturaleza ni (adjudicadas) precio; ninguna se quita por la API",
+        "Previa por defecto; commit:true con llave propia y autorización expresa",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
+        "bash harness/init.sh en verde"
+      ],
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "priority": 24,
+      "branch": "feature/F-031-planificacion-compras"
     }
   ]
 }
