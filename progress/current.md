@@ -7,19 +7,23 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-023 · spec v1 escrita (2026-12-16, spec-author), pendiente del resumen al humano
+## F-023 · spec v2 escrita (2026-12-16, spec-author), pendiente del resumen al humano
 
-Rama `feature/F-023-presupuesto-obra` (worktree `sigrid-api-F-023`). `specs/F-023-presupuesto-obra/` (requirements, design,
-tasks) y mediciones en `progress/explore_F-023.md` (PR1-PR14, solo `sql/read`). Endpoint `POST /api/sigrid/presupuesto`: crea
-capítulos y partidas (clave obra-padre-código, sin tocar los existentes) y escribe medición, precio y descomposición en UN ámbito
-y fase; nunca `planif` ni `obrfasamb` (F-026). Decisiones abiertas para el humano (`design.md` §11):
-- **D1, la más importante:** desde 2025 **todas** las versiones del master nacen cerradas (750 de 750, PR4): con «solo versión no
-  cerrada» el master se rechazaría siempre. ¿Qué versión quiere escribir (la «ABC» del jefe de obra)? Recomendado (b) 3 y 7 fase 0
-  más 8 y 11 abiertas.
-- D2 idempotencia por contenido (no hay `synckey`); D3 no tocar nodos existentes; D4 solo la fila del ámbito pedido; D5 rechazar
-  medición desglosada; D6 escribir `des` en el formato medido de 37 campos; D7 aviso si el precio no cuadra; D8 `log`; D9 herencia
-  del padre; D10 `fase_sin_cabecera`; D11 tope 5.000; D12 medir el escritorio en OBRA PRUEBA 5 (T0) antes de T6; D13 recalcular el
-  campo 4 de `des` al cambiar la medición.
+Rama `feature/F-023-presupuesto-obra` (worktree `sigrid-api-F-023`). v2 tras la decisión del humano del 2026-12-16 (D1: COSTE,
+VENTA y CERTIFICACIÓN, fase 0, «todo»; el master fuera). `specs/F-023-presupuesto-obra/` y mediciones en
+`progress/explore_F-023.md` (PR1-PR21, solo `sql/read`, más lo que dice el datamart). Endpoint `POST /api/sigrid/presupuesto`:
+crea capítulos y partidas (clave obra-padre-código), edita `res`, `unimed` y `tex` de los existentes, y escribe medición, precio y
+descomposición completa (`des`, 37 campos con factor, código alternativo, naturaleza y texto largo) en la fase 0 de un ámbito;
+nunca `planif` ni `obrfasamb` (F-026). Decisiones para el humano (`design.md` §11), las importantes:
+- **D15, la más importante:** el «descompuesto» del jefe de obra en COSTE fase 0 es la **planificación de compras** (`dncpro`, el
+  DPC: 73 columnas, enlazado con comparativos y contratos), no `des`. Recomendado: feature aparte; F-023 escribe la Descomposición.
+- **D16:** al cambiar la medición en COSTE, la API recalcula `dncpro.can` (= `canren` × factor × medición, así está el 99,9 %) si
+  T0 confirma que el escritorio lo hace.
+- **D17 «código 2»:** `obrparpar` no tiene segundo código; es el «Código alternativo» de la línea (campo 7 de `des`, `dncpro.cod2`).
+  ¿Es eso o otro campo de la pantalla de la partida?
+- **D19 Oficina técnica:** ¿su descompuesto es la Descomposición de COSTE fase 0 al adjudicar, o el ámbito 2 ESTUDIO?
+- D3 editar solo `res`, `unimed`, `tex` (no `cod` ni mover); D14 editar un nodo se ve en todos los ámbitos y en el master guardado
+  (aviso); D18 seguir rechazando pisar una `des` copiada de la planificación; D2, D4-D13 como en v1 (sin el master).
 
 ## F-026 cerrada (2026-12-15) y desplegada (llave ABIERTA): T19 y T20 hechas
 

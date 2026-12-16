@@ -3,7 +3,7 @@
 
 Medido el 2026-12-16 por `POST /api/sql/read` de la API desplegada (base `ruesma`), con agregados y `TOP`; `truncated` falso salvo
 donde se dice. **Ninguna escritura ni previa de dominio.** Scripts y salidas en el scratchpad del spec-author, fuera del
-repositorio. Sin usuarios ni nombres: `ide`, códigos de obra y cifras. Numeración propia `PR1`-`PR16` (presupuesto), para no
+repositorio. Sin usuarios ni nombres: `ide`, códigos de obra y cifras. Numeración propia `PR1`-`PR22` (presupuesto; PR15-PR21 son de la spec v2, PR22 será T0), para no
 chocar con las `M` de las specs que se redactan en paralelo. Diccionario: `azure-apps/sigrid_tablas.md` (`obrparpar`,
 `obrparpre`, `obrfasamb`, `obramb`, `auxobramb`); conocimiento: `azure-apps/sigrid_conocimiento/presupuesto.yaml`
 (`S-PRE-*`) y `datamart_presupuesto.yaml` (`DM-*`). Precedente: la 0728 (memoria del 2026-11-24, `S-PRE-ESCRIBIR-ESTRUCTURA`).
@@ -113,37 +113,105 @@ COSTE y 4 en VENTA (M113 de F-026). 190 obras con presupuesto de COSTE sin fila 
 
 Hasta 26.812 nodos por obra (media 542; la 0728, 2.228); profundidad ≥ 6 niveles.
 
+## PR15 · «Código 2» y textos del nodo (spec v2)
+
+- Columnas `cod2` (24) en tablas `obr*`/`dnc*`: solo `dncpro`, `obreshpro` y `obrestpro`. **`obrparpar` no tiene segundo código**:
+  `numord`, `codobruni` y `codcoecal` vacíos en los 10.343 nodos de las 8 obras más recientes con descomposición; `formul` en 91.
+- El texto largo del nodo es `obrparpar.tex` (8.234 de 10.343); `obrparpre.tex` está vacío en las 23.691 filas de fase 0 de 3, 5 y
+  7 de esas obras. `unimed` en 8.391.
+
+## PR16 · Ámbitos y descomposición por ámbito (fase 0)
+
+`auxobramb`: 1 PRO PROYECTO, 2 EST ESTUDIO, 3 COS COSTE, 4 OFE OFERTA, 5 VEN CERTIFICACION, 7 PROD VENTA, 8 MAS MASTER COSTE, 9 MASV
+MASTER CERTIFICACION, 10 COP COSTE PENDIENTE, 11 MASP MASTER VENTA, 12 EST_JO ESTUDIO JEFE OBRA, 13 CER_PEC, 14 POR_REF, 15 PRO_JO
+PRODUCCIÓN REAL. Filas de fase 0 con `des`: 3 → 44.546 (182 obras); 7 → 1.388 (39); 5 → 42 (13); 2 → 8.130 (669 obras con filas);
+1 → 4.167; 4 → 503. En 180501, fase 0: COSTE 184 filas (5 con `des`), CERTIFICACIÓN 79, VENTA 180, ESTUDIO 99, master 8 24 y 11 6.
+
+## PR17 · Formato de `des` por ámbito
+
+- COSTE fase 0, 8 obras recientes y 180501 (3.515 partidas, 10.055 líneas): 37 campos al partir (10.054); **campo 36 vacío en
+  todas** y campo 7 también; 9 con valor en 147; 14 en 8.857; 16 en 4.789; 11 y 17 vacíos.
+- VENTA fase 0 (600 filas, 1.487 líneas): 37 campos; con valor 1, 2, 3, 4, 5, 7, 9, 11, 14, 16 y 17.
+- CERTIFICACIÓN fase 0 (las 42 filas, 156 líneas): formatos viejos de 28, 18, 36 y 37 campos.
+- Campos con valor en algún sitio: 1, 2, 3, 4, 5, 7, 9, 11, 14, 16, 17 y 36. El 14 es un número o `<factor>x<rendimiento>` sin
+  espacios (`1.22x0.003`; datamart F-120, `etl_sigrid/domain/descompuestos.py`).
+
+## PR18 · Planificación de compras (`dncpro`)
+
+73 columnas (`dncide`, `paride`, `proide`, `natide`, `res`, `tex`, `unimed`, `can`, `canren`, `factip`, `faccan`, `pre`, `cod2`,
+`entide`, `fec`, `adjctride`, `adjctrlin`, `gpcide`, `niv`, `medfij`, `haymed`, `med`…). 300.088 líneas, 6 sin partida, 286.165
+con producto; `ambide` y `fas` a 0 en todas las de la necesidad de una obra. 180501: `obr.dncide` 1263053, 126 líneas en 66
+partidas, ninguna adjudicada.
+
+## PR19 · `dncpro.can` sigue a la medición de COSTE fase 0
+
+En las 9 obras de PR17, 6.748 líneas con fila de COSTE fase 0: `can` = `canren` × (`faccan` si `factip` 1, si no 1) × `can` de la
+partida en 6.742 (99,9 %); todas con `medfij` 0; 1.350 adjudicadas (20 %), 2.188 en un comparativo (32 %), 5.839 con `cod2` (86 %).
+De las 3.515 partidas con `des`, 807 tienen además líneas de `dncpro` (las dos pestañas conviven).
+
+## PR20 · `log` de la planificación
+
+No hay acciones de edición de la Descomposición ni de la Planificación compras: solo procesos de comparativo (adjudicación,
+rechazo) y «Copiar fecha de inicio a planificación de compras» (377). Como PR12: el escritorio no anota estas ediciones.
+
+## PR21 · La partida 252220 de 180501
+
+Filas en COSTE (fases 0, 1), CERTIFICACIÓN (0, 2-6), VENTA (0, 1), master 8 (0, 1) y 11 (0, 1); una línea de `dncpro`, `des` y
+`planif` en COSTE fase 0. Editar su resumen se vería en todos esos ámbitos y versiones (D14).
+
+## Lo que dice el datamart (spec v2, D15-D19)
+
+- **Dos pestañas en COSTE fase 0.** «Descomposición» = `obrparpre.des`; «Planificación compras» = `dncpro` de `obr.dncide`, «el
+  descompuesto de la fase viva» del jefe de obra (`etl_sigrid/infrastructure/postgres/sql/descompuestos/02_lineas_coste.sql`,
+  cabecera; `config/diccionario/descompuestos.yaml`, cabecera, punto 1).
+- **Glosario de Control de Costes** (`docs/referencia/08_glosario_control_costes.md`): §5 «en coste fase 0, la pestaña
+  "Descomposición" (el descompuesto de Estudios) pierde sentido»; §7 Oficina técnica = Estudios = master 0, «se importa a Sigrid
+  al adjudicar la obra como coste de estudio y queda bloqueado, solo para consulta»; §19 el DPC «transcribe literalmente la
+  planificación de compras del jefe de obra en coste fase 0» y «las mediciones se cambian en la planificación de compras».
+- **Campo 36** = `dncpro.ide` cuando Sigrid reescribe la Descomposición con la planificación (7.866 de 42.958 partidas): esas no
+  son Estudios (`SUSTITUIDO_POR_PLANIFICACION`) (`descompuestos.yaml`, cabecera, punto 3).
+- **«Código 2»** = «Código alternativo»: campo 7 de `des` y `dncpro.cod2`; lo pone el jefe de obra para agrupar sus compras en el
+  DPC y viaja a la compra (`descompuestos.yaml`, `codigo_alternativo`).
+- Pregunta concreta al humano (D19): cuando dice «salvo en oficina técnica, que es descompuestos», ¿es la Descomposición de COSTE
+  fase 0 al cargar el estudio de una obra recién adjudicada, o el ámbito 2 ESTUDIO?
+
 ## Lo que no se ve leyendo (preguntas y T0)
 
-1. **Master «no cerrado»**: desde 2025 toda versión nace cerrada (PR4). ¿Qué versión quiere escribir el humano? → D1.
-2. **Qué filas crea el escritorio al dar de alta una partida** (¿solo el ámbito y fase de la pantalla?) y si copia `tipcos`,
-   `ctride` y `caaide` del padre → T0 en OBRA PRUEBA 5 (D4, D12).
-3. **Texto exacto de una descomposición tecleada** (campos 6-36, tipo, factor) → T0.
-4. **Medición desglosada**: qué hace el escritorio si se cambia `can` de una fila con `haymed` 1 → T0 o pregunta (D5).
-5. **Cambiar la medición de una partida con descomposición**: si el escritorio reescribe el campo 4 de cada línea → T0 (D13).
+1. **Qué filas crea el escritorio al dar de alta una partida** y si copia `tipcos`, `ctride` y `caaide` del padre → T0 (D4, D9).
+2. **Texto exacto de una descomposición tecleada** con factor, código 2, naturaleza y texto largo → T0 (R19, R20).
+3. **Medición desglosada**: qué hace el escritorio si se cambia `can` con `haymed` 1 → T0 (D5).
+4. **Medición nueva**: si reescribe el campo 4 de `des` (D13) y `dncpro.can` (D16) → T0.
+5. **Editar resumen, unidad y texto**: qué columnas cambia (¿solo `obrparpar`?) → T0 (D3).
 
 ## T0 · Consultas para medir el escritorio en OBRA PRUEBA 5 (180501, `obr.ide` 1263034, solo `sql/read`)
 
-Pasos del humano en el escritorio, COSTE fase 0, anotando hora y valores: (1) capítulo `90` bajo `CD` y partida `90.01` con
-unidad, medición 10 y precio 5; (2) a `90.01`, una descomposición de dos líneas (un material y una mano de obra); (3) medición de
-`90.01` a 12; (4) intentar cambiar la medición de `11.01` (`haymed` 1) y anotar qué deja hacer (si cambia, dejarla como estaba).
-El agente relee `MAX(ide)` de `obrparpar` justo antes (hoy 429.644) y lanza T0-a a T0-d antes del paso 1 y después de cada paso
-(fotos fuera del repositorio). Si algo contradice R13-R17 (otra tabla, filas en otros ámbitos, columnas distintas), PARAR.
+Pasos del humano en el escritorio, anotando hora y valores: (1) COSTE fase 0: capítulo `90` bajo `CD` y partida `90.01` con
+unidad, medición 10 y precio 5; (2) a `90.01`, en «Descomposición», dos líneas (un material con código alternativo, naturaleza y
+texto largo de dos renglones; una mano de obra con factor); (3) medición de `90.01` a 12; (4) medición de `01.01` (252219, con
+una línea de planificación de compras) de 200 a 210 y vuelta a 200; (5) cambiar resumen, unidad y texto de `90.01`; (6) intentar
+cambiar la medición de `11.01` (421924, `haymed` 1) y anotar qué deja hacer (si cambia, dejarla como estaba); (7) en
+CERTIFICACIÓN fase 0, medición y precio a `90.01`. El agente relee `MAX(ide)` de `obrparpar` justo antes (el 2026-12-16, 429.644)
+y lanza T0-a a T0-e antes del paso 1 y después de cada paso (fotos fuera del repositorio). Si algo contradice R13-R24, PARAR.
 
 ```sql
 -- T0-a · nodos nuevos, todas las columnas
 SELECT * FROM dbo.obrparpar WHERE obride = ? AND ide > ? ORDER BY ide
--- T0-b · filas de los nodos nuevos y de 11.01 (421924), en todos los ámbitos y fases
+-- T0-b · filas de los nodos nuevos, de 01.01 (252219) y de 11.01 (421924), en todos los ámbitos y fases
 SELECT ide, paride, amb, fas, can, pre, haymed, DATALENGTH(med) AS lmed, haydes, CAST(des AS varchar(max)) AS des,
        CAST(planif AS varchar(max)) AS planif, CAST(tex AS varchar(max)) AS tex, totinc, totinc2, coepas, varest, tipdes, marseg,
        canedi, impcoe, impOcoe
-FROM dbo.obrparpre WHERE obride = ? AND (paride > ? OR paride = 421924) ORDER BY paride, amb, fas
+FROM dbo.obrparpre WHERE obride = ? AND (paride > ? OR paride IN (252219, 421924)) ORDER BY paride, amb, fas
 -- T0-c · huellas por ámbito y fase (lo que no se ve en T0-b) y cabeceras
 SELECT amb, fas, COUNT(*) AS filas, SUM(can * pre) AS importe, SUM(CAST(CHECKSUM(CAST(des AS varchar(max))) AS bigint)) AS huella_des
 FROM dbo.obrparpre WHERE obride = ? GROUP BY amb, fas ORDER BY amb, fas
 -- T0-d · log de la obra desde hoy
 SELECT ide, ope, tab, tip, cod, est, fec, hor, CAST(tex AS varchar(300)) AS tex FROM dbo.log
 WHERE fec >= ? AND (cod = '180501' OR tab LIKE 'obr%') ORDER BY ide
+-- T0-e · líneas de planificación de compras de 01.01 y de los nodos nuevos
+SELECT d.ide, d.paride, d.pos, d.can, d.canren, d.factip, d.faccan, d.medfij, d.cod2, d.adjctride, d.edi, d.numedi
+FROM dbo.dncpro d WHERE d.dncide = (SELECT o.dncide FROM dbo.obr o WHERE o.ide = ?) AND (d.paride = 252219 OR d.paride > ?)
+ORDER BY d.paride, d.pos, d.ide
 ```
 
-Parámetros: `[1263034, <MAX previo>]`, `[1263034, <MAX previo>]`, `[1263034]` y `[<AAAAMMDD de hoy>]`.
+Parámetros: `[1263034, <MAX previo>]` (T0-a, T0-b y T0-e), `[1263034]` (T0-c) y `[<AAAAMMDD de hoy>]` (T0-d). Validadas en
+solo lectura el 2026-12-16.
