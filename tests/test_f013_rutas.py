@@ -19,7 +19,9 @@ from test_f009_route import CasoDoble, RepositorioIntocable
 
 import function_app
 from application.use_cases.execute_sql_query_use_case import ExecuteSqlQueryUseCase
-from application.use_cases.update_planificacion_use_case import UpdatePlanificacionUseCase
+from application.use_cases.update_planificacion_use_case import (
+    UpdatePlanificacionUseCase,
+)
 from config.settings import Settings
 from domain.models import sql_models
 from domain.models.planificacion_models import PlanificacionRequest
