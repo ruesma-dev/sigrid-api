@@ -425,7 +425,7 @@
         "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
         "bash harness/init.sh en verde"
       ],
-      "status": "spec_ready",
+      "status": "todo",
       "sdd": true,
       "rigor": "critico",
       "priority": 21,
