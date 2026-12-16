@@ -7,6 +7,20 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
+## F-023 · spec v1 escrita (2026-12-16, spec-author), pendiente del resumen al humano
+
+Rama `feature/F-023-presupuesto-obra` (worktree `sigrid-api-F-023`). `specs/F-023-presupuesto-obra/` (requirements, design,
+tasks) y mediciones en `progress/explore_F-023.md` (PR1-PR14, solo `sql/read`). Endpoint `POST /api/sigrid/presupuesto`: crea
+capítulos y partidas (clave obra-padre-código, sin tocar los existentes) y escribe medición, precio y descomposición en UN ámbito
+y fase; nunca `planif` ni `obrfasamb` (F-026). Decisiones abiertas para el humano (`design.md` §11):
+- **D1, la más importante:** desde 2025 **todas** las versiones del master nacen cerradas (750 de 750, PR4): con «solo versión no
+  cerrada» el master se rechazaría siempre. ¿Qué versión quiere escribir (la «ABC» del jefe de obra)? Recomendado (b) 3 y 7 fase 0
+  más 8 y 11 abiertas.
+- D2 idempotencia por contenido (no hay `synckey`); D3 no tocar nodos existentes; D4 solo la fila del ámbito pedido; D5 rechazar
+  medición desglosada; D6 escribir `des` en el formato medido de 37 campos; D7 aviso si el precio no cuadra; D8 `log`; D9 herencia
+  del padre; D10 `fase_sin_cabecera`; D11 tope 5.000; D12 medir el escritorio en OBRA PRUEBA 5 (T0) antes de T6; D13 recalcular el
+  campo 4 de `des` al cambiar la medición.
+
 ## F-026 cerrada (2026-12-15) y desplegada (llave ABIERTA): T19 y T20 hechas
 
 **Estado (2026-12-15): `done`, con el OK del humano a la PARADA 2** («ok»), tras aceptar por escrito los 7 equivalentes de la
