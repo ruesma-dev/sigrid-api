@@ -454,9 +454,11 @@ Reglas que **no** se deducen del código y que causan bugs si se ignoran:
   de crear el cursor, porque pyodbc lo copia al cursor solo al crearlo. El tope
   es `min(timeout_seconds, QUERY_TIMEOUT_CEILING_SECONDS)`; sin `timeout_seconds`
   (las lecturas internas de los endpoints de dominio, con `model_construct`), el
-  techo. El techo (200 s por defecto, de 1 a 229) queda por debajo del corte de
-  230 s: recorta, no rechaza, y `MAX_QUERY_TIMEOUT_SECONDS` sigue decidiendo qué
-  valor se acepta. Al vencer, el driver cancela la sentencia en el servidor
+  techo. El techo (230 s por defecto, de 1 a 230; decisión del humano del
+  2026-12-16) coincide con el corte del balanceador: recorta, no rechaza, y
+  `MAX_QUERY_TIMEOUT_SECONDS` sigue decidiendo qué valor se acepta. En una
+  consulta que llega al techo el cliente suele ver antes el 504 del balanceador;
+  lo garantizado es que SQL Server la cancela. Al vencer, el driver cancela la sentencia en el servidor
   (SQLSTATE `HYT00`/`HYT01`) y el adaptador lanza `QueryTimeoutError` (dominio,
   no hereda de `ValueError`), sin filas; `sql/read` responde **504** con
   `details.type` `QueryTimeoutError` y `details.timeout_seconds`, y los endpoints
