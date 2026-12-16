@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **27 features**, 9 abiertas y 18 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 1 en To do, 8 en Backlog y 18 en Done.
+Resumen: **27 features**, 9 abiertas y 18 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 1 en Spec aprobada, 0 en To do, 8 en Backlog y 18 en Done.
 
 ## Review
 
@@ -19,13 +19,13 @@ _Ninguna feature en implementación._
 
 ## Spec aprobada
 
-_Ninguna feature con la spec lista._
+| # | Feature | Spec aprobada | Prioridad | Rigor | Rama |
+|---|---|---|---|---|---|
+| F-023 | Endpoint de dominio para escribir el presupuesto de una obra: COSTE, VENTA y CERTIFICACIÓN fase 0 | pendiente de tu aprobación | 21 | critico | `feature/F-023-presupuesto-obra` |
 
 ## To do
 
-| # | Feature | Prioridad | Rigor | Rama |
-|---|---|---|---|---|
-| F-023 | Endpoint de dominio para escribir el presupuesto de una obra: COSTE, VENTA y CERTIFICACIÓN fase 0 | 21 | critico | `feature/F-023-presupuesto-obra` |
+_Nada comprometido._
 
 ## Backlog
 
@@ -115,7 +115,7 @@ Alta del 2026-11-24 (correo de Fermín del 2026-11-20). Recibe el contrato, el e
 
 ### F-023 · Endpoint de dominio para escribir el presupuesto de una obra: COSTE, VENTA y CERTIFICACIÓN fase 0
 
-estado **to do (comprometida)** · prioridad 21 · rigor `critico` · SDD sí · rama `feature/F-023-presupuesto-obra`
+estado **spec lista** · prioridad 21 · rigor `critico` · SDD sí · rama `feature/F-023-presupuesto-obra`
 
 Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Alcance decidido por el humano el 2026-12-16: COSTE (3), VENTA (7) y CERTIFICACIÓN (5), solo fase 0; el master queda fuera. En esos ámbitos, «todo»: crea capítulos y partidas en obrparpar (árbol común a todos los ámbitos), edita resumen, unidad y texto de los existentes, y escribe en obrparpre medición, precio y la descomposición completa (des: factor, código alternativo o «código 2», naturaleza, texto largo). En COSTE recalcula la cantidad de las líneas de la planificación de compras (dncpro.can) al cambiar la medición si el escritorio lo hace (T0); el alta y edición de la planificación de compras se propone como feature aparte (D15). Precedente: la conversión a mano de descompuestos en partidas de la obra 0728 por sql/write (2026-11-24). Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide bajo applock; idempotencia por contenido (clave obra-padre-código); relectura antes del COMMIT. La spec mide antes en producción (solo lectura) y T0 mide el escritorio en OBRA PRUEBA 5. El 2026-12-01 la valorada (planificación temporal por partida) se separó a F-026.
 
