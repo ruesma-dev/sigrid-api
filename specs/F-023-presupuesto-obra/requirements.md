@@ -1,10 +1,10 @@
-# F-023 · Presupuesto de una obra: estructura, edición, medición, precio y descomposición (v3, pendiente de aprobación)
+# F-023 · Presupuesto de una obra: estructura, edición, medición, precio y descomposición (v4, pendiente de aprobación)
 
-Rigor **critico**. Cifras de [`explore_F-023.md`](../../progress/explore_F-023.md) (PR1-PR27); formatos exactos en
+Rigor **critico**. Cifras de [`explore_F-023.md`](../../progress/explore_F-023.md) (PR1-PR29); formatos exactos en
 [`formatos.md`](formatos.md); decisiones en `design.md` §11. **Decidido por el humano (2026-12-16):** COSTE (3), VENTA (7) y
 CERTIFICACIÓN (5), solo fase 0, master fuera; se editan `res`, `unimed`, `tex` (mover = F-029); una partida nueva lleva filas en los
-demás ámbitos; medición desglosada con detalle, borrado o «dejar»; descomposición entera y línea a línea; **la API calcula el
-precio**; tope 10.000 nodos; **en COSTE la descomposición ES la planificación de compras** (`dncpro`); Oficina técnica fuera.
+mismos ámbitos y versiones que en la 0728; medición desglosada con detalle, borrado o «dejar»; descomposición entera y línea a
+línea; precio calculado en COSTE y el de la app en VENTA y CERTIFICACIÓN; tope 10.000 nodos; **en COSTE la descomposición ES la planificación de compras** (`dncpro`); Oficina técnica fuera.
 `POST /api/sigrid/presupuesto`: **la app decide los datos de negocio; la API valida y registra** la mecánica de Sigrid. Frontera con
 F-026: F-023 nunca escribe `planif` ni `obrfasamb`. «Fase B» = alta y edición de líneas de `dncpro` (D20). «(D*n*)» = decisión.
 
@@ -55,8 +55,9 @@ del nodo, incluidos los del master): el árbol es común (D14). Nunca cambia `co
 R12. CUANDO un nodo no exista, el sistema debe crear su fila de `obrparpar` con `obride`, `padide` (0 en la raíz), `tip`, `cod`,
 `res`, `tex`, `unimed` (o `''`), `haydes`, `tipcos`, `ctride` y `caaide` **del padre** (0 en la raíz; PR7), las demás a 0 o `''`
 (nunca NULL), y `pos` = mayor `pos` de los hermanos + 128, o 128, en el orden de `nodos` (PR8). (capa: unit)
-R13. CUANDO se cree una partida, el sistema debe crear además, a `can` 0 y `pre` 0, su fila de fase 0 en los ámbitos 3, 5 y 7
-distintos del pedido (D4; PR23: el conjunto más común). Nunca en el master. (capa: unit)
+R13. CUANDO se cree una partida, el sistema debe crear además sus filas vacías (`formatos.md` §4) en los ámbitos 3, 5 y 7 fase 0
+distintos del pedido y en cada versión de 8 y 11 con fila de `obrfasamb` en la obra, cerrada o no; nunca en 9 (D4b; así la 0728,
+PR28). En el master solo se insertan esas filas vacías, nunca se actualiza nada. (capa: unit)
 
 ## Fila de la partida en el ámbito pedido (D5, D13)
 
@@ -80,8 +81,9 @@ R21. CON `ambito` 5 o 7 y `descomposicion`, el sistema debe sustituir el texto e
 `haydes` 0; con líneas, `haydes` 1); ausente o null, `des` no cambia. (capa: unit)
 R22. SI la `des` actual tiene alguna línea con campo 36 ≠ vacío y ≠ `0`, ENTONCES `descomposicion_de_compras` (D18). (capa: unit)
 R23. CON `ambito` 5 o 7 y `cambios_descomposicion`, el sistema debe localizar cada línea por `linea` (posición 1..n) y exigir que
-su `codigo` sea el que manda la app (si no, `linea_no_coincide`; posición inexistente, `linea_no_encontrada`), cambiar solo los
-campos que lleguen y añadir al final las líneas sin `linea` (D6; PR24: el código se repite en el 2 % y falta en el 4 %). (capa: unit)
+su `huella` (`formatos.md` §2) sea la del texto actual de esa línea (si no, `linea_no_coincide`; posición inexistente,
+`linea_no_encontrada`), cambiar solo los campos que lleguen y añadir al final las líneas sin `linea`. La previa devuelve `linea` y
+`huella` de cada línea actual (D6b: `des` no tiene identificador de línea, PR29). (capa: unit)
 R24. El sistema debe escribir en los campos 11 y 17 el `cod` y el `res` de `auxpronat` de la `naturaleza` pedida (ninguna o
 varias: `naturaleza_no_encontrada`) y en el campo 3 de un porcentaje (tipo 4 o 13) la base acumulada (`formatos.md` §2). (capa: unit)
 R25. Los números de `des` y `med` deben ir en `Decimal`, punto decimal, sin exponente ni ceros a la derecha y `-0` como `0`; los
@@ -101,9 +103,10 @@ cambia `producto` o `naturaleza`, una adjudicada cambia `precio`, o se quita una
 
 ## Precio, avisos e idempotencia (D7)
 
-R28. CUANDO una partida llegue con descomposición o cambie su descomposición, el sistema debe calcular `pre` = Σ importes de sus
-líneas tras el cambio (`formatos.md` §2 en 5 y 7, §3 en 3) y escribirlo; SI llega además `precio` distinto, ENTONCES manda el
-calculado y aviso `precio_recalculado` (`indice`, `pedido`, `calculado`) (D7, D7b). (capa: unit)
+R28. CUANDO una partida llegue con descomposición o cambie su descomposición, el sistema debe calcular Σ importes de sus líneas
+tras el cambio (`formatos.md` §2 en 5 y 7, §3 en 3) y (D7b): en 5 y 7, escribir el `precio` de la app si llega (si difiere de la
+suma, aviso `descomposicion_no_cuadra` con `indice`, `calculado`, `diferencia`) y la suma si no llega; en 3, escribir la suma, y
+SI llega un `precio` distinto, ENTONCES aviso `precio_recalculado` (`indice`, `pedido`, `calculado`). (capa: unit)
 R29. SI cambia `can` o `pre` de una fila con reparto en `planif`, ENTONCES aviso `importe_planificado_cambia`. (capa: unit)
 R30. El sistema debe escribir solo lo que no existe o difiere; SI nada cambia, ENTONCES `sin_cambios` sin escribir (ni `log`).
 Criterio: cada ejemplo de `design.md` §7 confirmado dos veces da `sin_cambios` la segunda. (capa: unit)
@@ -118,8 +121,8 @@ R32. El sistema debe reservar `ide` con `MAX(ide)` + 1 bajo `UPDLOCK, HOLDLOCK`;
 parámetros; `obrparpar` por niveles, padres antes); actualizar con `UPDATE … JOIN (VALUES …)` filtrado por `obride` (más `amb`,
 `fas` en `obrparpre`; `dncide` en `dncpro`); un choque de clave repite la transacción hasta `DOMAIN_WRITE_MAX_RETRIES` y,
 agotados, `colision_de_clave`. (capa: unit)
-R33. El sistema no debe hacer `DELETE` ni escribir `planif`, `obrfasamb`, `obramb`, el master, otras fases, `cod`/`padide`/`pos`
-de un nodo existente, ni en `dncpro` `adjctride`, `adjctrlin`, `entide`, `canref`, `preref`. (capa: unit)
+R33. El sistema no debe hacer `DELETE` ni escribir `planif`, `obrfasamb`, `obramb`, otras fases, el master salvo las filas vacías de
+R13, `cod`/`padide`/`pos` de un nodo existente, ni en `dncpro` `adjctride`, `adjctrlin`, `entide`, `canref`, `preref`. (capa: unit)
 R34. CUANDO se confirme con cambios, el sistema debe escribir una fila de `dbo.log` como F-026 (D8): `ope` 6, `tab` `con`, `tip`
 42, obra, `usu`, hora de Madrid y `tex` «Acción : Presupuesto (API), ámbito a, creados c, editados e, filas n, compras l, ref
 <referencia_externa>»: solo códigos y cifras. (capa: unit)

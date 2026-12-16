@@ -3,7 +3,7 @@
 
 Medido el 2026-12-16 por `POST /api/sql/read` de la API desplegada (base `ruesma`), con agregados y `TOP`; `truncated` falso salvo
 donde se dice. **Ninguna escritura ni previa de dominio.** Scripts y salidas en el scratchpad del spec-author, fuera del
-repositorio. Sin usuarios ni nombres: `ide`, códigos de obra y cifras. Numeración propia `PR1`-`PR28` (presupuesto; PR15-PR21 de la spec v2, PR22-PR27 de la v3, PR28 será T0), para no
+repositorio. Sin usuarios ni nombres: `ide`, códigos de obra y cifras. Numeración propia `PR1`-`PR30` (presupuesto; PR15-PR21 de la spec v2, PR22-PR27 de la v3, PR28-PR29 de la v4, PR30 será T0), para no
 chocar con las `M` de las specs que se redactan en paralelo. Diccionario: `azure-apps/sigrid_tablas.md` (`obrparpar`,
 `obrparpre`, `obrfasamb`, `obramb`, `auxobramb`); conocimiento: `azure-apps/sigrid_conocimiento/presupuesto.yaml`
 (`S-PRE-*`) y `datamart_presupuesto.yaml` (`DM-*`). Precedente: la 0728 (memoria del 2026-11-24, `S-PRE-ESCRIBIR-ESTRUCTURA`).
@@ -207,6 +207,31 @@ todas); `tex` 4.494; `unimed` 6.376; `can` 6.129; `pre` 6.330; `cod2` 5.737; `ce
 
 `dnc` (15 columnas: `obride`, `empide`, `tex`, `fas`, `cenide`, `ambide`…) **sin totales**: nada que recalcular. En 180501, 42 de
 las 126 líneas están en un comparativo (`comlin.dncproide`). Ninguna fila de `log` con `tab` `dnc` o `dncpro`.
+
+## PR28 · Filas de las partidas de la 0728 (spec v4, D4b)
+
+0728 (`obr.ide` 2834536): cabeceras `obrfasamb` de 3, 5 y 7 fase 0 (abiertas) y de 8, 9 y 11 versiones 0 y 1 (`est` 2,
+cerradas). Sus partidas con `ide` > 428.600 —las de la conversión del 2026-11-24 entre ellas— tienen fila en **3, 5 y 7 fase 0 y en 8 y 11 versiones 0 y 1**, todas igual (p. ej. 11 bajo 429047, 11 bajo
+429059, 6 bajo 429071); **ninguna en 9** aunque tenga cabecera. Las filas vacías llevan `can` 0, `pre` 0, `haydes` 0, `haymed` 0,
+`des`, `med`, `planif` y `tex` NULL y el resto de columnas a 0 (132 de 5, 134 de 7 y 132 de cada versión de 11 a cero; las de 11
+con `impcoe` ≠ 0 son de versiones guardadas después). Igual en 252220 de 180501 (PR21) y en 136 de las 632 partidas de PR23.
+
+## PR29 · ¿Tiene identificador una línea de descompuesto? (spec v4, D6b)
+
+- **COSTE fase 0: sí.** Cada línea es una fila de `dncpro` con su `ide` (PR18, PR24); Sigrid la referencia desde fuera: los
+  comparativos (`comlin.dncproide`) y la copia en la Descomposición o en el master (campo 36 de `des`). De 1.470 líneas de `des`
+  de COSTE y del master con campo 36, los 900 `ide` comprobados existen en `dncpro` y son de **la misma partida** (900 de 900).
+- **`des` (VENTA, CERTIFICACIÓN, y la Descomposición de Estudios): no.** Es texto; de sus 37 campos, solo el 36 es un `ide` y vale
+  0 en las líneas que no vienen de la planificación (todas las de VENTA medidas, PR17; las 8 descomposiciones originales de la
+  0728, guardadas fuera del repositorio antes de la conversión). En 15.397 líneas de 3, 7 y 8 los campos 12 y 13 solo aparecen en
+  copias del master y el 12 toma 3 valores distintos: no identifican la línea. `sigrid_tablas.md` no tiene tabla hija de
+  `obrparpre` con líneas (solo la referencian `obrprediv` y `obrpreincdiv`; `obrparres` son recursos).
+- **El datamart** identifica la línea por `orden` = «posición de la línea dentro del descompuesto, desde 1» (y `pos, ide` de
+  `dncpro` en PLANIF_JO): `pk_lineas` (`origen`, `obra_id`, `partida_id`, `ambito_id`, `fase_num`, `orden`)
+  (`descompuestos.yaml`, `orden`; `02_lineas_coste.sql`).
+- **La 0728** (2026-11-24) convirtió las líneas **por su orden**: en 3 de las 4 partidas convertidas, los hijos del capítulo
+  nuevo ordenados por `pos` (128, 256…) tienen los resúmenes de las líneas en el mismo orden (11, 11 y 6 de 11, 11 y 6); la
+  cuarta (3 líneas) no se localiza por resumen. Comparado con la copia de las originales guardada fuera del repositorio.
 
 ## Lo que dice el datamart (spec v2, D15-D19)
 

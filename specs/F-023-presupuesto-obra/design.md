@@ -1,14 +1,18 @@
-# F-023 · Diseño: `POST /api/sigrid/presupuesto` (v3, pendiente de aprobación)
+# F-023 · Diseño: `POST /api/sigrid/presupuesto` (v4, pendiente de aprobación)
 
 **Rigor: `critico`.** Disparadores de «Niveles de rigor» de `CHECKPOINTS.md`: **2** (escribe en producción: el SQL Server de
 Sigrid, `ruesma`, `obrparpar`, `obrparpre`, `dncpro` y `dbo.log`) y **4** (contrato público nuevo, para Claude y otras apps).
 Requisitos: [`requirements.md`](requirements.md). Formatos: [`formatos.md`](formatos.md). Mediciones:
-[`explore_F-023.md`](../../progress/explore_F-023.md) (PR1-PR27, solo lectura, 2026-12-16; PR28 será T0). Precedentes: F-026
+[`explore_F-023.md`](../../progress/explore_F-023.md) (PR1-PR29, solo lectura, 2026-12-16; PR30 será T0). Precedentes: F-026
 (`sigrid/planificacion`, mismas tablas, patrón de transacción), F-020 (lee `dncpro`) y la 0728 (`S-PRE-ESCRIBIR-ESTRUCTURA`).
 
 **v3 (2026-12-16).** El humano decidió D3 (a), D4 (b), D5 (detalle, borrar o dejar), D6 (b), D7 (c), D11 (10.000), D15 (b) y
 D19 (fuera); mover nodos es F-029. Cambia: la descomposición de COSTE pasa a ser `dncpro` (fase B), se escribe `med` (PR22 la
 descifra: es texto), la API calcula el precio y las partidas nuevas llevan fila en 3, 5 y 7.
+
+**v4 (2026-12-16).** El humano decidió D4b (c) (filas como la 0728: 3, 5, 7 fase 0 y cada versión de 8 y 11, PR28), D7b (b)
+(en VENTA y CERTIFICACIÓN manda el precio de la app) y pidió buscar el identificador de línea (D6b): existe en COSTE (`dncpro.ide`)
+pero no en `des` (PR29); se propone posición + huella de la línea. El resto de lo abierto en v3, aprobado a lo recomendado.
 
 ## 1. Respuesta corta
 
@@ -17,10 +21,10 @@ descifra: es texto), la API calcula el precio y las partidas nuevas llevan fila 
 | ¿Dónde vive el presupuesto? | Árbol común a todos los ámbitos en `obrparpar`; por (obra, partida, ámbito, fase) una fila de `obrparpre` con `can`, `pre`, `des` y `med` (índice único, PR2) |
 | ¿Qué es la descomposición? | En VENTA y CERTIFICACIÓN, el texto `obrparpre.des`. En COSTE fase 0, **la planificación de compras**: las líneas de `dncpro` de la necesidad de la obra (`obr.dncide`), con producto, naturaleza, rendimiento, factor, código 2 y precio (§9.1). La `des` de COSTE es de Oficina técnica (fuera): solo se le recalcula el campo 4 |
 | ¿Y la medición desglosada? | `med` es texto cp1252 con un renglón por línea (uds × largo × ancho × alto); `can` = Σ renglones redondeados a `obr.decmd` (99,8 %, PR22) |
-| ¿Qué precio se escribe? | Con descomposición, el que sale de sus líneas (Σ importes redondeados a `obr.decp`): 96,6 % en COSTE (PR25) |
+| ¿Qué precio se escribe? | En COSTE, con descomposición, el que sale de sus líneas (Σ importes a `obr.decp`, 96,6 %, PR25). En VENTA y CERTIFICACIÓN, el de la app (precio de contrato: solo el 41 % cuadra con sus líneas); la suma solo si no lo manda |
 | ¿Qué manda la app? | Obra, ámbito, fase 0, `referencia_externa` y nodos: por código bajo un padre o por `ide`; de cada uno `resumen`, `unidad`, `texto`; de cada partida medición (total o desglose), precio y descomposición (entera o por líneas) |
 | ¿Qué pone la API? | La mecánica: resolver nodos y líneas, `ide`, `pos`, columnas por defecto y derivadas, filas vacías, textos de `des` y `med`, cantidades y precio derivados, transacción, relectura y `log` |
-| ¿Qué no toca? | `planif`, `obrfasamb` (F-026), el master, otras fases, `cod`/padre/`pos` (F-029), lo que pone compras en `dncpro`, `DELETE` |
+| ¿Qué no toca? | `planif`, `obrfasamb` (F-026), el master (salvo las filas vacías de una partida nueva), otras fases, `cod`/padre/`pos` (F-029), lo que pone compras en `dncpro`, `DELETE` |
 
 ## 2. Encaje en la arquitectura
 
@@ -64,8 +68,8 @@ ajustes de otras rutas; `scripts/`; en `azure-apps`, los documentos del datamart
 | `database`, `usu`, `commit` (defecto `false`), `empresa`, `cod_obra`, `ambito` (3, 5, 7), `fase` (0), `referencia_externa` | R2-R8 |
 | `nodos[]`: `ref`, `ide` \| (`codigo`, `tipo`, `padre_ide` \| `padre_codigo` \| `padre_ref`), `resumen`, `unidad`, `texto` | R9-R13: con `ide` o código existente, edita (R11) |
 | … `medicion` \| `medicion_desglose[]` (`comentario`, `uds`, `largo`, `ancho`, `alto`), `desglose_existente` (`borrar` \| `dejar`) | R15-R19 |
-| … `precio`, `descomposicion[]` \| `cambios_descomposicion[]` | R20-R28; con descomposición manda el precio calculado |
-| Línea en 5 y 7 (`des`) | `linea` (solo en cambios), `codigo` (1-24), `resumen`, `unidad`, `precio`, `rendimiento`, `factor`, `codigo_alternativo` (≤ 24), `naturaleza` (≤ 24), `texto`, `tipo` |
+| … `precio`, `descomposicion[]` \| `cambios_descomposicion[]` | R20-R28; precio según el ámbito (R28) |
+| Línea en 5 y 7 (`des`) | `linea` y `huella` (solo en cambios), `codigo` (1-24), `resumen`, `unidad`, `precio`, `rendimiento`, `factor`, `codigo_alternativo` (≤ 24), `naturaleza` (≤ 24), `texto`, `tipo` |
 | Línea en 3 (`dncpro`, fase B) | `ide` (editar), `producto` (≤ 24), `naturaleza`, `resumen`, `texto`, `unidad`, `codigo_alternativo`, `rendimiento`, `factor`, `precio` |
 
 ```json
@@ -99,9 +103,10 @@ acumulados), `cambios_de_nodo` (R11), `orden_de_creacion`, `asignar_pos`, `fila_
 ## 7. Ejemplos (OBRA PRUEBA 5, 180501; cada uno dos veces da `sin_cambios` la segunda, R30)
 
 - **A · estructura con desglose y descomposición (VENTA):** el cuerpo de §6 sin el último nodo → `15` bajo `CD`, `15.01` y `15.02`
-  (`pos` 128, 256); filas de 7 fase 0 y vacías en 3 y 5 (R13). `15.01`: `med` `2|7||` + `;0|Planta baja|2|5|3|0||` + `P;0||0|0|0|0||`
+  (`pos` 128, 256); filas de 7 fase 0 y vacías en 3 y 5 fase 0 y en 8 y 11 (las versiones que tenga 180501) (R13). `15.01`: `med` `2|7||` + `;0|Planta baja|2|5|3|0||` + `P;0||0|0|0|0||`
   (CRLF), `haymed` 1, `can` 30. `15.02`: `des` de tres líneas; la de `MO01`, campo 14 `1.2x0.1`, campo 4 `0.24` e importe 3; la de
-  `%MA`, campo 3 = 10 + 3 = 13 (base acumulada) e importe 0,26; `pre` calculado = 10 + 3 + 0,26 = 13,26 (R28).
+  `%MA`, campo 3 = 10 + 3 = 13 (base acumulada) e importe 0,26; sin `precio`, `pre` = 10 + 3 + 0,26 = 13,26; con `"precio":
+  14`, `pre` 14 y aviso `descomposicion_no_cuadra` (R28).
 - **B · medición y resumen de una partida existente (COSTE):** `{"ide": 252220, "medicion": 1200, "resumen": "…"}` con `ambito` 3 →
   `res` cambiado y aviso `nodo_comun_modificado` (`ambitos` [3, 5, 7, 8, 11], PR21); `can` 1.200, campo 4 de su `des` (R20), su línea
   de `dncpro` a `canren` × 1.200 (R26) y avisos `importe_planificado_cambia` y `planificacion_compras_recalculada`.
@@ -111,14 +116,14 @@ acumulados), `cambios_de_nodo` (R11), `orden_de_creacion`, `asignar_pos`, `fila_
 - **D · desglose existente:** `{"ide": 421924, "medicion": 100}` (`haymed` 1) → `medicion_desglosada`; con `desglose_existente`
   `borrar` → `med` NULL, `haymed` 0, `can` 100; con `dejar` y `precio` → solo `pre`.
 - **E · padre ambiguo:** `padre_codigo` `05.01` (PR8) → `padre_ambiguo` con `candidatos` [418936, 429535]; nada escrito.
-- **F · línea que no coincide (VENTA):** `cambios_descomposicion` `{"linea": 2, "codigo": "XX"}` sobre una `des` cuya línea 2 es
-  `MO01` → `linea_no_coincide`.
+- **F · línea que no coincide (VENTA):** `cambios_descomposicion` `{"linea": 2, "huella": "<la de la previa>", "precio": 26}` tras
+  cambiar otro la línea 2 desde el escritorio → `linea_no_coincide`; con la huella actual, cambia solo su campo 3.
 
 ## 8. SQL y transacción
 
 DML parametrizado en constantes Python contra `ruesma`; columnas por defecto (0, `''`) escritas en el SQL.
 
-**Lecturas:** `LE1` `usu`; `LE2` obra (`con` 42, `obr.decc`, `decp`, `decmd`, `dncide`, `cenide`); `LE3` `obrfasamb`; `LE4` árbol
+**Lecturas:** `LE1` `usu`; `LE2` obra (`con` 42, `obr.decc`, `decp`, `decmd`, `dncide`, `cenide`); `LE3` `obrfasamb` (la pedida y las versiones de 8 y 11, R13); `LE4` árbol
 (paginado por `ide` de 5.000; hasta 26.812 nodos, PR14); `LE5` filas de fase 0 de 3, 5 y 7 de las partidas resueltas (`can`, `pre`,
 `haymed`, `med` y `des` como texto, «tiene reparto») en bloques de ≤ 1.000; `LE6` ámbitos con fila de cada nodo editado (R11);
 `LE7` `auxpronat` de las naturalezas; con `ambito` 3, `LE8` líneas de `dncpro` de esas partidas (columnas de `formatos.md` §3,
@@ -145,8 +150,9 @@ duración. F-026 y F-023 sobre la misma obra se serializan por el applock de `lo
 3. **`med`**: formato leído en 4.500 filas (PR22), con dos lecturas a confirmar en T0 (máscara de la cabecera y renglón `P;`). Si T0
    no las confirma, R16 se queda fuera y la app solo puede `borrar` o `dejar` (D5b).
 4. **El árbol es común** (D14): editar un nodo se ve en todos los ámbitos y en las versiones del master guardadas.
-5. **Precio calculado en VENTA** (D7b): solo el 41 % de las partidas de VENTA con `des` cuadra con sus líneas (PR25): su precio
-   suele ser el del contrato. Con descomposición manda el calculado (decisión del humano) y avisa si la app pedía otro.
+5. **Precio en VENTA y CERTIFICACIÓN** (D7b): solo el 41 % de las partidas de VENTA con `des` cuadra con sus líneas (PR25): su
+   precio es el de contrato y manda el de la app (aviso si no cuadra). En COSTE manda la suma de la planificación de compras.
+   **Filas vacías en el master cerrado** (D4b): como la 0728; no cambian importes, pero sí la huella de esas versiones.
 6. **Producción sin entorno de pruebas:** llaves cerradas, previa por defecto; lo creado no se deshace por la API (no borra); un
    valor cambiado sí (se reenvía el anterior; T23 copia antes lo afectado, fuera del repositorio).
 7. **Descartado:** `DELETE` de líneas (regla dura; se quitan a 0, D21); insertar entre hermanos; crear `obrfasamb` o versiones;
@@ -160,7 +166,8 @@ duración. F-026 y F-023 sobre la misma obra se serializan por el applock de `lo
 
 - **Endpoint nuevo** `POST /api/sigrid/presupuesto`; **App Settings nuevas** `SIGRID_PRESUPUESTO_WRITE_ENABLED`,
   `SIGRID_PRESUPUESTO_COMPRAS_ENABLED`, `SIGRID_PRESUPUESTO_MAX_NODOS`.
-- **Tablas escritas por un endpoint de dominio por primera vez:** `obrparpar`, `obrparpre` (incluido `med`) y `dncpro`; más `log`.
+- **Tablas escritas por un endpoint de dominio por primera vez:** `obrparpar`, `obrparpre` (incluido `med` y filas vacías en
+  versiones cerradas del master, como la 0728) y `dncpro`; más `log`. El datamart relee esa noche las versiones con huella nueva.
 - **Consumidores de lectura afectados, sin cambio de contrato:** `datamart-seg-anual` (`stg/04_partidas.sql` árbol y categoría
   CD/CI/CP por código, `06_presupuesto.sql`, `09_plan_mensual_fase0.sql`, `descompuestos/02_lineas_coste.sql` PLANIF_JO,
   `05_cuadre.sql`, compras `10_necesidades.sql`); el DPC y los comparativos de Sigrid; `sigrid/comparativo` (F-020) lee `dncpro`.
@@ -170,15 +177,16 @@ duración. F-026 y F-023 sobre la misma obra se serializan por el applock de `lo
 ## 11. Decisiones
 
 **Decididas por el humano (2026-12-16):** D1 3, 5 y 7 fase 0; D3 (a) `res`, `unimed`, `tex` (mover: F-029; `cod`: fuera); D4 (b);
-D5 las tres opciones; D6 (b); D7 (c); D11 10.000; D15 (b) dentro, salvo Oficina técnica; D19 fuera. Abiertas:
+D5 las tres opciones; D6 (b); D7 (c); D11 10.000; D15 (b) dentro, salvo Oficina técnica; D19 fuera; sobre la v3, D4b (c), D7b (b)
+y las demás a lo recomendado. La tabla queda para la columna «Decidido» del líder; D6b es la única con propuesta nueva (v4):
 
 | Decisión | Opciones | Recomendado | Decidido |
 |---|---|---|---|
 | D2 Idempotencia | (a) por contenido (clave obra-padre-código, líneas por `ide` o posición); (b) `numord`; (c) buscar en `log` | (a): sin `synckey`; `numord` es de Sigrid; `log` tiene 8,7 M filas | |
-| D4b En qué ámbitos nacen las filas vacías | (a) 3, 5 y 7 fase 0; (b) además 8, 9, 11; (c) los de la 0728 (todos) | (a): el conjunto más común (PR23); el master son fotos que guarda el escritorio | |
+| D4b En qué ámbitos nacen las filas vacías | (a) 3, 5 y 7 fase 0; (b) además 8, 9, 11; (c) los de la 0728 | (c), elegida: 3, 5, 7 fase 0 y cada versión de 8 y 11 con cabecera, no 9 (PR28) | |
 | D5b `med` si T0 no confirma el formato | (a) sin detalle: solo `borrar` o `dejar`; (b) escribir igual | (a): un `med` mal formado rompería la pantalla de medición | |
-| D6b Clave de línea | (a) 5 y 7: posición + `codigo` de control; 3: `dncpro.ide`; (b) código de línea; (c) código + código 2 | (a): el código se repite en el 2 % y falta en el 4 % (PR24); `ide` es la única clave de `dncpro` | |
-| D7b Precio y descomposición juntos | (a) manda el calculado, aviso `precio_recalculado`; (b) en 5 y 7 manda el de la app; (c) rechazo | (a), lo decidido; (b) si el humano prefiere respetar el precio de contrato en VENTA (59 % no cuadra, PR25) | |
+| D6b Clave de línea | (a) 3: `dncpro.ide`; 5 y 7: posición + `huella` del texto de la línea; (b) 5 y 7: posición + `codigo`; (c) código de línea | (a): en COSTE la línea SÍ tiene `ide` y Sigrid lo usa (comparativos, campo 36: 900 de 900 a la misma partida); en `des` no hay identificador (PR29): el datamart usa la posición y la 0728 convirtió por orden; la huella detecta cualquier cambio ajeno y el código no (se repite en el 2 %, falta en el 4 %, PR24) | |
+| D7b Precio y descomposición juntos | (a) manda el calculado; (b) en 5 y 7 manda el de la app (aviso `descomposicion_no_cuadra`), en 3 el calculado (aviso `precio_recalculado`); (c) rechazo | (b), elegida (R28) | |
 | D8 `dbo.log` | (a) una fila `ope` 6 por petición con cambios; (b) ninguna | (a): como F-026 | |
 | D9 Herencia del padre | (a) `tipcos`, `ctride`, `caaide`; (b) 0; (c) la app | (a): PR7; T0 lo confirma | |
 | D10 Sin `obrfasamb` | (a) `fase_sin_cabecera`; (b) escribir | (a): como F-026 | |

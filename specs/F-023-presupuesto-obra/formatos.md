@@ -1,6 +1,6 @@
-# F-023 · Formatos que escribe la API (detalle de `requirements.md` y `design.md`, v3)
+# F-023 · Formatos que escribe la API (detalle de `requirements.md` y `design.md`, v4)
 
-Medidos en solo lectura el 2026-12-16 ([`explore_F-023.md`](../../progress/explore_F-023.md), PR7-PR10, PR17, PR22-PR27). Lo
+Medidos en solo lectura el 2026-12-16 ([`explore_F-023.md`](../../progress/explore_F-023.md), PR7-PR10, PR17, PR22-PR29). Lo
 marcado «T0» lo confirma o corrige el escritorio en OBRA PRUEBA 5 antes de implementarlo; si T0 lo contradice, se PARA.
 
 ## 1. Medición desglosada (`obrparpre.med`, `haymed` 1) — R16-R19, R25
@@ -26,7 +26,13 @@ marcado «T0» lo confirma o corrige el escritorio en OBRA PRUEBA 5 antes de imp
 | 5 | `unidad` | 36 | `0` |
 | 7 | `codigo_alternativo` («código 2») | | |
 
-Importe de una línea = ROUND(factor × rendimiento × campo 3, `obr.decp`); precio calculado de la partida = Σ importes (R28).
+Importe de una línea = ROUND(factor × rendimiento × campo 3, `obr.decp`); suma de la partida = Σ importes (R28: en 5 y 7 solo se
+escribe si la app no manda `precio`).
+
+**Identidad de una línea (D6b, R23).** `des` no tiene identificador de línea (PR29). Se identifica por `linea` (posición desde 1,
+como el `orden` del datamart y como se hizo en la 0728) y se controla con `huella` = los 16 primeros caracteres hexadecimales del
+SHA-256 del texto de la línea en UTF-8, tal cual está en `des` (sin el `~D|` inicial ni el `\n` final). La app la recibe en la
+previa o la calcula al leer `des` por `sql/read`; si otro cambió la línea entretanto, la huella no coincide.
 
 ## 3. Línea de planificación de compras (`dncpro`, COSTE fase 0) — R26-R28, fase B
 
@@ -45,10 +51,14 @@ Importe de una línea = ROUND(factor × rendimiento × campo 3, `obr.decp`); pre
 | `caaide`, `tipman` | **T0** (solo el 1 % coincide con la cuenta de la partida; `tipman` 1 en el 77 %) | PR26 |
 | resto | 0 o `''`; `tex`, `com`, `med`, `medfijdis` NULL | PR26 |
 
-Nunca escribe `adjctride`, `adjctrlin`, `entide`, `canref`, `preref` (los ponen compras y el master). Precio calculado de la
-partida = Σ ROUND(`canren` × factor × `pre`, `obr.decp`) de sus líneas (PR25: 96,6 %).
+Nunca escribe `adjctride`, `adjctrlin`, `entide`, `canref`, `preref` (los ponen compras y el master). Precio de la partida = Σ
+ROUND(`canren` × factor × `pre`, `obr.decp`) de sus líneas (PR25: 96,6 %). La línea se identifica por su `ide` (PR29).
 
 ## 4. Fila nueva de `obrparpar` y de `obrparpre` — R12-R14
 
 `obrparpar`: lista blanca de R12 y las demás 0 o `''` (PR7). `obrparpre`: `can`, `pre`, `des`, `haydes`, `haymed`, `med` según
 R14-R25; `tex`, `planif` NULL; `totinc`, `totinc2`, `coepas`, `varest`, `tipdes`, `marseg`, `canedi`, `impcoe`, `impOcoe` a 0 (PR9).
+
+**Filas vacías de una partida nueva (R13, D4b; PR28, como la 0728):** una por cada (ámbito, fase) de {(3, 0), (5, 0), (7, 0)}
+menos el pedido, y por cada versión `v` de 8 y de 11 con fila en `obrfasamb` de la obra (abierta o cerrada); ninguna en 9. Todas
+con `can` 0, `pre` 0, `haydes` 0, `haymed` 0, `des`, `med`, `planif` y `tex` NULL y el resto a 0.

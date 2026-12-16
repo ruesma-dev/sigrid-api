@@ -7,23 +7,20 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-023 · spec v3 escrita (2026-12-16, spec-author), pendiente del resumen al humano
+## F-023 · spec v4 escrita (2026-12-16, spec-author), pendiente del resumen al humano
 
-Rama `feature/F-023-presupuesto-obra` (worktree `sigrid-api-F-023`). v3 tras las decisiones del humano sobre la v2 (D3 a, D4 b, D5
-tres opciones, D6 b, D7 c, D11 10.000, D15 b, D19 fuera; mover nodos = F-029). `specs/F-023-presupuesto-obra/` con un cuarto
-fichero, `formatos.md` (formatos exactos de `med`, `des` y `dncpro`), y mediciones PR22-PR27 en `progress/explore_F-023.md`.
-Hallazgos: `med` es **texto** cp1252 (cabecera, un renglón por línea, `can` = Σ renglones a `obr.decmd`, 99,8 %); el precio de COSTE
-= Σ ROUND(`canren` × factor × `pre`, `decp`) de sus líneas de `dncpro` (96,6 %), pero en VENTA solo cuadra el 41 % (precio de
-contrato); en VENTA los porcentajes llevan como precio la base acumulada (766 de 766); la única clave de línea de `dncpro` es su
-`ide` y la de `des`, la posición. Decisiones abiertas para el humano (`design.md` §11), las importantes:
-- **D20:** dos fases en la misma spec: A (nodos, filas, `med`, `des`, precio, `dncpro.can`) y B (alta y edición de líneas de
-  `dncpro`, con llave propia y su propio T0 en el escritorio).
-- **D21/D22:** sin `DELETE`, una línea de planificación se «quita» a 0; las adjudicadas o en comparativo no cambian producto,
-  naturaleza ni (adjudicadas) precio.
-- **D7b:** con descomposición manda el precio calculado; en VENTA eso pisa el precio de contrato en el 59 % de las partidas.
-- **D5b:** si T0 no confirma el formato de `med`, la API solo podrá borrar o dejar el desglose.
-- D4b filas vacías en 3, 5 y 7 (no en el master); D6b clave de línea; D23 columnas derivadas del alta de `dncpro` (`caaide`,
-  `tipman`, `pos`) a medir en T0B; el resto (D2, D8-D10, D12-D14, D16-D18) como en v2.
+Rama `feature/F-023-presupuesto-obra` (worktree `sigrid-api-F-023`). v4 tras la respuesta del humano a la v3: todo aprobado a lo
+recomendado salvo D4b (c), D7b (b) y D6b (buscar el identificador de línea). Mediciones PR28-PR29 en `progress/explore_F-023.md`.
+- **D4b (c):** como la 0728 (PR28), una partida nueva nace con fila en 3, 5 y 7 fase 0 y en cada versión de 8 y 11 con cabecera
+  (0728: v0 y v1, cerradas), **no en 9** aunque tenga cabecera; filas a 0 y NULL. Solo INSERT en el master, nunca UPDATE (R13, R33).
+- **D7b (b):** en VENTA y CERTIFICACIÓN se escribe el precio de la app (aviso `descomposicion_no_cuadra` si difiere de la suma) y
+  la suma solo si no lo manda; en COSTE, la suma de la planificación, con aviso `precio_recalculado` si la app mandaba otro.
+  **Interpretación a confirmar:** en COSTE con precio de la app distinto, manda el calculado (lo que decía (b) solo cubría 5 y 7).
+- **D6b, lo encontrado:** en COSTE la línea SÍ tiene identificador: `dncpro.ide`, el que usa Sigrid (comparativos, y el campo 36 de
+  `des` en las copias: 900 de 900 apuntan a una línea de la misma partida). En `des` (VENTA, CERTIFICACIÓN, Descomposición de
+  Estudios) **no hay ninguno**: es texto, el único campo `ide` es el 36 y vale 0 fuera de las copias; no hay tabla hija de líneas; el
+  datamart la identifica por posición (`orden`) y la 0728 convirtió las líneas por su orden (comprobado en 3 de 4 partidas).
+  Propuesta: posición + `huella` (SHA-256 del texto de la línea), que detecta cualquier cambio ajeno; alternativa, posición + código.
 
 ## F-026 cerrada (2026-12-15) y desplegada (llave ABIERTA): T19 y T20 hechas
 
