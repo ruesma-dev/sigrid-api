@@ -1,0 +1,1856 @@
+{
+ "version": 1,
+ "criterio": "codigo_1",
+ "fiable": true,
+ "feature": "F-020",
+ "sha": "788c8dae15a402f901c252eed8cc8948f489c275",
+ "nivel": "critico",
+ "regla": {
+  "por_linea": true,
+  "fraccion": 0.6,
+  "suelo": 100,
+  "techo": 300,
+  "origen": "nivel"
+ },
+ "semilla": 20261030,
+ "generados": 609,
+ "candidatos": 339,
+ "evaluados": [
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 47,
+   "col": 18,
+   "operador": "entero",
+   "original": "TIP_COMPARATIVO = 46",
+   "mutado": "TIP_COMPARATIVO = 47",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 65,
+   "col": 21,
+   "operador": "aritmetico",
+   "original": "return f\"{(fecha // 10000) % 100:02d}\"",
+   "mutado": "return f\"{(fecha * 10000) % 100:02d}\"",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 73,
+   "col": 14,
+   "operador": "comparacion",
+   "original": "if patron == SERIE_OBRA:",
+   "mutado": "if patron != SERIE_OBRA:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 75,
+   "col": 11,
+   "operador": "not",
+   "original": "if not dnc:",
+   "mutado": "if dnc:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 103,
+   "col": 37,
+   "operador": "aritmetico",
+   "original": "siguientes[prefijo] = actual + 1",
+   "mutado": "siguientes[prefijo] = actual - 1",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 112,
+   "col": 60,
+   "operador": "entero",
+   "original": "ESTADOS_OFERTA_ADMITIDOS: frozenset[int] = frozenset({1, 2, 3})",
+   "mutado": "ESTADOS_OFERTA_ADMITIDOS: frozenset[int] = frozenset({1, 2, 4})",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 114,
+   "col": 25,
+   "operador": "entero",
+   "original": "ESTADO_OFERTA_RECIBIDA = 3",
+   "mutado": "ESTADO_OFERTA_RECIBIDA = 4",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 123,
+   "col": 24,
+   "operador": "entero",
+   "original": "return any(int(fila[0]) == tip and int(fila[1]) == est for fila in conest)",
+   "mutado": "return any(int(fila[1]) == tip and int(fila[1]) == est for fila in conest)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 130,
+   "col": 11,
+   "operador": "veracidad",
+   "original": "if serie is None:",
+   "mutado": "if not serie:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 132,
+   "col": 48,
+   "operador": "logico",
+   "original": "inicial = int(serie.get(\"estini\") or 0) or ESTADO_INICIAL_POR_DEFECTO",
+   "mutado": "inicial = int(serie.get(\"estini\") or 0) and ESTADO_INICIAL_POR_DEFECTO",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 134,
+   "col": 11,
+   "operador": "comparacion",
+   "original": "if tip == TIP_OFERTA:",
+   "mutado": "if tip != TIP_OFERTA:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 136,
+   "col": 11,
+   "operador": "booleano",
+   "original": "return False",
+   "mutado": "return True",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 140,
+   "col": 22,
+   "operador": "aritmetico",
+   "original": "return date(valor // 10000, valor // 100 % 100, valor % 100)",
+   "mutado": "return date(valor * 10000, valor // 100 % 100, valor % 100)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 145,
+   "col": 45,
+   "operador": "comparacion",
+   "original": "return abs((fecha_de(fecha) - hoy).days) <= MARGEN_DIAS",
+   "mutado": "return abs((fecha_de(fecha) - hoy).days) < MARGEN_DIAS",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 152,
+   "col": 31,
+   "operador": "logico",
+   "original": "for trozo in str(texto or \"\").split(\",\"):",
+   "mutado": "for trozo in str(texto and \"\").split(\",\"):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 154,
+   "col": 66,
+   "operador": "comparacion",
+   "original": "if trozo.isascii() and trozo.isdigit() and int(trozo) == empresa:",
+   "mutado": "if trozo.isascii() and trozo.isdigit() and int(trozo) != empresa:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 156,
+   "col": 11,
+   "operador": "booleano",
+   "original": "return False",
+   "mutado": "return True",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 171,
+   "col": 16,
+   "operador": "entero",
+   "original": "_CERO = Decimal(0)",
+   "mutado": "_CERO = Decimal(1)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 183,
+   "col": 7,
+   "operador": "veracidad",
+   "original": "if necesidad is not None:",
+   "mutado": "if necesidad:",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 213,
+   "col": 24,
+   "operador": "entero",
+   "original": "contexto.prec = 60",
+   "mutado": "contexto.prec = 61",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 218,
+   "col": 26,
+   "operador": "booleano",
+   "original": "iva_desconocido = False",
+   "mutado": "iva_desconocido = True",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 224,
+   "col": 26,
+   "operador": "aritmetico",
+   "original": "suma_importes += importe",
+   "mutado": "suma_importes -= importe",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 225,
+   "col": 24,
+   "operador": "aritmetico",
+   "original": "suma_brutos += redondear_euros(can * bruto)",
+   "mutado": "suma_brutos -= redondear_euros(can * bruto)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 226,
+   "col": 43,
+   "operador": "aritmetico",
+   "original": "esperado = redondear_euros(can * neto)",
+   "mutado": "esperado = redondear_euros(can // neto)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 227,
+   "col": 27,
+   "operador": "aritmetico",
+   "original": "if abs(importe - esperado) > TOLERANCIA_LINEA:",
+   "mutado": "if abs(importe + esperado) > TOLERANCIA_LINEA:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 231,
+   "col": 47,
+   "operador": "aritmetico",
+   "original": "esperado = redondear_euros(can * bruto * factor)",
+   "mutado": "esperado = redondear_euros(can // bruto * factor)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 232,
+   "col": 43,
+   "operador": "comparacion",
+   "original": "if abs(importe - esperado) > TOLERANCIA_LINEA:",
+   "mutado": "if abs(importe - esperado) >= TOLERANCIA_LINEA:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 235,
+   "col": 36,
+   "operador": "aritmetico",
+   "original": "exacto = (bruto * factor).quantize(_DECIMALES_NETO, rounding=ROUND_HALF_UP)",
+   "mutado": "exacto = (bruto // factor).quantize(_DECIMALES_NETO, rounding=ROUND_HALF_UP)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 236,
+   "col": 28,
+   "operador": "comparacion",
+   "original": "if neto != exacto:",
+   "mutado": "if neto == exacto:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 238,
+   "col": 29,
+   "operador": "aritmetico",
+   "original": "elif abs(can * neto - importe) > TOLERANCIA_NETO:",
+   "mutado": "elif abs(can // neto - importe) > TOLERANCIA_NETO:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 239,
+   "col": 41,
+   "operador": "aritmetico",
+   "original": "repartido = (importe / can).quantize(_DECIMALES_NETO, rounding=ROUND_HALF_UP)",
+   "mutado": "repartido = (importe * can).quantize(_DECIMALES_NETO, rounding=ROUND_HALF_UP)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 241,
+   "col": 26,
+   "operador": "comparacion",
+   "original": "if precio.iva is None:",
+   "mutado": "if precio.iva is not None:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 242,
+   "col": 28,
+   "operador": "entero",
+   "original": "if cuota != 0:",
+   "mutado": "if cuota != 1:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 246,
+   "col": 20,
+   "operador": "comparacion",
+   "original": "if tasa is None:",
+   "mutado": "if tasa is not None:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 247,
+   "col": 34,
+   "operador": "booleano",
+   "original": "iva_desconocido = True",
+   "mutado": "iva_desconocido = False",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 250,
+   "col": 65,
+   "operador": "aritmetico",
+   "original": "base_por_iva[grupo] = base_por_iva.get(grupo, _CERO) + importe",
+   "mutado": "base_por_iva[grupo] = base_por_iva.get(grupo, _CERO) - importe",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 252,
+   "col": 47,
+   "operador": "aritmetico",
+   "original": "esperado = redondear_euros(importe * _dec(tasa))",
+   "mutado": "esperado = redondear_euros(importe // _dec(tasa))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 253,
+   "col": 21,
+   "operador": "comparacion",
+   "original": "if cuota != esperado:",
+   "mutado": "if cuota == esperado:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 259,
+   "col": 31,
+   "operador": "aritmetico",
+   "original": "(redondear_euros(b * tasa_de[grupo]) for grupo, b in base_por_iva.items()), _CERO",
+   "mutado": "(redondear_euros(b // tasa_de[grupo]) for grupo, b in base_por_iva.items()), _CERO",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 265,
+   "col": 48,
+   "operador": "aritmetico",
+   "original": "(\"T4\", \"totales.total\", total, base + cuota_total),",
+   "mutado": "(\"T4\", \"totales.total\", total, base - cuota_total),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 267,
+   "col": 15,
+   "operador": "negacion",
+   "original": "if regla == \"T3\" and iva_desconocido:",
+   "mutado": "if not (regla == \"T3\" and iva_desconocido):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 269,
+   "col": 23,
+   "operador": "comparacion",
+   "original": "if enviado != esperado:",
+   "mutado": "if enviado == esperado:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 280,
+   "col": 17,
+   "operador": "entero",
+   "original": "MAX_PARAMETROS = 2099",
+   "mutado": "MAX_PARAMETROS = 2100",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 281,
+   "col": 26,
+   "operador": "entero",
+   "original": "MAX_FILAS_POR_SENTENCIA = 1000",
+   "mutado": "MAX_FILAS_POR_SENTENCIA = 1001",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 293,
+   "col": 13,
+   "operador": "comparacion",
+   "original": "if tabla not in TABLAS_DEL_ALTA:",
+   "mutado": "if tabla in TABLAS_DEL_ALTA:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 295,
+   "col": 64,
+   "operador": "aritmetico",
+   "original": "por_sentencia = min(MAX_FILAS_POR_SENTENCIA, MAX_PARAMETROS // len(columnas)) if columnas else 0",
+   "mutado": "por_sentencia = min(MAX_FILAS_POR_SENTENCIA, MAX_PARAMETROS * len(columnas)) if columnas else 0",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 300,
+   "col": 21,
+   "operador": "comparacion",
+   "original": "if set(fila) != esperadas:",
+   "mutado": "if set(fila) == esperadas:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 303,
+   "col": 43,
+   "operador": "aritmetico",
+   "original": "f\"faltan {sorted(esperadas - set(fila))}.\"",
+   "mutado": "f\"faltan {sorted(esperadas + set(fila))}.\"",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 306,
+   "col": 54,
+   "operador": "aritmetico",
+   "original": "marcador = \"(\" + \", \".join([\"?\"] * len(columnas)) + \")\"",
+   "mutado": "marcador = \"(\" + \", \".join([\"?\"] * len(columnas)) - \")\"",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 308,
+   "col": 23,
+   "operador": "entero",
+   "original": "for desde in range(0, len(filas), por_sentencia):",
+   "mutado": "for desde in range(1, len(filas), por_sentencia):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 309,
+   "col": 34,
+   "operador": "aritmetico",
+   "original": "trozo = filas[desde:desde + por_sentencia]",
+   "mutado": "trozo = filas[desde:desde - por_sentencia]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 378,
+   "col": 35,
+   "operador": "comparacion",
+   "original": "if _entero(fila[\"obride\"]) != obra_ide:",
+   "mutado": "if _entero(fila[\"obride\"]) == obra_ide:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 383,
+   "col": 11,
+   "operador": "negacion",
+   "original": "if _entero(fila[\"nivpad\"]) or not proide or not _entero(fila[\"paride\"]):",
+   "mutado": "if not (_entero(fila[\"nivpad\"]) or not proide or not _entero(fila[\"paride\"])):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 387,
+   "col": 43,
+   "operador": "logico",
+   "original": "producto = str(fila.get(\"pro_cod\") or \"\").strip()",
+   "mutado": "producto = str(fila.get(\"pro_cod\") and \"\").strip()",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 397,
+   "col": 35,
+   "operador": "entero",
+   "original": "cuacomcod = str(naturaleza[5] or \"\").strip()",
+   "mutado": "cuacomcod = str(naturaleza[6] or \"\").strip()",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 402,
+   "col": 45,
+   "operador": "entero",
+   "original": "f\"La naturaleza '{naturaleza[1]}' del producto '{producto}' no da una unica cuenta \"",
+   "mutado": "f\"La naturaleza '{naturaleza[2]}' del producto '{producto}' no da una unica cuenta \"",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 404,
+   "col": 61,
+   "operador": "entero",
+   "original": "producto=producto, naturaleza=str(naturaleza[1] or \"\").strip(),",
+   "mutado": "producto=producto, naturaleza=str(naturaleza[2] or \"\").strip(),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 410,
+   "col": 11,
+   "operador": "negacion",
+   "original": "if _entero(fila[\"adjctride\"]):",
+   "mutado": "if not _entero(fila[\"adjctride\"]):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 416,
+   "col": 101,
+   "operador": "entero",
+   "original": "obride=_entero(fila[\"obride\"]), natide=_entero(naturaleza[0]), cueide=_entero(candidatas[0]),",
+   "mutado": "obride=_entero(fila[\"obride\"]), natide=_entero(naturaleza[0]), cueide=_entero(candidatas[1]),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 417,
+   "col": 43,
+   "operador": "entero",
+   "original": "prepma=float(fila[\"prepma\"] or 0),",
+   "mutado": "prepma=float(fila[\"prepma\"] or 1),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 420,
+   "col": 7,
+   "operador": "negacion",
+   "original": "if fallos:",
+   "mutado": "if not fallos:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 439,
+   "col": 16,
+   "operador": "entero",
+   "original": "TIP_PROVEEDOR = 5",
+   "mutado": "TIP_PROVEEDOR = 6",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 444,
+   "col": 18,
+   "operador": "booleano",
+   "original": "@dataclass(frozen=True)",
+   "mutado": "@dataclass(frozen=False)",
+   "veredicto": "timeout"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 463,
+   "col": 28,
+   "operador": "comparacion",
+   "original": "if precio.necesidad in por_necesidad:",
+   "mutado": "if precio.necesidad not in por_necesidad:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 518,
+   "col": 26,
+   "operador": "comparacion",
+   "original": "if precio.iva is None:",
+   "mutado": "if precio.iva is not None:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 519,
+   "col": 44,
+   "operador": "entero",
+   "original": "ivaides[precio.necesidad] = 0",
+   "mutado": "ivaides[precio.necesidad] = 1",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 522,
+   "col": 15,
+   "operador": "veracidad",
+   "original": "if iva is None:",
+   "mutado": "if not iva:",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 526,
+   "col": 48,
+   "operador": "entero",
+   "original": "ivaides[precio.necesidad] = int(iva[0])",
+   "mutado": "ivaides[precio.necesidad] = int(iva[1])",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 527,
+   "col": 36,
+   "operador": "entero",
+   "original": "tasas[precio.iva] = iva[1]",
+   "mutado": "tasas[precio.iva] = iva[2]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 528,
+   "col": 45,
+   "operador": "entero",
+   "original": "ide_de_iva[precio.iva] = int(iva[0])",
+   "mutado": "ide_de_iva[precio.iva] = int(iva[1])",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 533,
+   "col": 27,
+   "operador": "comparacion",
+   "original": "if oferta.empleado is not None:",
+   "mutado": "if oferta.empleado is None:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 624,
+   "col": 15,
+   "operador": "entero",
+   "original": "LOG_OPE_ALTA = 1",
+   "mutado": "LOG_OPE_ALTA = 2",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 625,
+   "col": 18,
+   "operador": "entero",
+   "original": "LOG_OPE_PROCESO = 5",
+   "mutado": "LOG_OPE_PROCESO = 6",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 628,
+   "col": 10,
+   "operador": "entero",
+   "original": "DCO_CLA = 0",
+   "mutado": "DCO_CLA = 1",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 642,
+   "col": 61,
+   "operador": "comparacion",
+   "original": "columna: None if columna in nulas else \"\" if columna in textos else 0",
+   "mutado": "columna: None if columna in nulas else \"\" if columna not in textos else 0",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 650,
+   "col": 7,
+   "operador": "negacion",
+   "original": "if ajenas:",
+   "mutado": "if not ajenas:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 682,
+   "col": 7,
+   "operador": "negacion",
+   "original": "if ajenas:",
+   "mutado": "if not ajenas:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 714,
+   "col": 16,
+   "operador": "comparacion",
+   "original": "if tip_ente not in TIPS_DE_ENTE:",
+   "mutado": "if tip_ente in TIPS_DE_ENTE:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 717,
+   "col": 67,
+   "operador": "aritmetico",
+   "original": "\"comprv\", ide=None, comide=None, docide=None, pos=POS_PASO * k,",
+   "mutado": "\"comprv\", ide=None, comide=None, docide=None, pos=POS_PASO // k,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 718,
+   "col": 34,
+   "operador": "comparacion",
+   "original": "prvide=entide if tip_ente == TIP_PROVEEDOR else 0,",
+   "mutado": "prvide=entide if tip_ente != TIP_PROVEEDOR else 0,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 719,
+   "col": 34,
+   "operador": "comparacion",
+   "original": "refide=entide if tip_ente == TIP_REFERENCIA else 0,",
+   "mutado": "refide=entide if tip_ente != TIP_REFERENCIA else 0,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 736,
+   "col": 54,
+   "operador": "entero",
+   "original": "return _con_valores(\"log\", ide=None, emp=emp, ori=0, ope=ope, fec=fec, hor=hor, usu=usu,",
+   "mutado": "return _con_valores(\"log\", ide=None, emp=emp, ori=1, ope=ope, fec=fec, hor=hor, usu=usu,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 747,
+   "col": 11,
+   "operador": "entero",
+   "original": "TIP_OBRA = 42",
+   "mutado": "TIP_OBRA = 43",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 748,
+   "col": 15,
+   "operador": "entero",
+   "original": "TIP_EMPLEADO = 43",
+   "mutado": "TIP_EMPLEADO = 44",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 876,
+   "col": 11,
+   "operador": "not",
+   "original": "if not valores:",
+   "mutado": "if valores:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 883,
+   "col": 26,
+   "operador": "entero",
+   "original": "uno = _marcadores(1)",
+   "mutado": "uno = _marcadores(2)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 919,
+   "col": 78,
+   "operador": "entero",
+   "original": "return self._con_lista(self.LC6_EMPLEADOS, cods), [TIP_EMPLEADO, emp, 0, *cods]",
+   "mutado": "return self._con_lista(self.LC6_EMPLEADOS, cods), [TIP_EMPLEADO, emp, 1, *cods]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 922,
+   "col": 61,
+   "operador": "entero",
+   "original": "return self._con_lista(self.LC7_NECESIDADES, ides), [0, *ides]",
+   "mutado": "return self._con_lista(self.LC7_NECESIDADES, ides), [1, *ides]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 967,
+   "col": 34,
+   "operador": "ternario",
+   "original": "sql = self.EC2_MAX_COD if bloquear else self.LC14_MAX_COD",
+   "mutado": "sql = self.EC2_MAX_COD if not bloquear else self.LC14_MAX_COD",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 990,
+   "col": 68,
+   "operador": "entero",
+   "original": "return self._con_lista(self.EC11_DCOPRO, docides), [comide, 0, *docides]",
+   "mutado": "return self._con_lista(self.EC11_DCOPRO, docides), [comide, 1, *docides]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/comparativo_statements.py",
+   "linea": 993,
+   "col": 17,
+   "operador": "comparacion",
+   "original": "if tabla not in self.EC12_RANGO:",
+   "mutado": "if tabla in self.EC12_RANGO:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 98,
+   "col": 21,
+   "operador": "logico",
+   "original": "return int(valor or 0)",
+   "mutado": "return int(valor and 0)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 102,
+   "col": 21,
+   "operador": "logico",
+   "original": "return str(texto or \"\").strip().casefold()",
+   "mutado": "return str(texto and \"\").strip().casefold()",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 112,
+   "col": 18,
+   "operador": "booleano",
+   "original": "@dataclass(frozen=True)",
+   "mutado": "@dataclass(frozen=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 214,
+   "col": 64,
+   "operador": "aritmetico",
+   "original": "traza[\"duracion_ms\"] = round((self._reloj() - arranque) * 1000, 1)",
+   "mutado": "traza[\"duracion_ms\"] = round((self._reloj() - arranque) // 1000, 1)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 219,
+   "col": 15,
+   "operador": "negacion",
+   "original": "if prefijo and referencia.startswith(prefijo):",
+   "mutado": "if not (prefijo and referencia.startswith(prefijo)):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 234,
+   "col": 11,
+   "operador": "not",
+   "original": "if not leer(cs.usuario(request.usu)):",
+   "mutado": "if leer(cs.usuario(request.usu)):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 237,
+   "col": 37,
+   "operador": "entero",
+   "original": "if empresa_en_ute(emp, [fila[1] for fila in leer(cs.ute())]):",
+   "mutado": "if empresa_en_ute(emp, [fila[2] for fila in leer(cs.ute())]):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 245,
+   "col": 29,
+   "operador": "entero",
+   "original": "conest = [(_entero(f[0]), _entero(f[1])) for f in leer(cs.estados())]",
+   "mutado": "conest = [(_entero(f[1]), _entero(f[1])) for f in leer(cs.estados())]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 251,
+   "col": 18,
+   "operador": "comparacion",
+   "original": "if empide is None:",
+   "mutado": "if empide is not None:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 291,
+   "col": 22,
+   "operador": "aritmetico",
+   "original": "(n_lineas * n_ofertas, settings.sigrid_comparativo_max_lineas_oferta,",
+   "mutado": "(n_lineas // n_ofertas, settings.sigrid_comparativo_max_lineas_oferta,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 295,
+   "col": 23,
+   "operador": "comparacion",
+   "original": "if cuantas > tope:",
+   "mutado": "if cuantas >= tope:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 304,
+   "col": 11,
+   "operador": "not",
+   "original": "if not request.commit:",
+   "mutado": "if request.commit:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 306,
+   "col": 11,
+   "operador": "not",
+   "original": "if not (",
+   "mutado": "if (",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 308,
+   "col": 12,
+   "operador": "logico",
+   "original": "and settings.sigrid_domain_write_enabled",
+   "mutado": "or settings.sigrid_domain_write_enabled",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 309,
+   "col": 12,
+   "operador": "logico",
+   "original": "and settings.sql_server_write_username",
+   "mutado": "or settings.sql_server_write_username",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 310,
+   "col": 12,
+   "operador": "logico",
+   "original": "and settings.sql_server_write_password",
+   "mutado": "or settings.sql_server_write_password",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 335,
+   "col": 15,
+   "operador": "negacion",
+   "original": "if truncado:",
+   "mutado": "if not truncado:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 354,
+   "col": 17,
+   "operador": "comparacion",
+   "original": "fila is not None and _entero(fila[1]) == TIP_COMPARATIVO",
+   "mutado": "fila is None and _entero(fila[1]) == TIP_COMPARATIVO",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 355,
+   "col": 12,
+   "operador": "logico",
+   "original": "and _entero(fila[2]) in (0, request.empresa)",
+   "mutado": "or _entero(fila[2]) in (0, request.empresa)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 357,
+   "col": 26,
+   "operador": "logico",
+   "original": "cod = str(fila[3] or \"\").strip() if fila is not None else \"\"",
+   "mutado": "cod = str(fila[3] and \"\").strip() if fila is not None else \"\"",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 358,
+   "col": 11,
+   "operador": "negacion",
+   "original": "if valida:",
+   "mutado": "if not valida:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 363,
+   "col": 11,
+   "operador": "negacion",
+   "original": "if not valida or fila is None:",
+   "mutado": "if not (not valida or fila is None):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 373,
+   "col": 11,
+   "operador": "not",
+   "original": "if not estado_valido(TIP_COMPARATIVO, request.estado, conest):",
+   "mutado": "if estado_valido(TIP_COMPARATIVO, request.estado, conest):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 376,
+   "col": 11,
+   "operador": "not",
+   "original": "if not estado_admitido(TIP_COMPARATIVO, request.estado, {\"estini\": estini}):",
+   "mutado": "if estado_admitido(TIP_COMPARATIVO, request.estado, {\"estini\": estini}):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 386,
+   "col": 83,
+   "operador": "entero",
+   "original": "aptas = [f for f in leer(cs.actividad(request.actividad)) if not _entero(f[2])]",
+   "mutado": "aptas = [f for f in leer(cs.actividad(request.actividad)) if not _entero(f[3])]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 387,
+   "col": 25,
+   "operador": "entero",
+   "original": "if len(aptas) != 1:",
+   "mutado": "if len(aptas) != 2:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 394,
+   "col": 19,
+   "operador": "entero",
+   "original": "return 0",
+   "mutado": "return 1",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 399,
+   "col": 32,
+   "operador": "entero",
+   "original": "return _entero(filas[0][0])",
+   "mutado": "return _entero(filas[0][1])",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 402,
+   "col": 94,
+   "operador": "comparacion",
+   "original": "cods = _unicos([request.empleado, *(o.empleado for o in request.ofertas if o.empleado is not None)])",
+   "mutado": "cods = _unicos([request.empleado, *(o.empleado for o in request.ofertas if o.empleado is None)])",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 405,
+   "col": 72,
+   "operador": "entero",
+   "original": "por_cod.setdefault(_clave(fila[1]), []).append(_entero(fila[0]))",
+   "mutado": "por_cod.setdefault(_clave(fila[1]), []).append(_entero(fila[1]))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 406,
+   "col": 26,
+   "operador": "entero",
+   "original": "return {cod: ides[0] for cod, ides in por_cod.items() if len(ides) == 1}",
+   "mutado": "return {cod: ides[1] for cod, ides in por_cod.items() if len(ides) == 1}",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 412,
+   "col": 33,
+   "operador": "entero",
+   "original": "necesidades = {_entero(f[0]): dict(zip(NECESIDAD, f)) for f in leer(cs.necesidades(ides))}",
+   "mutado": "necesidades = {_entero(f[1]): dict(zip(NECESIDAD, f)) for f in leer(cs.necesidades(ides))}",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 413,
+   "col": 29,
+   "operador": "entero",
+   "original": "en_otro = {_entero(f[0]) for f in leer(cs.en_otro_comparativo(ides))}",
+   "mutado": "en_otro = {_entero(f[1]) for f in leer(cs.en_otro_comparativo(ides))}",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 415,
+   "col": 89,
+   "operador": "ternario",
+   "original": "de_ficha = {_entero(f[0]): f for f in leer(cs.naturalezas_de_ficha(proides))} if proides else {}",
+   "mutado": "de_ficha = {_entero(f[0]): f for f in leer(cs.naturalezas_de_ficha(proides))} if not proides else {}",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 427,
+   "col": 42,
+   "operador": "entero",
+   "original": "naturaleza_de_ficha={p: str(f[2] or \"\") for p, f in de_ficha.items()},",
+   "mutado": "naturaleza_de_ficha={p: str(f[3] or \"\") for p, f in de_ficha.items()},",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 441,
+   "col": 22,
+   "operador": "entero",
+   "original": "_entero(f[0]): {\"tip\": _entero(f[1]), \"emp\": _entero(f[2]),",
+   "mutado": "_entero(f[1]): {\"tip\": _entero(f[1]), \"emp\": _entero(f[2]),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 446,
+   "col": 58,
+   "operador": "comparacion",
+   "original": "cons = {i: c for i, c in cons.items() if c[\"emp\"] == emp and c[\"tip\"] in TIPS_DE_ENTE}",
+   "mutado": "cons = {i: c for i, c in cons.items() if c[\"emp\"] != emp and c[\"tip\"] in TIPS_DE_ENTE}",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 450,
+   "col": 98,
+   "operador": "entero",
+   "original": "_clave(f[1]): {\"ide\": _entero(f[0]), \"res\": f[2], \"formul\": f[3], \"efeide\": _entero(f[4])}",
+   "mutado": "_clave(f[1]): {\"ide\": _entero(f[0]), \"res\": f[2], \"formul\": f[3], \"efeide\": _entero(f[5])}",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 455,
+   "col": 21,
+   "operador": "entero",
+   "original": "_clave(f[1]): (_entero(f[0]), Decimal(str(f[2] or 0)))",
+   "mutado": "_clave(f[2]): (_entero(f[0]), Decimal(str(f[2] or 0)))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 456,
+   "col": 54,
+   "operador": "ternario",
+   "original": "for f in (leer(cs.ivas(emp, cods_iva)) if cods_iva else [])",
+   "mutado": "for f in (leer(cs.ivas(emp, cods_iva)) if not cods_iva else [])",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 470,
+   "col": 54,
+   "operador": "comparacion",
+   "original": "prv = [i for i, c in cons.items() if c[\"tip\"] == TIP_PROVEEDOR]",
+   "mutado": "prv = [i for i, c in cons.items() if c[\"tip\"] != TIP_PROVEEDOR]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 471,
+   "col": 54,
+   "operador": "comparacion",
+   "original": "ref = [i for i, c in cons.items() if c[\"tip\"] != TIP_PROVEEDOR]",
+   "mutado": "ref = [i for i, c in cons.items() if c[\"tip\"] == TIP_PROVEEDOR]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 474,
+   "col": 62,
+   "operador": "ternario",
+   "original": "for filas, columnas in ((leer(cs.proveedores(prv)) if prv else [], columnas_prv),",
+   "mutado": "for filas, columnas in ((leer(cs.proveedores(prv)) if not prv else [], columnas_prv),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 477,
+   "col": 35,
+   "operador": "entero",
+   "original": "ide = _entero(fila[0])",
+   "mutado": "ide = _entero(fila[1])",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 481,
+   "col": 19,
+   "operador": "not",
+   "original": "if not str(ficha[\"entres\"] or \"\").strip():",
+   "mutado": "if str(ficha[\"entres\"] or \"\").strip():",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 482,
+   "col": 55,
+   "operador": "logico",
+   "original": "ficha[\"entres\"] = cons[ide][\"res\"] or \"\"",
+   "mutado": "ficha[\"entres\"] = cons[ide][\"res\"] and \"\"",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 498,
+   "col": 28,
+   "operador": "entero",
+   "original": "lineas = [_entero(f[0]) for f in leer(cs.lineas_existentes(comide))]",
+   "mutado": "lineas = [_entero(f[1]) for f in leer(cs.lineas_existentes(comide))]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 501,
+   "col": 11,
+   "operador": "not",
+   "original": "if not cabecera:",
+   "mutado": "if cabecera:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 508,
+   "col": 23,
+   "operador": "comparacion",
+   "original": "if len(lineas) != len(request.lineas):",
+   "mutado": "if len(lineas) == len(request.lineas):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 510,
+   "col": 24,
+   "operador": "comparacion",
+   "original": "if len(ofertas) != len(request.ofertas):",
+   "mutado": "if len(ofertas) == len(request.ofertas):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 514,
+   "col": 28,
+   "operador": "entero",
+   "original": "if sorted(_entero(f[3]) for f in ofertas) != sorted(o.ente for o in request.ofertas):",
+   "mutado": "if sorted(_entero(f[4]) for f in ofertas) != sorted(o.ente for o in request.ofertas):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 522,
+   "col": 71,
+   "operador": "booleano",
+   "original": "database=request.database, estado=\"idempotente\", committed=False, dry_run=not request.commit,",
+   "mutado": "database=request.database, estado=\"idempotente\", committed=True, dry_run=not request.commit,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 523,
+   "col": 76,
+   "operador": "entero",
+   "original": "cod=str(cabecera[0][1] or \"\").strip(), con_ide=_entero(cabecera[0][0]),",
+   "mutado": "cod=str(cabecera[0][1] or \"\").strip(), con_ide=_entero(cabecera[1][0]),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 538,
+   "col": 92,
+   "operador": "booleano",
+   "original": "filas = leer(cs.max_cod(emp=request.empresa, tip=tip, prefijo=prefijo, bloquear=False))",
+   "mutado": "filas = leer(cs.max_cod(emp=request.empresa, tip=tip, prefijo=prefijo, bloquear=True))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 539,
+   "col": 25,
+   "operador": "entero",
+   "original": "return filas[0][0] if filas else None",
+   "mutado": "return filas[1][0] if filas else None",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 558,
+   "col": 11,
+   "operador": "veracidad",
+   "original": "if idempotente is not None:",
+   "mutado": "if idempotente:",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 563,
+   "col": 92,
+   "operador": "booleano",
+   "original": "filas = leer(cs.max_cod(emp=request.empresa, tip=tip, prefijo=prefijo, bloquear=True))",
+   "mutado": "filas = leer(cs.max_cod(emp=request.empresa, tip=tip, prefijo=prefijo, bloquear=False))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 564,
+   "col": 25,
+   "operador": "entero",
+   "original": "return filas[0][0] if filas else None",
+   "mutado": "return filas[1][0] if filas else None",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 590,
+   "col": 90,
+   "operador": "entero",
+   "original": "traza[\"duracion_trabajo_ms\"] = round((self._reloj() - arranque_trabajo) * 1000, 1)",
+   "mutado": "traza[\"duracion_trabajo_ms\"] = round((self._reloj() - arranque_trabajo) * 1001, 1)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 622,
+   "col": 26,
+   "operador": "entero",
+   "original": "self.sentencias = 0",
+   "mutado": "self.sentencias = 1",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 623,
+   "col": 23,
+   "operador": "entero",
+   "original": "self.inserts = 0",
+   "mutado": "self.inserts = 1",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 626,
+   "col": 27,
+   "operador": "entero",
+   "original": "self.sentencias += 1",
+   "mutado": "self.sentencias += 2",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 627,
+   "col": 21,
+   "operador": "aritmetico",
+   "original": "self.inserts += sql.startswith(\"INSERT \")",
+   "mutado": "self.inserts -= sql.startswith(\"INSERT \")",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 638,
+   "col": 29,
+   "operador": "entero",
+   "original": "cursor.execute(sentencia[0], *sentencia[1])",
+   "mutado": "cursor.execute(sentencia[1], *sentencia[1])",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 645,
+   "col": 33,
+   "operador": "entero",
+   "original": "return int(cursor.fetchone()[0])",
+   "mutado": "return int(cursor.fetchone()[1])",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 657,
+   "col": 61,
+   "operador": "logico",
+   "original": "leidas_dco = [(_entero(f[0]), str(f[1] or \"\"), *(float(v or 0) for v in f[2:6]))",
+   "mutado": "leidas_dco = [(_entero(f[0]), str(f[1] or \"\"), *(float(v and 0) for v in f[2:6]))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 660,
+   "col": 55,
+   "operador": "entero",
+   "original": "(_contar(cursor, cs.relectura_com(n.con_ide)), 1),",
+   "mutado": "(_contar(cursor, cs.relectura_com(n.con_ide)), 2),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 668,
+   "col": 18,
+   "operador": "comparacion",
+   "original": "if leidas_con != esperadas_con or leidas_dco != esperadas_dco or any(a != b for a, b in cuentas):",
+   "mutado": "if leidas_con == esperadas_con or leidas_dco != esperadas_dco or any(a != b for a, b in cuentas):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 693,
+   "col": 23,
+   "operador": "aritmetico",
+   "original": "ides_oc = [con_ide + 1 + j for j in range(len(ctx.ofertas))]",
+   "mutado": "ides_oc = [con_ide - 1 + j for j in range(len(ctx.ofertas))]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 694,
+   "col": 34,
+   "operador": "aritmetico",
+   "original": "ides_comlin = [base[\"comlin\"] + k for k in range(len(ctx.lineas))]",
+   "mutado": "ides_comlin = [base[\"comlin\"] - k for k in range(len(ctx.lineas))]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 702,
+   "col": 73,
+   "operador": "entero",
+   "original": "for k, (linea, ide) in enumerate(zip(ctx.lineas, ides_comlin), start=1):",
+   "mutado": "for k, (linea, ide) in enumerate(zip(ctx.lineas, ides_comlin), start=2):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 721,
+   "col": 68,
+   "operador": "logico",
+   "original": "precios = emparejar_precios(request.lineas, oferta.precios) or {}",
+   "mutado": "precios = emparejar_precios(request.lineas, oferta.precios) and {}",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 729,
+   "col": 54,
+   "operador": "aritmetico",
+   "original": "\"ide\": base[\"comprv\"] + j - 1, \"comide\": con_ide, \"docide\": ide_oc})",
+   "mutado": "\"ide\": base[\"comprv\"] - j - 1, \"comide\": con_ide, \"docide\": ide_oc})",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 744,
+   "col": 31,
+   "operador": "comparacion",
+   "original": "assert tuple(fila) == COLUMNAS_DE_ALTA[tabla], tabla",
+   "mutado": "assert tuple(fila) != COLUMNAS_DE_ALTA[tabla], tabla",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 745,
+   "col": 67,
+   "operador": "entero",
+   "original": "ides = {tabla: (base[tabla], base[tabla] + len(filas[tabla]) - 1) for tabla in base}",
+   "mutado": "ides = {tabla: (base[tabla], base[tabla] + len(filas[tabla]) - 2) for tabla in base}",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 746,
+   "col": 36,
+   "operador": "aritmetico",
+   "original": "ides[\"con\"] = (con_ide, con_ide + len(ctx.ofertas))",
+   "mutado": "ides[\"con\"] = (con_ide, con_ide - len(ctx.ofertas))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 755,
+   "col": 11,
+   "operador": "negacion",
+   "original": "if numeradas.filas[tabla]:",
+   "mutado": "if not numeradas.filas[tabla]:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 765,
+   "col": 67,
+   "operador": "comparacion",
+   "original": "database=request.database, estado=estado, committed=estado == \"creado\",",
+   "mutado": "database=request.database, estado=estado, committed=estado != \"creado\",",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 766,
+   "col": 16,
+   "operador": "not",
+   "original": "dry_run=not request.commit, cod=numeradas.cod, con_ide=numeradas.con_ide,",
+   "mutado": "dry_run=request.commit, cod=numeradas.cod, con_ide=numeradas.con_ide,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_comparativo_use_case.py",
+   "linea": 780,
+   "col": 30,
+   "operador": "comparacion",
+   "original": "return any(clase.__name__ == \"IntegrityError\" for clase in type(exc).__mro__)",
+   "mutado": "return any(clase.__name__ != \"IntegrityError\" for clase in type(exc).__mro__)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "config/settings.py",
+   "linea": 194,
+   "col": 51,
+   "operador": "booleano",
+   "original": "sigrid_comparativo_write_enabled: bool = Field(False, alias=\"SIGRID_COMPARATIVO_WRITE_ENABLED\")",
+   "mutado": "sigrid_comparativo_write_enabled: bool = Field(True, alias=\"SIGRID_COMPARATIVO_WRITE_ENABLED\")",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "config/settings.py",
+   "linea": 198,
+   "col": 47,
+   "operador": "entero",
+   "original": "sigrid_comparativo_max_lineas: int = Field(400, alias=\"SIGRID_COMPARATIVO_MAX_LINEAS\")",
+   "mutado": "sigrid_comparativo_max_lineas: int = Field(401, alias=\"SIGRID_COMPARATIVO_MAX_LINEAS\")",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "config/settings.py",
+   "linea": 199,
+   "col": 48,
+   "operador": "entero",
+   "original": "sigrid_comparativo_max_ofertas: int = Field(20, alias=\"SIGRID_COMPARATIVO_MAX_OFERTAS\")",
+   "mutado": "sigrid_comparativo_max_ofertas: int = Field(21, alias=\"SIGRID_COMPARATIVO_MAX_OFERTAS\")",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "config/settings.py",
+   "linea": 201,
+   "col": 8,
+   "operador": "entero",
+   "original": "1200, alias=\"SIGRID_COMPARATIVO_MAX_LINEAS_OFERTA\"",
+   "mutado": "1201, alias=\"SIGRID_COMPARATIVO_MAX_LINEAS_OFERTA\"",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 105,
+   "col": 88,
+   "operador": "booleano",
+   "original": "model_config = ConfigDict(extra=\"forbid\", allow_inf_nan=False, str_strip_whitespace=True)",
+   "mutado": "model_config = ConfigDict(extra=\"forbid\", allow_inf_nan=False, str_strip_whitespace=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 111,
+   "col": 45,
+   "operador": "booleano",
+   "original": "necesidad: int = Field(..., ge=1, strict=True)",
+   "mutado": "necesidad: int = Field(..., ge=1, strict=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 113,
+   "col": 75,
+   "operador": "booleano",
+   "original": "precio_referencia: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=True)",
+   "mutado": "precio_referencia: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=False)",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 118,
+   "col": 34,
+   "operador": "entero",
+   "original": "return _como_mucho(valor, 6, \"La cantidad y el precio de referencia\")",
+   "mutado": "return _como_mucho(valor, 7, \"La cantidad y el precio de referencia\")",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 124,
+   "col": 35,
+   "operador": "entero",
+   "original": "necesidad: int = Field(..., ge=1, strict=True)",
+   "mutado": "necesidad: int = Field(..., ge=2, strict=True)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 125,
+   "col": 64,
+   "operador": "booleano",
+   "original": "precio: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=True)",
+   "mutado": "precio: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=False)",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 128,
+   "col": 35,
+   "operador": "entero",
+   "original": "importe: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=True)",
+   "mutado": "importe: float = Field(..., ge=1, le=MAXIMO_MAGNITUD, strict=True)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 129,
+   "col": 53,
+   "operador": "entero",
+   "original": "iva: str | None = Field(default=None, min_length=1, max_length=24)",
+   "mutado": "iva: str | None = Field(default=None, min_length=2, max_length=24)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 140,
+   "col": 23,
+   "operador": "veracidad",
+   "original": "return None if valor is None else _como_mucho(valor, 10, \"El precio neto\")",
+   "mutado": "return None if not valor else _como_mucho(valor, 10, \"El precio neto\")",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 156,
+   "col": 30,
+   "operador": "veracidad",
+   "original": "return self.precio if self.precio_neto is None else self.precio_neto",
+   "mutado": "return self.precio if not self.precio_neto else self.precio_neto",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 163,
+   "col": 32,
+   "operador": "entero",
+   "original": "base: float = Field(..., ge=0, le=MAXIMO_MAGNITUD, strict=True)",
+   "mutado": "base: float = Field(..., ge=1, le=MAXIMO_MAGNITUD, strict=True)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 176,
+   "col": 30,
+   "operador": "entero",
+   "original": "ente: int = Field(..., ge=1, strict=True)",
+   "mutado": "ente: int = Field(..., ge=2, strict=True)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 178,
+   "col": 36,
+   "operador": "booleano",
+   "original": "estado: int = Field(..., strict=True)",
+   "mutado": "estado: int = Field(..., strict=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 179,
+   "col": 35,
+   "operador": "booleano",
+   "original": "fecha: int = Field(..., strict=True)",
+   "mutado": "fecha: int = Field(..., strict=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 180,
+   "col": 41,
+   "operador": "entero",
+   "original": "resumen: str = Field(..., min_length=1, max_length=128)",
+   "mutado": "resumen: str = Field(..., min_length=2, max_length=128)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 181,
+   "col": 72,
+   "operador": "entero",
+   "original": "empleado: str | None = Field(default=None, min_length=1, max_length=24)",
+   "mutado": "empleado: str | None = Field(default=None, min_length=1, max_length=25)",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 182,
+   "col": 67,
+   "operador": "entero",
+   "original": "referencia_oferta: str | None = Field(default=None, max_length=128)",
+   "mutado": "referencia_oferta: str | None = Field(default=None, max_length=129)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 195,
+   "col": 52,
+   "operador": "entero",
+   "original": "referencia_externa: str = Field(..., min_length=1, max_length=128)",
+   "mutado": "referencia_externa: str = Field(..., min_length=2, max_length=128)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 196,
+   "col": 47,
+   "operador": "booleano",
+   "original": "commit: bool = Field(default=False, strict=True)",
+   "mutado": "commit: bool = Field(default=False, strict=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 197,
+   "col": 33,
+   "operador": "entero",
+   "original": "empresa: int = Field(..., gt=0, strict=True)",
+   "mutado": "empresa: int = Field(..., gt=1, strict=True)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 199,
+   "col": 41,
+   "operador": "booleano",
+   "original": "serie: int = Field(..., ge=1, strict=True)",
+   "mutado": "serie: int = Field(..., ge=1, strict=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 200,
+   "col": 36,
+   "operador": "booleano",
+   "original": "estado: int = Field(..., strict=True)",
+   "mutado": "estado: int = Field(..., strict=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 201,
+   "col": 35,
+   "operador": "booleano",
+   "original": "fecha: int = Field(..., strict=True)",
+   "mutado": "fecha: int = Field(..., strict=False)",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 202,
+   "col": 41,
+   "operador": "entero",
+   "original": "resumen: str = Field(..., min_length=1, max_length=128)",
+   "mutado": "resumen: str = Field(..., min_length=2, max_length=128)",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 203,
+   "col": 57,
+   "operador": "entero",
+   "original": "actividad: str = Field(..., min_length=1, max_length=24)",
+   "mutado": "actividad: str = Field(..., min_length=1, max_length=25)",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 205,
+   "col": 56,
+   "operador": "entero",
+   "original": "empleado: str = Field(..., min_length=1, max_length=24)",
+   "mutado": "empleado: str = Field(..., min_length=1, max_length=25)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 206,
+   "col": 61,
+   "operador": "entero",
+   "original": "lineas: list[LineaComparativoIn] = Field(..., min_length=1)",
+   "mutado": "lineas: list[LineaComparativoIn] = Field(..., min_length=2)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 219,
+   "col": 33,
+   "operador": "comparacion",
+   "original": "if len(set(necesidades)) != len(necesidades):",
+   "mutado": "if len(set(necesidades)) == len(necesidades):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/comparativo_models.py",
+   "linea": 237,
+   "col": 18,
+   "operador": "comparacion",
+   "original": "if codigo not in self.codigos:",
+   "mutado": "if codigo in self.codigos:",
+   "veredicto": "muerto"
+  }
+ ]
+}

@@ -1,0 +1,227 @@
+{
+ "version": 1,
+ "criterio": "codigo_1",
+ "fiable": true,
+ "feature": "F-025",
+ "sha": "96dbddf68fd24883b100b5fd185573a01c617eb2",
+ "nivel": "critico",
+ "regla": {
+  "por_linea": true,
+  "fraccion": 0.6,
+  "suelo": 100,
+  "techo": 300,
+  "origen": "nivel"
+ },
+ "semilla": 20261030,
+ "generados": 58,
+ "candidatos": 23,
+ "evaluados": [
+  {
+   "fichero": "application/use_cases/albaran_compra_statements.py",
+   "linea": 51,
+   "col": 10,
+   "operador": "entero",
+   "original": "TIP_IVA = 23",
+   "mutado": "TIP_IVA = 24",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/albaran_compra_statements.py",
+   "linea": 759,
+   "col": 83,
+   "operador": "entero",
+   "original": "columna: None if columna == \"med\" else \"\" if columna in _DCAPRO_TEXTO else 0",
+   "mutado": "columna: None if columna == \"med\" else \"\" if columna in _DCAPRO_TEXTO else 1",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/albaran_compra_statements.py",
+   "linea": 762,
+   "col": 63,
+   "operador": "entero",
+   "original": "fila.update({\"ide\": None, \"docide\": None, \"pos\": (indice + 1) * POS_PASO})",
+   "mutado": "fila.update({\"ide\": None, \"docide\": None, \"pos\": (indice + 2) * POS_PASO})",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/albaran_compra_statements.py",
+   "linea": 768,
+   "col": 73,
+   "operador": "aritmetico",
+   "original": "assert set(variables) <= set(DCAPRO_COLUMNAS), sorted(set(variables) - set(DCAPRO_COLUMNAS))",
+   "mutado": "assert set(variables) <= set(DCAPRO_COLUMNAS), sorted(set(variables) + set(DCAPRO_COLUMNAS))",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "application/use_cases/albaran_compra_statements.py",
+   "linea": 1146,
+   "col": 43,
+   "operador": "logico",
+   "original": "\"natide\": ctrpro.get(\"natide\") or 0,",
+   "mutado": "\"natide\": ctrpro.get(\"natide\") and 0,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/albaran_compra_statements.py",
+   "linea": 1147,
+   "col": 46,
+   "operador": "entero",
+   "original": "\"cueide\": ctrpro.get(\"cueide\") or 0,",
+   "mutado": "\"cueide\": ctrpro.get(\"cueide\") or 1,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/albaran_compra_statements.py",
+   "linea": 1148,
+   "col": 44,
+   "operador": "entero",
+   "original": "\"anexo\": ctrpro.get(\"anexo\") or 0,",
+   "mutado": "\"anexo\": ctrpro.get(\"anexo\") or 1,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/albaran_compra_statements.py",
+   "linea": 1150,
+   "col": 29,
+   "operador": "logico",
+   "original": "\"unimed\": unidad or ctrpro.get(\"unimed\") or \"\",",
+   "mutado": "\"unimed\": unidad and ctrpro.get(\"unimed\") or \"\",",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_albaran_compra_use_case.py",
+   "linea": 260,
+   "col": 23,
+   "operador": "booleano",
+   "original": "iva_pedido: bool = False",
+   "mutado": "iva_pedido: bool = True",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_albaran_compra_use_case.py",
+   "linea": 348,
+   "col": 55,
+   "operador": "veracidad",
+   "original": "con_iva = sum(1 for linea in request.lineas if linea.iva is not None)",
+   "mutado": "con_iva = sum(1 for linea in request.lineas if linea.iva)",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "application/use_cases/create_albaran_compra_use_case.py",
+   "linea": 349,
+   "col": 11,
+   "operador": "negacion",
+   "original": "if con_iva:",
+   "mutado": "if not con_iva:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_albaran_compra_use_case.py",
+   "linea": 944,
+   "col": 15,
+   "operador": "veracidad",
+   "original": "if iva is not None:",
+   "mutado": "if iva:",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "application/use_cases/create_albaran_compra_use_case.py",
+   "linea": 947,
+   "col": 34,
+   "operador": "booleano",
+   "original": "base.iva_pedido = True",
+   "mutado": "base.iva_pedido = False",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_albaran_compra_use_case.py",
+   "linea": 1398,
+   "col": 57,
+   "operador": "veracidad",
+   "original": "self._s.leer_ivas, [l.iva for l in lineas if l.iva is not None], cabecera.obra.emp, 1",
+   "mutado": "self._s.leer_ivas, [l.iva for l in lineas if l.iva], cabecera.obra.emp, 1",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "application/use_cases/create_albaran_compra_use_case.py",
+   "linea": 1600,
+   "col": 11,
+   "operador": "veracidad",
+   "original": "if linea.iva is None:",
+   "mutado": "if not linea.iva:",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "application/use_cases/create_albaran_compra_use_case.py",
+   "linea": 1603,
+   "col": 11,
+   "operador": "negacion",
+   "original": "if not filas or _entero(filas[0][2]):",
+   "mutado": "if not (not filas or _entero(filas[0][2])):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_albaran_compra_use_case.py",
+   "linea": 1608,
+   "col": 45,
+   "operador": "entero",
+   "original": "return int(filas[0][0]), float(filas[0][3] or 0)",
+   "mutado": "return int(filas[0][0]), float(filas[1][3] or 0)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_albaran_compra_use_case.py",
+   "linea": 1659,
+   "col": 34,
+   "operador": "logico",
+   "original": "if linea.del_contrato or not (linea.vinculada or linea.iva_pedido):",
+   "mutado": "if linea.del_contrato and not (linea.vinculada or linea.iva_pedido):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_albaran_compra_use_case.py",
+   "linea": 1663,
+   "col": 41,
+   "operador": "not",
+   "original": "sin_tasa = [l for l in lineas if not l.iva_pedido]",
+   "mutado": "sin_tasa = [l for l in lineas if l.iva_pedido]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_albaran_compra_use_case.py",
+   "linea": 1693,
+   "col": 27,
+   "operador": "booleano",
+   "original": "(linea.proide, True),",
+   "mutado": "(linea.proide, False),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_albaran_compra_use_case.py",
+   "linea": 1699,
+   "col": 41,
+   "operador": "not",
+   "original": "if plantilla is not None and not linea.del_contrato:",
+   "mutado": "if plantilla is not None and linea.del_contrato:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "application/use_cases/create_albaran_compra_use_case.py",
+   "linea": 1780,
+   "col": 32,
+   "operador": "logico",
+   "original": "if linea.iva_pedido and linea.ivaide != ivaide_contrato:",
+   "mutado": "if linea.iva_pedido or linea.ivaide != ivaide_contrato:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "domain/models/albaran_compra_models.py",
+   "linea": 261,
+   "col": 67,
+   "operador": "entero",
+   "original": "iva: str | None = Field(default=None, min_length=1, max_length=24, strict=True)  # F-025: ivaide",
+   "mutado": "iva: str | None = Field(default=None, min_length=1, max_length=25, strict=True)  # F-025: ivaide",
+   "veredicto": "muerto"
+  }
+ ]
+}
