@@ -7,7 +7,14 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-013 spec escrita (2026-12-16), pendiente de aprobar: plazo de la consulta en `sql/read`
+## F-013 en implementación (2026-12-16): plazo de la consulta en `sql/read`
+
+**Spec aprobada por el humano el 2026-12-16** (D1-D5 en (a)). Implementer: T1-T9 hechas, un commit por tarea, fase RED
+pegada en `progress/impl_F-013.md`. Sin desviaciones de `design.md`. Documentación: `docs/ARCHITECTURE.md` y
+`azure-apps/sigrid_api.md` (commit `8dfc2e1` en `azure-apps`, **sin push**). Quedan T10 (mutación), T15, y las MANUAL
+T11-T13 (antes y después del despliegue) y T14 (reviewer, la lanza el líder).
+
+### Spec (2026-12-16)
 
 Spec v1 en `specs/F-013-sql-read-timeout/` (rama `feature/F-013-sql-read-timeout`, worktree `sigrid-api-F-013`), rigor
 `critico` (disparador 4). Sin código. Decisiones abiertas para el humano (`design.md` §10), con su recomendación:
