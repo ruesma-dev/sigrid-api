@@ -266,11 +266,13 @@ medición desglosada de dos renglones (uno con largo y ancho, otro con un negati
 desglose dejando el total; (5) en VENTA fase 0, a `90.01`, medición, una descomposición de tres líneas (material con código
 alternativo, naturaleza y texto largo de dos renglones; mano de obra con factor; un porcentaje de medios auxiliares) y ver qué
 precio pone; editar después la segunda línea; (6) en CERTIFICACIÓN fase 0, medición y precio a `90.01`; (7) intentar cambiar la
-medición de `11.01` (421924, `haymed` 1) sin tocar el desglose. **Fase B:** (8) en la Planificación compras de `90.01`, dar de
-alta dos líneas (con producto y sin él; una con factor), cambiar el rendimiento, el precio y el código 2 de una, y ver qué precio
-y qué `can` quedan; (9) intentar borrar una línea que está en un comparativo (sin confirmar si deja). El agente relee `MAX(ide)` de
-`obrparpar` y de `dncpro` justo antes y lanza T0-a a T0-e antes del paso 1 y después de cada paso (fotos fuera del repositorio).
-Si algo contradice R11-R28 de la v3 (otra tabla, filas en otros ámbitos, columnas distintas), PARAR.
+medición de `11.01` (421924, `haymed` 1) sin tocar el desglose. **Pasos de la revisión (v5):** (10) en VENTA fase 0, cambiar la
+medición de una partida y leer el `pre` de COSTE fase 0 de una partida con fórmula de la obra, si la tiene (¿recalcula solo los
+proporcionales?, Fh9); (11) teclear un precio distinto en COSTE fase 0 de `01.01` (252219, con planificación) y anotar qué hace
+(Fh11). **Pasos 8 y 9 (fase B: alta de líneas de planificación y borrado de una en comparativo): pasan a F-031** (D20 c,
+`specs/F-023-presupuesto-obra/para_F-031.md`). El agente relee `MAX(ide)` de `obrparpar` y de `dncpro` justo antes y lanza T0-a a
+T0-e antes del paso 1 y después de cada paso (fotos fuera del repositorio). Si algo contradice R11-R28 de la v5 (otra tabla, filas
+en otros ámbitos, columnas distintas), PARAR.
 
 ```sql
 -- T0-a · nodos nuevos, todas las columnas
@@ -295,3 +297,21 @@ ORDER BY d.paride, d.pos, d.ide
 
 Parámetros: `[1263034, <MAX previo>]` (T0-a, T0-b y T0-e), `[1263034]` (T0-c) y `[<AAAAMMDD de hoy>]` (T0-d). Validadas en
 solo lectura el 2026-12-16.
+
+## Correcciones de la revisión independiente (spec v5, 2026-12-16)
+
+`progress/revision_fable_F-023.md` (Fh*n*) releyó producción y el datamart. Lo que corrige de este fichero:
+
+- **PR10 y PR17.** La variante vigente de `des` tiene **38 elementos** al partir por `|` (`~D`, campos 1-36 y una cadena vacía) y
+  el campo 36 vale `0` (no vacío). La de 37 es antigua (Fh6). Los campos 12 y 13 del master son el centro y la cuenta analítica.
+- **PR19.** `dncpro.can` = ROUND(`canren` × factor × medición, `obr.decc`): 20.124 de 20.389 líneas recientes (Fh7).
+- **PR19 y design v3 §9.1.** «20 % adjudicado y 32 % en comparativo» es la muestra de 9 obras; en el total son el 64 % y el 67 %
+  (Fh4, de F-031).
+- **PR22.** `P;` y `T;` son tipos de renglón (título o parcial), no un cierre: 149 de 3.030 `P;` llevan comentario y 42 no son el
+  último (Fh15). Lo demás se confirma en 3.000 filas: cabecera, bit 0 de la máscara, CRLF y suma.
+- **PR25.** En VENTA el precio que no cuadra no es «el de contrato». Son 3 obras con una razón constante (1,190, 1,362, 1,268) y
+  `coepas` 0; en las otras 36 obras cuadra todo lo legible (Fh2).
+- **PR26.** `caaide` tiene regla: centro de la obra + sufijo de `auxpronat.caagascod`, 19.906 de 19.906 (Fh3, de F-031). `tex`
+  de una línea sin texto es `''`, no NULL (Fh15).
+- **Nuevo.** Hay 8.018 nodos con `obrparpar.formul`, sobre todo costes proporcionales (Fh9). En las 4.000 filas más recientes de
+  COSTE con `des`, 921 tienen líneas sin rendimiento (Fh8). La 0728 puso `pos` + 1 y no heredó del padre (Fh25).

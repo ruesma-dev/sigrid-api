@@ -7,20 +7,35 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-023 · spec v4 escrita (2026-12-16, spec-author), pendiente del resumen al humano
+## F-023 · spec v5 escrita (2026-12-16, spec-author), pendiente del resumen al humano
 
-Rama `feature/F-023-presupuesto-obra` (worktree `sigrid-api-F-023`). v4 tras la respuesta del humano a la v3: todo aprobado a lo
-recomendado salvo D4b (c), D7b (b) y D6b (buscar el identificador de línea). Mediciones PR28-PR29 en `progress/explore_F-023.md`.
-- **D4b (c):** como la 0728 (PR28), una partida nueva nace con fila en 3, 5 y 7 fase 0 y en cada versión de 8 y 11 con cabecera
-  (0728: v0 y v1, cerradas), **no en 9** aunque tenga cabecera; filas a 0 y NULL. Solo INSERT en el master, nunca UPDATE (R13, R33).
-- **D7b (b):** en VENTA y CERTIFICACIÓN se escribe el precio de la app (aviso `descomposicion_no_cuadra` si difiere de la suma) y
-  la suma solo si no lo manda; en COSTE, la suma de la planificación, con aviso `precio_recalculado` si la app mandaba otro.
-  **Interpretación a confirmar:** en COSTE con precio de la app distinto, manda el calculado (lo que decía (b) solo cubría 5 y 7).
-- **D6b, lo encontrado:** en COSTE la línea SÍ tiene identificador: `dncpro.ide`, el que usa Sigrid (comparativos, y el campo 36 de
-  `des` en las copias: 900 de 900 apuntan a una línea de la misma partida). En `des` (VENTA, CERTIFICACIÓN, Descomposición de
-  Estudios) **no hay ninguno**: es texto, el único campo `ide` es el 36 y vale 0 fuera de las copias; no hay tabla hija de líneas; el
-  datamart la identifica por posición (`orden`) y la 0728 convirtió las líneas por su orden (comprobado en 3 de 4 partidas).
-  Propuesta: posición + `huella` (SHA-256 del texto de la línea), que detecta cualquier cambio ajeno; alternativa, posición + código.
+Rama `feature/F-023-presupuesto-obra` (worktree `sigrid-api-F-023`). La v5 aplica las decisiones del humano sobre la revisión
+independiente de la v3 (`progress/revision_fable_F-023.md`): D4b sin master, D20 (c), D21 (b), D6b y D7b. Además aplica los
+hallazgos de la fase A.
+
+- **Fuera la fase B (D20 c).** La llave de compras, las altas y ediciones de `dncpro` y T0B pasan a F-031. Lo medido y los
+  hallazgos de la revisión que son de F-031 (Fh3, Fh4, Fh12, Fh21, Fh22) están en
+  `specs/F-023-presupuesto-obra/para_F-031.md`. F-031 no se ha tocado en `features.json`.
+- **D4b.** Las filas vacías van solo en 3, 5 y 7 fase 0 con cabecera abierta (`act` 1, `est` 0), enumeradas desde `obrfasamb`;
+  las que no tienen cabecera, o la tienen cerrada, se omiten con aviso. Nunca en el master ni en fases > 0 (R13).
+- **Idempotencia (Fh1).** Una línea que ya tiene los valores no se escribe ni se mira su huella. Las altas que ya son las últimas
+  líneas no se repiten (R24). El ejemplo C de §7 es el reintento.
+- **Precio (D7b, Fh2, Fh11).** En 5 y 7 la suma de las líneas solo entra en una fila nueva sin `precio`: hay obras con
+  coeficiente. En 3 se escribe el calculado solo si la partida tiene líneas en `dncpro`.
+- **Transacción (Fh5).** Se mide en filas a escribir. Los applocks de `ide` y `log` se toman tarde y `log` va el último. Hay
+  presupuesto de tiempo (`tiempo_agotado`) y applock `SIGRID_PLANIF_<obr.ide>`.
+- **Otros hallazgos aplicados.** `des` de 38 elementos con el campo 36 a `0` (Fh6). `dncpro.can` redondeado (Fh7). Las líneas sin
+  rendimiento no se tocan (Fh8). Fórmulas: `partida_con_formula` y aviso (Fh9). Textos: cp1252 y CRLF (Fh14). Aviso
+  `nodo_en_raiz` (Fh13). Títulos `P;` del desglose (Fh20). T0 gana los pasos 10 y 11; T23 replica sobre Sigrid lo que lee el
+  datamart y mide la duración.
+
+**Decisiones abiertas para el humano** (`design.md` §11, «Decidido» vacío):
+- **D16, recomendado (a).** `dncpro.can` se queda en F-023: es mecánica del escritorio, una sola columna, sin altas. Pasarlo a
+  F-031 obligaría a rechazar el cambio de medición en COSTE de casi todas las partidas, o a dejar el DPC descuadrado.
+- **D24 (nueva), recomendado (a).** Topes hasta medir: previa hasta 10.000 nodos; confirmación hasta 2.000 filas y 120 s, que se
+  suben por App Setting tras medir en T23.
+- **Aplicaciones de D4b y D7b, a confirmar.** Se omite la cabecera de destino cerrada. En 5 y 7, sin `precio`, `pre` no cambia en
+  una fila existente.
 
 ## F-026 cerrada (2026-12-15) y desplegada (llave ABIERTA): T19 y T20 hechas
 

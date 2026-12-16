@@ -414,17 +414,17 @@
     },
     {
       "id": "F-023",
-      "title": "Endpoint de dominio para escribir el presupuesto de una obra (COSTE, VENTA y CERTIFICACIÓN fase 0), con su descomposición y planificación de compras",
-      "description": "Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Alcance decidido por el humano el 2026-12-16: COSTE (3), VENTA (7) y CERTIFICACIÓN (5), solo fase 0; el master y Oficina técnica quedan fuera; mover nodos es F-029. Crea capítulos y partidas en obrparpar (árbol común; la partida nueva lleva fila en 3, 5 y 7 fase 0 y en las versiones de 8 y 11, como la 0728), edita resumen, unidad y texto de los existentes, y escribe en obrparpre medición (total o desglosada en med, o borrar o dejar el desglose) y precio (en COSTE el que sale de la planificación de compras; en VENTA y CERTIFICACIÓN el de la app, con aviso si no cuadra). Descomposición entera o línea a línea: en VENTA y CERTIFICACIÓN es obrparpre.des; en COSTE es la planificación de compras (líneas de dncpro), en una fase B con llave propia. Al cambiar la medición en COSTE recalcula dncpro.can. Precedente: la conversión a mano de la 0728 por sql/write (2026-11-24). Común: previa por defecto y commit:true con autorización expresa; llaves propias cerradas; una transacción sin DELETE; reserva de ide bajo applock; idempotencia por contenido; relectura antes del COMMIT. La spec mide en producción (solo lectura) y T0 mide el escritorio en OBRA PRUEBA 5. El 2026-12-01 la valorada (planificación temporal por partida) se separó a F-026.",
+      "title": "Endpoint de dominio para escribir el presupuesto de una obra (COSTE, VENTA y CERTIFICACIÓN fase 0), con su medición y descomposición",
+      "description": "Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Alcance decidido por el humano el 2026-12-16: COSTE (3), VENTA (7) y CERTIFICACIÓN (5), solo fase 0; el master y Oficina técnica quedan fuera; mover nodos es F-029; la planificación de compras de COSTE (alta y edición de líneas dncpro) es F-031 (D20 c). Crea capítulos y partidas en obrparpar (árbol común; la partida nueva lleva filas vacías solo en los ámbitos de trabajo 3, 5 y 7 fase 0 con cabecera abierta, nunca en el master ni en fases > 0), edita resumen, unidad y texto de los existentes, y escribe en obrparpre medición (total o desglosada en med, o borrar o dejar el desglose) y precio (en VENTA y CERTIFICACIÓN el de la app, con aviso si no cuadra; en COSTE el calculado desde dncpro si hay líneas). Descomposición de VENTA y CERTIFICACIÓN (obrparpre.des) entera o línea a línea por posición + huella. Al cambiar la medición en COSTE recalcula dncpro.can (solo esa columna). Común: previa por defecto y commit:true con autorización expresa; llave propia cerrada; una transacción sin DELETE con topes de filas y tiempo; reserva de ide bajo applock; idempotencia por contenido (también de las altas de línea); relectura antes del COMMIT. La spec mide en producción (solo lectura), pasó una revisión independiente (v3) y T0 mide el escritorio en OBRA PRUEBA 5. El 2026-12-01 la valorada (planificación temporal por partida) se separó a F-026.",
       "acceptance": [
         "Spec aprobada por el humano con el modelo de filas medido en producción (solo lectura)",
         "Previa por defecto; commit:true con llave propia y autorización expresa",
         "Fase 0 cerrada, inactiva o sin cabecera rechazada con código; ámbitos fuera de 3, 5 y 7 rechazados",
-        "Estructura e importes en UNA transacción",
-        "Reintentar la misma petición no duplica capítulos ni partidas (sin_cambios)",
+        "Estructura e importes en UNA transacción, con tope de filas y de tiempo",
+        "Reintentar la misma petición no duplica capítulos, partidas ni líneas (sin_cambios)",
         "Editar un nodo existente avisa de que el árbol es común a todos los ámbitos",
         "Medición desglosada: con detalle, borrar o dejar; nunca se pisa sin que la app lo elija",
-        "Planificación de compras sin DELETE y sin tocar lo adjudicado más allá de la medición",
+        "Ninguna fila en el master ni en fases > 0; de dncpro solo se recalcula can",
         "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
         "bash harness/init.sh en verde"
       ],
