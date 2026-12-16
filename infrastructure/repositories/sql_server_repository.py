@@ -8,9 +8,13 @@ import pyodbc
 
 from config.settings import Settings
 from domain.models.document_models import DocumentoAmbiguoError, RawDocumentRecord
-from domain.models.sql_models import SqlReadRequest, SqlWriteRequest
+from domain.models.sql_models import QueryTimeoutError, SqlReadRequest, SqlWriteRequest
 from domain.ports.sql_repository import SqlRepository
 from infrastructure.security.identifier_guard import IdentifierGuard
+
+#: SQLSTATE con que el driver ODBC avisa de que vencio el plazo de la consulta
+#: (`SQL_ATTR_QUERY_TIMEOUT`) y cancelo la sentencia (F-013 R7).
+_SQLSTATE_TOPE = frozenset({"HYT00", "HYT01"})
 
 
 def build_document_query(
@@ -94,6 +98,21 @@ class SqlServerRepository(SqlRepository):
         finally:
             connection.close()
 
+    @contextmanager
+    def _tope_de_consulta(self, segundos: int) -> Iterator[None]:
+        """Traduce el vencimiento del plazo de consulta (SQLSTATE HYT00/HYT01) a
+        QueryTimeoutError (F-013 R7); cualquier otro error sale tal cual (R9).
+
+        Envuelve solo la ejecucion y la lectura: el HYT00 del login, que lanza
+        `pyodbc.connect`, queda fuera y no se traduce (R10).
+        """
+        try:
+            yield
+        except pyodbc.Error as exc:
+            if exc.args and exc.args[0] in _SQLSTATE_TOPE:
+                raise QueryTimeoutError(segundos) from exc
+            raise
+
     def _read_credentials(self) -> tuple[str, str]:
         return self._settings.sql_server_username, self._settings.sql_server_password
 
@@ -111,7 +130,12 @@ class SqlServerRepository(SqlRepository):
     # Lectura generica
     # ------------------------------------------------------------------ #
     def execute_read_query(self, request: SqlReadRequest) -> tuple[list[str], list[tuple[Any, ...]], bool]:
+        # Plazo de login: el de siempre (F-013 R3).
         timeout_seconds = request.timeout_seconds or self._settings.default_query_timeout_seconds
+        # Tope de la consulta: lo pedido, recortado al techo; sin `timeout_seconds`
+        # (lecturas internas de dominio, `model_construct`), el techo (R2, D4).
+        techo = self._settings.query_timeout_ceiling_seconds
+        tope = min(request.timeout_seconds or techo, techo)
         max_rows = request.max_rows or self._settings.default_max_rows
         username, password = self._read_credentials()
 
@@ -122,10 +146,13 @@ class SqlServerRepository(SqlRepository):
             password=password,
             autocommit=True,
         ) as connection:
+            # pyodbc copia el plazo al cursor SOLO al crearlo: va antes (R1).
+            connection.timeout = tope
             cursor = connection.cursor()
-            cursor.execute(request.sql, *request.parameters)
-            columns = [column[0] for column in cursor.description] if cursor.description else []
-            rows = cursor.fetchmany(max_rows + 1)
+            with self._tope_de_consulta(tope):
+                cursor.execute(request.sql, *request.parameters)
+                columns = [column[0] for column in cursor.description] if cursor.description else []
+                rows = cursor.fetchmany(max_rows + 1)
 
         truncated = len(rows) > max_rows
         if truncated:
