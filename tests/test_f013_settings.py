@@ -2,8 +2,8 @@
 """
 F-013 T1 · el techo del tope de consulta (R4) y el tope por defecto (R6).
 
-`QUERY_TIMEOUT_CEILING_SECONDS` vale 200 por defecto y admite de 1 a 229 (por
-debajo del corte de 230 s del balanceador); `DEFAULT_QUERY_TIMEOUT_SECONDS`
+`QUERY_TIMEOUT_CEILING_SECONDS` vale 230 por defecto y admite de 1 a 230 (el
+corte del balanceador; decision del humano del 2026-12-16, techo 230); `DEFAULT_QUERY_TIMEOUT_SECONDS`
 sigue en 30 (D1 (a)).
 
 Sin red ni base: antes de cada test se borra del entorno toda clave que
@@ -51,17 +51,17 @@ def ajustes(**extra: object) -> Settings:
     return Settings(_env_file=None, **{**_MINIMO, **extra})
 
 
-def test_f013_r4_el_techo_vale_200_por_defecto() -> None:
-    assert ajustes().query_timeout_ceiling_seconds == 200
+def test_f013_r4_el_techo_vale_230_por_defecto() -> None:
+    assert ajustes().query_timeout_ceiling_seconds == 230
 
 
-@pytest.mark.parametrize("valor", [1, 229])
-def test_f013_r4_los_limites_1_y_229_son_validos(valor: int) -> None:
+@pytest.mark.parametrize("valor", [1, 230])
+def test_f013_r4_los_limites_1_y_230_son_validos(valor: int) -> None:
     assert ajustes(**{_CLAVE: valor}).query_timeout_ceiling_seconds == valor
 
 
-@pytest.mark.parametrize("valor", [0, 230])
-def test_f013_r4_fuera_de_1_a_229_cargar_settings_falla(valor: int) -> None:
+@pytest.mark.parametrize("valor", [0, 231])
+def test_f013_r4_fuera_de_1_a_230_cargar_settings_falla(valor: int) -> None:
     with pytest.raises(ValidationError) as error:
         ajustes(**{_CLAVE: valor})
     assert _CLAVE in str(error.value)
@@ -80,4 +80,4 @@ def test_f013_r6_el_tope_por_defecto_sigue_en_30() -> None:
 
 def test_f013_r4_la_muestra_de_ajustes_trae_el_techo() -> None:
     muestra = json.loads((_RAIZ / "local.settings.sample.json").read_text(encoding="utf-8"))
-    assert muestra["Values"][_CLAVE] == "200"
+    assert muestra["Values"][_CLAVE] == "230"

@@ -51,7 +51,7 @@ def test_f013_r11_no_es_un_value_error_y_guarda_el_tope() -> None:
     assert type(error.timeout_seconds) is int
 
 
-@pytest.mark.parametrize("tope", [1, 30, 200])
+@pytest.mark.parametrize("tope", [1, 30, 230])
 def test_f013_r13_el_mensaje_explica_que_paso_y_que_hacer(tope: int) -> None:
     mensaje = str(QueryTimeoutError(tope))
     assert mensaje == (
@@ -119,7 +119,7 @@ def llamar(cuerpo: Any) -> tuple[int, dict[str, Any]]:
 # =====================================================================================
 
 
-@pytest.mark.parametrize("tope", [1, 45, 200])
+@pytest.mark.parametrize("tope", [1, 45, 230])
 def test_f013_r12_el_tope_agotado_responde_504_sin_filas(monkeypatch: pytest.MonkeyPatch, tope: int) -> None:
     _con_repositorio(monkeypatch, RepositorioDeLectura(lanza=QueryTimeoutError(tope)))
     estado, cuerpo = llamar(_CUERPO)
@@ -234,7 +234,7 @@ class _RepositorioQueFalla(Repositorio):
         raise self.error
 
 
-@pytest.mark.parametrize("error", [QueryTimeoutError(200), RuntimeError("fallo de lectura")],
+@pytest.mark.parametrize("error", [QueryTimeoutError(230), RuntimeError("fallo de lectura")],
                          ids=["QueryTimeoutError", "RuntimeError"])
 def test_f013_r16_planificacion_relanza_el_tope_como_cualquier_error_de_lectura(
     error: BaseException,

@@ -21,7 +21,7 @@ from domain.models.sql_models import QueryTimeoutError, SqlReadRequest
 from infrastructure.repositories import sql_server_repository as adaptador
 
 _DEFECTO = 37
-_TECHO = 200
+_TECHO = 230
 
 
 def _ajustes(techo: int = _TECHO) -> SimpleNamespace:
@@ -134,13 +134,13 @@ def test_f013_r1_el_tope_se_fija_antes_del_cursor(monkeypatch: pytest.MonkeyPatc
 @pytest.mark.parametrize(
     ("pedido", "techo", "tope"),
     [
-        (45, 200, 45),
-        (199, 200, 199),
-        (200, 200, 200),
-        (201, 200, 200),
+        (45, 230, 45),
+        (229, 230, 229),
+        (230, 230, 230),
         (230, 200, 200),
+        (201, 200, 200),
         (5, 3, 3),
-        (None, 200, 200),
+        (None, 230, 230),
         (None, 150, 150),
     ],
 )
