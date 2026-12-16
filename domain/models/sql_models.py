@@ -71,6 +71,22 @@ class SqlReadResponse(BaseModel):
     truncated: bool
 
 
+class QueryTimeoutError(Exception):
+    """La consulta agoto su tope y SQL Server la cancelo; no hay filas (F-013).
+
+    Hereda de `Exception` y no de `ValueError` (R11): las rutas responden 400 a
+    `ValueError` y esto no es un error de la peticion, sino del servidor (504).
+    """
+
+    def __init__(self, timeout_seconds: int) -> None:
+        self.timeout_seconds = int(timeout_seconds)
+        super().__init__(
+            f"La consulta supero el tope de {self.timeout_seconds} s y el servidor la cancelo; "
+            "no se devuelve ninguna fila. "
+            "Acotala (filtros, TOP, agregacion en SQL) o pagina con OFFSET/FETCH."
+        )
+
+
 class SqlWriteStatement(BaseModel):
     """
     Una sentencia de escritura dentro de un batch.
