@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **27 features**, 9 abiertas y 18 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 9 en Backlog y 18 en Done.
+Resumen: **27 features**, 9 abiertas y 18 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 1 en To do, 8 en Backlog y 18 en Done.
 
 ## Review
 
@@ -23,7 +23,9 @@ _Ninguna feature con la spec lista._
 
 ## To do
 
-_Nada comprometido._
+| # | Feature | Prioridad | Rigor | Rama |
+|---|---|---|---|---|
+| F-023 | Endpoint de dominio para escribir el presupuesto de una obra: presupuesto y master no cerrado | 21 | critico | `feature/F-023-presupuesto-obra` |
 
 ## Backlog
 
@@ -37,7 +39,6 @@ _Nada comprometido._
 | F-024 | Endpoint de dominio para lanzar las firmas de un comparativo | 18 | critico | `feature/F-024-lanzar-firmas-comparativo` |
 | F-021 | Endpoint de dominio para dar de alta un contrato de compra desde un comparativo, con su PDF | 19 | critico | `feature/F-021-alta-contrato` |
 | F-022 | Endpoint de dominio para cambiar el estado de un contrato de compra | 20 | critico | `feature/F-022-estado-contrato` |
-| F-023 | Endpoint de dominio para escribir el presupuesto de una obra: presupuesto y master no cerrado | 21 | critico | `feature/F-023-presupuesto-obra` |
 
 ## Done
 
@@ -114,7 +115,7 @@ Alta del 2026-11-24 (correo de Fermín del 2026-11-20). Recibe el contrato, el e
 
 ### F-023 · Endpoint de dominio para escribir el presupuesto de una obra: presupuesto y master no cerrado
 
-estado **pendiente** · prioridad 21 · rigor `critico` · SDD sí · rama `feature/F-023-presupuesto-obra`
+estado **to do (comprometida)** · prioridad 21 · rigor `critico` · SDD sí · rama `feature/F-023-presupuesto-obra`
 
 Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Escribe en un ámbito y fase de una obra (auxobramb): el presupuesto (coste o venta) y el master con la versión NO cerrada (rechaza fases o versiones cerradas). Crea también estructura: capítulos y partidas en obrparpar (árbol común a todos los ámbitos) y sus filas de obrparpre con medición y precio, más la descomposición si la hay. Precedente: la conversión a mano de descompuestos en partidas de la obra 0728 por sql/write (2026-11-24). Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI. El 2026-12-01 la valorada (planificación temporal por partida) se separó a F-026.
 
