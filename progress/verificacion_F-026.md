@@ -68,3 +68,18 @@ partidas)», ámbito COSTE, fase 0, con **10 columnas, de (1) Abr 26 a (10) Ene 
 **T20 cerrada (2026-12-15, decisión del humano):** «lo importante es que se ha guardado en sigrid». El datamart no se coteja:
 la foto de 180501 es del 2026-12-12 03:05 UTC (`_meta.v_frescura_obra`: congelada, «ventana», código de seis dígitos) y
 todavía trae lo anterior a T20. La obra no se restaura (obra de pruebas, decisión del humano).
+
+## Primer uso real · 0721 VENTA fase 0 (2026-12-16, líder, autorizado por el humano)
+
+Carga de la planificación de producción del Excel de Elena Díaz (control de costes, correo del 2026-12-01 13:06,
+hoja «% PROD», 24 capítulos × 18 meses). Decisiones del humano: los % de producción; **junio de 2026 a 0** y el mes 1
+del Excel en julio de 2026 (alarga a 202712); el capítulo 25 PRECIOS NUEVOS (no está en el Excel) **sin tocar**.
+- Cada partida de los capítulos 01-24 lleva el % mensual de su capítulo (= reparto proporcional al peso): 780
+  partidas, `unidad` `porcentaje`, `cabecera.fin` 202712. Script y ficheros fuera del repositorio (scratchpad).
+- Previa (dos veces iguales, y otra de control el día de la grabación): `previsto`, solo aviso
+  `planificacion_alargada`. Cuadre capítulo-mes frente a PROGRAMA PROD con la regla del datamart: ≤ 0,15 €, salvo
+  16 BAJA TENSION (1,71 €: en el Excel sus meses suman 10 € más que su total).
+- Grabación: 200 `actualizado`, `committed` true, 780 partidas; cabecera VENTA 18 → 19 periodos, `plafec` igual.
+  Relectura: 780 cadenas cambiadas, todas iguales a la previa, ninguna fuera de la petición; COSTE sin cambios.
+  Repetición: `sin_cambios`. `log` 8699683 «Acción : Planificación temporal (API), ámbito 7, partidas 780, alargada»,
+  `err` NULL. Copia de antes guardada fuera del repositorio.
