@@ -449,6 +449,22 @@ Reglas que **no** se deducen del código y que causan bugs si se ignoran:
 - **Límites duros**: `MAX_ALLOWED_ROWS` (1.000 filas por petición),
   `MAX_QUERY_TIMEOUT_SECONDS` (120 s) y un corte del balanceador a 230 s.
   Toda agregación se hace en SQL, nunca trayéndose filas para sumarlas fuera.
+- **Tope de la consulta en las lecturas** (F-013): `execute_read_query` fija
+  `connection.timeout` (plazo de consulta ODBC, `SQL_ATTR_QUERY_TIMEOUT`) **antes**
+  de crear el cursor, porque pyodbc lo copia al cursor solo al crearlo. El tope
+  es `min(timeout_seconds, QUERY_TIMEOUT_CEILING_SECONDS)`; sin `timeout_seconds`
+  (las lecturas internas de los endpoints de dominio, con `model_construct`), el
+  techo. El techo (200 s por defecto, de 1 a 229) queda por debajo del corte de
+  230 s: recorta, no rechaza, y `MAX_QUERY_TIMEOUT_SECONDS` sigue decidiendo qué
+  valor se acepta. Al vencer, el driver cancela la sentencia en el servidor
+  (SQLSTATE `HYT00`/`HYT01`) y el adaptador lanza `QueryTimeoutError` (dominio,
+  no hereda de `ValueError`), sin filas; `sql/read` responde **504** con
+  `details.type` `QueryTimeoutError` y `details.timeout_seconds`, y los endpoints
+  de dominio lo tratan como cualquier otro error de lectura. El plazo de login
+  sigue siendo `timeout_seconds` (o `DEFAULT_QUERY_TIMEOUT_SECONDS`). Fuera de
+  alcance: `sql/write` (F-027), las transacciones de escritura de dominio, que
+  fijan el plazo **después** de crear el cursor y por eso no aplica, y
+  `documents/read` y los lectores auxiliares, sin plazo de consulta.
 - **SQL siempre parametrizado** con `?` y valores en `parameters`.
 - **Las listas blancas de bases se aplican dos veces**: al campo `database` de
   la petición (la base de la conexión) y a **las bases que el SQL nombra
