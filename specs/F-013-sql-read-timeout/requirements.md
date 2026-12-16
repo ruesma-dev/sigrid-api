@@ -1,7 +1,7 @@
 # F-013 · `sql/read` aplica `timeout_seconds` como tope de la consulta, no solo del login (v2, 2026-12-16, aprobada; techo 230 s por decisión del humano, 2026-12-16)
 
-Rigor **critico** (disparador 4: cambia el contrato público de `sql/read`; ver `design.md`). Decisiones abiertas D1-D5 en
-`design.md` §10: los requisitos se escriben con la opción recomendada y cambian si el humano elige otra.
+Rigor **critico** (disparador 4: cambia el contrato público de `sql/read`; ver `design.md`). Decisiones D1-D5 cerradas en
+`design.md` §10 (humano, 2026-12-16): D1 (a), D2 (a) con techo 230 s, D3 (a), D4 (a), D5 (a).
 
 **El problema, en el código de hoy.** `SqlServerRepository.execute_read_query` pasa `timeout_seconds` a
 `pyodbc.connect(timeout=…)`, que es el plazo de **login**. La consulta no tiene plazo: cuando el balanceador corta la petición HTTP

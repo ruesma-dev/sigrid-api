@@ -1,6 +1,6 @@
 # F-013 · Tareas (v2, 2026-12-16, aprobada; techo 230 s por decisión del humano, 2026-12-16)
 
-D1-D5 abiertas (`design.md` §10); las tareas siguen la opción recomendada. Tests `test_f013_rN_*`, sin red ni BBDD: `pyodbc.connect` doblado con `monkeypatch` (patrón de `tests/test_f011_repositorio.py`) y `build_dependencies` doblado en las rutas (patrón de `tests/test_f012_rutas.py`). Rigor `critico`: fase RED antes de cada implementación y campaña de mutación exigida. Contra producción, **solo lecturas** por `sql/read` (T11, T12); ninguna escritura. Manuales: **T11, T12 y T13**.
+D1-D5 decididas (`design.md` §10, humano 2026-12-16; D2 con techo 230 s). Tests `test_f013_rN_*`, sin red ni BBDD: `pyodbc.connect` doblado con `monkeypatch` (patrón de `tests/test_f011_repositorio.py`) y `build_dependencies` doblado en las rutas (patrón de `tests/test_f012_rutas.py`). Rigor `critico`: fase RED antes de cada implementación y campaña de mutación exigida. Contra producción, **solo lecturas** por `sql/read` (T11, T12); ninguna escritura. Manuales: **T11, T12 y T13**.
 
 - [x] T1: RED de R4 y R6 en `tests/test_f013_settings.py` (defecto 230; 1 y 230 válidos; 0 y 231 rechazados, humano 2026-12-16: techo 230; `DEFAULT_QUERY_TIMEOUT_SECONDS` sigue en 30)  |  Verificación: `pytest tests/test_f013_settings.py` falla por la razón esperada
 - [x] T2: `config/settings.py` con `query_timeout_ceiling_seconds` (`QUERY_TIMEOUT_CEILING_SECONDS`, 230, 1-230) y `local.settings.sample.json` con la clave (R4, R6)  |  Verificación: `pytest tests/test_f013_settings.py` en verde
