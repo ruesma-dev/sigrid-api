@@ -2,7 +2,7 @@
 
 D1-D5 abiertas (`design.md` §10); las tareas siguen la opción recomendada. Tests `test_f013_rN_*`, sin red ni BBDD: `pyodbc.connect` doblado con `monkeypatch` (patrón de `tests/test_f011_repositorio.py`) y `build_dependencies` doblado en las rutas (patrón de `tests/test_f012_rutas.py`). Rigor `critico`: fase RED antes de cada implementación y campaña de mutación exigida. Contra producción, **solo lecturas** por `sql/read` (T11, T12); ninguna escritura. Manuales: **T11, T12 y T13**.
 
-- [ ] T1: RED de R4 y R6 en `tests/test_f013_settings.py` (defecto 200; 1 y 229 válidos; 0 y 230 rechazados; `DEFAULT_QUERY_TIMEOUT_SECONDS` sigue en 30)  |  Verificación: `pytest tests/test_f013_settings.py` falla por la razón esperada
+- [x] T1: RED de R4 y R6 en `tests/test_f013_settings.py` (defecto 200; 1 y 229 válidos; 0 y 230 rechazados; `DEFAULT_QUERY_TIMEOUT_SECONDS` sigue en 30)  |  Verificación: `pytest tests/test_f013_settings.py` falla por la razón esperada
 - [ ] T2: `config/settings.py` con `query_timeout_ceiling_seconds` (`QUERY_TIMEOUT_CEILING_SECONDS`, 200, 1-229) y `local.settings.sample.json` con la clave (R4, R6)  |  Verificación: `pytest tests/test_f013_settings.py` en verde
 - [ ] T3: RED de R11 (y del mensaje de R13) para `QueryTimeoutError` en `tests/test_f013_rutas.py`: no es `ValueError`, guarda `timeout_seconds`, el mensaje cita N s, «cancelo», «ninguna fila», `OFFSET/FETCH`  |  Verificación: `pytest tests/test_f013_rutas.py -k "r11 or r13"` falla por la razón esperada
 - [ ] T4: `domain/models/sql_models.py` con `QueryTimeoutError(Exception)` (R11, R13)  |  Verificación: `pytest tests/test_f013_rutas.py -k "r11 or r13"` en verde
