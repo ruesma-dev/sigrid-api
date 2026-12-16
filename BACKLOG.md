@@ -25,7 +25,7 @@ _Ninguna feature con la spec lista._
 
 | # | Feature | Prioridad | Rigor | Rama |
 |---|---|---|---|---|
-| F-023 | Endpoint de dominio para escribir el presupuesto de una obra: COSTE, VENTA y CERTIFICACIÓN fase 0 | 21 | critico | `feature/F-023-presupuesto-obra` |
+| F-023 | Endpoint de dominio para escribir el presupuesto de una obra (COSTE, VENTA y CERTIFICACIÓN fase 0), con su descomposición y planificación de compras | 21 | critico | `feature/F-023-presupuesto-obra` |
 
 ## Backlog
 
@@ -114,11 +114,11 @@ estado **pendiente** · prioridad 20 · rigor `critico` · SDD sí · rama `feat
 
 Alta del 2026-11-24 (correo de Fermín del 2026-11-20). Recibe el contrato, el estado de destino del catálogo conest tip 44 (1 PFP, 3 EPF, 5 RFP, 6 COMD, 7 FIR, 8 TER, 9 RES), el usuario y una referencia externa. Escribe con.est y su paso en el historial de procesos de Sigrid (quién y cuándo), para que se vea igual que hecho desde Sigrid; valida que la transición sea válida. Medido en el datamart: en confir, ord vale siempre 0; fir = 0 es firma pendiente y un rol repite firma con los reenvíos. Fuera, sin alta: firma de escalón (rechazo y vuelta al anterior) y alta de proveedor desde un contacto temporal. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.
 
-### F-023 · Endpoint de dominio para escribir el presupuesto de una obra: COSTE, VENTA y CERTIFICACIÓN fase 0
+### F-023 · Endpoint de dominio para escribir el presupuesto de una obra (COSTE, VENTA y CERTIFICACIÓN fase 0), con su descomposición y planificación de compras
 
 estado **to do (comprometida)** · prioridad 21 · rigor `critico` · SDD sí · rama `feature/F-023-presupuesto-obra`
 
-Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Alcance decidido por el humano el 2026-12-16: COSTE (3), VENTA (7) y CERTIFICACIÓN (5), solo fase 0; el master queda fuera. En esos ámbitos, «todo»: crea capítulos y partidas en obrparpar (árbol común a todos los ámbitos), edita resumen, unidad y texto de los existentes, y escribe en obrparpre medición, precio y la descomposición completa (des: factor, código alternativo o «código 2», naturaleza, texto largo). En COSTE recalcula la cantidad de las líneas de la planificación de compras (dncpro.can) al cambiar la medición si el escritorio lo hace (T0); el alta y edición de la planificación de compras se propone como feature aparte (D15). Precedente: la conversión a mano de descompuestos en partidas de la obra 0728 por sql/write (2026-11-24). Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide bajo applock; idempotencia por contenido (clave obra-padre-código); relectura antes del COMMIT. La spec mide antes en producción (solo lectura) y T0 mide el escritorio en OBRA PRUEBA 5. El 2026-12-01 la valorada (planificación temporal por partida) se separó a F-026.
+Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Alcance decidido por el humano el 2026-12-16: COSTE (3), VENTA (7) y CERTIFICACIÓN (5), solo fase 0; el master y Oficina técnica quedan fuera; mover nodos es F-029. Crea capítulos y partidas en obrparpar (árbol común; la partida nueva lleva fila en 3, 5 y 7), edita resumen, unidad y texto de los existentes, y escribe en obrparpre medición (total o desglosada en med, o borrar o dejar el desglose) y precio, que la API calcula desde la descomposición. Descomposición entera o línea a línea: en VENTA y CERTIFICACIÓN es obrparpre.des; en COSTE es la planificación de compras (líneas de dncpro), en una fase B con llave propia. Al cambiar la medición en COSTE recalcula dncpro.can. Precedente: la conversión a mano de la 0728 por sql/write (2026-11-24). Común: previa por defecto y commit:true con autorización expresa; llaves propias cerradas; una transacción sin DELETE; reserva de ide bajo applock; idempotencia por contenido; relectura antes del COMMIT. La spec mide en producción (solo lectura) y T0 mide el escritorio en OBRA PRUEBA 5. El 2026-12-01 la valorada (planificación temporal por partida) se separó a F-026.
 
 ### F-029 · Endpoint de dominio para mover capítulos y partidas del presupuesto de una obra (cambiar padre y posición)
 

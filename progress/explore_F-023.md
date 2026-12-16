@@ -3,7 +3,7 @@
 
 Medido el 2026-12-16 por `POST /api/sql/read` de la API desplegada (base `ruesma`), con agregados y `TOP`; `truncated` falso salvo
 donde se dice. **Ninguna escritura ni previa de dominio.** Scripts y salidas en el scratchpad del spec-author, fuera del
-repositorio. Sin usuarios ni nombres: `ide`, códigos de obra y cifras. Numeración propia `PR1`-`PR22` (presupuesto; PR15-PR21 son de la spec v2, PR22 será T0), para no
+repositorio. Sin usuarios ni nombres: `ide`, códigos de obra y cifras. Numeración propia `PR1`-`PR28` (presupuesto; PR15-PR21 de la spec v2, PR22-PR27 de la v3, PR28 será T0), para no
 chocar con las `M` de las specs que se redactan en paralelo. Diccionario: `azure-apps/sigrid_tablas.md` (`obrparpar`,
 `obrparpre`, `obrfasamb`, `obramb`, `auxobramb`); conocimiento: `azure-apps/sigrid_conocimiento/presupuesto.yaml`
 (`S-PRE-*`) y `datamart_presupuesto.yaml` (`DM-*`). Precedente: la 0728 (memoria del 2026-11-24, `S-PRE-ESCRIBIR-ESTRUCTURA`).
@@ -159,6 +159,55 @@ rechazo) y «Copiar fecha de inicio a planificación de compras» (377). Como PR
 Filas en COSTE (fases 0, 1), CERTIFICACIÓN (0, 2-6), VENTA (0, 1), master 8 (0, 1) y 11 (0, 1); una línea de `dncpro`, `des` y
 `planif` en COSTE fase 0. Editar su resumen se vería en todos esos ámbitos y versiones (D14).
 
+## PR22 · La medición desglosada (`obrparpre.med`) es texto (spec v3)
+
+4.500 filas de fase 0 con `haymed` 1 (1.500 por ámbito 3, 7 y 5, las más recientes). `med` (`image`) guarda **texto** en cp1252
+(3.623 en ASCII puro, 877 con acentos), renglones separados por CRLF y CRLF final:
+
+- Cabecera `<n>|<m>||`: `n` = número de renglones (4.500 de 4.500); `m` impar de 1 a 15 (1: 2.464, 3: 1.061, 5: 303, 15: 246,
+  11: 234, 7: 181): por lo visto, máscara de las columnas en uso (bit 0 uds, 1 largo, 2 ancho, 3 alto). T0 lo confirma.
+- Renglón `;0|<comentario>|<uds>|<largo>|<ancho>|<alto>||` (8 campos al partir por `|`, 16.760 de 16.760; el 7.º vacío en todos);
+  1.302 renglones con un valor negativo. Cierra casi siempre un `P;0||0|0|0|0||` (4.541, todos a 0); 2 renglones `T;`.
+- **Regla:** `can` = Σ de los renglones `;0` de ROUND(producto de sus valores distintos de 0, `obr.decmd`) mitad hacia arriba (un
+  renglón todo a 0 vale 0): cuadra en 4.492 de 4.500 (99,8 %); los 8 restantes, redondeos intermedios no explicados.
+- `obr` lleva `decr`, `decc`, `decp`, `deci`, `decmd`, `decms`, `decmu` (en 401 obras 3, 3, 2, 2, 2, 2, -1; `decmd` = 2 en todas
+  las de la muestra).
+
+## PR23 · Filas de las partidas creadas en el escritorio
+
+Las 632 partidas con `ide` > 428.700 (28 obras), por conjunto de (ámbito, fase) con fila: 203 con 3, 5, 7 fase 0 más 8, 9, 11
+fases 0-1; 136 con 3, 5, 7 fase 0 más 8 y 11; 70 con 2, 3 y 8; 39 sin ninguna; 29 con 3 y 7; 15 solo 3; 7 solo 7. Las de 8, 9 y
+11 son versiones del master guardadas después. Las filas de fase 0 a cero (`can` y `pre` 0): 134 en 7, 120 en 5, 51 en 3.
+
+## PR24 · Clave de línea
+
+- `des` de VENTA fase 0 (1.388 partidas, 5.616 líneas): código repetido dentro de la partida en 28 (2 %), igual con el código 2;
+  código vacío en 50. COSTE fase 0 (1.500): ninguno repetido, 20 vacíos. Solo la posición identifica una línea de `des`.
+- `dncpro`: (necesidad, partida, producto) repetido en 43.568 grupos (178.399 líneas); (necesidad, partida, `pos`) en 27. La clave
+  es `dncpro.ide`.
+
+## PR25 · Precio de la partida desde su descomposición
+
+- COSTE fase 0 con planificación de compras (2.448 partidas, PR17): `pre` = Σ ROUND(`canren` × factor × `pre` de línea,
+  `obr.decp`) en 2.365 (96,6 %); `pre` × `can` ≈ Σ `can` × `pre` de línea (1 %) en 2.444. 380 tienen líneas adjudicadas.
+- VENTA fase 0 (1.388 con `des`): la misma regla sobre `des` en 526; con porcentajes (tipos 4 y 13, 766 partidas) su campo 3 es
+  **la base acumulada** de las líneas anteriores en las 766, y aun así solo 39 cuadran: en VENTA el precio suele ser el del
+  contrato, no la suma. CERTIFICACIÓN: 21 de 42.
+
+## PR26 · Columnas de una línea de `dncpro` (8 obras recientes, 6.622 líneas)
+
+Con valor: `dncide`, `pos`, `paride` (todas); `proide` 6.337 (producto, `con.tip` 3); `res` 6.603 (≠ nombre del producto en casi
+todas); `tex` 4.494; `unimed` 6.376; `can` 6.129; `pre` 6.330; `cod2` 5.737; `cenide` 6.527 (= `obr.cenide` en 6.527); `caaide`
+6.233 (igual al de la partida solo en 82: origen sin medir, quizá `auxpronat.caagascod`); `canren` 6.295; `factip` 821 y `faccan`
+722; `natide` 6.328 (= la del producto en 5.847); `tipman` 1 en 5.127; `canref`/`preref` ~3.400 (del master); `adjctride` y
+`adjctrlin` 1.350 (los pone compras al adjudicar); `entide` 346. El resto a 0 o `''`; `tex`, `com`, `med`, `medfijdis` NULL.
+`pos`: salto de 64 entre líneas seguidas de una partida en 2.810 de ~3.500 pares; la numeración es del documento entero.
+
+## PR27 · Cabecera `dnc` y enlaces
+
+`dnc` (15 columnas: `obride`, `empide`, `tex`, `fas`, `cenide`, `ambide`…) **sin totales**: nada que recalcular. En 180501, 42 de
+las 126 líneas están en un comparativo (`comlin.dncproide`). Ninguna fila de `log` con `tab` `dnc` o `dncpro`.
+
 ## Lo que dice el datamart (spec v2, D15-D19)
 
 - **Dos pestañas en COSTE fase 0.** «Descomposición» = `obrparpre.des`; «Planificación compras» = `dncpro` de `obr.dncide`, «el
@@ -185,19 +234,24 @@ Filas en COSTE (fases 0, 1), CERTIFICACIÓN (0, 2-6), VENTA (0, 1), master 8 (0,
 
 ## T0 · Consultas para medir el escritorio en OBRA PRUEBA 5 (180501, `obr.ide` 1263034, solo `sql/read`)
 
-Pasos del humano en el escritorio, anotando hora y valores: (1) COSTE fase 0: capítulo `90` bajo `CD` y partida `90.01` con
-unidad, medición 10 y precio 5; (2) a `90.01`, en «Descomposición», dos líneas (un material con código alternativo, naturaleza y
-texto largo de dos renglones; una mano de obra con factor); (3) medición de `90.01` a 12; (4) medición de `01.01` (252219, con
-una línea de planificación de compras) de 200 a 210 y vuelta a 200; (5) cambiar resumen, unidad y texto de `90.01`; (6) intentar
-cambiar la medición de `11.01` (421924, `haymed` 1) y anotar qué deja hacer (si cambia, dejarla como estaba); (7) en
-CERTIFICACIÓN fase 0, medición y precio a `90.01`. El agente relee `MAX(ide)` de `obrparpar` justo antes (el 2026-12-16, 429.644)
-y lanza T0-a a T0-e antes del paso 1 y después de cada paso (fotos fuera del repositorio). Si algo contradice R13-R24, PARAR.
+Pasos del humano en el escritorio, anotando hora y valores. **Fase A:** (1) COSTE fase 0: capítulo `90` bajo `CD` y partida
+`90.01` con unidad, medición 10 y precio 5 (¿qué filas de 3, 5 y 7 nacen?); (2) medición de `01.01` (252219, una línea de
+planificación de compras) de 200 a 210 y vuelta a 200; (3) cambiar resumen, unidad y texto de `90.01`; (4) a `90.01`, en COSTE,
+medición desglosada de dos renglones (uno con largo y ancho, otro con un negativo y un acento en el comentario), luego quitar el
+desglose dejando el total; (5) en VENTA fase 0, a `90.01`, medición, una descomposición de tres líneas (material con código
+alternativo, naturaleza y texto largo de dos renglones; mano de obra con factor; un porcentaje de medios auxiliares) y ver qué
+precio pone; editar después la segunda línea; (6) en CERTIFICACIÓN fase 0, medición y precio a `90.01`; (7) intentar cambiar la
+medición de `11.01` (421924, `haymed` 1) sin tocar el desglose. **Fase B:** (8) en la Planificación compras de `90.01`, dar de
+alta dos líneas (con producto y sin él; una con factor), cambiar el rendimiento, el precio y el código 2 de una, y ver qué precio
+y qué `can` quedan; (9) intentar borrar una línea que está en un comparativo (sin confirmar si deja). El agente relee `MAX(ide)` de
+`obrparpar` y de `dncpro` justo antes y lanza T0-a a T0-e antes del paso 1 y después de cada paso (fotos fuera del repositorio).
+Si algo contradice R11-R28 de la v3 (otra tabla, filas en otros ámbitos, columnas distintas), PARAR.
 
 ```sql
 -- T0-a · nodos nuevos, todas las columnas
 SELECT * FROM dbo.obrparpar WHERE obride = ? AND ide > ? ORDER BY ide
 -- T0-b · filas de los nodos nuevos, de 01.01 (252219) y de 11.01 (421924), en todos los ámbitos y fases
-SELECT ide, paride, amb, fas, can, pre, haymed, DATALENGTH(med) AS lmed, haydes, CAST(des AS varchar(max)) AS des,
+SELECT ide, paride, amb, fas, can, pre, haymed, CONVERT(varchar(max), CAST(med AS varbinary(max)), 2) AS med_hex, haydes, CAST(des AS varchar(max)) AS des,
        CAST(planif AS varchar(max)) AS planif, CAST(tex AS varchar(max)) AS tex, totinc, totinc2, coepas, varest, tipdes, marseg,
        canedi, impcoe, impOcoe
 FROM dbo.obrparpre WHERE obride = ? AND (paride > ? OR paride IN (252219, 421924)) ORDER BY paride, amb, fas
@@ -208,7 +262,8 @@ FROM dbo.obrparpre WHERE obride = ? GROUP BY amb, fas ORDER BY amb, fas
 SELECT ide, ope, tab, tip, cod, est, fec, hor, CAST(tex AS varchar(300)) AS tex FROM dbo.log
 WHERE fec >= ? AND (cod = '180501' OR tab LIKE 'obr%') ORDER BY ide
 -- T0-e · líneas de planificación de compras de 01.01 y de los nodos nuevos
-SELECT d.ide, d.paride, d.pos, d.can, d.canren, d.factip, d.faccan, d.medfij, d.cod2, d.adjctride, d.edi, d.numedi
+SELECT d.ide, d.paride, d.pos, d.proide, d.natide, d.caaide, d.cenide, d.tipman, d.res, d.unimed, d.can, d.pre, d.canren,
+       d.factip, d.faccan, d.medfij, d.cod2, d.canref, d.preref, d.adjctride, d.edi, d.numedi, DATALENGTH(d.tex) AS ltex
 FROM dbo.dncpro d WHERE d.dncide = (SELECT o.dncide FROM dbo.obr o WHERE o.ide = ?) AND (d.paride = 252219 OR d.paride > ?)
 ORDER BY d.paride, d.pos, d.ide
 ```

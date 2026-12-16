@@ -7,23 +7,23 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-023 · spec v2 escrita (2026-12-16, spec-author), pendiente del resumen al humano
+## F-023 · spec v3 escrita (2026-12-16, spec-author), pendiente del resumen al humano
 
-Rama `feature/F-023-presupuesto-obra` (worktree `sigrid-api-F-023`). v2 tras la decisión del humano del 2026-12-16 (D1: COSTE,
-VENTA y CERTIFICACIÓN, fase 0, «todo»; el master fuera). `specs/F-023-presupuesto-obra/` y mediciones en
-`progress/explore_F-023.md` (PR1-PR21, solo `sql/read`, más lo que dice el datamart). Endpoint `POST /api/sigrid/presupuesto`:
-crea capítulos y partidas (clave obra-padre-código), edita `res`, `unimed` y `tex` de los existentes, y escribe medición, precio y
-descomposición completa (`des`, 37 campos con factor, código alternativo, naturaleza y texto largo) en la fase 0 de un ámbito;
-nunca `planif` ni `obrfasamb` (F-026). Decisiones para el humano (`design.md` §11), las importantes:
-- **D15, la más importante:** el «descompuesto» del jefe de obra en COSTE fase 0 es la **planificación de compras** (`dncpro`, el
-  DPC: 73 columnas, enlazado con comparativos y contratos), no `des`. Recomendado: feature aparte; F-023 escribe la Descomposición.
-- **D16:** al cambiar la medición en COSTE, la API recalcula `dncpro.can` (= `canren` × factor × medición, así está el 99,9 %) si
-  T0 confirma que el escritorio lo hace.
-- **D17 «código 2»:** `obrparpar` no tiene segundo código; es el «Código alternativo» de la línea (campo 7 de `des`, `dncpro.cod2`).
-  ¿Es eso o otro campo de la pantalla de la partida?
-- **D19 Oficina técnica:** ¿su descompuesto es la Descomposición de COSTE fase 0 al adjudicar, o el ámbito 2 ESTUDIO?
-- D3 editar solo `res`, `unimed`, `tex` (no `cod` ni mover); D14 editar un nodo se ve en todos los ámbitos y en el master guardado
-  (aviso); D18 seguir rechazando pisar una `des` copiada de la planificación; D2, D4-D13 como en v1 (sin el master).
+Rama `feature/F-023-presupuesto-obra` (worktree `sigrid-api-F-023`). v3 tras las decisiones del humano sobre la v2 (D3 a, D4 b, D5
+tres opciones, D6 b, D7 c, D11 10.000, D15 b, D19 fuera; mover nodos = F-029). `specs/F-023-presupuesto-obra/` con un cuarto
+fichero, `formatos.md` (formatos exactos de `med`, `des` y `dncpro`), y mediciones PR22-PR27 en `progress/explore_F-023.md`.
+Hallazgos: `med` es **texto** cp1252 (cabecera, un renglón por línea, `can` = Σ renglones a `obr.decmd`, 99,8 %); el precio de COSTE
+= Σ ROUND(`canren` × factor × `pre`, `decp`) de sus líneas de `dncpro` (96,6 %), pero en VENTA solo cuadra el 41 % (precio de
+contrato); en VENTA los porcentajes llevan como precio la base acumulada (766 de 766); la única clave de línea de `dncpro` es su
+`ide` y la de `des`, la posición. Decisiones abiertas para el humano (`design.md` §11), las importantes:
+- **D20:** dos fases en la misma spec: A (nodos, filas, `med`, `des`, precio, `dncpro.can`) y B (alta y edición de líneas de
+  `dncpro`, con llave propia y su propio T0 en el escritorio).
+- **D21/D22:** sin `DELETE`, una línea de planificación se «quita» a 0; las adjudicadas o en comparativo no cambian producto,
+  naturaleza ni (adjudicadas) precio.
+- **D7b:** con descomposición manda el precio calculado; en VENTA eso pisa el precio de contrato en el 59 % de las partidas.
+- **D5b:** si T0 no confirma el formato de `med`, la API solo podrá borrar o dejar el desglose.
+- D4b filas vacías en 3, 5 y 7 (no en el master); D6b clave de línea; D23 columnas derivadas del alta de `dncpro` (`caaide`,
+  `tipman`, `pos`) a medir en T0B; el resto (D2, D8-D10, D12-D14, D16-D18) como en v2.
 
 ## F-026 cerrada (2026-12-15) y desplegada (llave ABIERTA): T19 y T20 hechas
 
