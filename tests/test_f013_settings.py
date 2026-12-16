@@ -3,8 +3,8 @@
 F-013 T1 · el techo del tope de consulta (R4) y el tope por defecto (R6).
 
 `QUERY_TIMEOUT_CEILING_SECONDS` vale 230 por defecto y admite de 1 a 230 (el
-corte del balanceador; decision del humano del 2026-12-16, techo 230); `DEFAULT_QUERY_TIMEOUT_SECONDS`
-sigue en 30 (D1 (a)).
+corte del balanceador; decision del humano del 2026-12-16, techo 230);
+`DEFAULT_QUERY_TIMEOUT_SECONDS` sigue en 30 (D1 (a)).
 
 Sin red ni base: antes de cada test se borra del entorno toda clave que
 `Settings` reconozca y se construye con `_env_file=None` (como F-020 y F-026).

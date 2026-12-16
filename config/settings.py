@@ -33,10 +33,10 @@ class Settings(BaseSettings):
     default_query_timeout_seconds: int = Field(30, alias="DEFAULT_QUERY_TIMEOUT_SECONDS")
     max_query_timeout_seconds: int = Field(120, alias="MAX_QUERY_TIMEOUT_SECONDS")
     # Techo del tope de consulta de sql/read y de las lecturas de dominio (F-013 R2, R4):
-    # por debajo del corte de 230 s del balanceador. Recorta, no rechaza: la peticion
-    # se valida contra MAX_QUERY_TIMEOUT_SECONDS como siempre.
+    # como mucho el corte de 230 s del balanceador (decision del humano, 2026-12-16).
+    # Recorta, no rechaza: la peticion se valida contra MAX_QUERY_TIMEOUT_SECONDS.
     query_timeout_ceiling_seconds: int = Field(
-        200, alias="QUERY_TIMEOUT_CEILING_SECONDS", ge=1, le=229
+        230, alias="QUERY_TIMEOUT_CEILING_SECONDS", ge=1, le=230
     )
 
     default_max_rows: int = Field(200, alias="DEFAULT_MAX_ROWS")
