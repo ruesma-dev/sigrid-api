@@ -7,6 +7,22 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
+## F-013 spec escrita (2026-12-16), pendiente de aprobar: plazo de la consulta en `sql/read`
+
+Spec v1 en `specs/F-013-sql-read-timeout/` (rama `feature/F-013-sql-read-timeout`, worktree `sigrid-api-F-013`), rigor
+`critico` (disparador 4). Sin código. Decisiones abiertas para el humano (`design.md` §10), con su recomendación:
+
+- **D1** tope por defecto: 30 s, el de hoy (a).
+- **D2** techo bajo los 230 s: `QUERY_TIMEOUT_CEILING_SECONDS` = 200 que recorta sin 400 (a); bajar `MAX_QUERY_TIMEOUT_SECONDS`
+  rompería el datamart, que manda 230 en cada página.
+- **D3** código al saltar: 504 con `details.type` `QueryTimeoutError` (a).
+- **D4** lecturas internas de los endpoints de dominio: también con el techo de 200 s (a).
+- **D5** hallazgo: pyodbc copia el plazo al cursor solo al crearlo (fuente 5.2.0, `Cursor_New`), así que el
+  `cursor.connection.timeout` de los casos de uso de dominio **no aplica**: las escrituras de dominio y `sql/write` no tienen
+  plazo de consulta hoy. Recomendado (a): `sql/write` en F-027 y una feature nueva para el resto.
+
+Superficie compartida con F-027 en `design.md` §7. Aviso a mcp-sigrid (Fermín) del contrato del 504, lo decide el líder.
+
 ## F-026 cerrada (2026-12-15) y desplegada (llave ABIERTA): T19 y T20 hechas
 
 **Estado (2026-12-15): `done`, con el OK del humano a la PARADA 2** («ok»), tras aceptar por escrito los 7 equivalentes de la
