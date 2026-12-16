@@ -11,8 +11,14 @@ desde aquí.
 
 **Spec aprobada por el humano el 2026-12-16** (D1-D5 en (a)). Implementer: T1-T9 hechas, un commit por tarea, fase RED
 pegada en `progress/impl_F-013.md`. Sin desviaciones de `design.md`. Documentación: `docs/ARCHITECTURE.md` y
-`azure-apps/sigrid_api.md` (commit `8dfc2e1` en `azure-apps`, **sin push**). Quedan T10 (mutación), T15, y las MANUAL
-T11-T13 (antes y después del despliegue) y T14 (reviewer, la lanza el líder).
+`azure-apps/sigrid_api.md` (commits `8dfc2e1`, `dd94722` y `09fe466` en `azure-apps`, **sin push**).
+
+- **Techo 230 s** (cambio de decisión del humano, 2026-12-16, vía líder): código, tests, spec v2 y documentación corregidos
+  con commits nuevos. T11 N/A para el datamart.
+- **T10 sin hacer:** la campaña de mutación abortó en la línea base (exit 3: la suite limpia no cupo en 600 s con la máquina
+  cargada por otros proyectos). Relanzar con la máquina libre. Árbol limpio.
+- **T15:** `init.sh` con 7255 passed, cobertura 100 % (26/26); único KO, **falta `.env` en el worktree** (no lo toco).
+- Quedan las MANUAL T12-T13 (tras desplegar) y T14 (reviewer, la lanza el líder). Informe: `progress/impl_F-013.md`.
 
 ### Spec (2026-12-16)
 
