@@ -1,4 +1,4 @@
-# F-013 · Diseño: plazo de la consulta en `sql/read` (v1, 2026-12-16, pendiente de aprobar)
+# F-013 · Diseño: plazo de la consulta en `sql/read` (v2, 2026-12-16, aprobada; techo 230 s por decisión del humano, 2026-12-16)
 
 **Rigor: `critico`.** Disparador **4** de «Niveles de rigor» (`CHECKPOINTS.md`): cambia el **contrato público** de
 `POST /api/sql/read` (respuesta nueva 504 y tope efectivo de la consulta), que consumen `datamart-seg-anual`, albaranes,
@@ -12,9 +12,9 @@ proformas, facturas, retenciones, finanzas-remesas, postventa-incidencias, los s
 | ¿Qué falla hoy? | `timeout_seconds` solo llega a `pyodbc.connect(timeout=…)` (login). La consulta no tiene plazo y sigue en el SQL Server cuando el balanceador corta a los 230 s |
 | ¿Qué cambia? | `execute_read_query` fija `connection.timeout` (plazo de consulta) **antes** de crear el cursor, y traduce el `HYT00`/`HYT01` de pyodbc a `QueryTimeoutError` |
 | Tope por defecto | `DEFAULT_QUERY_TIMEOUT_SECONDS`, 30 s, el de hoy (D1) |
-| Tope máximo | Nuevo `QUERY_TIMEOUT_CEILING_SECONDS` = **200 s**, por debajo del corte de 230 s. Recorta, no rechaza: el datamart sigue mandando 230 sin 400 (D2) |
+| Tope máximo | Nuevo `QUERY_TIMEOUT_CEILING_SECONDS` = **230 s**, el corte del balanceador (humano, 2026-12-16: techo 230). Recorta, no rechaza: el datamart sigue mandando 230 sin 400 (D2) |
 | Respuesta al saltar | **504** `{ok:false, error, details:{type:"QueryTimeoutError", timeout_seconds}}`, sin filas (D3) |
-| ¿Y los clientes actuales? | Éxito idéntico; validación (`MAX_QUERY_TIMEOUT_SECONDS`) idéntica. Lo único nuevo: una consulta de más de 200 s, o de más de su `timeout_seconds`, ahora se cancela y devuelve 504 en vez de seguir (§9, riesgo R-a) |
+| ¿Y los clientes actuales? | Éxito idéntico; validación (`MAX_QUERY_TIMEOUT_SECONDS`) idéntica. Lo único nuevo: una consulta de más de su `timeout_seconds` (como mucho 230 s) ahora se cancela en el servidor en vez de seguir; con 230 s lo normal es que el cliente reciba antes el 504 del balanceador (§9, R-a y R-b) |
 
 ## 2. Encaje en la arquitectura
 
@@ -32,21 +32,21 @@ factura, partes, albarán clásico y planificación): así las protege a todas s
 | Fichero | Qué |
 |---|---|
 | `tests/test_f013_repositorio.py` | R1-R3, R7-R10: `monkeypatch` de `adaptador.pyodbc.connect` (patrón de `tests/test_f011_repositorio.py`) con una conexión falsa que registra el orden `timeout = …` / `cursor()` y un cursor que lanza `pyodbc.OperationalError("HYT00", …)` en `execute` o en `fetchmany` |
-| `tests/test_f013_settings.py` | R4, R6: defecto 200, límites 1 y 229 aceptados, 0 y 230 rechazados |
+| `tests/test_f013_settings.py` | R4, R6: defecto 230, límites 1 y 230 aceptados, 0 y 231 rechazados |
 | `tests/test_f013_rutas.py` | R5, R11-R16: la ruta `sql_read` con `build_dependencies` doblado (patrón de `tests/test_f012_rutas.py`), y R16 sobre `UpdatePlanificacionUseCase` con `tests/f026_dobles.py` |
 
 ## 4. Ficheros a modificar
 
 | Fichero | Cambio |
 |---|---|
-| `config/settings.py` | Campo `query_timeout_ceiling_seconds: int = Field(200, alias="QUERY_TIMEOUT_CEILING_SECONDS", ge=1, le=229)`, junto a `max_query_timeout_seconds` |
-| `local.settings.sample.json` | `"QUERY_TIMEOUT_CEILING_SECONDS": "200"` junto a `MAX_QUERY_TIMEOUT_SECONDS` (el repositorio no tiene `.env.example`) |
+| `config/settings.py` | Campo `query_timeout_ceiling_seconds: int = Field(230, alias="QUERY_TIMEOUT_CEILING_SECONDS", ge=1, le=230)`, junto a `max_query_timeout_seconds` |
+| `local.settings.sample.json` | `"QUERY_TIMEOUT_CEILING_SECONDS": "230"` junto a `MAX_QUERY_TIMEOUT_SECONDS` (el repositorio no tiene `.env.example`) |
 | `domain/models/sql_models.py` | Clase `QueryTimeoutError(Exception)` (§6) |
 | `domain/ports/sql_repository.py` | Docstring de `execute_read_query`: aplica el tope de consulta y lanza `QueryTimeoutError` |
 | `infrastructure/repositories/sql_server_repository.py` | `execute_read_query` (§6) y un ayudante privado `_tope_de_consulta` (gestor de contexto) reutilizable por F-027 |
 | `function_app.py` | En `sql_read`, `except QueryTimeoutError` **antes** de `except ValueError` y de `except Exception` (R12-R14) |
 | `tests/test_f011_repositorio.py` | `_AJUSTES` (un `SimpleNamespace`) gana `query_timeout_ceiling_seconds`: sin él, `execute_read_query` lanzaría `AttributeError` antes de conectar y su test de R13 dejaría de medir lo que mide |
-| `docs/ARCHITECTURE.md` | «Acceso a datos»: el tope de consulta, el techo de 200 s y el 504 |
+| `docs/ARCHITECTURE.md` | «Acceso a datos»: el tope de consulta, el techo de 230 s y el 504 |
 | `azure-apps/sigrid_api.md` | Ver §8 (Frontera); commit aparte en `azure-apps` |
 
 ## 5. Ficheros que NO se tocan
@@ -120,30 +120,36 @@ Mensaje (R13), con N el tope: «La consulta supero el tope de N s y el servidor 
 ## 8. Frontera
 
 **¿Cruza la frontera del proyecto? Sí.** Cambia el contrato de `sql/read` (respuesta nueva 504 `QueryTimeoutError`; el tope de
-la consulta pasa a cumplirse y queda limitado a 200 s) y añade la App Setting `QUERY_TIMEOUT_CEILING_SECONDS` (opcional: sin
-fijarla vale 200). Se actualiza **`azure-apps/sigrid_api.md`**, en el mismo trabajo y en un commit aparte (protocolo de
+la consulta pasa a cumplirse y queda limitado a 230 s) y añade la App Setting `QUERY_TIMEOUT_CEILING_SECONDS` (opcional: sin
+fijarla vale 230). Se actualiza **`azure-apps/sigrid_api.md`**, en el mismo trabajo y en un commit aparte (protocolo de
 `CLAUDE.md`: `pull --rebase` antes, solo nuestro documento, el push lo hace el humano):
 
-- §3.4 y §4.1: el corte de 230 s ya no deja consultas vivas; el techo de 200 s manda sobre `MAX_QUERY_TIMEOUT_SECONDS` (230 en
+- §3.4 y §4.1: el corte de 230 s ya no deja consultas vivas; el techo de 230 s manda sobre `MAX_QUERY_TIMEOUT_SECONDS` (230 en
   la instancia `dev`), que solo decide qué valor se acepta.
 - §4 (tabla de variables): `QUERY_TIMEOUT_CEILING_SECONDS`.
-- §6.1 (`timeout_seconds`): «tope de la **consulta** (y del login); se aplica `min(timeout_seconds, 200)`» y la respuesta 504.
+- §6.1 (`timeout_seconds`): «tope de la **consulta** (y del login); se aplica `min(timeout_seconds, 230)`» y la respuesta 504.
 - §6 (subsección nueva): el 504 `QueryTimeoutError`, que no trae filas, y qué hacer (acotar o paginar; reintentar la misma
   consulta tal cual vuelve a agotar el tope).
 - §8.1 y §12 («Timeout a los ~230 s» pasa a «504 `QueryTimeoutError`»).
 
 `mcp_sigrid.md` es de mcp-sigrid: no se toca; el líder avisa a su dueño (Fermín González) del contrato del 504. No se toca ningún
-recurso de Azure; la App Setting nueva solo hace falta si el humano quiere otro valor que 200.
+recurso de Azure; la App Setting nueva solo hace falta si el humano quiere otro valor que 230.
 
 ## 9. Riesgos, alternativas descartadas y fuera de alcance
 
-- **R-a (compatibilidad, el principal).** Una lectura que hoy tarda entre su `timeout_seconds` (o 200 s) y 230 s y llega a tiempo
-  pasará a dar 504. Candidatos: el datamart (manda 230 y pagina a 10.000 filas) y proformas (60 s, 3 intentos). Mitigación: T11,
-  lectura de duraciones del datamart antes de desplegar (solo lectura, en sus propios registros); si hay páginas de más de 200 s,
-  se avisa al datamart para bajar `page_size` antes del despliegue.
+- **R-a (compatibilidad, el principal).** Una lectura que hoy tarda más que su `timeout_seconds` y aun así llega antes de los
+  230 s pasará a dar 504. Con el techo en **230 s** (humano, 2026-12-16) el datamart, que manda 230, **no cambia**: ninguna de sus
+  páginas puede pasar de 230 s sin que el balanceador la corte ya hoy. Queda proformas (60 s, 3 intentos), cuyo `timeout_seconds`
+  pasa a cumplirse. T11 ya no hace falta para el datamart (N/A tras la decisión del humano).
+- **Consecuencia del techo de 230 s (humano, 2026-12-16).** El tope coincide con el corte del balanceador: en una consulta que
+  llegue al techo, la persona normalmente recibirá el **504 genérico del balanceador**, no el `QueryTimeoutError`, porque los dos
+  vencen a la vez y el balanceador no espera. Lo que sí se garantiza es el objetivo principal: **SQL Server cancela la consulta**
+  y no sigue corriendo en producción. El `QueryTimeoutError` con su cuerpo llega cuando el tope aplicado es menor (un
+  `timeout_seconds` por debajo de 230, o el defecto de 30 s).
 - **R-b (alcance del plazo ODBC).** Por la especificación ODBC, `SQL_ATTR_QUERY_TIMEOUT` cubre la ejecución; si el ODBC Driver 18
   lo aplica también a `fetch` no está medido. El diseño traduce el `HYT00` venga de `execute` o de `fetchmany` (R7). Lo que no
-  cubre: serializar y enviar una respuesta enorme; por eso el techo deja 30 s de margen al balanceador. Se mide en T12.
+  cubre: serializar y enviar una respuesta enorme; con el techo en 230 s no queda margen al balanceador para eso, así que una
+  respuesta enorme cerca del techo la sigue cortando el balanceador (la consulta ya terminó: no queda nada vivo). Se mide en T12.
 - **R-c (reintentos de los clientes).** Proformas, facturas, finanzas-remesas y el datamart reintentan ante 5xx; un 504 se
   reintentará, como hoy el corte del balanceador, pero cada intento ya se cancela en el servidor. Se documenta en `sigrid_api.md`
   que reintentarlo tal cual no ayuda.
@@ -152,7 +158,7 @@ recurso de Azure; la App Setting nueva solo hace falta si el humano quiere otro 
   cursor; `run_in_write_transaction` tampoco lo fija antes. Las transacciones de escritura de dominio **no tienen plazo de
   consulta** hoy. Propuesta: feature aparte (D5), no aquí: cambia el comportamiento de escrituras en producción y merece su
   propia verificación.
-- **Descartado: bajar `MAX_QUERY_TIMEOUT_SECONDS` a 200** (D2 (b)): el datamart manda 230 en cada página y recibiría 400 (ya pasó
+- **Descartado: bajar `MAX_QUERY_TIMEOUT_SECONDS` por debajo de 230** (D2 (b)): el datamart manda 230 en cada página y recibiría 400 (ya pasó
   con 300 el 2026-08-18: 31 tablas sin leer una fila). Descartado **fijar el plazo en `_connect`** para todo el adaptador:
   arrastraría `documents/read` y las escrituras, que son D5. Descartado **`SET LOCK_TIMEOUT`/`QUERY_GOVERNOR_COST_LIMIT`**: no
   limitan el tiempo de reloj; y **cancelar desde otro hilo** (`cursor.cancel()` con temporizador): más piezas para lo que el driver
@@ -163,7 +169,7 @@ recurso de Azure; la App Setting nueva solo hace falta si el humano quiere otro 
 | Decisión | Opciones | Recomendado | Decidido |
 |---|---|---|---|
 | D1 Tope por defecto de `sql/read` sin `timeout_seconds` | (a) `DEFAULT_QUERY_TIMEOUT_SECONDS` = 30 s, el de hoy; (b) otro valor | (a): es el que ya usan los clientes que no lo mandan | (a), humano 2026-12-16 |
-| D2 Tope máximo bajo el corte de 230 s | (a) nuevo `QUERY_TIMEOUT_CEILING_SECONDS` = 200 que **recorta** sin rechazar (compatible con el datamart); (b) bajar `MAX_QUERY_TIMEOUT_SECONDS` a 200 en la instancia (400 al datamart hasta que cambie); (c) como (a) pero con 220 | (a) | (a), humano 2026-12-16 |
+| D2 Tope máximo bajo el corte de 230 s | (a) nuevo `QUERY_TIMEOUT_CEILING_SECONDS` que **recorta** sin rechazar (compatible con el datamart; propuesto con 200); (b) bajar `MAX_QUERY_TIMEOUT_SECONDS` a 200 en la instancia (400 al datamart hasta que cambie); (c) como (a) pero con 220 | (a) | (a) con techo 230 s, humano 2026-12-16 |
 | D3 Código HTTP cuando salta | (a) 504 con `details.type` `QueryTimeoutError`; (b) 400, como un error de la petición (los clientes no reintentan); (c) 408 | (a): el servidor no respondió a tiempo; `details.type` lo distingue de un 504 del balanceador | (a), humano 2026-12-16 |
-| D4 Lecturas internas de los endpoints de dominio (sin `timeout_seconds`) | (a) también con tope, el techo (200 s); (b) con `DEFAULT_QUERY_TIMEOUT_SECONDS` (30 s; podría romper una lectura lenta de un alta); (c) sin tope, solo la ruta `sql/read` | (a): protege producción sin riesgo de romper un alta | (a), humano 2026-12-16 |
+| D4 Lecturas internas de los endpoints de dominio (sin `timeout_seconds`) | (a) también con tope, el techo (230 s); (b) con `DEFAULT_QUERY_TIMEOUT_SECONDS` (30 s; podría romper una lectura lenta de un alta); (c) sin tope, solo la ruta `sql/read` | (a): protege producción sin riesgo de romper un alta | (a), humano 2026-12-16 |
 | D5 Plazo en `sql/write`, escrituras de dominio y lectores auxiliares (R-d) | (a) `sql/write` en F-027 y una feature nueva para `run_in_write_transaction`, `documents/read` y lectores auxiliares; (b) ampliar F-013 | (a) | (a), humano 2026-12-16 |

@@ -1,4 +1,4 @@
-# F-013 · `sql/read` aplica `timeout_seconds` como tope de la consulta, no solo del login (v1, 2026-12-16, pendiente de aprobar)
+# F-013 · `sql/read` aplica `timeout_seconds` como tope de la consulta, no solo del login (v2, 2026-12-16, aprobada; techo 230 s por decisión del humano, 2026-12-16)
 
 Rigor **critico** (disparador 4: cambia el contrato público de `sql/read`; ver `design.md`). Decisiones abiertas D1-D5 en
 `design.md` §10: los requisitos se escriben con la opción recomendada y cambian si el humano elige otra.
@@ -25,7 +25,7 @@ llega sin `timeout_seconds` (las lecturas internas de los endpoints de dominio, 
 R3. El sistema debe seguir pasando a `pyodbc.connect(timeout=…)` el mismo valor que hoy: `timeout_seconds` de la petición o, sin
 él, `DEFAULT_QUERY_TIMEOUT_SECONDS`. (capa: unit)
 
-R4. El sistema debe leer `QUERY_TIMEOUT_CEILING_SECONDS` de la configuración, con **200** por defecto y valores válidos de 1 a 229;
+R4. El sistema debe leer `QUERY_TIMEOUT_CEILING_SECONDS` de la configuración, con **230** por defecto y valores válidos de 1 a 230 (humano, 2026-12-16: techo 230);
 SI el valor configurado queda fuera de ese rango, ENTONCES cargar `Settings` debe fallar con un error de validación. (capa: unit)
 
 R5. MIENTRAS `timeout_seconds` no supere `MAX_QUERY_TIMEOUT_SECONDS`, el sistema debe aceptarlo como hoy aunque supere el techo
