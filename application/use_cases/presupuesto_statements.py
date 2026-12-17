@@ -502,3 +502,86 @@ def orden_de_creacion(resueltos: Sequence[Resuelto | None]) -> list[list[int]]:
     for i in nuevos:
         por_nivel.setdefault(nivel(i), []).append(i)
     return [por_nivel[k] for k in sorted(por_nivel)]
+
+
+# --------------------------------------------------------------------------- #
+# T6 · Estructura nueva (R12, R13; formatos.md §4). T0 la confirma en el
+# escritorio; mientras, lo medido en produccion (PR7, PR8, PR28).
+# --------------------------------------------------------------------------- #
+
+#: R12 (PR8): `pos` de un nodo nuevo = mayor de sus hermanos + 128, o 128.
+PASO_POS = 128
+
+
+def texto_de_nodo(texto: str | None) -> str | None:
+    """R11-R12 (Fh14): `obrparpar.tex` con CRLF; `''` es NULL."""
+    if not texto:
+        return None
+    return texto.replace("\r\n", "\n").replace("\n", "\r\n")
+
+
+@dataclass(frozen=True)
+class NodoNuevo:
+    """R12: un nodo que se crea, con su `pos` y lo que hereda del padre."""
+
+    indice: int
+    tip: int
+    cod: str
+    res: str
+    tex: str | None
+    unimed: str
+    pos: int
+    padre_ide: int | None
+    padre_indice: int | None
+    heredado: dict[str, int]
+
+
+def nodos_nuevos(arbol: Sequence[Nodo], resueltos: Sequence[Resuelto | None]) -> dict[int, NodoNuevo]:
+    """R12: por cada nodo nuevo, en el orden de la peticion, su `pos` (D9: los
+    hermanos existentes y los ya creados en esta peticion) y `tipcos`, `ctride` y
+    `caaide` del padre (0 en la raiz; los del padre nuevo si lo es)."""
+    por_ide = {nodo.ide: nodo for nodo in arbol}
+    maximo: dict[tuple[str, int], int] = {}
+    for nodo in arbol:
+        clave_padre = ("ide", nodo.padide)
+        maximo[clave_padre] = max(maximo.get(clave_padre, 0), nodo.pos)
+    nuevos: dict[int, NodoNuevo] = {}
+    for resuelto in resueltos:
+        if resuelto is None or not resuelto.nuevo:
+            continue
+        if resuelto.padre_indice is not None:
+            clave_padre = ("nuevo", resuelto.padre_indice)
+            heredado = dict(nuevos[resuelto.padre_indice].heredado)
+        else:
+            padre_ide = int(resuelto.padre_ide or 0)
+            clave_padre = ("ide", padre_ide)
+            padre = por_ide.get(padre_ide)
+            heredado = {"tipcos": padre.tipcos, "ctride": padre.ctride, "caaide": padre.caaide} if padre else {
+                "tipcos": 0, "ctride": 0, "caaide": 0}
+        pos = maximo.get(clave_padre, 0) + PASO_POS
+        maximo[clave_padre] = pos
+        entrada = resuelto.entrada
+        nuevos[resuelto.indice] = NodoNuevo(
+            indice=resuelto.indice, tip=resuelto.tip, cod=resuelto.codigo, res=str(entrada.resumen),
+            tex=texto_de_nodo(entrada.texto), unimed=entrada.unidad or "", pos=pos, padre_ide=resuelto.padre_ide,
+            padre_indice=resuelto.padre_indice, heredado=heredado,
+        )
+    return nuevos
+
+
+def fila_obrparpar(nuevo: NodoNuevo, *, ide: int, padide: int, obride: int, haydes: int) -> dict[str, Any]:
+    """R12: los parametros de la fila nueva, en el orden de `PARAMETROS_OBRPARPAR`
+    (el resto de columnas va a 0 o `''` en el SQL)."""
+    valores = {
+        "ide": ide, "obride": obride, "padide": padide, "pos": nuevo.pos, "tip": nuevo.tip, "cod": nuevo.cod,
+        "res": nuevo.res, "tex": nuevo.tex, "unimed": nuevo.unimed, "haydes": haydes, **nuevo.heredado,
+    }
+    return {columna: valores[columna] for columna in PARAMETROS_OBRPARPAR}
+
+
+def filas_vacias(ambito: int, abiertos: frozenset[int]) -> tuple[list[int], list[int]]:
+    """R13 (D4b): para una partida nueva, los ambitos de trabajo distintos del
+    pedido con cabecera de fase 0 `act` 1 y `est` 0 (se crean) y los demas (se
+    omiten con aviso). Nunca el master (8, 9, 11) ni fases > 0."""
+    otros = [amb for amb in AMBITOS_DE_TRABAJO if amb != ambito]
+    return [amb for amb in otros if amb in abiertos], [amb for amb in otros if amb not in abiertos]
