@@ -132,8 +132,34 @@ Tras cada implementación, en verde: T2 `8 passed`; T4 `4 passed`; T6 `150 passe
 
 `azure-apps/sigrid_api.md` (§3.4, §4, §4.1, §6.1, §6.8 nueva del 504, §8.1, §12), con `git pull --rebase` antes (sin
 conflictos): commits `8dfc2e1` (versión 200), `dd94722` (techo 230) y `09fe466` (§12 con el techo 230), en `main` de
-`azure-apps`, **sin push**. `mcp_sigrid.md` no se toca (es de su dueño). Para el humano: `git -C
-C:\Users\pgris\PycharmProjects\azure-apps pull` y después `push`.
+`azure-apps`. **Ya en `origin/main`**: los subió el humano (comprobado el 2026-12-17 con `git branch -r --contains`).
+`mcp_sigrid.md` no se toca (es de su dueño).
+
+## Ciclo 2 (CR1 y CR2 de `progress/review_F-013.md`)
+
+**CR1, R6 por la cadena real** (commit `4f0e06b`, solo test): `test_f013_r6_sin_timeout_la_peticion_rellena_30_y_la_consulta_lo_lleva`
+en `tests/test_f013_repositorio.py`. `SqlReadRequest.model_validate` sin `timeout_seconds` (con `sql_models.get_settings`
+doblado: defecto 30, máximo 230) → `SqlServerRepository` con `pyodbc.connect` doblado: `conexion.timeout == 30`, cursor
+creado con 30, login a 30 y, al final, el relleno a 30. **RED** en una copia desechable del worktree (scratchpad, nunca en el
+worktree), con cada ruptura del relleno de `_validate_timeout_seconds` (`domain/models/sql_models.py:54`), comando
+`python -m pytest tests/test_f013_repositorio.py -q -k r6`:
+
+```
+=== ruptura1 (relleno -> return None)
+E       assert 230 == 30
+E        +  where 230 = <test_f013_repositorio.ConexionFalsa object at 0x00000195039FFCB0>.timeout
+tests\test_f013_repositorio.py:280: AssertionError
+1 failed, 37 deselected, 1 warning in 1.63s
+=== ruptura2 (relleno -> return settings.max_query_timeout_seconds)
+E       assert 230 == 30
+E        +  where 230 = <test_f013_repositorio.ConexionFalsa object at 0x0000017EA7783B30>.timeout
+tests\test_f013_repositorio.py:280: AssertionError
+1 failed, 37 deselected, 1 warning in 1.29s
+=== original: 1 passed, 37 deselected
+```
+
+Sin cambios de producción: la mutación no se repite (RM1). **CR2**: `progress/current.md` y este informe al día.
+Tests de la feature: `178 passed` (`test_f013_settings`, `_rutas`, `_repositorio`, `test_f011_repositorio`, `test_f012_rutas`).
 
 ## Salida de `init.sh` (T15)
 
@@ -177,7 +203,7 @@ aislado tres veces: `98 passed` las tres. F-013 no toca ni ese test ni `harness/
 - **T11** N/A para el datamart (decisión del humano); queda la parte de proformas (60 s) si el líder la quiere.
 - **T12, T13** MANUAL tras el despliegue (el humano). **T14**: reviewer, la lanza el líder.
 - Aviso a mcp-sigrid (Fermín) del contrato del 504 y de que en el techo verá el 504 del balanceador: lo decide el líder.
-- Push de `azure-apps` (3 commits, ver «Documento del ecosistema») y de la rama: los hace el humano.
+- Push de la rama: lo hace el humano (`azure-apps` ya está subido).
 - Cabeceras de `tasks.md` y `requirements.md` ya corregidas («D1-D5 decididas», commit `9d49d6b`).
 
 ## Evidencias

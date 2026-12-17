@@ -11,7 +11,7 @@ desde aquí.
 
 **Spec aprobada por el humano el 2026-12-16** (D1-D5 en (a)). Implementer: T1-T9 hechas, un commit por tarea, fase RED
 pegada en `progress/impl_F-013.md`. Sin desviaciones de `design.md`. Documentación: `docs/ARCHITECTURE.md` y
-`azure-apps/sigrid_api.md` (commits `8dfc2e1`, `dd94722` y `09fe466` en `azure-apps`, **sin push**).
+`azure-apps/sigrid_api.md` (commits `8dfc2e1`, `dd94722` y `09fe466`, ya en `origin/main` de `azure-apps`: los subió el humano).
 
 - **Techo 230 s** (cambio de decisión del humano, 2026-12-16, vía líder): código, tests, spec v2 y documentación corregidos
   con commits nuevos. T11 N/A para el datamart.
@@ -19,23 +19,17 @@ pegada en `progress/impl_F-013.md`. Sin desviaciones de `design.md`. Documentaci
   máquina cargada): 14 generados, 6 evaluados, **6 muertos, 0 supervivientes**. `progress/mutacion_F-013.md`.
 - **T15 hecha (2026-12-17):** `init.sh` en verde con el `.env` copiado por el humano: 7255 passed, cobertura 100 % (26/26).
   Una pasada previa cayó por un flake de carga en `test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo` (ajeno; 3/3 verde aislado).
-- Quedan las MANUAL T12-T13 (tras desplegar) y T14 (reviewer, la lanza el líder). Informe: `progress/impl_F-013.md`.
-
-### Spec (2026-12-16)
-
-Spec v1 en `specs/F-013-sql-read-timeout/` (rama `feature/F-013-sql-read-timeout`, worktree `sigrid-api-F-013`), rigor
-`critico` (disparador 4). Sin código. Decisiones abiertas para el humano (`design.md` §10), con su recomendación:
-
-- **D1** tope por defecto: 30 s, el de hoy (a).
-- **D2** techo bajo los 230 s: `QUERY_TIMEOUT_CEILING_SECONDS` = 200 que recorta sin 400 (a); bajar `MAX_QUERY_TIMEOUT_SECONDS`
-  rompería el datamart, que manda 230 en cada página.
-- **D3** código al saltar: 504 con `details.type` `QueryTimeoutError` (a).
-- **D4** lecturas internas de los endpoints de dominio: también con el techo de 200 s (a).
-- **D5** hallazgo: pyodbc copia el plazo al cursor solo al crearlo (fuente 5.2.0, `Cursor_New`), así que el
-  `cursor.connection.timeout` de los casos de uso de dominio **no aplica**: las escrituras de dominio y `sql/write` no tienen
-  plazo de consulta hoy. Recomendado (a): `sql/write` en F-027 y una feature nueva para el resto.
-
-Superficie compartida con F-027 en `design.md` §7. Aviso a mcp-sigrid (Fermín) del contrato del 504, lo decide el líder.
+- **Ciclo 1 de revisión: RECHAZADA** (`progress/review_F-013.md`). CR1 hecho (test de R6 por la cadena
+  `SqlReadRequest` → repositorio, commit `4f0e06b`, RED pegada en el impl) y CR2 (este papeleo). Sin cambios de producción.
+- Quedan T14 (reviewer, la lanza el líder) y las MANUAL tras el despliegue (las lanza el humano):
+  - **T12**, solo lectura en `dev`: `POST /api/sql/read` con `{"database":"ruesma","timeout_seconds":1,"max_rows":1,"sql":"SELECT
+    COUNT_BIG(*) FROM (SELECT TOP (20000000) a.object_id FROM sys.all_objects a CROSS JOIN sys.all_objects b CROSS JOIN
+    sys.all_objects c) t"}`, midiendo el tiempo; antes, la misma con `timeout_seconds` 60 (debe pasar de 1 s; si no, subir el
+    `TOP` con el OK del humano). Esperado: 504 `QueryTimeoutError` en ~1-3 s; anotar si el `HYT00` sale en `fetch` o en
+    `execute` (R-b). Resultado en `progress/verificacion_F-013.md`.
+  - **T13**: la consulta de ejemplo de `sigrid_api.md` §8.1 sin `timeout_seconds` y la siguiente nocturna del datamart.
+    Esperado: respuesta idéntica a la de antes (R15) y la nocturna en verde; en `progress/verificacion_F-013.md`.
+- Informe: `progress/impl_F-013.md`.
 
 ## F-026 cerrada (2026-12-15) y desplegada (llave ABIERTA): T19 y T20 hechas
 
@@ -159,7 +153,7 @@ negocio (Financiero las anula en el escritorio o bloquea los pagos); desde la AP
 ### De configuración y de la base
 
 - **`sql/read` no aplica `timeout_seconds` como tope de la consulta** (solo el del login): una lectura que el balanceador
-  corta a 230 s sigue corriendo en producción. Es **F-013**. Mientras tanto, no relanzar una lectura justo después de un
+  corta a 230 s sigue corriendo en producción. Lo arregla **F-013** (en revisión, sin desplegar). Mientras tanto, no relanzar una lectura justo después de un
   corte.
 - **El dry-run de dominio lee cualquier base que case con el patrón** y a la que llegue `ro_user`: **F-014**.
 - **`ALLOWED_DATABASES` incluye `master`** y ningún consumidor lo necesita.
@@ -176,8 +170,9 @@ negocio (Financiero las anula en el escritorio o bloquea los pagos); desde la AP
 
 ## Lo siguiente en el backlog
 
-Ninguna activa: F-026 `done` (2026-12-15), falta desplegar. En `pending`: F-027 (previa de `sql/write`), F-024 (firmas del comparativo), F-021 (contrato con PDF), F-022 (estado
-del contrato), F-023 (presupuesto, valorada y master), y F-001, F-013, F-014 y F-017. Comprometer cualquiera es decisión del humano.
+Activa: F-013 (arriba). En `pending`: F-027 (previa de `sql/write`), F-024 (firmas del comparativo), F-021 (contrato con
+PDF), F-022 (estado del contrato), F-023 (presupuesto, valorada y master), y F-001, F-014 y F-017. Comprometer cualquiera es
+decisión del humano.
 
 ## Serie de albaranes de compra: asientos de enero con código antiguo (fuera de feature)
 
