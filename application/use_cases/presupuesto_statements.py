@@ -24,6 +24,7 @@ from application.use_cases.planificacion_statements import (
     decimal_de_sigrid,
     tiene_reparto,
 )
+from application.use_cases.presupuesto_compras import LineaCompra, precio_compras
 from application.use_cases.presupuesto_textos import (
     DesNoLegible,
     a_decimal,
@@ -32,6 +33,7 @@ from application.use_cases.presupuesto_textos import (
     descomposicion_entera,
     leer_des,
     lineas,
+    precio_des,
     recalcular_cantidades,
     texto_des,
     tiene_enlace_de_compras,
@@ -730,7 +732,7 @@ def _fallos_de_naturaleza(resuelto: Resuelto, naturalezas: Mapping[str, tuple[st
 
 def cambios_de_fila(
     resuelto: Resuelto, actual: Fila | None, obra: Obra, ambito: int, *,
-    naturalezas: Mapping[str, tuple[str, str]], compras: Sequence[Any],
+    naturalezas: Mapping[str, tuple[str, str]], compras: Sequence[LineaCompra],
 ) -> ResultadoFila:
     """R14-R21 sobre una partida (nueva o existente) con algo de fila. Devuelve
     el plan de su fila del ambito pedido o sus fallos (R10), todos juntos."""
@@ -764,15 +766,60 @@ def cambios_de_fila(
         plan.campos.append("medicion")
     # Descomposicion (R20, R22-R25).
     fallos += _plan_de_des(resuelto, actual, obra, plan, naturalezas)
-    # Precio (R28): el de la app.
-    if entrada.precio is not None:
-        plan.pre = a_decimal(entrada.precio)
+    # Precio (R28, D7b) y avisos (R30).
+    _precio(entrada.precio, ambito, obra, plan, compras)
     plan.cambia_pre = plan.nueva or plan.pre != pre_antes
     if plan.cambia_pre and not plan.nueva:
         plan.campos.append("precio")
+    if plan.con_reparto and (plan.cambia_can or plan.cambia_pre):
+        plan.avisos.append({"codigo": "importe_planificado_cambia", "indice": plan.indice})
     if ambito in (5, 7):
         plan.lineas = lineas(leer_des(plan.des))
     return ResultadoFila(plan=None if fallos else plan, fallos=fallos)
+
+
+def _aviso_precio(codigo: str, plan: PlanFila, pedido: Decimal, calculado: Decimal) -> dict[str, Any]:
+    return {"codigo": codigo, "indice": plan.indice, "pedido": float(pedido), "calculado": float(calculado)}
+
+
+def _precio(
+    precio: float | None, ambito: int, obra: Obra, plan: PlanFila, compras: Sequence[LineaCompra]
+) -> None:
+    """R28 (D7b, Fh2, Fh11). En 5 y 7 manda el precio de la app; sin `precio`,
+    la suma de las lineas solo en una fila nueva (hay obras con coeficiente) y
+    aviso si la suma calculable no cuadra. En 3, el calculado de `dncpro` si la
+    partida tiene lineas; si no, el de la app."""
+    pedido = None if precio is None else a_decimal(precio)
+    if ambito == 3:
+        calculado = precio_compras(compras, obra.decp)
+        plan.precio_calculado = calculado
+        if pedido is None:
+            return
+        plan.pre = pedido if calculado is None else calculado
+        if calculado is not None and calculado != pedido:
+            plan.avisos.append(_aviso_precio("precio_recalculado", plan, pedido, calculado))
+        return
+    suma = precio_des(leer_des(plan.des), obra.decp)
+    plan.precio_calculado = suma
+    if pedido is not None:
+        plan.pre = pedido
+    elif plan.nueva:
+        plan.pre = suma if suma is not None else Decimal(0)
+        return
+    elif not plan.cambia_des:
+        return
+    if suma is not None and suma != plan.pre:
+        plan.avisos.append(_aviso_precio("descomposicion_no_cuadra", plan, plan.pre, suma))
+
+
+def aviso_proporcionales(ambito: int, planes: Sequence[PlanFila], arbol: Sequence[Nodo]) -> list[dict[str, Any]]:
+    """R29 (Fh9): si cambia el total de VENTA y la obra tiene partidas con
+    formula, sus proporcionales de COSTE quedan por recalcular."""
+    if ambito != 7 or not any((nodo.formul or "").strip() for nodo in arbol):
+        return []
+    antes = sum((p.can_antes * p.pre_antes for p in planes if not p.nueva), Decimal(0))
+    despues = sum((p.can * p.pre for p in planes), Decimal(0))
+    return [{"codigo": "proporcionales_por_recalcular"}] if antes != despues else []
 
 
 def _plan_de_des(
