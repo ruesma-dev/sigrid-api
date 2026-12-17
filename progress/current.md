@@ -7,7 +7,10 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-013 en `human_review` (2026-12-17): desplegada, falta la nocturna del datamart
+## F-013 `blocked` (2026-12-17): desplegada, espera la nocturna del datamart
+
+**Bloqueada por decisión del humano (2026-12-17) hasta la nocturna del 2026-12-18**, para que F-021, F-023 y F-024
+puedan arrancar sobre `dev`. Al día siguiente: si la nocturna sale en verde, `done`; si no, se reabre.
 
 **Spec aprobada el 2026-12-16** (techo 230 s). Reviewer: ciclo 1 RECHAZADA (CR1 test de R6, CR2 papeleo), ciclo 2
 **APROBADA** (`progress/review_F-013.md`). Mutación 6/6 muertos (`progress/mutacion_F-013.md`). `init.sh` verde (7256
