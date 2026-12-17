@@ -870,3 +870,53 @@ def _plan_de_des(
         if plan.cambia_des and (entrada.descomposicion is not None or entrada.cambios_descomposicion is not None):
             plan.campos.append("descomposicion")
     return []
+
+
+# --------------------------------------------------------------------------- #
+# T13 · El plan entero y sus topes (R7, D11, D24)
+# --------------------------------------------------------------------------- #
+
+
+@dataclass
+class Plan:
+    """Todo lo que se escribiria: nodos nuevos (por indice de la peticion) y su
+    orden por niveles, nodos editados, la fila pedida de cada partida, los
+    ambitos de las filas vacias de cada partida nueva y los avisos."""
+
+    nuevos: dict[int, NodoNuevo]
+    ediciones: dict[int, EdicionNodo]
+    filas: dict[int, PlanFila]
+    vacias: list[int]
+    omitidas: list[int]
+    niveles: list[list[int]] = field(default_factory=list)
+    resueltos: list[Resuelto | None] = field(default_factory=list)
+    avisos: list[dict[str, Any]] = field(default_factory=list)
+
+    @property
+    def partidas_nuevas(self) -> int:
+        return sum(nuevo.tip == TIP_PARTIDA for nuevo in self.nuevos.values())
+
+    @property
+    def filas_a_escribir(self) -> int:
+        """R7: nodos creados y editados + filas de `obrparpre` (la pedida que
+        cambia y las vacias de cada partida nueva) + lineas de `dncpro`."""
+        cambian = [fila for fila in self.filas.values() if fila.cambia]
+        return (len(self.nuevos) + len(self.ediciones) + len(cambian)
+                + self.partidas_nuevas * len(self.vacias) + sum(len(fila.compras) for fila in cambian))
+
+    @property
+    def cambia(self) -> bool:
+        return self.filas_a_escribir > 0
+
+
+def exigir_tope_de_nodos(nodos: int, tope: int) -> None:
+    """R7 (D11): aun en previa."""
+    if nodos > tope:
+        raise PresupuestoError(f"La peticion trae {nodos} nodos y el tope es {tope}.", codigo="demasiados_nodos")
+
+
+def exigir_tope_de_filas(filas: int, tope: int, *, commit: bool) -> None:
+    """R7 (D24): solo al confirmar; la previa las devuelve en `filas_a_escribir`."""
+    if commit and filas > tope:
+        raise PresupuestoError(f"Habria que escribir {filas} filas y el tope al confirmar es {tope}.",
+                               codigo="demasiadas_filas")
