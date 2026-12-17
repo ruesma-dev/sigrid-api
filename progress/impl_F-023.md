@@ -150,3 +150,37 @@ decenas de horas, con el árbol del worktree mutado todo ese tiempo. Paré la ca
 Según `implementer.md`, la campaña va en la **pasada de campaña**, tras el APPROVED del reviewer: propongo lanzarla entonces
 con la máquina libre, y analizar cada superviviente midiendo (aplicarlo y ejecutar), con atención a los redondeos de
 `presupuesto_textos` y `presupuesto_compras`.
+
+## Correcciones tras revisión 1
+
+`progress/review_F-023.md`, «Antes de la campaña», puntos 1-5. **Solo tests**; ningún cambio de producción. Un commit por
+punto (`ccf6da2`, `ac5c48a`, `bc00d7d`, `0fb52cd`, `c0eda0b`). El punto 6 lo decide el líder. Por orden del líder **no** se
+ejecutaron `init.sh`, la suite entera ni la campaña: solo los 14 ficheros de F-023, **330 passed** en 29,61 s. La cobertura de
+los módulos nuevos con esos tests es del 99 % (1409 sentencias; solo falta `_ahora_utc`, que los tests sustituyen por un reloj).
+
+Los tests nuevos pasan a la primera porque el código ya existía. Para demostrar que detectan el fallo, apliqué cada mutante en
+una **copia del scratchpad** (`git archive HEAD` más los tests nuevos), nunca en el worktree, y ejecuté su fichero:
+
+| Punto | Test | Mutante aplicado en la copia | Resultado |
+|---|---|---|---|
+| 1 (M3) | `r27_r33_ejemplo_b_confirmado`: orden exacto de las escrituras y `log` el último | `UPDATE` de `dncpro` movido detrás del `INSERT` del `log` | 1 failed |
+| 2 (M4) | `r32_parametros_de_la_transaccion_y_de_los_applocks` (ajustes 7777 ms, 45 s y 5 reintentos) | `cs.applock(recurso, 0)` | 1 failed |
+| 2 (M5) | ídem | `timeout_seconds=1` | 1 failed |
+| 2 (M9) | ídem | `database="otra"` (transacción, línea 337) | 1 failed |
+| 2 (M10) | ídem | `applock_timeout_ms=0` (applocks de obra) | 1 failed |
+| 3 (M6) | ídem: `connection.timeout` de cada cursor == 45 | `cursor_real.connection.timeout = timeout` → `pass` | 1 failed |
+| 4 (M7) | `r34_en_el_limite_exacto_aun_no_se_agota` (120,0 escribe; 120,001 `tiempo_agotado`) | `>` → `>=` | 1 failed |
+| 5 (M8) | `r24_cambiar_el_tipo_de_una_linea_existente` | `textos.py:293` → `pass` | 1 failed |
+| 5 | `r24_factor_sobre_una_linea_sin_rendimiento_no_inventa_el_campo_14` | `textos.py:303` → `if True:` | 1 failed |
+| 5 | `r33_fila_existente_y_fila_nueva_en_el_mismo_commit` | `use_case.py:529` `continue` → `pass` | 1 failed |
+| 5 | `r32_una_excepcion_cualquiera_revierte_y_sale_tal_cual` | `use_case.py:356` `raise` → `pass` | 1 failed |
+| 5 (RM6) | `r36_el_log_solo_lleva_codigos_y_cifras` (3 casos) | guarda de `construir_log` (`statements.py:1004`) → `pass` | 3 failed |
+| 5 | `r37_commit_que_solo_edita_nodos` (cubre `use_case.py:584`) | `if not esperadas:` → `if esperadas:` | 1 failed (`r37_relectura_que_no_coincide_revierte`) |
+
+**Mutante equivalente, medido:** `use_case.py:584`, `return` → `pass`, sale **27 passed**. Sin filas esperadas, los bucles
+que siguen recorren listas vacías y no lanzan ninguna sentencia: el `return` solo ahorra trabajo. No lo quito porque el
+encargo es solo de tests; queda para que el líder decida (quitarlo o aceptarlo como equivalente en la campaña).
+
+**Cambio en el doble (punto 2).** `Repositorio.run_in_write_transaction` y `con_transaccion` tienen ahora la firma
+keyword-only del repositorio real (`database`, `timeout_seconds`, `applock_resources`, `applock_timeout_ms`, `max_retries`,
+`work`): un nombre mal escrito falla. Además el doble guarda los cursores de cada intento (`repo.cursores`).
