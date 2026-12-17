@@ -513,6 +513,23 @@
       "rigor": "critico",
       "priority": 2,
       "branch": "feature/F-027-previa-sql-write"
+    },
+    {
+      "id": "F-032",
+      "title": "sql/read: el guardia detecta USE, EXEC y demás palabras vetadas pegadas a un número (1e1USE)",
+      "description": "Alta del 2026-12-17 por decisión del humano (opción a) al cargar la clave de sql_read en mcp-sigrid (condición P2 de su F-012). Medido el 2026-12-17: infrastructure/security/sql_query_guard.py:71 busca cada palabra vetada con \\b…\\b, así que `1e1USE msdb` o `1e1EXEC(...)` pasan el guardia (entre el dígito y la letra no hay frontera de palabra) y SQL Server los ejecuta como dos tokens. ro_user tiene acceso a master, msdb y tempdb además de ruesma y ruesma_rep (HAS_DBACCESS, sys.databases): con USE pegado se lee msdb. mcp-sigrid ya lo bloquea en su filtro (su D7), pero aceptó por escrito (su D9) que su lista no es completa. Cambio de seguridad explícito en infrastructure/security/: la spec decide la regla (frontera que admita un dígito delante; también WAITFOR, comentarios anidados, WHILE/GOTO/DECLARE que mcp-sigrid ya veta) y mide en los consumidores actuales (datamart, albaranes, proformas, mcp-bbdd) que ninguna consulta legítima cae. Aparte, al administrador de SQL Server se le pide quitar msdb a ro_user (opción c, fuera del repo).",
+      "acceptance": [
+        "Spec aprobada por el humano con las consultas de los consumidores actuales medidas",
+        "1e1USE, 1e1EXEC y equivalentes pegados a un número se rechazan con 400 antes de conectar",
+        "Ninguna consulta legítima de los consumidores actuales cae",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo y aviso a mcp-sigrid (Fermín)",
+        "bash harness/init.sh en verde"
+      ],
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "priority": 2,
+      "branch": "feature/F-032-guardia-palabras-pegadas"
     }
   ]
 }
