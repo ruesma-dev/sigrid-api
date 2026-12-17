@@ -1,0 +1,74 @@
+{
+ "version": 1,
+ "criterio": "codigo_1",
+ "fiable": true,
+ "feature": "F-013",
+ "sha": "9d49d6b12cf98b6d68c170aaacd81c4b66121b01",
+ "nivel": "critico",
+ "regla": {
+  "por_linea": true,
+  "fraccion": 0.6,
+  "suelo": 100,
+  "techo": 300,
+  "origen": "nivel"
+ },
+ "semilla": 20261030,
+ "generados": 14,
+ "candidatos": 6,
+ "evaluados": [
+  {
+   "fichero": "config/settings.py",
+   "linea": 39,
+   "col": 61,
+   "operador": "entero",
+   "original": "230, alias=\"QUERY_TIMEOUT_CEILING_SECONDS\", ge=1, le=230",
+   "mutado": "230, alias=\"QUERY_TIMEOUT_CEILING_SECONDS\", ge=1, le=231",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "function_app.py",
+   "linea": 116,
+   "col": 24,
+   "operador": "entero",
+   "original": "status_code=504,",
+   "mutado": "status_code=505,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "infrastructure/repositories/sql_server_repository.py",
+   "linea": 112,
+   "col": 37,
+   "operador": "entero",
+   "original": "if exc.args and exc.args[0] in _SQLSTATE_TOPE:",
+   "mutado": "if exc.args and exc.args[1] in _SQLSTATE_TOPE:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "infrastructure/repositories/sql_server_repository.py",
+   "linea": 138,
+   "col": 43,
+   "operador": "logico",
+   "original": "tope = min(request.timeout_seconds or techo, techo)",
+   "mutado": "tope = min(request.timeout_seconds and techo, techo)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "infrastructure/repositories/sql_server_repository.py",
+   "linea": 154,
+   "col": 34,
+   "operador": "entero",
+   "original": "columns = [column[0] for column in cursor.description] if cursor.description else []",
+   "mutado": "columns = [column[1] for column in cursor.description] if cursor.description else []",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "infrastructure/repositories/sql_server_repository.py",
+   "linea": 155,
+   "col": 51,
+   "operador": "entero",
+   "original": "rows = cursor.fetchmany(max_rows + 1)",
+   "mutado": "rows = cursor.fetchmany(max_rows + 2)",
+   "veredicto": "muerto"
+  }
+ ]
+}

@@ -28,6 +28,7 @@ _AJUSTES = SimpleNamespace(
     sql_server_write_username="escritor",
     sql_server_write_password="tampoco",
     default_query_timeout_seconds=37,
+    query_timeout_ceiling_seconds=230,
     default_max_rows=10,
     default_write_timeout_seconds=41,
     default_max_affected_rows=10,

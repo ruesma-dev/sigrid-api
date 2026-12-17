@@ -11,6 +11,12 @@ from domain.models.sql_models import SqlReadRequest, SqlWriteRequest
 class SqlRepository(ABC):
     @abstractmethod
     def execute_read_query(self, request: SqlReadRequest) -> tuple[list[str], list[tuple[Any, ...]], bool]:
+        """Ejecuta la lectura y devuelve (columnas, filas, truncado).
+
+        Aplica a la consulta un tope de `min(timeout_seconds, QUERY_TIMEOUT_CEILING_SECONDS)`
+        segundos (el techo si la peticion no trae `timeout_seconds`). Si la consulta
+        lo agota, el servidor la cancela y se lanza QueryTimeoutError, sin filas
+        (F-013)."""
         raise NotImplementedError
 
     @abstractmethod
