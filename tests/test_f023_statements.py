@@ -135,8 +135,12 @@ def test_f023_t3_solo_marcadores() -> None:
 # T4 · obra y cabecera (R8)
 # --------------------------------------------------------------------------- #
 
-from application.use_cases.presupuesto_statements import Obra, obra_unica, validar_cabecera  # noqa: E402
-from domain.models.presupuesto_models import PresupuestoError  # noqa: E402
+from application.use_cases.presupuesto_statements import (
+    Obra,
+    obra_unica,
+    validar_cabecera,
+)
+from domain.models.presupuesto_models import PresupuestoError
 
 
 def _codigo(funcion, *args) -> str:  # type: ignore[no-untyped-def]

@@ -16,8 +16,8 @@ from typing import Any
 from application.use_cases.presupuesto_statements import (
     PARAMETROS_OBRPARPAR,
     Nodo,
-    filas_vacias,
     fila_obrparpar,
+    filas_vacias,
     nodos_nuevos,
     resolver,
     texto_de_nodo,
