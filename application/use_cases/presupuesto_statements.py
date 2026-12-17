@@ -24,7 +24,11 @@ from application.use_cases.planificacion_statements import (
     decimal_de_sigrid,
     tiene_reparto,
 )
-from application.use_cases.presupuesto_compras import LineaCompra, precio_compras
+from application.use_cases.presupuesto_compras import (
+    LineaCompra,
+    cantidades_de_compras,
+    precio_compras,
+)
 from application.use_cases.presupuesto_textos import (
     DesNoLegible,
     a_decimal,
@@ -766,6 +770,13 @@ def cambios_de_fila(
         plan.campos.append("medicion")
     # Descomposicion (R20, R22-R25).
     fallos += _plan_de_des(resuelto, actual, obra, plan, naturalezas)
+    # Planificacion de compras de COSTE (R27, D16).
+    if ambito == 3 and plan.cambia_can and not plan.nueva and obra.dncide and compras:
+        recalculo = cantidades_de_compras(compras, plan.can, obra.decc)
+        plan.compras = recalculo.cambios
+        plan.avisos.append({"codigo": "planificacion_compras_recalculada", "indice": plan.indice,
+                            "lineas": recalculo.lineas, "adjudicadas": recalculo.adjudicadas,
+                            "sin_tocar": recalculo.sin_tocar})
     # Precio (R28, D7b) y avisos (R30).
     _precio(entrada.precio, ambito, obra, plan, compras)
     plan.cambia_pre = plan.nueva or plan.pre != pre_antes

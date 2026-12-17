@@ -60,3 +60,33 @@ def precio_compras(lineas: Sequence[LineaCompra], decp: int) -> Decimal | None:
         return None
     return sum((redondear(decimal_de_sigrid(linea.canren) * f * decimal_de_sigrid(linea.pre), decp)
                 for linea, f in zip(lineas, factores, strict=True) if f is not None), Decimal(0))
+
+
+@dataclass(frozen=True)
+class Recalculo:
+    """R27: `dncpro.ide` -> `can` nueva (solo las que cambian) y los recuentos
+    del aviso: lineas recalculadas, de ellas adjudicadas, y sin tocar."""
+
+    cambios: dict[int, Decimal]
+    lineas: int
+    adjudicadas: int
+    sin_tocar: int
+
+
+def cantidades_de_compras(lineas: Sequence[LineaCompra], medicion: Decimal, decc: int) -> Recalculo:
+    """R27 (D16, Fh7): `can` = ROUND(`canren` x factor x medicion, decc), mitad
+    hacia arriba; tambien en las adjudicadas, como el escritorio. Un `factip`
+    desconocido no se toca."""
+    cambios: dict[int, Decimal] = {}
+    recalculadas = adjudicadas = sin_tocar = 0
+    for linea in lineas:
+        f = factor(linea)
+        if f is None:
+            sin_tocar += 1
+            continue
+        recalculadas += 1
+        adjudicadas += int(linea.adjctride or 0) != 0
+        nueva = redondear(decimal_de_sigrid(linea.canren) * f * medicion, decc)
+        if nueva != decimal_de_sigrid(linea.can):
+            cambios[linea.ide] = nueva
+    return Recalculo(cambios=cambios, lineas=recalculadas, adjudicadas=adjudicadas, sin_tocar=sin_tocar)
