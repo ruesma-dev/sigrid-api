@@ -173,6 +173,13 @@ class PresupuestoStatements:
         "SELECT ide, paride, amb, can, pre, haymed, DATALENGTH(med), haydes, CAST(des AS varchar(max)) "
         "FROM dbo.obrparpre WHERE obride = ? AND fas = ? AND paride IN ({marcas})"
     )
+    #: R37: los nodos creados y editados, con todo lo que se escribe.
+    EE_RELEER_NODOS = (
+        "SELECT ide, padide, pos, tip, cod, res, unimed, CAST(tex AS varchar(max)), tipcos, ctride, caaide, haydes "
+        "FROM dbo.obrparpar WHERE obride = ? AND ide IN ({marcas})"
+    )
+    #: R37: `can` de las lineas de compras tocadas.
+    EE_RELEER_COMPRAS = "SELECT ide, can FROM dbo.dncpro WHERE dncide = ? AND ide IN ({marcas})"
     EE_RELEER_LOG = (
         "SELECT ide, emp, ori, ope, fec, hor, usu, tab, tip, cod, res, CAST(tex AS varchar(max)), est, "
         "CAST(err AS varchar(max)) FROM dbo.log WHERE ide = ?"
@@ -201,7 +208,8 @@ class PresupuestoStatements:
             cls.EE_BORRAR_MED.format(valores="(?)"), cls.EE_MAX_OBRPARPRE,
             cls.EE_INSERT_OBRPARPRE.format(valores=cls.FILA_OBRPARPRE),
             cls.EE_UPDATE_COMPRAS.format(valores="(?, ?)"), cls.EE_MAX_LOG, cls.EE_INSERT_LOG,
-            cls.EE_RELEER_FILAS.format(**uno), cls.EE_RELEER_LOG,
+            cls.EE_RELEER_FILAS.format(**uno), cls.EE_RELEER_NODOS.format(**uno),
+            cls.EE_RELEER_COMPRAS.format(**uno), cls.EE_RELEER_LOG,
         )
 
     # --- Lecturas -----------------------------------------------------------------
@@ -245,6 +253,12 @@ class PresupuestoStatements:
 
     def releer_filas(self, obride: int, parides: list[int]) -> tuple[str, list[Any]]:
         return self._validar(self.EE_RELEER_FILAS.format(marcas=_marcas(len(parides)))), [obride, FASE, *parides]
+
+    def releer_nodos(self, obride: int, ides: list[int]) -> tuple[str, list[Any]]:
+        return self._validar(self.EE_RELEER_NODOS.format(marcas=_marcas(len(ides)))), [obride, *ides]
+
+    def releer_compras(self, dncide: int, ides: list[int]) -> tuple[str, list[Any]]:
+        return self._validar(self.EE_RELEER_COMPRAS.format(marcas=_marcas(len(ides)))), [dncide, *ides]
 
     def releer_log(self, ide: int) -> tuple[str, list[Any]]:
         return self.EE_RELEER_LOG, [ide]

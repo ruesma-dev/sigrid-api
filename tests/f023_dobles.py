@@ -61,6 +61,7 @@ PLANTILLAS: list[tuple[str, str]] = [
     ("tx_borrar_med", _S.EE_BORRAR_MED), ("tx_max_obrparpre", _S.EE_MAX_OBRPARPRE),
     ("tx_insert_obrparpre", _S.EE_INSERT_OBRPARPRE), ("tx_update_compras", _S.EE_UPDATE_COMPRAS),
     ("tx_max_log", _S.EE_MAX_LOG), ("tx_insert_log", _S.EE_INSERT_LOG), ("tx_releer_filas", _S.EE_RELEER_FILAS),
+    ("tx_releer_nodos", _S.EE_RELEER_NODOS), ("tx_releer_compras", _S.EE_RELEER_COMPRAS),
     ("tx_releer_log", _S.EE_RELEER_LOG),
 ]
 _PATRONES = [(nombre, _patron(plantilla)) for nombre, plantilla in PLANTILLAS]
@@ -184,6 +185,14 @@ class Mundo:
             return [(f["ide"], f["paride"], f["amb"], f["can"], f["pre"], f["haymed"],
                      None if f["med"] is None else len(f["med"]), f["haydes"], f["des"])
                     for f in self.filas.values() if f["fas"] == 0 and f["paride"] in parides]
+        if base == "releer_nodos":
+            obride, *ides = p
+            return [(n["ide"], n["padide"], n["pos"], n["tip"], n["cod"], n["res"], n["unimed"], n["tex"], n["tipcos"],
+                     n["ctride"], n["caaide"], n["haydes"])
+                    for n in self.arbol.values() if n["obride"] == obride and n["ide"] in ides]
+        if base == "releer_compras":
+            dncide, *ides = p
+            return [(c["ide"], c["can"]) for c in self.compras.values() if c["dncide"] == dncide and c["ide"] in ides]
         if base == "releer_log":
             return [tuple(fila[c] for c in LOG_COLUMNAS) for fila in self.log if fila["ide"] == p[0]]
         if base == "max_obrparpar":
