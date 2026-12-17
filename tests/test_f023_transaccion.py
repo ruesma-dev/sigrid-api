@@ -129,8 +129,10 @@ def test_f023_r27_r33_ejemplo_b_confirmado() -> None:
     assert params["tx_update_compras"] == [5001, 600.0, DNCIDE]
     assert params["tx_update_nodos"][-1] == OBRIDE
     assert "tx_insert_obrparpar" not in params and "tx_insert_obrparpre" not in params
-    assert set(repo.escritas()) == {"tx_update_nodos", "tx_update_canpre", "tx_update_des", "tx_update_compras",
-                                    "tx_insert_log"}
+    # Pasos 2-7 de design §8, en su orden, y el `log` el ultimo (RM7): `dncpro` antes que el `log`.
+    assert repo.escritas() == ["tx_update_nodos", "tx_update_canpre", "tx_update_des", "tx_update_compras",
+                               "tx_insert_log"]
+    assert repo.escritas()[-1] == "tx_insert_log"
     # La `des` de COSTE con la cantidad recalculada (R26).
     assert leer_des(mundo.filas[901]["des"])[0].campo(4) == "180"
     resultado, _repo = confirmar(B, mundo)
