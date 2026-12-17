@@ -7,29 +7,31 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-013 en implementación (2026-12-16): plazo de la consulta en `sql/read`
+## F-013 en `human_review` (2026-12-17): desplegada, falta la nocturna del datamart
 
-**Spec aprobada por el humano el 2026-12-16** (D1-D5 en (a)). Implementer: T1-T9 hechas, un commit por tarea, fase RED
-pegada en `progress/impl_F-013.md`. Sin desviaciones de `design.md`. Documentación: `docs/ARCHITECTURE.md` y
-`azure-apps/sigrid_api.md` (commits `8dfc2e1`, `dd94722` y `09fe466`, ya en `origin/main` de `azure-apps`: los subió el humano).
+**Spec aprobada el 2026-12-16** (techo 230 s). Reviewer: ciclo 1 RECHAZADA (CR1 test de R6, CR2 papeleo), ciclo 2
+**APROBADA** (`progress/review_F-013.md`). Mutación 6/6 muertos (`progress/mutacion_F-013.md`). `init.sh` verde (7256
+passed). OK del humano a la PARADA 2 y merge en `dev` (`a2ffe84`); desplegada por el humano el 2026-12-17.
 
-- **Techo 230 s** (cambio de decisión del humano, 2026-12-16, vía líder): código, tests, spec v2 y documentación corregidos
-  con commits nuevos. T11 N/A para el datamart.
-- **T10 hecha (2026-12-17):** campaña con `--timeout 3600` (autorizado por el líder; la línea base no cabía en 600 s con la
-  máquina cargada): 14 generados, 6 evaluados, **6 muertos, 0 supervivientes**. `progress/mutacion_F-013.md`.
-- **T15 hecha (2026-12-17):** `init.sh` en verde con el `.env` copiado por el humano: 7255 passed, cobertura 100 % (26/26).
-  Una pasada previa cayó por un flake de carga en `test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo` (ajeno; 3/3 verde aislado).
-- **Ciclo 1 de revisión: RECHAZADA** (`progress/review_F-013.md`). CR1 hecho (test de R6 por la cadena
-  `SqlReadRequest` → repositorio, commit `4f0e06b`, RED pegada en el impl) y CR2 (este papeleo). Sin cambios de producción.
-- Quedan T14 (reviewer, la lanza el líder) y las MANUAL tras el despliegue (las lanza el humano):
-  - **T12**, solo lectura en `dev`: `POST /api/sql/read` con `{"database":"ruesma","timeout_seconds":1,"max_rows":1,"sql":"SELECT
-    COUNT_BIG(*) FROM (SELECT TOP (20000000) a.object_id FROM sys.all_objects a CROSS JOIN sys.all_objects b CROSS JOIN
-    sys.all_objects c) t"}`, midiendo el tiempo; antes, la misma con `timeout_seconds` 60 (debe pasar de 1 s; si no, subir el
-    `TOP` con el OK del humano). Esperado: 504 `QueryTimeoutError` en ~1-3 s; anotar si el `HYT00` sale en `fetch` o en
-    `execute` (R-b). Resultado en `progress/verificacion_F-013.md`.
-  - **T13**: la consulta de ejemplo de `sigrid_api.md` §8.1 sin `timeout_seconds` y la siguiente nocturna del datamart.
-    Esperado: respuesta idéntica a la de antes (R15) y la nocturna en verde; en `progress/verificacion_F-013.md`.
-- Informe: `progress/impl_F-013.md`.
+- **T12 hecha:** 504 `QueryTimeoutError` con `timeout_seconds` 1 y `TOP (200000000)` (con el OK del humano), 1130 ms en el
+  servidor. **T13 a medias:** la consulta de §8.1 responde igual; **falta la nocturna del datamart en verde** para pasar a
+  `done`. Detalle: `progress/verificacion_F-013.md`.
+- Aviso del 504 a mcp-sigrid enviado a Fermín el 2026-12-17 (hilo «mcp-sigrid: cómo vamos…»).
+- Siguiente en la cola: **F-027** (spec aprobada; rebase sobre `dev` y T0). Después F-021, F-023, F-024 y F-028 (specs
+  aprobadas el 2026-12-16).
+
+## mcp-sigrid desplegado (2026-12-17) y F-032 dada de alta
+
+- `ca-mcp-sigrid-dev` en `rg-mcp-sigrid-dev` con la imagen `r20261217-1306`, Easy Auth y la clave de función `mcp-sigrid`
+  en `sql_read` y `sigrid_planificacion` (generada por el humano, en `kv-mcp-sigrid-dev`). Arranque:
+  `funciones_sigrid=['sql_read']`, 3 usuarios con perfil de lectura y escritura, `usuarios_sigrid` 0 (falta el mapeo
+  M365 → Sigrid para escribir). `documents_read` fuera de la clave hasta F-030. Secreto de Entra caduca el 2027-12-17.
+- La condición P2 de mcp-sigrid no se cumple: `ro_user` entra en `master`, `msdb` y `tempdb` además de `ruesma` y
+  `ruesma_rep` (medido con `HAS_DBACCESS`), y el guardia deja pasar `1e1USE` (`\b…\b` en
+  `sql_query_guard.py:71`). El humano eligió cargar la clave igualmente (opción a) y dar de alta **F-032** (`pending`,
+  prioridad 2); además se pedirá al administrador de SQL Server quitar `msdb` a `ro_user`.
+- Arreglo en mcp-sigrid: `Dockerfile` sin líneas de continuación que empiecen por `from` (el analizador de `az acr build`
+  las tomaba por `FROM`), commit `a015f84`, merge en su `dev` `47207fd`.
 
 ## F-026 cerrada (2026-12-15) y desplegada (llave ABIERTA): T19 y T20 hechas
 
