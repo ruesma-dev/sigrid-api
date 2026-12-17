@@ -217,6 +217,15 @@ class Settings(BaseSettings):
     )
     sigrid_planificacion_max_partidas: int = Field(8000, alias="SIGRID_PLANIFICACION_MAX_PARTIDAS")
 
+    # --- Presupuesto de obra en fase 0 (F-023) ---
+    # La llave CERRADA (R4): ninguna otra la abre. Topes hasta medir en T23 (D24):
+    # previa hasta 10.000 nodos (D11), confirmacion hasta 2.000 filas a escribir
+    # y 120 s de presupuesto de tiempo, por debajo de los 230 s del balanceador.
+    sigrid_presupuesto_write_enabled: bool = Field(False, alias="SIGRID_PRESUPUESTO_WRITE_ENABLED")
+    sigrid_presupuesto_max_nodos: int = Field(10000, alias="SIGRID_PRESUPUESTO_MAX_NODOS")
+    sigrid_presupuesto_max_filas_commit: int = Field(2000, alias="SIGRID_PRESUPUESTO_MAX_FILAS_COMMIT")
+    sigrid_presupuesto_segundos: int = Field(120, alias="SIGRID_PRESUPUESTO_SEGUNDOS")
+
     model_config = SettingsConfigDict(
         extra="ignore",
         case_sensitive=False,
