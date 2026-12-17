@@ -310,6 +310,28 @@ def test_f023_r34_tiempo_agotado_revierte() -> None:
     assert error.codigo == "tiempo_agotado" and 430001 not in mundo.arbol and mundo.log == []
 
 
+def _confirmar_con_reloj_en(instante: float) -> tuple[Mundo, list[float]]:
+    """La peticion llega en 0,0 y el reloj salta a `instante` justo antes del primer `MAX`."""
+    mundo = Mundo()
+    reloj = [0.0]
+
+    def adelantar(m: Mundo) -> None:
+        reloj[0] = instante
+
+    mundo.antes_de["tx_max_obrparpar"] = adelantar
+    return mundo, reloj
+
+
+def test_f023_r34_en_el_limite_exacto_aun_no_se_agota() -> None:
+    # Filo de R34 (M7): con 120 s de tope, a 120,0 justos todavia se escribe; una milesima despues, ya no.
+    mundo, reloj = _confirmar_con_reloj_en(120.0)
+    resultado, _repo = confirmar({"nodos": NODOS_A}, mundo, reloj=lambda: reloj[0])
+    assert resultado["estado"] == "actualizado" and len(mundo.log) == 1
+    mundo, reloj = _confirmar_con_reloj_en(120.001)
+    error, _repo = falla({"nodos": NODOS_A}, mundo, retocado=True, reloj=lambda: reloj[0])
+    assert error.codigo == "tiempo_agotado" and mundo.log == []
+
+
 def test_f023_r35_ninguna_escritura_prohibida() -> None:
     for cuerpo in ({"nodos": NODOS_A}, B):
         _resultado, repo = confirmar(cuerpo, Mundo())
