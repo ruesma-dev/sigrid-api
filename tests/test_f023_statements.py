@@ -129,3 +129,47 @@ def test_f023_t3_insert_con_n_filas() -> None:
 def test_f023_t3_solo_marcadores() -> None:
     for sql in TODAS:
         assert "'" not in sql.replace("''", "").replace("'Exclusive'", "").replace("'Transaction'", "")
+
+
+# --------------------------------------------------------------------------- #
+# T4 · obra y cabecera (R8)
+# --------------------------------------------------------------------------- #
+
+from application.use_cases.presupuesto_statements import Obra, obra_unica, validar_cabecera  # noqa: E402
+from domain.models.presupuesto_models import PresupuestoError  # noqa: E402
+
+
+def _codigo(funcion, *args) -> str:  # type: ignore[no-untyped-def]
+    try:
+        funcion(*args)
+    except PresupuestoError as error:
+        return error.codigo
+    return "sin_error"
+
+
+def test_f023_r8_obra_ninguna_o_varias() -> None:
+    assert _codigo(obra_unica, []) == "obra_no_encontrada"
+    fila = (1263034, "180501  ", "OBRA PRUEBA 5", 3, 2, 2, 1263053)
+    assert _codigo(obra_unica, [fila, fila]) == "obra_no_encontrada"
+    assert obra_unica([fila]) == Obra(ide=1263034, cod="180501", res="OBRA PRUEBA 5", decc=3, decp=2, decmd=2,
+                                      dncide=1263053)
+
+
+def test_f023_r8_obra_con_decimales_nulos_toma_los_de_sigrid() -> None:
+    obra = obra_unica([(1, "X", None, None, None, None, None)])
+    assert (obra.decc, obra.decp, obra.decmd, obra.dncide) == (3, 2, 2, 0)
+
+
+def test_f023_r8_cabecera_del_ambito_pedido() -> None:
+    assert _codigo(validar_cabecera, [], 7) == "fase_sin_cabecera"
+    assert _codigo(validar_cabecera, [(3, 1, 0)], 7) == "fase_sin_cabecera"
+    assert _codigo(validar_cabecera, [(7, 0, 0)], 7) == "fase_no_activa"
+    assert _codigo(validar_cabecera, [(7, 1, 2)], 7) == "fase_cerrada"
+    assert _codigo(validar_cabecera, [(7, 0, 2)], 7) == "fase_no_activa"
+
+
+def test_f023_r13_devuelve_los_ambitos_abiertos() -> None:
+    filas = [(3, 1, 0), (5, 1, 2), (7, 1, 0)]
+    assert validar_cabecera(filas, 7) == frozenset({3, 7})
+    assert validar_cabecera([(7, 1, 0), (5, 0, 0)], 7) == frozenset({7})
+    assert validar_cabecera([(7, None, None), (3, 1, 0)], 3) == frozenset({3})

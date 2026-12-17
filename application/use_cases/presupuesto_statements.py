@@ -15,8 +15,11 @@ de compras de COSTE (`dncpro.can` y el precio calculado), de
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import Any
 
+from domain.models.presupuesto_models import PresupuestoError
 from infrastructure.security.database_reference_guard import DatabaseReferenceGuard
 
 #: D1: solo la fase 0.
@@ -221,3 +224,63 @@ class PresupuestoStatements:
 
     def releer_log(self, ide: int) -> tuple[str, list[Any]]:
         return self.EE_RELEER_LOG, [ide]
+
+
+# --------------------------------------------------------------------------- #
+# T4 · Obra y cabecera (R8, D10)
+# --------------------------------------------------------------------------- #
+
+#: Decimales de Sigrid si la obra no los trae (los de 401 obras medidas, PR22).
+DECIMALES_CANTIDAD = 3
+DECIMALES_PRECIO = 2
+DECIMALES_MEDICION = 2
+
+
+def _entero(valor: Any) -> int:
+    return int(valor or 0)
+
+
+def _decimales(valor: Any, defecto: int) -> int:
+    return defecto if valor is None else int(valor)
+
+
+@dataclass(frozen=True)
+class Obra:
+    """La obra (LE2): `con` 42 sin baja con sus decimales y su necesidad."""
+
+    ide: int
+    cod: str
+    res: str | None
+    decc: int
+    decp: int
+    decmd: int
+    dncide: int
+
+
+def obra_unica(filas: Sequence[Sequence[Any]]) -> Obra:
+    """R8: exactamente una obra sin baja de la empresa con ese codigo."""
+    if len(filas) != 1:
+        raise PresupuestoError(
+            f"La obra no es una obra sin baja de la empresa ({len(filas)} coincidencias).",
+            codigo="obra_no_encontrada",
+        )
+    ide, cod, res, decc, decp, decmd, dncide = filas[0]
+    return Obra(ide=int(ide), cod=str(cod).strip(), res=res, decc=_decimales(decc, DECIMALES_CANTIDAD),
+                decp=_decimales(decp, DECIMALES_PRECIO), decmd=_decimales(decmd, DECIMALES_MEDICION),
+                dncide=_entero(dncide))
+
+
+def validar_cabecera(filas: Sequence[Sequence[Any]], ambito: int) -> frozenset[int]:
+    """R8 (D10) sobre las filas de LE3 (`amb`, `act`, `est`): la cabecera del
+    ambito pedido existe, activa y abierta. Devuelve los ambitos de trabajo con
+    cabecera `act` 1 y `est` 0, los unicos con filas vacias (R13, D4b)."""
+    por_ambito = {_entero(f[0]): (_entero(f[1]), _entero(f[2])) for f in filas}
+    if ambito not in por_ambito:
+        raise PresupuestoError("La obra no tiene fila de obrfasamb en ese ambito y la fase 0.",
+                               codigo="fase_sin_cabecera")
+    act, est = por_ambito[ambito]
+    if act != 1:
+        raise PresupuestoError("La fase 0 de ese ambito no esta activa.", codigo="fase_no_activa")
+    if est != 0:
+        raise PresupuestoError("La fase 0 de ese ambito esta cerrada.", codigo="fase_cerrada")
+    return frozenset(amb for amb, (act, est) in por_ambito.items() if act == 1 and est == 0)
