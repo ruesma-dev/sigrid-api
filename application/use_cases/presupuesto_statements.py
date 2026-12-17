@@ -561,7 +561,8 @@ class NodoNuevo:
 
 
 def nodos_nuevos(arbol: Sequence[Nodo], resueltos: Sequence[Resuelto | None]) -> dict[int, NodoNuevo]:
-    """R12: por cada nodo nuevo, en el orden de la peticion, su `pos` (D9: los
+    """R12: por cada nodo nuevo, por niveles y en el orden de la peticion dentro
+    de cada nivel (los hermanos estan en el mismo nivel), su `pos` (PR8: los
     hermanos existentes y los ya creados en esta peticion) y `tipcos`, `ctride` y
     `caaide` del padre (0 en la raiz; los del padre nuevo si lo es)."""
     por_ide = {nodo.ide: nodo for nodo in arbol}
@@ -570,9 +571,9 @@ def nodos_nuevos(arbol: Sequence[Nodo], resueltos: Sequence[Resuelto | None]) ->
         clave_padre = ("ide", nodo.padide)
         maximo[clave_padre] = max(maximo.get(clave_padre, 0), nodo.pos)
     nuevos: dict[int, NodoNuevo] = {}
-    for resuelto in resueltos:
-        if resuelto is None or not resuelto.nuevo:
-            continue
+    for indice in [i for nivel in orden_de_creacion(resueltos) for i in nivel]:
+        resuelto = resueltos[indice]
+        assert resuelto is not None
         if resuelto.padre_indice is not None:
             clave_padre = ("nuevo", resuelto.padre_indice)
             heredado = dict(nuevos[resuelto.padre_indice].heredado)

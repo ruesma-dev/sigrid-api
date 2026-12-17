@@ -115,3 +115,10 @@ def test_f023_r13_filas_vacias_solo_en_los_ambitos_de_trabajo_abiertos() -> None
 def test_f023_r13_nunca_en_el_master_ni_en_otros_ambitos() -> None:
     creadas, omitidas = filas_vacias(7, frozenset({3, 5, 7, 8, 9, 11, 2}))
     assert creadas == [3, 5] and omitidas == []
+
+
+def test_f023_r12_hijo_antes_que_su_padre_en_la_peticion() -> None:
+    nuevos = plan([n(codigo="15.01", padre_ref="c", medicion=1),
+                   n(ref="c", codigo="15", tipo="capitulo", padre_ide=10)])
+    assert (nuevos[0].pos, nuevos[1].pos) == (128, 768)
+    assert nuevos[0].heredado == {"tipcos": 1, "ctride": 7001, "caaide": 8001}
