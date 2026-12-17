@@ -19,7 +19,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from domain.models.presupuesto_models import PresupuestoError
+from domain.models.presupuesto_models import NodoIn, PresupuestoError
 from infrastructure.security.database_reference_guard import DatabaseReferenceGuard
 
 #: D1: solo la fase 0.
@@ -284,3 +284,221 @@ def validar_cabecera(filas: Sequence[Sequence[Any]], ambito: int) -> frozenset[i
     if est != 0:
         raise PresupuestoError("La fase 0 de ese ambito esta cerrada.", codigo="fase_cerrada")
     return frozenset(amb for amb, (act, est) in por_ambito.items() if act == 1 and est == 0)
+
+
+# --------------------------------------------------------------------------- #
+# T5 · Resolver los nodos (R9, R10). El arbol (LE4) se resuelve en Python.
+# --------------------------------------------------------------------------- #
+
+TIP_CAPITULO = 0
+TIP_PARTIDA = 1
+TIPOS = {"capitulo": TIP_CAPITULO, "partida": TIP_PARTIDA}
+#: R10: `candidatos` de un padre o codigo ambiguo, como mucho estos `ide`.
+MAX_CANDIDATOS = 20
+
+
+@dataclass(frozen=True)
+class Nodo:
+    """Una fila de `obrparpar` (LE4): capitulo (`tip` 0) o partida (`tip` 1)."""
+
+    ide: int
+    padide: int
+    tip: int
+    cod: str
+    pos: int
+    res: str | None
+    unimed: str | None
+    tex: str | None
+    formul: str | None
+    tipcos: int
+    ctride: int
+    caaide: int
+
+
+def nodo_de_fila(fila: Sequence[Any]) -> Nodo:
+    """Una fila de LE4 / EE_ARBOL, en el orden de su `SELECT`."""
+    ide, padide, tip, cod, pos, res, unimed, tex, formul, tipcos, ctride, caaide = fila
+    return Nodo(ide=int(ide), padide=_entero(padide), tip=_entero(tip), cod=str(cod or ""), pos=_entero(pos),
+                res=res, unimed=unimed, tex=tex, formul=formul, tipcos=_entero(tipcos), ctride=_entero(ctride),
+                caaide=_entero(caaide))
+
+
+@dataclass(frozen=True)
+class Resuelto:
+    """R9: un nodo de la peticion resuelto. Existente: `ide` y `existente`.
+    Nuevo: `ide` None y su padre por `padre_ide` (0 en la raiz) o, si el padre
+    es otro nodo nuevo de la peticion, por `padre_indice`."""
+
+    indice: int
+    entrada: NodoIn
+    tip: int
+    codigo: str
+    ide: int | None = None
+    existente: Nodo | None = None
+    padre_ide: int | None = None
+    padre_indice: int | None = None
+
+    @property
+    def nuevo(self) -> bool:
+        return self.ide is None
+
+
+@dataclass(frozen=True)
+class Resolucion:
+    #: Uno por nodo de la peticion, en su orden; None si el nodo fallo.
+    resueltos: list[Resuelto | None]
+    fallos: list[dict[str, Any]]
+
+
+def clave(texto: Any) -> str:
+    """R9 (Fh14): como `cod = ?` en la base, sin mayusculas ni blancos finales."""
+    return str(texto or "").rstrip().casefold()
+
+
+def fallo(indice: int, entrada: NodoIn, codigo: str, **extra: Any) -> dict[str, Any]:
+    return {"indice": indice, "ref": entrada.ref, "codigo_fallo": codigo, **extra}
+
+
+class _Resolutor:
+    def __init__(self, arbol: Sequence[Nodo], nodos: Sequence[NodoIn]) -> None:
+        self.nodos = nodos
+        self.por_ide = {nodo.ide: nodo for nodo in arbol}
+        self.por_codigo: dict[str, list[Nodo]] = {}
+        self.hijos: dict[tuple[int, str], list[Nodo]] = {}
+        for nodo in arbol:
+            self.por_codigo.setdefault(clave(nodo.cod), []).append(nodo)
+            self.hijos.setdefault((nodo.padide, clave(nodo.cod)), []).append(nodo)
+        self.refs = {nodo.ref: i for i, nodo in enumerate(nodos) if nodo.ref is not None}
+        self.memo: dict[int, Resuelto | None] = {}
+        self.visitando: set[int] = set()
+        self.fallos: list[dict[str, Any]] = []
+
+    def _fallo(self, indice: int, codigo: str, **extra: Any) -> None:
+        self.fallos.append(fallo(indice, self.nodos[indice], codigo, **extra))
+
+    def resolver(self, indice: int) -> Resuelto | None:
+        if indice not in self.memo:
+            self.visitando.add(indice)
+            self.memo[indice] = self._resolver(indice)
+            self.visitando.discard(indice)
+        return self.memo[indice]
+
+    def _resolver(self, indice: int) -> Resuelto | None:
+        entrada = self.nodos[indice]
+        if entrada.ide is not None:
+            existente = self.por_ide.get(entrada.ide)
+            if existente is None:
+                self._fallo(indice, "nodo_no_encontrado")
+                return None
+            if existente.tip != TIP_PARTIDA and entrada.tiene_fila:
+                self._fallo(indice, "no_es_partida")
+                return None
+            return Resuelto(indice=indice, entrada=entrada, tip=existente.tip, codigo=existente.cod.strip(),
+                            ide=existente.ide, existente=existente, padre_ide=existente.padide)
+        padre = self._padre(indice, entrada)
+        if padre is None:
+            return None
+        padre_ide, padre_indice = padre
+        tip = TIPOS[str(entrada.tipo)]
+        codigo = str(entrada.codigo)
+        nuevo = Resuelto(indice=indice, entrada=entrada, tip=tip, codigo=codigo, padre_ide=padre_ide,
+                         padre_indice=padre_indice)
+        if padre_ide is None:
+            return nuevo
+        iguales = self.hijos.get((padre_ide, clave(codigo)), [])
+        if len(iguales) > 1:
+            self._fallo(indice, "codigo_ambiguo", candidatos=sorted(n.ide for n in iguales)[:MAX_CANDIDATOS])
+            return None
+        if not iguales:
+            return nuevo
+        existente = iguales[0]
+        if existente.tip != tip:
+            self._fallo(indice, "tipo_distinto")
+            return None
+        return Resuelto(indice=indice, entrada=entrada, tip=tip, codigo=existente.cod.strip(), ide=existente.ide,
+                        existente=existente, padre_ide=padre_ide)
+
+    def _padre(self, indice: int, entrada: NodoIn) -> tuple[int | None, int | None] | None:
+        """`(padre_ide, None)` si el padre existe o es la raiz (0); `(None, j)` si
+        es el nodo nuevo `j` de la peticion; None si fallo."""
+        if entrada.padre_ide is not None:
+            padre = self.por_ide.get(entrada.padre_ide)
+            if padre is None:
+                self._fallo(indice, "padre_no_encontrado")
+                return None
+            if padre.tip != TIP_CAPITULO:
+                self._fallo(indice, "padre_no_es_capitulo")
+                return None
+            return padre.ide, None
+        if entrada.padre_codigo is not None:
+            todos = self.por_codigo.get(clave(entrada.padre_codigo), [])
+            capitulos = [n for n in todos if n.tip == TIP_CAPITULO]
+            if not capitulos:
+                self._fallo(indice, "padre_no_es_capitulo" if todos else "padre_no_encontrado")
+                return None
+            if len(capitulos) > 1:
+                self._fallo(indice, "padre_ambiguo",
+                            candidatos=sorted(n.ide for n in capitulos)[:MAX_CANDIDATOS])
+                return None
+            return capitulos[0].ide, None
+        if entrada.padre_ref is not None:
+            j = self.refs.get(entrada.padre_ref)
+            if j is None:
+                self._fallo(indice, "ref_desconocida")
+                return None
+            if j in self.visitando:
+                self._fallo(indice, "ref_circular")
+                return None
+            padre_resuelto = self.resolver(j)
+            if padre_resuelto is None:
+                return None
+            if padre_resuelto.tip != TIP_CAPITULO:
+                self._fallo(indice, "padre_no_es_capitulo")
+                return None
+            return (padre_resuelto.ide, None) if not padre_resuelto.nuevo else (None, j)
+        return 0, None
+
+
+def _clave_de_nodo(resuelto: Resuelto) -> tuple[Any, ...]:
+    if not resuelto.nuevo:
+        return ("ide", resuelto.ide)
+    return ("nuevo", resuelto.padre_ide, resuelto.padre_indice, clave(resuelto.codigo))
+
+
+def resolver(arbol: Sequence[Nodo], nodos: Sequence[NodoIn]) -> Resolucion:
+    """R9-R10: resuelve cada nodo y acumula TODOS los fallos (`indice`, `ref`,
+    `codigo_fallo` y, si aplica, `candidatos`), en el orden de `nodos`. El mismo
+    nodo dos veces (por `ide`, por codigo o nuevo bajo el mismo padre) es
+    `nodo_repetido` en la segunda aparicion."""
+    resolutor = _Resolutor(arbol, nodos)
+    resueltos: list[Resuelto | None] = [resolutor.resolver(i) for i in range(len(nodos))]
+    vistos: set[tuple[Any, ...]] = set()
+    for i, resuelto in enumerate(resueltos):
+        if resuelto is None:
+            continue
+        clave_nodo = _clave_de_nodo(resuelto)
+        if clave_nodo in vistos:
+            resolutor._fallo(i, "nodo_repetido")
+            resueltos[i] = None
+        vistos.add(clave_nodo)
+    fallos = sorted(resolutor.fallos, key=lambda f: f["indice"])
+    return Resolucion(resueltos=resueltos, fallos=fallos)
+
+
+def orden_de_creacion(resueltos: Sequence[Resuelto | None]) -> list[list[int]]:
+    """R33: los nodos nuevos por niveles (un padre nuevo siempre en un nivel
+    anterior a sus hijos), cada nivel en el orden de la peticion."""
+    niveles: dict[int, int] = {}
+
+    def nivel(i: int) -> int:
+        if i not in niveles:
+            resuelto = resueltos[i]
+            assert resuelto is not None and resuelto.nuevo
+            niveles[i] = 0 if resuelto.padre_indice is None else nivel(resuelto.padre_indice) + 1
+        return niveles[i]
+
+    nuevos = [r.indice for r in resueltos if r is not None and r.nuevo]
+    por_nivel: dict[int, list[int]] = {}
+    for i in nuevos:
+        por_nivel.setdefault(nivel(i), []).append(i)
+    return [por_nivel[k] for k in sorted(por_nivel)]
