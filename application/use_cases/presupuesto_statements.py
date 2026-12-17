@@ -997,3 +997,81 @@ def construir_log(
         "res": str(obra_res or "")[:LARGO_RES_LOG], "tex": f"{LOG_ACCION}, {cifras}, ref {referencia}",
         "est": LOG_EST, "err": None,
     }
+
+
+# --------------------------------------------------------------------------- #
+# T15 · Planificar la peticion entera sobre lo leido (design §6)
+# --------------------------------------------------------------------------- #
+
+
+@dataclass(frozen=True)
+class Lectura:
+    """Lo leido para planificar: ambitos de trabajo abiertos (LE3), arbol (LE4),
+    filas del ambito pedido por `paride` (LE5), lineas de compras por `paride`
+    (LE8), ambitos con fila de cada nodo (LE6) y naturalezas (LE7)."""
+
+    abiertos: frozenset[int]
+    arbol: list[Nodo]
+    filas: dict[int, Fila]
+    compras: dict[int, list[LineaCompra]]
+    ambitos: dict[int, list[int]]
+    naturalezas: dict[str, tuple[str, str]]
+
+
+def partidas_a_leer(resolucion: Resolucion) -> list[int]:
+    """Las partidas existentes cuya fila hay que leer (LE5, LE8)."""
+    return [r.ide for r in resolucion.resueltos
+            if r is not None and r.ide is not None and r.tip == TIP_PARTIDA and r.entrada.tiene_fila]
+
+
+def nodos_editados(resolucion: Resolucion) -> list[int]:
+    """Los nodos existentes que cambian de texto (LE6, para el aviso de R11)."""
+    return [r.ide for r in resolucion.resueltos if r is not None and r.ide is not None and cambios_de_nodo(r)]
+
+
+def naturalezas_pedidas(nodos: Sequence[NodoIn]) -> list[str]:
+    """Las naturalezas de todas las lineas, sin repetir (LE7)."""
+    return list(dict.fromkeys(
+        linea.naturaleza for nodo in nodos for linea in (nodo.descomposicion or nodo.cambios_descomposicion or [])
+        if linea.naturaleza is not None))
+
+
+def planificar(nodos: Sequence[NodoIn], ambito: int, lectura: Lectura, obra: Obra) -> Plan:
+    """R9-R30: resuelve, planifica nodos y filas y junta los avisos. Lanza
+    `nodos_no_validos` con TODOS los fallos (R10)."""
+    resolucion = resolver(lectura.arbol, nodos)
+    fallos = list(resolucion.fallos)
+    ediciones: dict[int, EdicionNodo] = {}
+    filas: dict[int, PlanFila] = {}
+    for resuelto in resolucion.resueltos:
+        if resuelto is None:
+            continue
+        if (edicion := cambios_de_nodo(resuelto)) is not None:
+            ediciones[resuelto.indice] = edicion
+        ide = resuelto.ide
+        resultado = cambios_de_fila(
+            resuelto, lectura.filas.get(ide) if ide is not None else None, obra, ambito,
+            naturalezas=lectura.naturalezas, compras=lectura.compras.get(ide, []) if ide is not None else [])
+        fallos += resultado.fallos
+        if resultado.plan is not None:
+            filas[resuelto.indice] = resultado.plan
+    if fallos:
+        raise PresupuestoError("Hay nodos que no se pueden registrar.", codigo="nodos_no_validos",
+                               details={"nodos": sorted(fallos, key=lambda f: f["indice"])})
+    nuevos = nodos_nuevos(lectura.arbol, resolucion.resueltos)
+    vacias, omitidas = filas_vacias(ambito, lectura.abiertos)
+    plan = Plan(nuevos=nuevos, ediciones=ediciones, filas=filas, vacias=vacias, omitidas=omitidas,
+                niveles=orden_de_creacion(resolucion.resueltos), resueltos=resolucion.resueltos)
+    for resuelto in resolucion.resueltos:
+        assert resuelto is not None
+        i = resuelto.indice
+        if i in ediciones:
+            plan.avisos.append(aviso_nodo_comun(i, ediciones[i], lectura.ambitos.get(int(resuelto.ide or 0), [])))
+        if i in nuevos and nuevos[i].padre_ide == 0:
+            plan.avisos.append({"codigo": "nodo_en_raiz", "indice": i, "codigo_nodo": nuevos[i].cod})
+        if i in filas:
+            plan.avisos += filas[i].avisos
+    if plan.partidas_nuevas and omitidas:
+        plan.avisos.append({"codigo": "filas_vacias_omitidas", "ambitos": omitidas})
+    plan.avisos += aviso_proporcionales(ambito, list(filas.values()), lectura.arbol)
+    return plan
