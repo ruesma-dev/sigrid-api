@@ -265,6 +265,22 @@ def test_f023_r24_factor_nuevo_sobre_rendimiento_solo() -> None:
     assert (nuevo.campo(11), nuevo.campo(17)) == ("MAT", "Materiales")
 
 
+def test_f023_r24_cambiar_el_tipo_de_una_linea_existente() -> None:
+    # M8: el `tipo` de una linea existente va al campo 16.
+    registros = entera(EJEMPLO_A)
+    resultado = cambios(registros, [linea(linea=2, huella=huella(registros[1]), tipo=9)])
+    assert resultado.fallos == [] and resultado.registros[1].campo(16) == "9"
+    assert [r.campo(16) for r in resultado.registros] == ["10", "9", "13"]
+
+
+def test_f023_r24_factor_sobre_una_linea_sin_rendimiento_no_inventa_el_campo_14() -> None:
+    # Rama sin rendimiento pedido ni en la linea: el campo 14 se queda vacio (Fh8).
+    sin_rendimiento = Registro(reg({1: "MQ01", 2: "Maquina", 3: "5", 4: "", 5: "h", 16: "8", 36: "0"}))
+    resultado = cambios([sin_rendimiento], [linea(linea=1, huella=huella(sin_rendimiento), factor=2)])
+    assert resultado.fallos == []
+    assert (resultado.registros[0].campo(14), resultado.registros[0].campo(4)) == ("", "")
+
+
 def test_f023_r25_la_base_se_recalcula_solo_tras_cambios_anteriores() -> None:
     registros = entera(EJEMPLO_A)
     resultado = cambios(registros, [linea(linea=3, huella=huella(registros[2]), rendimiento=0.05)])

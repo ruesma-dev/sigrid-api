@@ -245,3 +245,15 @@ def test_f023_r36_la_fila_del_log() -> None:
                     "tab": "con", "tip": 42, "cod": "180501", "res": "OBRA PRUEBA 5",
                     "tex": "Acción : Presupuesto (API), ámbito 7, creados 3, editados 1, filas 7, compras 0, "
                            "ref PRE-180501-0001", "est": 1, "err": None}
+
+
+@pytest.mark.parametrize("resumen", [
+    {"ambito": 7, "creados": 3, "editados": 1, "filas": 7},
+    {"ambito": 7, "creados": 3, "editados": 1, "filas": 7, "compras": 0, "texto": 1},
+    {"creados": 3, "ambito": 7, "editados": 1, "filas": 7, "compras": 0},
+])
+def test_f023_r36_el_log_solo_lleva_codigos_y_cifras(resumen: dict) -> None:  # type: ignore[type-arg]
+    # La guarda de `construir_log` es defensiva (R36): se mata con un test, no se quita (RM6).
+    with pytest.raises(ValueError, match="solo lleva ambito, creados, editados, filas y compras"):
+        construir_log(emp=1, usu="prueba", obra_cod="180501", obra_res="OBRA PRUEBA 5", resumen=resumen,
+                      referencia="PRE-180501-0001", instante=datetime(2026, 12, 9, 9, 0, tzinfo=UTC))

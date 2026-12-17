@@ -332,6 +332,44 @@ def test_f023_r34_en_el_limite_exacto_aun_no_se_agota() -> None:
     assert error.codigo == "tiempo_agotado" and mundo.log == []
 
 
+def test_f023_r33_fila_existente_y_fila_nueva_en_el_mismo_commit() -> None:
+    # Una partida existente que cambia (01.01) y otra nueva bajo CD, en COSTE: el `INSERT`
+    # de `obrparpre` lleva solo la nueva y sus vacias; la existente va por `UPDATE`.
+    mundo = Mundo()
+    cuerpo = {"ambito": 3, "nodos": [{"ide": P0101, "medicion": 300},
+                                     {"codigo": "01.99", "tipo": "partida", "resumen": "Nueva", "padre_ide": CD,
+                                      "medicion": 4, "precio": 2}]}
+    resultado, repo = confirmar(cuerpo, mundo)
+    assert [n["fila"] for n in resultado["nodos"]] == ["actualizada", "creada"]
+    assert mundo.filas[901]["can"] == 300.0
+    nuevas = sorted((f["amb"], f["can"]) for f in mundo.filas.values() if f["paride"] == 430001)
+    assert nuevas == [(3, 4.0), (5, 0.0), (7, 0.0)]
+    insertadas = [p for n, p in repo.sentencias if n == "tx_insert_obrparpre"]
+    assert len(insertadas) == 1 and len(insertadas[0]) == 3 * 8
+    assert confirmar(cuerpo, mundo)[0]["estado"] == "sin_cambios"
+
+
+def test_f023_r37_commit_que_solo_edita_nodos() -> None:
+    mundo = Mundo()
+    resultado, repo = confirmar({"nodos": [{"ide": P1101, "resumen": "Resumen nuevo", "unidad": "m2"}]}, mundo)
+    assert resultado["estado"] == "actualizado"
+    assert (mundo.arbol[P1101]["res"], mundo.arbol[P1101]["unimed"]) == ("Resumen nuevo", "m2")
+    assert repo.escritas() == ["tx_update_nodos", "tx_insert_log"]
+    assert "tx_releer_filas" not in [n for n, _p in repo.sentencias]
+
+
+def test_f023_r32_una_excepcion_cualquiera_revierte_y_sale_tal_cual() -> None:
+    mundo = Mundo()
+
+    def romper(m: Mundo) -> None:
+        raise RuntimeError("fallo del driver")
+
+    mundo.antes_de["tx_insert_log"] = romper
+    with pytest.raises(RuntimeError, match="fallo del driver"):
+        confirmar({"nodos": NODOS_A}, mundo)
+    assert mundo.log == [] and 430001 not in mundo.arbol
+
+
 def test_f023_r35_ninguna_escritura_prohibida() -> None:
     for cuerpo in ({"nodos": NODOS_A}, B):
         _resultado, repo = confirmar(cuerpo, Mundo())
