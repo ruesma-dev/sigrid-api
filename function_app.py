@@ -49,7 +49,12 @@ from domain.models.planificacion_models import PlanificacionError, Planificacion
 from domain.models.proforma_models import ProformaError, ProformaRequest
 from domain.models.proforma_origen_models import ProformaOrigenError
 from domain.models.sigrid_domain_models import AddContractLinesRequest
-from domain.models.sql_models import DocumentReadRequest, SqlReadRequest, SqlWriteRequest
+from domain.models.sql_models import (
+    DocumentReadRequest,
+    QueryTimeoutError,
+    SqlReadRequest,
+    SqlWriteRequest,
+)
 from infrastructure.repositories.sql_server_repository import SqlServerRepository
 from infrastructure.security.identifier_guard import IdentifierValidationError
 from infrastructure.security.sql_query_guard import QueryValidationError
@@ -100,6 +105,17 @@ def sql_read(req: func.HttpRequest) -> func.HttpResponse:
         request_model = SqlReadRequest.model_validate(body)
         response_model = sql_use_case.run(request_model)
         return json_response(response_model)
+    except QueryTimeoutError as exc:
+        # F-013 R12-R14: el servidor cancelo la consulta. Antes de ValueError y de
+        # Exception; la traza lleva base y tope, nunca el SQL ni los parametros.
+        logger.warning(
+            "QueryTimeoutError en sql/read: base=%s tope=%s s", request_model.database, exc.timeout_seconds
+        )
+        return error_response(
+            str(exc),
+            status_code=504,
+            details={"type": "QueryTimeoutError", "timeout_seconds": exc.timeout_seconds},
+        )
     except QueryValidationError as exc:
         logger.warning("QueryValidationError en sql/read: %s", exc)
         return error_response(

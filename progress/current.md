@@ -37,6 +37,35 @@ hallazgos de la fase A.
 - **Aplicaciones de D4b y D7b, a confirmar.** Se omite la cabecera de destino cerrada. En 5 y 7, sin `precio`, `pre` no cambia en
   una fila existente.
 
+## F-013 `blocked` (2026-12-17): desplegada, espera la nocturna del datamart
+
+**Bloqueada por decisión del humano (2026-12-17) hasta la nocturna del 2026-12-18**, para que F-021, F-023 y F-024
+puedan arrancar sobre `dev`. Al día siguiente: si la nocturna sale en verde, `done`; si no, se reabre.
+
+**Spec aprobada el 2026-12-16** (techo 230 s). Reviewer: ciclo 1 RECHAZADA (CR1 test de R6, CR2 papeleo), ciclo 2
+**APROBADA** (`progress/review_F-013.md`). Mutación 6/6 muertos (`progress/mutacion_F-013.md`). `init.sh` verde (7256
+passed). OK del humano a la PARADA 2 y merge en `dev` (`a2ffe84`); desplegada por el humano el 2026-12-17.
+
+- **T12 hecha:** 504 `QueryTimeoutError` con `timeout_seconds` 1 y `TOP (200000000)` (con el OK del humano), 1130 ms en el
+  servidor. **T13 a medias:** la consulta de §8.1 responde igual; **falta la nocturna del datamart en verde** para pasar a
+  `done`. Detalle: `progress/verificacion_F-013.md`.
+- Aviso del 504 a mcp-sigrid enviado a Fermín el 2026-12-17 (hilo «mcp-sigrid: cómo vamos…»).
+- Siguiente en la cola: **F-027** (spec aprobada; rebase sobre `dev` y T0). Después F-021, F-023, F-024 y F-028 (specs
+  aprobadas el 2026-12-16).
+
+## mcp-sigrid desplegado (2026-12-17) y F-032 dada de alta
+
+- `ca-mcp-sigrid-dev` en `rg-mcp-sigrid-dev` con la imagen `r20261217-1306`, Easy Auth y la clave de función `mcp-sigrid`
+  en `sql_read` y `sigrid_planificacion` (generada por el humano, en `kv-mcp-sigrid-dev`). Arranque:
+  `funciones_sigrid=['sql_read']`, 3 usuarios con perfil de lectura y escritura, `usuarios_sigrid` 0 (falta el mapeo
+  M365 → Sigrid para escribir). `documents_read` fuera de la clave hasta F-030. Secreto de Entra caduca el 2027-12-17.
+- La condición P2 de mcp-sigrid no se cumple: `ro_user` entra en `master`, `msdb` y `tempdb` además de `ruesma` y
+  `ruesma_rep` (medido con `HAS_DBACCESS`), y el guardia deja pasar `1e1USE` (`\b…\b` en
+  `sql_query_guard.py:71`). El humano eligió cargar la clave igualmente (opción a) y dar de alta **F-032** (`pending`,
+  prioridad 2); además se pedirá al administrador de SQL Server quitar `msdb` a `ro_user`.
+- Arreglo en mcp-sigrid: `Dockerfile` sin líneas de continuación que empiecen por `from` (el analizador de `az acr build`
+  las tomaba por `FROM`), commit `a015f84`, merge en su `dev` `47207fd`.
+
 ## F-026 cerrada (2026-12-15) y desplegada (llave ABIERTA): T19 y T20 hechas
 
 **Estado (2026-12-15): `done`, con el OK del humano a la PARADA 2** («ok»), tras aceptar por escrito los 7 equivalentes de la
@@ -159,7 +188,7 @@ negocio (Financiero las anula en el escritorio o bloquea los pagos); desde la AP
 ### De configuración y de la base
 
 - **`sql/read` no aplica `timeout_seconds` como tope de la consulta** (solo el del login): una lectura que el balanceador
-  corta a 230 s sigue corriendo en producción. Es **F-013**. Mientras tanto, no relanzar una lectura justo después de un
+  corta a 230 s sigue corriendo en producción. Lo arregla **F-013** (en revisión, sin desplegar). Mientras tanto, no relanzar una lectura justo después de un
   corte.
 - **El dry-run de dominio lee cualquier base que case con el patrón** y a la que llegue `ro_user`: **F-014**.
 - **`ALLOWED_DATABASES` incluye `master`** y ningún consumidor lo necesita.
@@ -176,8 +205,9 @@ negocio (Financiero las anula en el escritorio o bloquea los pagos); desde la AP
 
 ## Lo siguiente en el backlog
 
-Ninguna activa: F-026 `done` (2026-12-15), falta desplegar. En `pending`: F-027 (previa de `sql/write`), F-024 (firmas del comparativo), F-021 (contrato con PDF), F-022 (estado
-del contrato), F-023 (presupuesto, valorada y master), y F-001, F-013, F-014 y F-017. Comprometer cualquiera es decisión del humano.
+Activa: F-013 (arriba). En `pending`: F-027 (previa de `sql/write`), F-024 (firmas del comparativo), F-021 (contrato con
+PDF), F-022 (estado del contrato), F-023 (presupuesto, valorada y master), y F-001, F-014 y F-017. Comprometer cualquiera es
+decisión del humano.
 
 ## Serie de albaranes de compra: asientos de enero con código antiguo (fuera de feature)
 
