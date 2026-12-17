@@ -114,9 +114,15 @@ def test_f023_r39_traza_sin_textos_ni_importes(monkeypatch: pytest.MonkeyPatch, 
 
 
 def test_f023_r40_las_rutas_existentes_siguen() -> None:
-    rutas = {f.get_function_name() for f in function_app.app.get_functions()}
-    assert {"sigrid_planificacion", "sigrid_comparativo", "sigrid_factura", "sigrid_proforma", "sql_read",
-            "sigrid_presupuesto"} <= rutas
+    # Sin `app.get_functions()`: no es idempotente (ver test_f006_route) y, tras
+    # otra llamada en la misma sesion, rechaza los nombres ya apuntados.
+    rutas = {"sigrid_planificacion": "sigrid/planificacion", "sigrid_comparativo": "sigrid/comparativo",
+             "sigrid_factura": "sigrid/factura", "sigrid_proforma": "sigrid/proforma", "sql_read": "sql/read",
+             "sigrid_presupuesto": "sigrid/presupuesto"}
+    for nombre, ruta in rutas.items():
+        funcion = getattr(function_app, nombre)._function
+        assert funcion.get_function_name() == nombre
+        assert funcion.get_trigger().route == ruta
 
 
 # --------------------------------------------------------------------------- #
