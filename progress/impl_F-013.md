@@ -1,8 +1,8 @@
 <!-- progress/impl_F-013.md -->
 # F-013 · Informe del implementer (`critico`)
 
-Rama `feature/F-013-sql-read-timeout` (worktree `sigrid-api-F-013`), 2026-12-16. Encargo: T1-T10 y T15. T11-T13 son
-MANUAL y T14 la lanza el líder: sin marcar.
+Rama `feature/F-013-sql-read-timeout` (worktree `sigrid-api-F-013`), 2026-12-16; retomado el 2026-12-17 para T10 y T15.
+Encargo: T1-T10 y T15, todas hechas. T11-T13 son MANUAL y T14 la lanza el líder: sin marcar.
 
 ## Hecho
 
@@ -135,45 +135,57 @@ conflictos): commits `8dfc2e1` (versión 200), `dd94722` (techo 230) y `09fe466`
 `azure-apps`, **sin push**. `mcp_sigrid.md` no se toca (es de su dueño). Para el humano: `git -C
 C:\Users\pgris\PycharmProjects\azure-apps pull` y después `push`.
 
-## Salida de `init.sh`
+## Salida de `init.sh` (T15)
 
-`bash harness/init.sh` (2026-12-16, sobre `301307f`), **exit 1 solo por `.env`**: el worktree no tiene `.env` y no lo toco
-(regla dura); el resto en verde:
+`bash harness/init.sh` (2026-12-17, sobre `28c869c`, con el `.env` que copió el humano), **exit 0**:
 
 ```
-[KO] Falta .env — copiar de .env.example
-7255 passed, 47 skipped, 1 warning in 3005.50s (0:50:05)
+[OK] Existe .env (no versionado)
+7255 passed, 47 skipped, 1 warning in 2250.77s (0:37:30)
 [OK] pytest en verde (con medición de cobertura)
 [OK] PUERTA COBERTURA: 100.0% de 26 líneas cambiadas cubiertas (26/26, umbral 90% (del nivel critico), nivel critico; diff desde 7046ba23fc, merge-base con dev)
-[OK] PUERTA TAMAÑO: F-013 dentro de los topes (requirements 82/150, design 175/250)
+[OK] PUERTA TAMAÑO: F-013 dentro de los topes (requirements 82/150, design 175/250, impl 179/220)
 [OK] PUERTA CARRIL: N/A (F-013 es de nivel critico: no declara límites)
 [OK] CAPA E2E: N/A (sin harness/servicios.json: declara el proyecto como servicio para usar la capa e2e)
+[OK] Rama actual: feature/F-013-sql-read-timeout
 ```
 
-Para cerrar T15 en verde hace falta el `.env` en el worktree (como el de `sigrid-api-F-025`): lo pone el líder o el humano.
-Los tests no lo leen (`7255 passed` sin él). La máquina estaba muy cargada (campañas y suites de otros cinco proyectos): 50 min.
+Una pasada previa (2026-12-17, sobre `611ea8c`) salió **roja por un flake de carga ajeno a F-013**:
+`tests/test_f059_ejecucion.py::test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo` (`FileNotFoundError` de `nieto.pid`: el
+servicio de prueba tiene 3 s para arrancar un nieto y la máquina iba cargada; `1 failed, 6260 passed` y `-x`). Reejecutado
+aislado tres veces: `98 passed` las tres. F-013 no toca ni ese test ni `harness/e2e.py` (`git diff 7046ba2` vacío).
+
+## Mutación (T10)
+
+`python -m harness.mutacion --feature F-013 --rama feature/F-013-sql-read-timeout --workers 1 --con-seleccion --timeout 3600
+--salida progress/mutacion_F-013.md` → exit 0. Detalle en `progress/mutacion_F-013.md` (+ `.json`), commit `28c869c`.
+
+- `--timeout 3600` (autorizado por el líder): sin él la línea base tiene `120 × 5 × 1 = 600 s` y la suite limpia tardaba
+  ~30-50 min con la máquina compartida (la vez anterior, exit 3). No uso 1800 porque un superviviente se revalida con la
+  suite entera y esta podía rozar ese reloj. `rigor.json` sin tocar. Línea base medida: 1904,9 s, en verde.
+- La selección de tests se **degradó** sola (el mapa bajo coverage no salió verde, código 1, probablemente el mismo flake
+  de F-059): todo se juzgó con la suite entera, sin poda. Más lento, mismo veredicto.
+- 14 mutantes generados → 6 candidatos (uno por línea) → campaña completa (6 ≤ suelo 100 del nivel). **6 muertos, 0
+  supervivientes, 0 timeouts**, criterio `codigo_1` y `fiable: true` en el estado: los muertos son tests que fallan (exit 1),
+  no un exit 5 ni una colección rota.
+- Ficheros sin mutantes (`domain/models/sql_models.py`, `domain/ports/sql_repository.py`): declaraciones escritas en el informe
+  (clase sin operadores mutables cubierta por R11/R12/R13; docstring del puerto). Ningún `PENDIENTE`.
+- No hubo supervivientes que matar: ningún test nuevo, nada que restaurar (`--estado`: sin campaña; árbol limpio).
 
 ## Pendiente
 
-- **T10 (mutación) sin hacer:** la campaña `python -m harness.mutacion --feature F-013 --rama feature/F-013-sql-read-timeout --workers 1
-  --con-seleccion --salida progress/mutacion_F-013.md` terminó con **exit 3 sin evaluar ningún mutante**: el mapa de selección
-  expiró a los 600 s y la **línea base sin mutar agotó sus 600 s** («LÍNEA BASE SIN TERMINAR … Ningún veredicto de esta campaña
-  valdría»). Causa: la máquina compartida con otras cinco campañas y suites (la suite limpia tardó 50 min en `init.sh`). Árbol
-  limpio tras el fallo (`git status` vacío, `--estado`: sin campaña). No improvisé (subir el suelo de `rigor.json` es
-  configuración del arnés): hay que relanzarla con la máquina libre, o con `--timeout` alto si el líder lo decide. Alcance
-  medido: 5 ficheros, 76 líneas de producción. No hay `progress/mutacion_F-013.md`.
 - **T11** N/A para el datamart (decisión del humano); queda la parte de proformas (60 s) si el líder la quiere.
 - **T12, T13** MANUAL tras el despliegue (el humano). **T14**: reviewer, la lanza el líder.
 - Aviso a mcp-sigrid (Fermín) del contrato del 504 y de que en el techo verá el 504 del balanceador: lo decide el líder.
-- `tasks.md` y `requirements.md` siguen diciendo «D1-D5 abiertas» en su cabecera (texto de la v1): no lo toqué fuera del
-  encargo del techo.
+- Push de `azure-apps` (3 commits, ver «Documento del ecosistema») y de la rama: los hace el humano.
+- Cabeceras de `tasks.md` y `requirements.md` ya corregidas («D1-D5 decididas», commit `9d49d6b`).
 
 ## Evidencias
 
 | Evidencia | Valor real |
 |---|---|
-| Tests ejecutados | **7255 passed, 47 skipped** (suite entera en `init.sh`); de F-013: 62 en `test_f013_*` |
+| Tests ejecutados | **7255 passed, 47 skipped** (suite entera en `init.sh`, exit 0); de F-013: 62 en `test_f013_*` |
 | Cobertura de líneas cambiadas | **100,0 %** (26/26), umbral 90 % del nivel `critico` |
-| Mutantes generados / supervivientes | **Sin medir**: campaña abortada en la línea base (exit 3, ver «Pendiente»); 0 evaluados |
-| Tiempo de la suite | 3005,50 s (50 min 05 s) con coverage, con la máquina muy cargada |
+| Mutantes generados / supervivientes | **14 generados, 6 evaluados (uno por línea, campaña completa), 6 muertos, 0 supervivientes**, 0 timeouts |
+| Tiempo de la suite | 2250,77 s (37 min 31 s) con coverage en `init.sh`; línea base de la campaña 1904,9 s; campaña 8802,8 s |
 | Capa e2e | N/A (`CAPA E2E: N/A`, sin `harness/servicios.json`) |

@@ -15,9 +15,10 @@ pegada en `progress/impl_F-013.md`. Sin desviaciones de `design.md`. Documentaci
 
 - **Techo 230 s** (cambio de decisión del humano, 2026-12-16, vía líder): código, tests, spec v2 y documentación corregidos
   con commits nuevos. T11 N/A para el datamart.
-- **T10 sin hacer:** la campaña de mutación abortó en la línea base (exit 3: la suite limpia no cupo en 600 s con la máquina
-  cargada por otros proyectos). Relanzar con la máquina libre. Árbol limpio.
-- **T15:** `init.sh` con 7255 passed, cobertura 100 % (26/26); único KO, **falta `.env` en el worktree** (no lo toco).
+- **T10 hecha (2026-12-17):** campaña con `--timeout 3600` (autorizado por el líder; la línea base no cabía en 600 s con la
+  máquina cargada): 14 generados, 6 evaluados, **6 muertos, 0 supervivientes**. `progress/mutacion_F-013.md`.
+- **T15 hecha (2026-12-17):** `init.sh` en verde con el `.env` copiado por el humano: 7255 passed, cobertura 100 % (26/26).
+  Una pasada previa cayó por un flake de carga en `test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo` (ajeno; 3/3 verde aislado).
 - Quedan las MANUAL T12-T13 (tras desplegar) y T14 (reviewer, la lanza el líder). Informe: `progress/impl_F-013.md`.
 
 ### Spec (2026-12-16)
