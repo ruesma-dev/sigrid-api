@@ -585,3 +585,53 @@ def filas_vacias(ambito: int, abiertos: frozenset[int]) -> tuple[list[int], list
     omiten con aviso). Nunca el master (8, 9, 11) ni fases > 0."""
     otros = [amb for amb in AMBITOS_DE_TRABAJO if amb != ambito]
     return [amb for amb in otros if amb in abiertos], [amb for amb in otros if amb not in abiertos]
+
+
+# --------------------------------------------------------------------------- #
+# T7 · Editar un nodo existente (R11, D3, D14)
+# --------------------------------------------------------------------------- #
+
+
+def _igual(actual: str | None, nuevo: str | None) -> bool:
+    """R11 (Fh14): `''` = NULL y CRLF = LF; el resto, letra a letra."""
+    return (actual or "").replace("\r\n", "\n") == (nuevo or "").replace("\r\n", "\n")
+
+
+@dataclass(frozen=True)
+class EdicionNodo:
+    """R11: los tres textos del nodo tal como quedan; `campos`, los que cambian."""
+
+    ide: int
+    campos: list[str]
+    res: str | None
+    unimed: str | None
+    tex: str | None
+
+
+def cambios_de_nodo(resuelto: Resuelto) -> EdicionNodo | None:
+    """R11: `res`, `unimed` y `tex` de un nodo existente, solo si alguno difiere.
+    Nunca `cod`, padre ni `pos`. Un nodo nuevo no se edita (se crea)."""
+    existente = resuelto.existente
+    if existente is None:
+        return None
+    entrada = resuelto.entrada
+    campos: list[str] = []
+    res, unimed, tex = existente.res, existente.unimed, existente.tex
+    if entrada.resumen is not None and not _igual(existente.res, entrada.resumen):
+        campos.append("resumen")
+        res = entrada.resumen
+    if entrada.unidad is not None and not _igual(existente.unimed, entrada.unidad):
+        campos.append("unidad")
+        unimed = entrada.unidad
+    if entrada.texto is not None and not _igual(existente.tex, entrada.texto):
+        campos.append("texto")
+        tex = texto_de_nodo(entrada.texto)
+    if not campos:
+        return None
+    return EdicionNodo(ide=existente.ide, campos=campos, res=res, unimed=unimed, tex=tex)
+
+
+def aviso_nodo_comun(indice: int, edicion: EdicionNodo, ambitos: Sequence[int]) -> dict[str, Any]:
+    """R11 (D14): el arbol es comun; se dice en que ambitos tiene filas el nodo."""
+    return {"codigo": "nodo_comun_modificado", "indice": indice, "ide": edicion.ide, "campos": list(edicion.campos),
+            "ambitos": sorted(set(ambitos))}
