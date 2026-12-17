@@ -7,35 +7,17 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-023 · spec v5 escrita (2026-12-16, spec-author), pendiente del resumen al humano
+## F-023 · implementada en su rama (2026-12-17, implementer), pendiente de revisión
 
-Rama `feature/F-023-presupuesto-obra` (worktree `sigrid-api-F-023`). La v5 aplica las decisiones del humano sobre la revisión
-independiente de la v3 (`progress/revision_fable_F-023.md`): D4b sin master, D20 (c), D21 (b), D6b y D7b. Además aplica los
-hallazgos de la fase A.
+Rama `feature/F-023-presupuesto-obra` (worktree `sigrid-api-F-023`). Spec v5 aprobada por el humano el 2026-12-16 (D4b sin
+master, D6b, D7b, D16 (a), D20 (c), D24 (a)). T1-T19 hechas con commit por tarea; informe en `progress/impl_F-023.md`.
 
-- **Fuera la fase B (D20 c).** La llave de compras, las altas y ediciones de `dncpro` y T0B pasan a F-031. Lo medido y los
-  hallazgos de la revisión que son de F-031 (Fh3, Fh4, Fh12, Fh21, Fh22) están en
-  `specs/F-023-presupuesto-obra/para_F-031.md`. F-031 no se ha tocado en `features.json`.
-- **D4b.** Las filas vacías van solo en 3, 5 y 7 fase 0 con cabecera abierta (`act` 1, `est` 0), enumeradas desde `obrfasamb`;
-  las que no tienen cabecera, o la tienen cerrada, se omiten con aviso. Nunca en el master ni en fases > 0 (R13).
-- **Idempotencia (Fh1).** Una línea que ya tiene los valores no se escribe ni se mira su huella. Las altas que ya son las últimas
-  líneas no se repiten (R24). El ejemplo C de §7 es el reintento.
-- **Precio (D7b, Fh2, Fh11).** En 5 y 7 la suma de las líneas solo entra en una fila nueva sin `precio`: hay obras con
-  coeficiente. En 3 se escribe el calculado solo si la partida tiene líneas en `dncpro`.
-- **Transacción (Fh5).** Se mide en filas a escribir. Los applocks de `ide` y `log` se toman tarde y `log` va el último. Hay
-  presupuesto de tiempo (`tiempo_agotado`) y applock `SIGRID_PLANIF_<obr.ide>`.
-- **Otros hallazgos aplicados.** `des` de 38 elementos con el campo 36 a `0` (Fh6). `dncpro.can` redondeado (Fh7). Las líneas sin
-  rendimiento no se tocan (Fh8). Fórmulas: `partida_con_formula` y aviso (Fh9). Textos: cp1252 y CRLF (Fh14). Aviso
-  `nodo_en_raiz` (Fh13). Títulos `P;` del desglose (Fh20). T0 gana los pasos 10 y 11; T23 replica sobre Sigrid lo que lee el
-  datamart y mide la duración.
-
-**Decisiones abiertas para el humano** (`design.md` §11, «Decidido» vacío):
-- **D16, recomendado (a).** `dncpro.can` se queda en F-023: es mecánica del escritorio, una sola columna, sin altas. Pasarlo a
-  F-031 obligaría a rechazar el cambio de medición en COSTE de casi todas las partidas, o a dejar el DPC descuadrado.
-- **D24 (nueva), recomendado (a).** Topes hasta medir: previa hasta 10.000 nodos; confirmación hasta 2.000 filas y 120 s, que se
-  suben por App Setting tras medir en T23.
-- **Aplicaciones de D4b y D7b, a confirmar.** Se omite la cabecera de destino cerrada. En 5 y 7, sin `precio`, `pre` no cambia en
-  una fila existente.
+- **Desviaciones (justificadas en el informe):** D5b (a) aplicada porque T0 (manual) no está hecho: el contrato no lleva
+  `medicion_desglose`; `desglose_existente` solo `borrar`/`dejar` (T8 reducida). `.env.example` no existe en el repo: las
+  claves nuevas van en `local.settings.sample.json`. `presupuesto_statements` importa también `tiene_reparto` de F-026
+  (el diseño solo citaba `decimal_de_sigrid`). Relectura con dos sentencias nuevas (`EE_RELEER_NODOS`, `EE_RELEER_COMPRAS`).
+- **`azure-apps` sin tocar** por orden del líder: texto listo en `progress/azure-apps_F-023.md`.
+- **Pendiente:** T0 (escritorio, manual), T20 campaña de mutación (pasada de campaña), T21 reviewer, T22-T23 (humano).
 
 ## F-013 `blocked` (2026-12-17): desplegada, espera la nocturna del datamart
 
