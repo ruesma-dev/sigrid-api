@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import re
 
+import pytest
+
 from application.use_cases.presupuesto_statements import (
     COLUMNAS_OBRPARPAR,
     COLUMNAS_OBRPARPRE,
@@ -177,3 +179,69 @@ def test_f023_r13_devuelve_los_ambitos_abiertos() -> None:
     assert validar_cabecera(filas, 7) == frozenset({3, 7})
     assert validar_cabecera([(7, 1, 0), (5, 0, 0)], 7) == frozenset({7})
     assert validar_cabecera([(7, None, None), (3, 1, 0)], 3) == frozenset({3})
+
+
+# --------------------------------------------------------------------------- #
+# T14 · bloques (R33) y fila del `log` (R36)
+# --------------------------------------------------------------------------- #
+
+from datetime import UTC, datetime
+
+from application.use_cases.presupuesto_statements import (
+    LOG_COLUMNAS,
+    MAX_FILAS_POR_SENTENCIA,
+    MAX_PARAMETROS,
+    construir_log,
+    en_bloques_insert_obrparpar,
+    en_bloques_insert_obrparpre,
+    en_bloques_update,
+)
+
+
+def _fila_obrparpar(i: int) -> dict:  # type: ignore[type-arg]
+    return {"ide": i, "obride": 1, "padide": 0, "pos": 128, "tip": 1, "cod": "X", "res": "r", "tex": None,
+            "tipcos": 0, "ctride": 0, "caaide": 0, "unimed": "", "haydes": 0}
+
+
+@pytest.mark.parametrize(("n", "sentencias"), [(1, 1), (161, 1), (162, 2), (200, 2), (201, 2), (10000, 63)])
+def test_f023_r33_insert_de_obrparpar_por_bloques(n: int, sentencias: int) -> None:
+    bloques = en_bloques_insert_obrparpar(S, [_fila_obrparpar(i) for i in range(n)])
+    assert len(bloques) == sentencias
+    assert sum(len(p) for _s, p in bloques) == 13 * n
+    for sql, params in bloques:
+        assert sql.count("?") == len(params) <= MAX_PARAMETROS
+        assert len(params) // 13 <= MAX_FILAS_POR_SENTENCIA
+    assert bloques[0][1][:13] == list(_fila_obrparpar(0).values())
+
+
+@pytest.mark.parametrize(("n", "sentencias"), [(1, 1), (200, 1), (201, 2), (10000, 50)])
+def test_f023_r33_insert_de_obrparpre_por_bloques(n: int, sentencias: int) -> None:
+    filas = [{"ide": i, "obride": 1, "paride": 5, "amb": 7, "can": 1.0, "pre": 2.0, "des": None, "haydes": 0}
+             for i in range(n)]
+    bloques = en_bloques_insert_obrparpre(S, filas)
+    assert len(bloques) == sentencias
+    for sql, params in bloques:
+        assert sql.count("?") == len(params) <= MAX_PARAMETROS
+
+
+@pytest.mark.parametrize(("n", "sentencias"), [(1, 1), (200, 1), (201, 2), (10000, 50)])
+def test_f023_r33_update_por_bloques_con_sus_filtros(n: int, sentencias: int) -> None:
+    filas = [(i, f"t{i}", 1) for i in range(n)]
+    bloques = en_bloques_update(S, S.EE_UPDATE_DES, filas, [1263034, 7, 0])
+    assert len(bloques) == sentencias
+    for sql, params in bloques:
+        assert sql.count("?") == len(params) <= MAX_PARAMETROS
+        assert params[-3:] == [1263034, 7, 0]
+    assert bloques[0][1][:3] == [0, "t0", 1]
+    assert en_bloques_update(S, S.EE_UPDATE_DES, [], [1, 7, 0]) == []
+
+
+def test_f023_r36_la_fila_del_log() -> None:
+    fila = construir_log(emp=1, usu="prueba", obra_cod="180501", obra_res="OBRA PRUEBA 5",
+                         resumen={"ambito": 7, "creados": 3, "editados": 1, "filas": 7, "compras": 0},
+                         referencia="PRE-180501-0001", instante=datetime(2026, 12, 9, 9, 0, tzinfo=UTC))
+    assert tuple(fila) == LOG_COLUMNAS
+    assert fila == {"ide": None, "emp": 1, "ori": 0, "ope": 6, "fec": 20261209, "hor": 100000, "usu": "prueba",
+                    "tab": "con", "tip": 42, "cod": "180501", "res": "OBRA PRUEBA 5",
+                    "tex": "Acción : Presupuesto (API), ámbito 7, creados 3, editados 1, filas 7, compras 0, "
+                           "ref PRE-180501-0001", "est": 1, "err": None}

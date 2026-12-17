@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 
+from application.use_cases.concepto_grafico_statements import hora_local_de_madrid
 from application.use_cases.planificacion_statements import (
     decimal_de_sigrid,
     tiene_reparto,
@@ -920,3 +921,78 @@ def exigir_tope_de_filas(filas: int, tope: int, *, commit: bool) -> None:
     if commit and filas > tope:
         raise PresupuestoError(f"Habria que escribir {filas} filas y el tope al confirmar es {tope}.",
                                codigo="demasiadas_filas")
+
+
+# --------------------------------------------------------------------------- #
+# T14 · Bloques de INSERT y UPDATE (R33) y la fila del `log` (R36, D8)
+# --------------------------------------------------------------------------- #
+
+#: R33: como mucho 200 filas y 2.099 parametros por sentencia (SQL Server admite 2.100).
+MAX_FILAS_POR_SENTENCIA = 200
+MAX_PARAMETROS = 2099
+
+LOG_OPE_PROCESO = 6
+LOG_TAB = "con"
+LOG_ORI = 0
+LOG_EST = 1
+LOG_ACCION = "Acción : Presupuesto (API)"
+#: `log.res` es texto de 128 caracteres.
+LARGO_RES_LOG = 128
+#: R36: lo unico que puede llevar el texto del `log`: codigos y cifras.
+RESUMEN_DEL_LOG: tuple[str, ...] = ("ambito", "creados", "editados", "filas", "compras")
+
+
+def _trozos(filas: Sequence[Any], por_fila: int, fijos: int = 0) -> list[Sequence[Any]]:
+    tamano = min(MAX_FILAS_POR_SENTENCIA, (MAX_PARAMETROS - fijos) // por_fila)
+    return [filas[desde:desde + tamano] for desde in range(0, len(filas), tamano)]
+
+
+def _en_bloques_insert(
+    construir: Any, filas: Sequence[dict[str, Any]], columnas: tuple[str, ...]
+) -> list[tuple[str, list[Any]]]:
+    return [(construir(len(trozo)), [fila[c] for fila in trozo for c in columnas])
+            for trozo in _trozos(filas, len(columnas))]
+
+
+def en_bloques_insert_obrparpar(cs: PresupuestoStatements, filas: Sequence[dict[str, Any]]) -> list[tuple[str, list[Any]]]:
+    """R33: `INSERT` de `obrparpar` por bloques, en el orden recibido (el que
+    llama los da por niveles: padres antes)."""
+    return _en_bloques_insert(cs.insertar_obrparpar, filas, PARAMETROS_OBRPARPAR)
+
+
+def en_bloques_insert_obrparpre(cs: PresupuestoStatements, filas: Sequence[dict[str, Any]]) -> list[tuple[str, list[Any]]]:
+    return _en_bloques_insert(cs.insertar_obrparpre, filas, PARAMETROS_OBRPARPRE)
+
+
+def en_bloques_update(
+    cs: PresupuestoStatements, plantilla: str, filas: Sequence[Sequence[Any]], filtros: Sequence[Any]
+) -> list[tuple[str, list[Any]]]:
+    """R33: `UPDATE ... JOIN (VALUES ...)` por bloques, con los filtros al final
+    (`obride`; `amb` y `fas` en `obrparpre`; `dncide` en `dncpro`)."""
+    if not filas:
+        return []
+    ancho = len(filas[0])
+    fila_sql = f"({_marcas(ancho)})"
+    return [(cs._validar(plantilla.format(valores=", ".join([fila_sql] * len(trozo)))),
+             [valor for fila in trozo for valor in fila] + list(filtros))
+            for trozo in _trozos(filas, ancho, len(filtros))]
+
+
+def construir_log(
+    *, emp: int, usu: str, obra_cod: str, obra_res: str | None, resumen: Mapping[str, int], referencia: str,
+    instante: Any,
+) -> dict[str, Any]:
+    """R36 (D8): la fila del `log` como F-026: `ope` 6, `tab` `con`, `tip` 42,
+    `cod` y `res` de la obra, hora de Madrid y `tex` solo con codigos y cifras.
+    `ide` se pone dentro de la transaccion (`MAX` + 1)."""
+    if tuple(resumen) != RESUMEN_DEL_LOG:
+        raise ValueError("El resumen del log solo lleva ambito, creados, editados, filas y compras.")
+    local = hora_local_de_madrid(instante)
+    cifras = ", ".join(f"{clave_} {int(valor)}" if clave_ != "ambito" else f"ámbito {int(valor)}"
+                       for clave_, valor in resumen.items())
+    return {
+        "ide": None, "emp": emp, "ori": LOG_ORI, "ope": LOG_OPE_PROCESO, "fec": int(f"{local:%Y%m%d}"),
+        "hor": int(f"{local:%H%M%S}"), "usu": usu, "tab": LOG_TAB, "tip": TIP_OBRA, "cod": obra_cod,
+        "res": str(obra_res or "")[:LARGO_RES_LOG], "tex": f"{LOG_ACCION}, {cifras}, ref {referencia}",
+        "est": LOG_EST, "err": None,
+    }
