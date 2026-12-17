@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **27 features**, 9 abiertas y 18 terminadas. Por columna: 1 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 8 en Backlog y 18 en Done.
+Resumen: **28 features**, 10 abiertas y 18 terminadas. Por columna: 1 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 9 en Backlog y 18 en Done.
 
 ## Review
 
@@ -33,6 +33,7 @@ _Nada comprometido._
 |---|---|---|---|---|
 | F-001 | Test de calentamiento: el guardia de escritura rechaza una base no permitida | 1 | estandar | `feature/F-001-calentamiento` |
 | F-027 | Previa de sql/write: ensayo con ROLLBACK que devuelve las filas afectadas por sentencia | 2 | critico | `feature/F-027-previa-sql-write` |
+| F-032 | sql/read: el guardia detecta USE, EXEC y demás palabras vetadas pegadas a un número (1e1USE) | 2 | critico | `feature/F-032-guardia-palabras-pegadas` |
 | F-014 | Los dry-run de dominio validan la base contra ALLOWED_DATABASES | 14 | critico | `feature/F-014-dry-run-valida-base` |
 | F-017 | Partidas con el código repetido en la obra: líneas sin contrato de sigrid/proforma | 16 | critico | `feature/F-017-partidas-repetidas` |
 | F-024 | Endpoint de dominio para lanzar las firmas de un comparativo | 18 | critico | `feature/F-024-lanzar-firmas-comparativo` |
@@ -76,6 +77,12 @@ Feature trivial para validar el circuito completo del arnés en este repositorio
 estado **pendiente** · prioridad 2 · rigor `critico` · SDD sí · rama `feature/F-027-previa-sql-write`
 
 Alta del 2026-12-02 a petición del humano. El humano ha decidido que mcp-sigrid admita de momento SQL libre de lectura y de escritura, por perfiles de Entra aparte (sql_lectura, sql_escritura), siempre con previa y confirmación. Hoy sql/write graba sin ensayo, así que la previa no tiene en qué apoyarse. Esta feature añade a sql/write un modo previa (por defecto o con un campo explícito, a decidir en la spec): ejecuta el lote en UNA transacción, devuelve las filas afectadas por sentencia y hace siempre ROLLBACK; la confirmación es la misma petición con commit. Se mantienen el tope max_affected_rows, el WHERE obligatorio, la lista de bases y que user_rw no tiene DELETE. La spec decide además si sql/write registra quién lanza cada sentencia (la persona que llega desde mcp-sigrid) y si se cambia el comportamiento por defecto de sql/write para los clientes actuales. La spec decide también cómo convive un INSERT libre con la reserva de ide y de código de serie de los endpoints de dominio (applocks SIGRID_IDE_<tabla> y SIGRID_SERIE_<tip>, regla S-ESC-RESERVA-IDE de azure-apps/sigrid_conocimiento): hoy sql/write no los toma y un MAX(ide)+1 libre puede chocar con un alta de la API. Cruza frontera: azure-apps/sigrid_api.md y mcp_sigrid.md.
+
+### F-032 · sql/read: el guardia detecta USE, EXEC y demás palabras vetadas pegadas a un número (1e1USE)
+
+estado **pendiente** · prioridad 2 · rigor `critico` · SDD sí · rama `feature/F-032-guardia-palabras-pegadas`
+
+Alta del 2026-12-17 por decisión del humano (opción a) al cargar la clave de sql_read en mcp-sigrid (condición P2 de su F-012). Medido el 2026-12-17: infrastructure/security/sql_query_guard.py:71 busca cada palabra vetada con \b…\b, así que `1e1USE msdb` o `1e1EXEC(...)` pasan el guardia (entre el dígito y la letra no hay frontera de palabra) y SQL Server los ejecuta como dos tokens. ro_user tiene acceso a master, msdb y tempdb además de ruesma y ruesma_rep (HAS_DBACCESS, sys.databases): con USE pegado se lee msdb. mcp-sigrid ya lo bloquea en su filtro (su D7), pero aceptó por escrito (su D9) que su lista no es completa. Cambio de seguridad explícito en infrastructure/security/: la spec decide la regla (frontera que admita un dígito delante; también WAITFOR, comentarios anidados, WHILE/GOTO/DECLARE que mcp-sigrid ya veta) y mide en los consumidores actuales (datamart, albaranes, proformas, mcp-bbdd) que ninguna consulta legítima cae. Aparte, al administrador de SQL Server se le pide quitar msdb a ro_user (opción c, fuera del repo).
 
 ### F-013 · sql/read aplica timeout_seconds como tope de la consulta, no solo del login
 
