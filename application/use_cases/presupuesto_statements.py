@@ -20,7 +20,10 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 
-from application.use_cases.planificacion_statements import decimal_de_sigrid, tiene_reparto
+from application.use_cases.planificacion_statements import (
+    decimal_de_sigrid,
+    tiene_reparto,
+)
 from application.use_cases.presupuesto_textos import (
     DesNoLegible,
     a_decimal,
