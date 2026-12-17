@@ -238,6 +238,17 @@ def test_f023_r32_bloqueo_de_tabla_no_disponible(recurso: str) -> None:
     assert error.codigo == "bloqueo_no_disponible" and 430001 not in mundo.arbol and mundo.log == []
 
 
+def test_f023_r32_parametros_de_la_transaccion_y_de_los_applocks() -> None:
+    # Valores distintos de los defectos: un literal en su lugar no pasaria (M4, M5, M9, M10).
+    _resultado, repo = confirmar({"nodos": NODOS_A}, Mundo(), applock_timeout_ms=7777,
+                                 default_write_timeout_seconds=45, domain_write_max_retries=5)
+    assert repo.transacciones == [{"database": "ruesma", "timeout_seconds": 45,
+                                   "applock_resources": [f"SIGRID_PRESUP_{OBRIDE}", f"SIGRID_PLANIF_{OBRIDE}"],
+                                   "applock_timeout_ms": 7777, "max_retries": 5}]
+    applocks = [p for n, p in repo.sentencias if n == "tx_applock"]
+    assert applocks == [["SIGRID_IDE_obrparpar", 7777], ["SIGRID_IDE_obrparpre", 7777], ["SIGRID_IDE_log", 7777]]
+
+
 def test_f023_r32_f026_y_f023_comparten_el_applock_de_la_obra() -> None:
     _resultado, repo = confirmar(B, Mundo())
     assert applocks_de_planificacion(OBRIDE)[0] in repo.transacciones[0]["applock_resources"]

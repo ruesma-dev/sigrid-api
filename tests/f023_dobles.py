@@ -321,10 +321,16 @@ class Repositorio:
     def execute_write_command(self, request: Any) -> list[int]:
         raise AssertionError("sigrid/presupuesto nunca usa sql/write")
 
-    def run_in_write_transaction(self, **kwargs: Any) -> Any:
+    def run_in_write_transaction(
+        self, *, database: str, timeout_seconds: int, applock_resources: list[str], applock_timeout_ms: int,
+        max_retries: int, work: Callable[[Any], Any],
+    ) -> Any:
+        """La firma keyword-only del repositorio real: un nombre mal escrito falla."""
         if self.transaccion is None:
             raise AssertionError("La previa no abre transaccion")
-        return self.transaccion(**kwargs)
+        return self.transaccion(database=database, timeout_seconds=timeout_seconds,
+                                applock_resources=applock_resources, applock_timeout_ms=applock_timeout_ms,
+                                max_retries=max_retries, work=work)
 
     def nombres(self) -> list[str]:
         return [nombre for nombre, _p in self.lecturas]
@@ -371,10 +377,15 @@ def con_transaccion(repo: Repositorio, applocks_obra_fallan: bool = False) -> Re
     nuevo por intento, ROLLBACK (el `Mundo` vuelve a su copia) ante cualquier
     excepcion y reintento ante `IntegrityError` hasta `max_retries`."""
 
-    def transaccion(**kwargs: Any) -> Any:
-        repo.transacciones.append({k: v for k, v in kwargs.items() if k != "work"})
+    def transaccion(
+        *, database: str, timeout_seconds: int, applock_resources: list[str], applock_timeout_ms: int,
+        max_retries: int, work: Callable[[Any], Any],
+    ) -> Any:
+        repo.transacciones.append({"database": database, "timeout_seconds": timeout_seconds,
+                                   "applock_resources": applock_resources, "applock_timeout_ms": applock_timeout_ms,
+                                   "max_retries": max_retries})
         if applocks_obra_fallan:
-            recurso = kwargs["applock_resources"][0]
+            recurso = applock_resources[0]
             raise ValueError(f"No se pudo obtener el bloqueo de aplicacion para '{recurso}' (codigo -1).")
         intento = 0
         while True:
@@ -383,11 +394,11 @@ def con_transaccion(repo: Repositorio, applocks_obra_fallan: bool = False) -> Re
             copia = copy.deepcopy({k: v for k, v in vars(repo.mundo).items() if k not in fuera})
             repo.intentos += 1
             try:
-                return kwargs["work"](Cursor(repo))
+                return work(Cursor(repo))
             except Exception as exc:
                 for clave_, valor in copia.items():
                     setattr(repo.mundo, clave_, valor)
-                if isinstance(exc, IntegrityError) and intento <= kwargs["max_retries"]:
+                if isinstance(exc, IntegrityError) and intento <= max_retries:
                     continue
                 raise
 
