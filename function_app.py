@@ -26,6 +26,7 @@ from application.use_cases.execute_sql_command_use_case import ExecuteSqlCommand
 from application.use_cases.execute_sql_query_use_case import ExecuteSqlQueryUseCase
 from application.use_cases.read_document_use_case import ReadDocumentUseCase
 from application.use_cases.update_planificacion_use_case import UpdatePlanificacionUseCase
+from application.use_cases.update_presupuesto_use_case import UpdatePresupuestoUseCase
 from config.settings import Settings, get_settings
 from domain.models.albaran_compra_models import (
     AlbaranCompraError,
@@ -46,6 +47,7 @@ from domain.models.parte_reclamacion_models import (
     ParteReclamacionError,
 )
 from domain.models.planificacion_models import PlanificacionError, PlanificacionRequest
+from domain.models.presupuesto_models import PresupuestoError, PresupuestoRequest
 from domain.models.proforma_models import ProformaError, ProformaRequest
 from domain.models.proforma_origen_models import ProformaOrigenError
 from domain.models.sigrid_domain_models import AddContractLinesRequest
@@ -641,6 +643,77 @@ def _respuesta_planificacion_error(exc: PlanificacionError) -> func.HttpResponse
         "PlanificacionError en sigrid/planificacion: codigo=%s fallos=%s",
         exc.codigo,
         [(fallo["lista"], fallo["indice"], fallo["codigo_fallo"]) for fallo in exc.details.get("partidas", [])],
+    )
+    details: dict[str, Any] = {**exc.details, "type": type(exc).__name__, "codigo": exc.codigo}
+    return error_response(str(exc), status_code=400, details=details)
+
+
+@app.route(route="sigrid/presupuesto", methods=["POST"])
+def sigrid_presupuesto(req: func.HttpRequest) -> func.HttpResponse:
+    """
+    Presupuesto de la fase 0 (F-023) de UNA obra en UN ambito (COSTE 3,
+    CERTIFICACION 5 o VENTA 7): el arbol `obrparpar` (comun a todos los
+    ambitos), la fila `obrparpre` de cada partida (medicion, precio y, en 5 y 7,
+    descomposicion) y, en COSTE, `dncpro.can` al cambiar la medicion. Crea y
+    edita; nunca borra, ni mueve nodos, ni toca `planif`, el master o fases > 0.
+    La app decide los datos; la API valida y registra la mecanica de Sigrid.
+
+    DRY-RUN por defecto (commit=false). El commit exige
+    SIGRID_PRESUPUESTO_WRITE_ENABLED (R4), comprobada aqui despues de validar el
+    cuerpo y antes del caso de uso, ademas de SIGRID_DOMAIN_WRITE_ENABLED. Los
+    errores de dominio son 400 con `details.codigo` (y `nodos`); el cuerpo
+    invalido, 400 «Solicitud invalida.» sin eco. Las trazas nunca llevan textos
+    ni importes.
+    """
+    try:
+        deps = build_dependencies()
+        settings, repository = deps[0], deps[1]
+        body = req.get_json()
+        try:
+            request_model = PresupuestoRequest.model_validate(body)
+        except ValidationError as exc:
+            # Donde y que fallo, nunca los valores (R39).
+            logger.warning(
+                "ValidationError en sigrid/presupuesto: %s",
+                [(error["loc"], error["type"]) for error in exc.errors()],
+            )
+            return _respuesta_factura_invalida(exc)
+        _exigir_escritura_de_presupuesto(settings, request_model.commit)
+        use_case = UpdatePresupuestoUseCase(repository, settings)
+        return json_response(use_case.run(request_model))
+    except PresupuestoError as exc:
+        return _respuesta_presupuesto_error(exc)
+    except ValueError as exc:
+        # Cuerpo que no es JSON o lectura truncada: el tipo, no el mensaje.
+        logger.warning("ValueError en sigrid/presupuesto: %s", type(exc).__name__)
+        return error_response("Solicitud no procesable.", status_code=400, details={"type": type(exc).__name__})
+    except Exception as exc:  # noqa: BLE001  (sin traceback: su mensaje podria citar valores, R39)
+        logger.error("Error inesperado en sigrid/presupuesto: %s", type(exc).__name__)
+        return error_response(
+            "Error interno ejecutando sigrid/presupuesto.",
+            status_code=500,
+            details={"type": type(exc).__name__},
+        )
+
+
+def _exigir_escritura_de_presupuesto(settings: Settings, commit: bool) -> None:
+    """R4: la llave propia del commit de sigrid/presupuesto, despues de validar el
+    cuerpo y ANTES del caso de uso. Ninguna otra la abre; la previa no la mira."""
+    if commit and not settings.sigrid_presupuesto_write_enabled:
+        raise PresupuestoError(
+            "Escritura del presupuesto desactivada (SIGRID_PRESUPUESTO_WRITE_ENABLED=false): "
+            "no se ha escrito nada.",
+            codigo="escritura_presupuesto_deshabilitada",
+        )
+
+
+def _respuesta_presupuesto_error(exc: PresupuestoError) -> func.HttpResponse:
+    """R39: 400 con `details.codigo` y sus `nodos` (indice, `ref` y codigos). Se
+    trazan solo los codigos: nunca textos ni valores de la peticion."""
+    logger.warning(
+        "PresupuestoError en sigrid/presupuesto: codigo=%s fallos=%s",
+        exc.codigo,
+        [(fallo["indice"], fallo["codigo_fallo"]) for fallo in exc.details.get("nodos", [])],
     )
     details: dict[str, Any] = {**exc.details, "type": type(exc).__name__, "codigo": exc.codigo}
     return error_response(str(exc), status_code=400, details=details)
