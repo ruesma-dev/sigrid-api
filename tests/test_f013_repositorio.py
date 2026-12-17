@@ -251,3 +251,33 @@ def test_f013_r15_el_exito_devuelve_lo_de_siempre(monkeypatch: pytest.MonkeyPatc
     assert ("execute", "SELECT a, b FROM t WHERE c = ?", (7,)) in doble.conexion.eventos
     assert ("fetchmany", 3) in doble.conexion.eventos
     assert doble.conexion.cerrada is True
+
+
+# =====================================================================================
+# R6: sin `timeout_seconds`, la consulta tiene 30 s de tope (cadena completa)
+# =====================================================================================
+
+
+def test_f013_r6_sin_timeout_la_peticion_rellena_30_y_la_consulta_lo_lleva(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Recorre la cadena real de R6 (CR1 de la revision): `SqlReadRequest` valida la
+    # peticion de `sql/read` sin `timeout_seconds` y rellena el defecto (30), y el
+    # adaptador lo aplica como tope de la consulta (min(30, 230)), al cursor y al login.
+    from domain.models import sql_models
+
+    ajustes = _ajustes()
+    ajustes.default_query_timeout_seconds = 30
+    ajustes.max_query_timeout_seconds = 230
+    ajustes.max_allowed_rows = 500000
+    monkeypatch.setattr(sql_models, "get_settings", lambda: ajustes)
+    peticion = SqlReadRequest.model_validate({"database": "ruesma", "sql": "SELECT 1"})
+
+    doble = Doble()
+    monkeypatch.setattr(adaptador.pyodbc, "connect", doble)
+    adaptador.SqlServerRepository(ajustes).execute_read_query(peticion)
+
+    assert doble.conexion.timeout == 30
+    assert doble.conexion.eventos[1] == ("cursor", 30)
+    assert doble.llamadas == [{"timeout": 30, "autocommit": True}]
+    assert peticion.timeout_seconds == 30
