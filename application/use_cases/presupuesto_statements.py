@@ -15,10 +15,24 @@ de compras de COSTE (`dncpro.can` y el precio calculado), de
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Any
 
+from application.use_cases.planificacion_statements import decimal_de_sigrid, tiene_reparto
+from application.use_cases.presupuesto_textos import (
+    DesNoLegible,
+    a_decimal,
+    aplicar_cambios_des,
+    clave_naturaleza,
+    descomposicion_entera,
+    leer_des,
+    lineas,
+    recalcular_cantidades,
+    texto_des,
+    tiene_enlace_de_compras,
+)
 from domain.models.presupuesto_models import NodoIn, PresupuestoError
 from infrastructure.security.database_reference_guard import DatabaseReferenceGuard
 
@@ -635,3 +649,163 @@ def aviso_nodo_comun(indice: int, edicion: EdicionNodo, ambitos: Sequence[int]) 
     """R11 (D14): el arbol es comun; se dice en que ambitos tiene filas el nodo."""
     return {"codigo": "nodo_comun_modificado", "indice": indice, "ide": edicion.ide, "campos": list(edicion.campos),
             "ambitos": sorted(set(ambitos))}
+
+
+# --------------------------------------------------------------------------- #
+# T10 · La fila de la partida en el ambito pedido (R14-R21; D5, D13)
+# --------------------------------------------------------------------------- #
+
+
+@dataclass(frozen=True)
+class Fila:
+    """Una fila de `obrparpre` del ambito pedido y fase 0 (LE5 / EE_FILAS)."""
+
+    ide: int
+    paride: int
+    can: float | None
+    pre: float | None
+    haymed: int
+    med_bytes: int | None
+    haydes: int
+    des: str | None
+    planif: str | None
+
+
+def fila_de(fila: Sequence[Any]) -> Fila:
+    """Una fila de LE5 / EE_FILAS, en el orden de su `SELECT`."""
+    ide, paride, can, pre, haymed, med_bytes, haydes, des, planif = fila
+    return Fila(ide=int(ide), paride=int(paride), can=can, pre=pre, haymed=_entero(haymed), med_bytes=med_bytes,
+                haydes=_entero(haydes), des=des, planif=planif)
+
+
+@dataclass
+class PlanFila:
+    """R14: lo que queda de la fila (obra, partida, ambito, 0). `can` y `pre` en
+    `Decimal`; `campos`, lo que cambia de cara a la app."""
+
+    indice: int
+    paride: int | None
+    ide: int | None
+    nueva: bool
+    can: Decimal
+    pre: Decimal
+    des: str | None
+    haydes: int
+    can_antes: Decimal = Decimal(0)
+    pre_antes: Decimal = Decimal(0)
+    cambia_can: bool = False
+    cambia_pre: bool = False
+    cambia_des: bool = False
+    borrar_med: bool = False
+    con_reparto: bool = False
+    campos: list[str] = field(default_factory=list)
+    precio_calculado: Decimal | None = None
+    lineas: list[dict[str, Any]] | None = None
+    avisos: list[dict[str, Any]] = field(default_factory=list)
+    #: R27: `dncpro.ide` -> `can` nueva, solo las que cambian.
+    compras: dict[int, Decimal] = field(default_factory=dict)
+
+    @property
+    def cambia(self) -> bool:
+        return (self.nueva or self.cambia_can or self.cambia_pre or self.cambia_des or self.borrar_med
+                or bool(self.compras))
+
+
+@dataclass
+class ResultadoFila:
+    plan: PlanFila | None
+    fallos: list[dict[str, Any]] = field(default_factory=list)
+
+
+def _fallos_de_naturaleza(resuelto: Resuelto, naturalezas: Mapping[str, tuple[str, str]]) -> list[dict[str, Any]]:
+    entrada = resuelto.entrada
+    lista = entrada.descomposicion or entrada.cambios_descomposicion or []
+    return [fallo(resuelto.indice, entrada, "naturaleza_no_encontrada", linea=posicion)
+            for posicion, linea in enumerate(lista, start=1)
+            if linea.naturaleza is not None and clave_naturaleza(linea.naturaleza) not in naturalezas]
+
+
+def cambios_de_fila(
+    resuelto: Resuelto, actual: Fila | None, obra: Obra, ambito: int, *,
+    naturalezas: Mapping[str, tuple[str, str]], compras: Sequence[Any],
+) -> ResultadoFila:
+    """R14-R21 sobre una partida (nueva o existente) con algo de fila. Devuelve
+    el plan de su fila del ambito pedido o sus fallos (R10), todos juntos."""
+    entrada = resuelto.entrada
+    if resuelto.tip != TIP_PARTIDA or not (entrada.tiene_fila or resuelto.nuevo):
+        return ResultadoFila(plan=None)
+    if actual is None and entrada.medicion is None:
+        return ResultadoFila(plan=None, fallos=[fallo(resuelto.indice, entrada, "partida_sin_fila")])
+    fallos: list[dict[str, Any]] = []
+    formul = resuelto.existente.formul if resuelto.existente else ""
+    if entrada.precio is not None and (formul or "").strip():
+        fallos.append(fallo(resuelto.indice, entrada, "partida_con_formula"))
+    can_antes = decimal_de_sigrid(actual.can) if actual else Decimal(0)
+    pre_antes = decimal_de_sigrid(actual.pre) if actual else Decimal(0)
+    plan = PlanFila(indice=resuelto.indice, paride=resuelto.ide, ide=actual.ide if actual else None,
+                    nueva=actual is None, can=can_antes, pre=pre_antes, des=actual.des if actual else None,
+                    haydes=actual.haydes if actual else 0, can_antes=can_antes, pre_antes=pre_antes,
+                    con_reparto=bool(actual and tiene_reparto(actual.planif)))
+    # Medicion (R15, R17-R19; D5b a: sin desglose nuevo).
+    desglosada = bool(actual and actual.haymed == 1)
+    if entrada.desglose_existente == "borrar" and desglosada:
+        plan.borrar_med = True
+        plan.campos.append("desglose")
+    if entrada.medicion is not None:
+        medicion = a_decimal(entrada.medicion)
+        if desglosada and entrada.desglose_existente is None and medicion != can_antes:
+            fallos.append(fallo(resuelto.indice, entrada, "medicion_desglosada"))
+        plan.can = medicion
+    plan.cambia_can = plan.nueva or plan.can != can_antes
+    if plan.cambia_can and not plan.nueva:
+        plan.campos.append("medicion")
+    # Descomposicion (R20, R22-R25).
+    fallos += _plan_de_des(resuelto, actual, obra, plan, naturalezas)
+    # Precio (R28): el de la app.
+    if entrada.precio is not None:
+        plan.pre = a_decimal(entrada.precio)
+    plan.cambia_pre = plan.nueva or plan.pre != pre_antes
+    if plan.cambia_pre and not plan.nueva:
+        plan.campos.append("precio")
+    if ambito in (5, 7):
+        plan.lineas = lineas(leer_des(plan.des))
+    return ResultadoFila(plan=None if fallos else plan, fallos=fallos)
+
+
+def _plan_de_des(
+    resuelto: Resuelto, actual: Fila | None, obra: Obra, plan: PlanFila, naturalezas: Mapping[str, tuple[str, str]],
+) -> list[dict[str, Any]]:
+    entrada = resuelto.entrada
+    registros = leer_des(actual.des if actual else None)
+    nueva_des: list[Any] | None = None
+    try:
+        if entrada.descomposicion is not None or entrada.cambios_descomposicion is not None:
+            if tiene_enlace_de_compras(registros):
+                return [fallo(resuelto.indice, entrada, "descomposicion_de_compras")]
+            fallos = _fallos_de_naturaleza(resuelto, naturalezas)
+            if fallos:
+                return fallos
+            if entrada.descomposicion is not None:
+                nueva_des = descomposicion_entera(entrada.descomposicion, naturalezas, plan.can, obra.decc, obra.decp)
+            else:
+                resultado = aplicar_cambios_des(
+                    registros, entrada.cambios_descomposicion or [], naturalezas, plan.can, obra.decc, obra.decp,
+                    recalcular=plan.cambia_can and not plan.nueva)
+                if resultado.fallos:
+                    return [fallo(resuelto.indice, entrada, codigo, linea=posicion)
+                            for posicion, codigo in resultado.fallos]
+                if resultado.ya_presentes:
+                    plan.avisos.append({"codigo": "lineas_ya_presentes", "indice": resuelto.indice,
+                                        "k": resultado.ya_presentes})
+                nueva_des = resultado.registros
+        elif plan.cambia_can and registros:
+            nueva_des = recalcular_cantidades(registros, plan.can, obra.decc)
+    except DesNoLegible:
+        return [fallo(resuelto.indice, entrada, "descomposicion_no_legible")]
+    if nueva_des is not None:
+        texto = texto_des(nueva_des)
+        plan.cambia_des = texto != plan.des
+        plan.des, plan.haydes = texto, 1 if texto else 0
+        if plan.cambia_des and (entrada.descomposicion is not None or entrada.cambios_descomposicion is not None):
+            plan.campos.append("descomposicion")
+    return []
