@@ -580,8 +580,6 @@ class _Escritura:
         for fila in self.filas_nuevas:
             esperadas[fila["ide"]] = {**{c: v for c, v in fila.items() if c not in ("ide", "obride")},
                                       "haymed": 0, "med": None}
-        if not esperadas:
-            return
         releidas: dict[int, dict[str, Any]] = {}
         columnas = ("ide", "paride", "amb", "can", "pre", "haymed", "med", "haydes", "des")
         parides = _unicos([v["paride"] for v in esperadas.values()])
