@@ -160,6 +160,8 @@ tests\test_f013_repositorio.py:280: AssertionError
 
 Sin cambios de producción: la mutación no se repite (RM1). **CR2**: `progress/current.md` y este informe al día.
 Tests de la feature: `178 passed` (`test_f013_settings`, `_rutas`, `_repositorio`, `test_f011_repositorio`, `test_f012_rutas`).
+`bash harness/init.sh` sobre `962a710`, **exit 0**: `7256 passed, 47 skipped` en 1861,82 s; COBERTURA 100 % (26/26); TAMAÑO
+impl 217/220; CARRIL y CAPA E2E N/A; sin el flake de F-059 esta vez.
 
 ## Salida de `init.sh` (T15)
 
@@ -210,7 +212,7 @@ aislado tres veces: `98 passed` las tres. F-013 no toca ni ese test ni `harness/
 
 | Evidencia | Valor real |
 |---|---|
-| Tests ejecutados | **7255 passed, 47 skipped** (suite entera en `init.sh`, exit 0); de F-013: 62 en `test_f013_*` |
+| Tests ejecutados | **7256 passed, 47 skipped** (`init.sh` del ciclo 2, exit 0; antes 7255); de F-013: 63 en `test_f013_*` |
 | Cobertura de líneas cambiadas | **100,0 %** (26/26), umbral 90 % del nivel `critico` |
 | Mutantes generados / supervivientes | **14 generados, 6 evaluados (uno por línea, campaña completa), 6 muertos, 0 supervivientes**, 0 timeouts |
 | Tiempo de la suite | 2250,77 s (37 min 31 s) con coverage en `init.sh`; línea base de la campaña 1904,9 s; campaña 8802,8 s |
