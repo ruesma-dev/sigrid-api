@@ -3,11 +3,13 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **27 features**, 9 abiertas y 18 terminadas. Por columna: 0 en Review, 0 en Blocked, 1 en In progress, 0 en Spec aprobada, 0 en To do, 8 en Backlog y 18 en Done.
+Resumen: **27 features**, 9 abiertas y 18 terminadas. Por columna: 1 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 8 en Backlog y 18 en Done.
 
 ## Review
 
-_Nada esperando revisión._
+| # | Feature | La tiene | Prioridad | Rigor | Rama |
+|---|---|---|---|---|---|
+| F-013 | sql/read aplica timeout_seconds como tope de la consulta, no solo del login | reviewer | 13 | critico | `feature/F-013-sql-read-timeout` |
 
 ## Blocked
 
@@ -15,9 +17,7 @@ _Ninguna feature bloqueada._
 
 ## In progress
 
-| # | Feature | La tiene | Prioridad | Rigor | Rama |
-|---|---|---|---|---|---|
-| F-013 | sql/read aplica timeout_seconds como tope de la consulta, no solo del login | implementer | 13 | critico | `feature/F-013-sql-read-timeout` |
+_Ninguna feature en implementación._
 
 ## Spec aprobada
 
@@ -79,7 +79,7 @@ Alta del 2026-12-02 a petición del humano. El humano ha decidido que mcp-sigrid
 
 ### F-013 · sql/read aplica timeout_seconds como tope de la consulta, no solo del login
 
-estado **en curso** · spec aprobada el 2026-12-16 · prioridad 13 · rigor `critico` · SDD sí · rama `feature/F-013-sql-read-timeout`
+estado **en QA / revisión** · spec aprobada el 2026-12-16 · prioridad 13 · rigor `critico` · SDD sí · rama `feature/F-013-sql-read-timeout`
 
 Alta del 2026-10-18 a petición del humano (hallazgo del reviewer de F-009 T0a-bis, 2026-10-05). infrastructure/repositories/sql_server_repository.py pasa timeout_seconds a pyodbc.connect(timeout=…), que es el tiempo de login; los casos de uso de dominio sí fijan cursor.connection.timeout. Una lectura que el balanceador corta a los 230 s sigue corriendo en el SQL Server de producción (causa verosímil del 1205 y de los 121 s de M14 en F-009 T0b). Afecta a todos los consumidores de sql/read: la spec decide el tope por defecto y el máximo, y cómo responde la API cuando salta (error claro, sin filas a medias).
 
