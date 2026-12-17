@@ -32,7 +32,7 @@ Hexagonal, con las dependencias apuntando siempre al dominio.
   `sigrid/albaran-directo`, `sigrid/concepto-grafico`,
   `sigrid/partes-reclamacion`, `sigrid/proforma` (F-007; a origen, F-016),
   `sigrid/factura` (F-008), `sigrid/comparativo` (F-020), `sigrid/planificacion`
-  (F-026), `documents/read`, `diagnostics/tcp`.
+  (F-026), `sigrid/presupuesto` (F-023), `documents/read`, `diagnostics/tcp`.
   `build_dependencies()` devuelve una tupla de **ocho** posiciones (la 6 es el
   albarán clásico y la 7 el modo extendido, F-009); las rutas que no la usan
   entera la desempaquetan igual.
@@ -46,7 +46,8 @@ Hexagonal, con las dependencias apuntando siempre al dominio.
     (códigos y respuesta de la proforma a origen, F-016), `factura_models`
     (factura de compra FR y FRGG, F-008), `comparativo_models` (comparativo de
     ofertas con sus ofertas, F-020), `planificacion_models` (planificación
-    valorada de la fase 0, F-026).
+    valorada de la fase 0, F-026), `presupuesto_models` (presupuesto de la fase
+    0, F-023).
   - `ports/sql_repository.py`: interfaz `SqlRepository`.
 - **`application/use_cases/`** — un caso de uso por capacidad:
   `execute_sql_query_use_case`, `execute_sql_command_use_case`,
@@ -62,7 +63,9 @@ Hexagonal, con las dependencias apuntando siempre al dominio.
   los puros `factura_statements` y `factura_lineas`; F-008),
   `create_comparativo_use_case` (alta de comparativo con sus ofertas, con el puro
   `comparativo_statements`; F-020), `update_planificacion_use_case` (planificación
-  valorada de la fase 0, con el puro `planificacion_statements`; F-026).
+  valorada de la fase 0, con el puro `planificacion_statements`; F-026),
+  `update_presupuesto_use_case` (presupuesto de la fase 0, con los puros
+  `presupuesto_statements`, `presupuesto_textos` y `presupuesto_compras`; F-023).
 - **`infrastructure/`** — `repositories/sql_server_repository.py` (adaptador
   pyodbc, elige credencial de lectura o escritura según la operación),
   `security/` (guardias) y `serialization/json_encoder.py`.
@@ -74,8 +77,8 @@ Hexagonal, con las dependencias apuntando siempre al dominio.
   sale como texto en vez de un 500 y lo demás sale idéntico. No traza: la traza
   de cada `except ValidationError` sigue en su ruta. `sigrid/factura` (F-008) construye
   el suyo con la misma forma pero sin `input` ni `ctx` (sin eco de valores, su R1), y
-  `sigrid/comparativo` (F-020) y `sigrid/planificacion` (F-026) reutilizan ese mismo
-  constructor (sus R35 y R27).
+  `sigrid/comparativo` (F-020), `sigrid/planificacion` (F-026) y `sigrid/presupuesto`
+  (F-023) reutilizan ese mismo constructor (sus R35, R27 y R39).
 - **`config/settings.py`** — `Settings` (pydantic-settings) leído de `.env` en
   local y de App Settings en Azure.
 
@@ -400,6 +403,49 @@ registra. Lo que el datamart leería distinto (negativos, ceros tras un positivo
   ámbito, unidad, cuántas partidas y paquetes, acciones y meses de cabecera, `commit`,
   estado, códigos, filas, duraciones y sentencias; nunca valores, importes ni textos de
   `planif`.
+
+### `sigrid/presupuesto` (F-023): presupuesto de la fase 0
+
+Crea y edita el presupuesto de UNA obra en UN ámbito de trabajo (COSTE 3, CERTIFICACIÓN 5
+o VENTA 7) de la fase 0: el árbol `obrparpar` (común a todos los ámbitos: editar un nodo
+se ve en todos, aviso `nodo_comun_modificado`), la fila `obrparpre` de cada partida
+(`can`, `pre`, `des`, `haydes`; el desglose de medición existente solo se borra o se
+deja, D5b (a)) y, en COSTE, `dncpro.can` al cambiar la medición (`ROUND(canren × factor ×
+medición, obr.decc)`, como el escritorio). Nodos por `ide` o por código bajo un padre
+(`padre_ide`, `padre_codigo` o `padre_ref` a otro nodo de la petición); líneas de `des`
+por posición y huella (`linea` + `huella`, SHA-256 de 16 hex) en 5 y 7; en COSTE la
+descomposición no se escribe (`descomposicion_de_coste_no_disponible`: es F-031). El
+precio lo manda la app en 5 y 7 (con descomposición y sin precio, la suma, solo en fila
+nueva); en COSTE se calcula de las líneas de compras. Una partida nueva lleva además sus
+filas vacías en los otros ámbitos de trabajo con cabecera de fase 0 abierta. **Nunca**
+borra, ni mueve nodos (`cod`, `padide`, `pos`), ni toca `planif`, `obrfasamb`, el master
+(8, 9, 11), fases > 0, ni otra columna de `dncpro` que `can`.
+
+- *domain*: `presupuesto_models` — `PresupuestoRequest` (`extra="forbid"`, estricto, fase
+  0, ámbito 3, 5 o 7, `referencia_externa`), `NodoIn`, `LineaDesIn` y `PresupuestoError`
+  con `codigo` y `details.nodos` (todos los fallos juntos, con `indice`, `ref` y
+  `codigo_fallo`).
+- *application*: `presupuesto_statements` (puro: SQL `LE1`-`LE8` y `EE_*` con `?`,
+  validado con `DatabaseReferenceGuard`; resolución de nodos, `pos` y herencia, plan de
+  nodos y filas, precio, avisos, topes, bloques de `INSERT`/`UPDATE` y fila del `log`),
+  `presupuesto_textos` (lectura y escritura del texto `des`, huellas, cantidades y
+  redondeos), `presupuesto_compras` (precio y `can` de `dncpro`) y
+  `update_presupuesto_use_case` (orden de validación de design §6; la previa solo lee;
+  árbol paginado de 5.000 en 5.000).
+- **Transacción**: `run_in_write_transaction` con applocks `SIGRID_PRESUP_<obr.ide>` y
+  `SIGRID_PLANIF_<obr.ide>` (excluye a F-026 sobre la misma obra); dentro, relee con
+  `UPDLOCK, HOLDLOCK` cabeceras, árbol, filas y `dncpro` y rehace el plan; los applocks
+  `SIGRID_IDE_obrparpar`, `SIGRID_IDE_obrparpre` y `SIGRID_IDE_log` se toman con
+  `sp_getapplock` justo antes de su `MAX(ide)` + 1; `INSERT` por niveles y bloques (≤ 200
+  filas, ≤ 2.099 parámetros), `UPDATE … JOIN (VALUES …)` solo de lo que cambia, un `log`
+  `ope` 6 el último y relectura antes del COMMIT (`filas_afectadas_inesperadas`). Antes de
+  cada sentencia mira el reloj (`SIGRID_PRESUPUESTO_SEGUNDOS`, `tiempo_agotado`).
+- **Ruta**: llave propia `SIGRID_PRESUPUESTO_WRITE_ENABLED` (defecto `false`), tras validar
+  el cuerpo y antes del caso de uso; además `SIGRID_DOMAIN_WRITE_ENABLED`, credenciales de
+  escritura y la base en `ALLOWED_WRITE_DATABASES`. Topes `SIGRID_PRESUPUESTO_MAX_NODOS`
+  (10.000, también en previa) y `SIGRID_PRESUPUESTO_MAX_FILAS_COMMIT` (2.000, solo al
+  confirmar, hasta medir). 400 sin `input` ni `ctx`; la traza nunca lleva textos ni
+  importes.
 
 ## Semántica de dominio imprescindible
 

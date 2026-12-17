@@ -93,7 +93,9 @@ hexagonal. Es el **único** punto de acceso al SQL Server del ERP Sigrid.
   `modo: "origen"`, a origen), `sigrid/factura` (factura de compra FR o FRGG,
   alta sin contabilidad), `sigrid/comparativo` (comparativo de ofertas con todas
   sus ofertas, sin firmas), `sigrid/planificacion` (planificación valorada de la
-  fase 0: reparto mensual y cabecera de un ámbito, sin crearla), `documents/read`,
+  fase 0: reparto mensual y cabecera de un ámbito, sin crearla),
+  `sigrid/presupuesto` (presupuesto de la fase 0: árbol, filas de COSTE,
+  CERTIFICACIÓN y VENTA y, en COSTE, `dncpro.can`), `documents/read`,
   `diagnostics/tcp`) e inyección
   de dependencias (`build_dependencies()`, cacheada con `@lru_cache`).
 - `config/settings.py` — `Settings` (pydantic-settings sobre `.env`) y
@@ -105,7 +107,9 @@ hexagonal. Es el **único** punto de acceso al SQL Server del ERP Sigrid.
 - `application/use_cases/` — un caso de uso por capacidad: lectura, escritura
   genérica por lotes, documentos, y las altas de dominio (comparativo:
   `create_comparativo_use_case` + `comparativo_statements`, F-020; planificación:
-  `update_planificacion_use_case` + `planificacion_statements`, F-026).
+  `update_planificacion_use_case` + `planificacion_statements`, F-026;
+  presupuesto: `update_presupuesto_use_case` + `presupuesto_statements`,
+  `presupuesto_textos` y `presupuesto_compras`, F-023).
 - `infrastructure/repositories/sql_server_repository.py` — adaptador pyodbc
   (elige credencial de lectura o de escritura según la operación).
 - `infrastructure/security/` — los guardias: `sql_query_guard`,
