@@ -245,6 +245,8 @@ def test_f023_r32_parametros_de_la_transaccion_y_de_los_applocks() -> None:
     assert repo.transacciones == [{"database": "ruesma", "timeout_seconds": 45,
                                    "applock_resources": [f"SIGRID_PRESUP_{OBRIDE}", f"SIGRID_PLANIF_{OBRIDE}"],
                                    "applock_timeout_ms": 7777, "max_retries": 5}]
+    # M6: el timeout de la conexion del cursor de la transaccion.
+    assert [c.connection.timeout for c in repo.cursores] == [45]
     applocks = [p for n, p in repo.sentencias if n == "tx_applock"]
     assert applocks == [["SIGRID_IDE_obrparpar", 7777], ["SIGRID_IDE_obrparpre", 7777], ["SIGRID_IDE_log", 7777]]
 

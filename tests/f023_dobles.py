@@ -308,6 +308,8 @@ class Repositorio:
     sentencias: list[tuple[str, list[Any]]] = field(default_factory=list)
     transacciones: list[dict[str, Any]] = field(default_factory=list)
     intentos: int = 0
+    #: Un cursor por intento, para mirar lo que el caso de uso le pone (`connection.timeout`).
+    cursores: list[Any] = field(default_factory=list)
     truncar: bool = False
 
     def execute_read_query(self, request: Any) -> tuple[list[str], list[tuple[Any, ...]], bool]:
@@ -394,7 +396,9 @@ def con_transaccion(repo: Repositorio, applocks_obra_fallan: bool = False) -> Re
             copia = copy.deepcopy({k: v for k, v in vars(repo.mundo).items() if k not in fuera})
             repo.intentos += 1
             try:
-                return work(Cursor(repo))
+                cursor = Cursor(repo)
+                repo.cursores.append(cursor)
+                return work(cursor)
             except Exception as exc:
                 for clave_, valor in copia.items():
                     setattr(repo.mundo, clave_, valor)
