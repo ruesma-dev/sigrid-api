@@ -552,6 +552,60 @@
         "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
         "bash harness/init.sh en verde"
       ]
+    },
+    {
+      "id": "F-034",
+      "title": "Las previas de los endpoints de dominio devuelven el nombre del usuario de Sigrid y rechazan los usuarios desactivados",
+      "description": "Alta del 2026-12-23 por decisión del humano, a petición de mcp-sigrid (correo de Fermín del 23-12, punto 4, «sin prisa»). Hoy los endpoints de escritura de dominio comprueban que `usu` existe en dbo.usu, pero no que esté activo, y la previa no devuelve su nombre. mcp-sigrid lo necesita para enseñar a la persona a nombre de quién se grabará. La feature: (1) en la previa y en la grabación de todos los endpoints sigrid/* que reciben `usu`, rechazar el usuario desactivado con un código propio, igual en previa y en commit; (2) devolver en la previa el nombre del usuario. La spec mide en Sigrid qué columna marca la baja de un usuario y recorre los endpoints que reciben `usu`. Fuera: F-035 (proforma). Cruza frontera: azure-apps/sigrid_api.md y aviso a Fermín.",
+      "priority": 10,
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "branch": "feature/F-034-usuario-activo-en-previas",
+      "acceptance": [
+        "Spec aprobada por el humano, con la columna de baja medida en Sigrid",
+        "Todos los endpoints sigrid/* que reciben usu rechazan el usuario desactivado, en previa y en commit, con el mismo código",
+        "La previa devuelve el nombre del usuario",
+        "Ningún test toca la base real",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo y aviso a Fermín",
+        "bash harness/init.sh en verde"
+      ]
+    },
+    {
+      "id": "F-035",
+      "title": "sigrid/proforma comprueba el usuario de Sigrid, como el resto de endpoints de escritura",
+      "description": "Alta del 2026-12-23 por decisión del humano, a petición de mcp-sigrid (correo de Fermín del 23-12, punto 4, «sin prisa»). sigrid/proforma no comprueba hoy el usuario `usu` contra dbo.usu, a diferencia de los demás endpoints de dominio. La feature añade esa comprobación en previa y en commit, con el mismo código de error que el resto (usuario_no_valido) y, si F-034 ya está hecha, también la de usuario desactivado. Cubre la proforma de mes y la de origen. Cruza frontera: azure-apps/sigrid_api.md y aviso a Fermín.",
+      "priority": 11,
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "branch": "feature/F-035-proforma-comprueba-usuario",
+      "acceptance": [
+        "Spec aprobada por el humano",
+        "sigrid/proforma rechaza un usu que no existe, en previa y en commit, de mes y a origen, con usuario_no_valido",
+        "Ningún test toca la base real",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo y aviso a Fermín",
+        "bash harness/init.sh en verde"
+      ]
+    },
+    {
+      "id": "F-036",
+      "title": "Lectura de dominio de los maestros que usa un comparativo: proveedor, producto y forma de pago, con su nombre",
+      "description": "Alta del 2026-12-23 por decisión del humano, a petición de mcp-sigrid (correo de Fermín del 23-12, punto 4, «sin prisa»). mcp-sigrid pidió que la previa de sigrid/comparativo devolviera los nombres que resuelve (proveedor, producto y forma de pago). El humano mantiene el criterio de F-033: la API agnóstica, con la lectura y la escritura separadas, así que la previa no cambia y los nombres salen de una lectura de dominio de SOLO LECTURA que, dada una empresa y una lista de códigos de ente, producto y forma de pago, devuelve su nombre y si están dados de baja. La spec decide si va como endpoint propio o dentro de las lecturas de dominio de F-028. Lleva la clave mcp-sigrid y aviso a Fermín. Cruza frontera: azure-apps/sigrid_api.md y mcp_sigrid.md.",
+      "priority": 31,
+      "status": "pending",
+      "sdd": true,
+      "rigor": "estandar",
+      "branch": "feature/F-036-lectura-maestros-comparativo",
+      "acceptance": [
+        "Spec aprobada por el humano, con la decisión de si va dentro de F-028",
+        "El endpoint solo lee: no abre transacción de escritura ni usa la credencial de escritura",
+        "sigrid/comparativo no cambia",
+        "Ningún test toca la base real",
+        "Clave mcp-sigrid en la función y aviso a Fermín",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
+        "bash harness/init.sh en verde"
+      ]
     }
   ]
 }

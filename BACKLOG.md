@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **29 features**, 10 abiertas y 19 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 10 en Backlog y 19 en Done.
+Resumen: **32 features**, 13 abiertas y 19 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 13 en Backlog y 19 en Done.
 
 ## Review
 
@@ -37,7 +37,10 @@ _Nada comprometido._
 | F-032 | sql/read: el guardia detecta USE, EXEC y demás palabras vetadas pegadas a un número (1e1USE) | 7 | critico | `feature/F-032-guardia-palabras-pegadas` |
 | F-017 | Partidas con el código repetido en la obra: líneas sin contrato de sigrid/proforma | 8 | critico | `feature/F-017-partidas-repetidas` |
 | F-014 | Los dry-run de dominio validan la base contra ALLOWED_DATABASES | 9 | critico | `feature/F-014-dry-run-valida-base` |
+| F-034 | Las previas de los endpoints de dominio devuelven el nombre del usuario de Sigrid y rechazan los usuarios desactivados | 10 | critico | `feature/F-034-usuario-activo-en-previas` |
+| F-035 | sigrid/proforma comprueba el usuario de Sigrid, como el resto de endpoints de escritura | 11 | critico | `feature/F-035-proforma-comprueba-usuario` |
 | F-033 | Lectura de dominio de la planificación valorada de una obra: cabecera y reparto por partida, mes a mes | 30 | critico | `feature/F-033-lectura-planificacion` |
+| F-036 | Lectura de dominio de los maestros que usa un comparativo: proveedor, producto y forma de pago, con su nombre | 31 | estandar | `feature/F-036-lectura-maestros-comparativo` |
 | F-022 | Endpoint de dominio para cambiar el estado de un contrato de compra | 99 | critico | `feature/F-022-estado-contrato` |
 
 ## Done
@@ -114,11 +117,29 @@ estado **pendiente** · prioridad 9 · rigor `critico` · SDD sí · rama `featu
 
 Alta del 2026-10-18 a petición del humano: residual de F-011 (progress/review_F-011_C3.md). En dry-run, sigrid/contrato-lineas, sigrid/albaran clásico y extendido y sigrid/albaran-directo conectan con request.database sin lista blanca (la de escritura solo se mira con commit). Desde F-011 un nombre fuera del patrón se rechaza en _connect, pero una base que case con él y a la que llegue ro_user (p. ej. master) se sigue leyendo con el SQL fijo de esas previas. Cambio de seguridad pequeño que toca a los consumidores de esos endpoints: avisarles antes del despliegue.
 
+### F-034 · Las previas de los endpoints de dominio devuelven el nombre del usuario de Sigrid y rechazan los usuarios desactivados
+
+estado **pendiente** · prioridad 10 · rigor `critico` · SDD sí · rama `feature/F-034-usuario-activo-en-previas`
+
+Alta del 2026-12-23 por decisión del humano, a petición de mcp-sigrid (correo de Fermín del 23-12, punto 4, «sin prisa»). Hoy los endpoints de escritura de dominio comprueban que `usu` existe en dbo.usu, pero no que esté activo, y la previa no devuelve su nombre. mcp-sigrid lo necesita para enseñar a la persona a nombre de quién se grabará. La feature: (1) en la previa y en la grabación de todos los endpoints sigrid/* que reciben `usu`, rechazar el usuario desactivado con un código propio, igual en previa y en commit; (2) devolver en la previa el nombre del usuario. La spec mide en Sigrid qué columna marca la baja de un usuario y recorre los endpoints que reciben `usu`. Fuera: F-035 (proforma). Cruza frontera: azure-apps/sigrid_api.md y aviso a Fermín.
+
+### F-035 · sigrid/proforma comprueba el usuario de Sigrid, como el resto de endpoints de escritura
+
+estado **pendiente** · prioridad 11 · rigor `critico` · SDD sí · rama `feature/F-035-proforma-comprueba-usuario`
+
+Alta del 2026-12-23 por decisión del humano, a petición de mcp-sigrid (correo de Fermín del 23-12, punto 4, «sin prisa»). sigrid/proforma no comprueba hoy el usuario `usu` contra dbo.usu, a diferencia de los demás endpoints de dominio. La feature añade esa comprobación en previa y en commit, con el mismo código de error que el resto (usuario_no_valido) y, si F-034 ya está hecha, también la de usuario desactivado. Cubre la proforma de mes y la de origen. Cruza frontera: azure-apps/sigrid_api.md y aviso a Fermín.
+
 ### F-033 · Lectura de dominio de la planificación valorada de una obra: cabecera y reparto por partida, mes a mes
 
 estado **pendiente** · prioridad 30 · rigor `critico` · SDD sí · rama `feature/F-033-lectura-planificacion`
 
 Alta del 2026-12-23 por decisión del humano, tras la primera previa de la planificación desde mcp-sigrid (OBRA PRUEBA 5, 2026-12-22). La previa de sigrid/planificacion dice cómo quedará cada partida, pero no cómo estaba; mcp-sigrid propuso (21-12, su opción a) que la previa devolviera también el reparto anterior. El humano lo descarta: la API debe ser lo más agnóstica posible, con la lectura y la escritura separadas. Esta feature añade un endpoint de SOLO LECTURA que, para una obra, una fase y un ámbito (COSTE o VENTA), devuelve la cabecera de la planificación (inicio y número de meses) y el reparto de cada partida mes a mes, en porcentaje acumulado tal como lo guarda Sigrid (obrparpre.planif) y en importe. Solo dato, sin opinión: los acumulados que bajan o que no llegan al 100 % se devuelven tal cual y los detecta quien llama. Sirve para componer el antes y el después de la previa y para la lectura posterior a una grabación; sigrid/planificacion no cambia. La spec decide si devuelve una marca de versión que la escritura pueda exigir (concurrencia) y el nombre de la ruta. Lleva la clave mcp-sigrid y aviso a Fermín. Cruza frontera: azure-apps/sigrid_api.md y mcp_sigrid.md.
+
+### F-036 · Lectura de dominio de los maestros que usa un comparativo: proveedor, producto y forma de pago, con su nombre
+
+estado **pendiente** · prioridad 31 · rigor `estandar` · SDD sí · rama `feature/F-036-lectura-maestros-comparativo`
+
+Alta del 2026-12-23 por decisión del humano, a petición de mcp-sigrid (correo de Fermín del 23-12, punto 4, «sin prisa»). mcp-sigrid pidió que la previa de sigrid/comparativo devolviera los nombres que resuelve (proveedor, producto y forma de pago). El humano mantiene el criterio de F-033: la API agnóstica, con la lectura y la escritura separadas, así que la previa no cambia y los nombres salen de una lectura de dominio de SOLO LECTURA que, dada una empresa y una lista de códigos de ente, producto y forma de pago, devuelve su nombre y si están dados de baja. La spec decide si va como endpoint propio o dentro de las lecturas de dominio de F-028. Lleva la clave mcp-sigrid y aviso a Fermín. Cruza frontera: azure-apps/sigrid_api.md y mcp_sigrid.md.
 
 ### F-022 · Endpoint de dominio para cambiar el estado de un contrato de compra
 
