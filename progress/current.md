@@ -7,22 +7,6 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-013 `blocked` (2026-12-17): desplegada, espera la nocturna del datamart
-
-**Bloqueada por decisión del humano (2026-12-17) hasta la nocturna del 2026-12-18**, para que F-021, F-023 y F-024
-puedan arrancar sobre `dev`. Al día siguiente: si la nocturna sale en verde, `done`; si no, se reabre.
-
-**Spec aprobada el 2026-12-16** (techo 230 s). Reviewer: ciclo 1 RECHAZADA (CR1 test de R6, CR2 papeleo), ciclo 2
-**APROBADA** (`progress/review_F-013.md`). Mutación 6/6 muertos (`progress/mutacion_F-013.md`). `init.sh` verde (7256
-passed). OK del humano a la PARADA 2 y merge en `dev` (`a2ffe84`); desplegada por el humano el 2026-12-17.
-
-- **T12 hecha:** 504 `QueryTimeoutError` con `timeout_seconds` 1 y `TOP (200000000)` (con el OK del humano), 1130 ms en el
-  servidor. **T13 a medias:** la consulta de §8.1 responde igual; **falta la nocturna del datamart en verde** para pasar a
-  `done`. Detalle: `progress/verificacion_F-013.md`.
-- Aviso del 504 a mcp-sigrid enviado a Fermín el 2026-12-17 (hilo «mcp-sigrid: cómo vamos…»).
-- Siguiente en la cola: **F-027** (spec aprobada; rebase sobre `dev` y T0). Después F-021, F-023, F-024 y F-028 (specs
-  aprobadas el 2026-12-16).
-
 ## mcp-sigrid desplegado (2026-12-17) y F-032 dada de alta
 
 - `ca-mcp-sigrid-dev` en `rg-mcp-sigrid-dev` con la imagen `r20261217-1306`, Easy Auth y la clave de función `mcp-sigrid`
