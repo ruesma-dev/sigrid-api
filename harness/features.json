@@ -245,12 +245,14 @@
         "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
         "bash harness/init.sh en verde y reviewer APROBADO contra CHECKPOINTS.md"
       ],
-      "status": "blocked",
+      "status": "done",
       "sdd": true,
       "rigor": "critico",
       "priority": 13,
       "branch": "feature/F-013-sql-read-timeout",
-      "spec_aprobada": "2026-12-16"
+      "spec_aprobada": "2026-12-16",
+      "ok_humano": "2026-12-17",
+      "fecha_cierre": "2026-12-23"
     },
     {
       "id": "F-014",

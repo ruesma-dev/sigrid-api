@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **29 features**, 11 abiertas y 18 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 10 en Backlog y 18 en Done.
+Resumen: **29 features**, 10 abiertas y 19 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 10 en Backlog y 19 en Done.
 
 ## Review
 
@@ -11,9 +11,7 @@ _Nada esperando revisión._
 
 ## Blocked
 
-| # | Feature | Prioridad | Rigor | Rama |
-|---|---|---|---|---|
-| F-013 | sql/read aplica timeout_seconds como tope de la consulta, no solo del login | 13 | critico | `feature/F-013-sql-read-timeout` |
+_Ninguna feature bloqueada._
 
 ## In progress
 
@@ -46,6 +44,7 @@ _Nada comprometido._
 
 | # | Feature | Cierre | OK humano | Prioridad | Rigor |
 |---|---|---|---|---|---|
+| F-013 | sql/read aplica timeout_seconds como tope de la consulta, no solo del login | 2026-12-23 | 2026-12-17 | 13 | critico |
 | F-026 | Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0) | 2026-12-15 | 2026-12-15 | 1 | critico |
 | F-020 | Endpoint de dominio para dar de alta un comparativo con sus ofertas | 2026-11-29 | 2026-11-29 | 17 | critico |
 | F-025 | sigrid/albaran: IVA por línea mandado por la app y líneas que no heredan de la plantilla | 2026-11-28 | 2026-11-28 | 1 | critico |
@@ -115,12 +114,6 @@ estado **pendiente** · prioridad 9 · rigor `critico` · SDD sí · rama `featu
 
 Alta del 2026-10-18 a petición del humano: residual de F-011 (progress/review_F-011_C3.md). En dry-run, sigrid/contrato-lineas, sigrid/albaran clásico y extendido y sigrid/albaran-directo conectan con request.database sin lista blanca (la de escritura solo se mira con commit). Desde F-011 un nombre fuera del patrón se rechaza en _connect, pero una base que case con él y a la que llegue ro_user (p. ej. master) se sigue leyendo con el SQL fijo de esas previas. Cambio de seguridad pequeño que toca a los consumidores de esos endpoints: avisarles antes del despliegue.
 
-### F-013 · sql/read aplica timeout_seconds como tope de la consulta, no solo del login
-
-estado **bloqueada** · spec aprobada el 2026-12-16 · prioridad 13 · rigor `critico` · SDD sí · rama `feature/F-013-sql-read-timeout`
-
-Alta del 2026-10-18 a petición del humano (hallazgo del reviewer de F-009 T0a-bis, 2026-10-05). infrastructure/repositories/sql_server_repository.py pasa timeout_seconds a pyodbc.connect(timeout=…), que es el tiempo de login; los casos de uso de dominio sí fijan cursor.connection.timeout. Una lectura que el balanceador corta a los 230 s sigue corriendo en el SQL Server de producción (causa verosímil del 1205 y de los 121 s de M14 en F-009 T0b). Afecta a todos los consumidores de sql/read: la spec decide el tope por defecto y el máximo, y cómo responde la API cuando salta (error claro, sin filas a medias).
-
 ### F-033 · Lectura de dominio de la planificación valorada de una obra: cabecera y reparto por partida, mes a mes
 
 estado **pendiente** · prioridad 30 · rigor `critico` · SDD sí · rama `feature/F-033-lectura-planificacion`
@@ -132,6 +125,12 @@ Alta del 2026-12-23 por decisión del humano, tras la primera previa de la plani
 estado **pendiente** · prioridad 99 · rigor `critico` · SDD sí · rama `feature/F-022-estado-contrato`
 
 ABSORBIDA POR F-021 (decisión del humano, 2026-12-16): el cambio de estado del contrato se hace dentro de F-021. Se queda pending y al final de la cola porque CLAUDE.md prohíbe marcar done sin init.sh en verde y APROBADO del reviewer; se cierra junto con F-021. Alta del 2026-11-24 (correo de Fermín del 2026-11-20). Recibe el contrato, el estado de destino del catálogo conest tip 44 (1 PFP, 3 EPF, 5 RFP, 6 COMD, 7 FIR, 8 TER, 9 RES), el usuario y una referencia externa. Escribe con.est y su paso en el historial de procesos de Sigrid (quién y cuándo), para que se vea igual que hecho desde Sigrid; valida que la transición sea válida. Medido en el datamart: en confir, ord vale siempre 0; fir = 0 es firma pendiente y un rol repite firma con los reenvíos. Fuera, sin alta: firma de escalón (rechazo y vuelta al anterior) y alta de proveedor desde un contacto temporal. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.
+
+### F-013 · sql/read aplica timeout_seconds como tope de la consulta, no solo del login
+
+estado **terminada** · cerrada el 2026-12-23 · spec aprobada el 2026-12-16 · OK del humano el 2026-12-17 · prioridad 13 · rigor `critico` · SDD sí · rama `feature/F-013-sql-read-timeout`
+
+Alta del 2026-10-18 a petición del humano (hallazgo del reviewer de F-009 T0a-bis, 2026-10-05). infrastructure/repositories/sql_server_repository.py pasa timeout_seconds a pyodbc.connect(timeout=…), que es el tiempo de login; los casos de uso de dominio sí fijan cursor.connection.timeout. Una lectura que el balanceador corta a los 230 s sigue corriendo en el SQL Server de producción (causa verosímil del 1205 y de los 121 s de M14 en F-009 T0b). Afecta a todos los consumidores de sql/read: la spec decide el tope por defecto y el máximo, y cómo responde la API cuando salta (error claro, sin filas a medias).
 
 ### F-026 · Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0)
 

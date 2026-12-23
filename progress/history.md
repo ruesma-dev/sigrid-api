@@ -594,3 +594,19 @@ inicio del paquete se calcula sin sus editadas; R21: cada ejemplo dos veces da `
   llegar como `Decimal`); `planif` y la cabecera, letra a letra. Si no, una relectura exacta revertiría siempre en producción.
 - Los mensajes de error no repiten `usu`, `cod_obra` ni `database` (R27); el 500 de la ruta solo lleva el tipo (R28).
 - `planificacion_modificada` también si cambia el conjunto de filas de un paquete o de una editada (una partida gana o pierde fila).
+
+---
+
+## F-013 · `sql/read` aplica `timeout_seconds` como tope de la consulta, no solo del login
+
+**Cerrada el 2026-12-23**, tras la nocturna del datamart en verde (condición del humano del 2026-12-17). Rigor `critico`, `sdd`.
+Rama `feature/F-013-sql-read-timeout`. Spec aprobada el 2026-12-16 (techo 230 s).
+
+- Reviewer: ciclo 1 RECHAZADA (CR1 test de R6, CR2 papeleo) y ciclo 2 **APROBADA** (`progress/review_F-013.md`). Mutación 6/6
+  muertos (`progress/mutacion_F-013.md`). `init.sh` en verde (7256 passed). OK del humano a la PARADA 2 el 2026-12-17, merge en
+  `dev` (`a2ffe84`) y despliegue por el humano ese día.
+- T12: 504 `QueryTimeoutError` con `timeout_seconds` 1, cortada en 1130 ms en el servidor. T13: §8.1 responde igual y la
+  nocturna del 2026-12-22 al 23 sale entera en verde, sin timeouts ni 5xx y con 3,9 s como petición más lenta
+  (`progress/verificacion_F-013.md`).
+- Aviso del 504 a mcp-sigrid enviado a Fermín el 2026-12-17.
+
