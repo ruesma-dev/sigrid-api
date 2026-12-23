@@ -265,7 +265,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 14,
+      "priority": 9,
       "branch": "feature/F-014-dry-run-valida-base"
     },
     {
@@ -319,7 +319,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 16,
+      "priority": 8,
       "branch": "feature/F-017-partidas-repetidas"
     },
     {
@@ -392,13 +392,13 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 19,
+      "priority": 5,
       "branch": "feature/F-021-alta-contrato"
     },
     {
       "id": "F-022",
       "title": "Endpoint de dominio para cambiar el estado de un contrato de compra",
-      "description": "Alta del 2026-11-24 (correo de Fermín del 2026-11-20). Recibe el contrato, el estado de destino del catálogo conest tip 44 (1 PFP, 3 EPF, 5 RFP, 6 COMD, 7 FIR, 8 TER, 9 RES), el usuario y una referencia externa. Escribe con.est y su paso en el historial de procesos de Sigrid (quién y cuándo), para que se vea igual que hecho desde Sigrid; valida que la transición sea válida. Medido en el datamart: en confir, ord vale siempre 0; fir = 0 es firma pendiente y un rol repite firma con los reenvíos. Fuera, sin alta: firma de escalón (rechazo y vuelta al anterior) y alta de proveedor desde un contacto temporal. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.",
+      "description": "ABSORBIDA POR F-021 (decisión del humano, 2026-12-16): el cambio de estado del contrato se hace dentro de F-021. Se queda pending y al final de la cola porque CLAUDE.md prohíbe marcar done sin init.sh en verde y APROBADO del reviewer; se cierra junto con F-021. Alta del 2026-11-24 (correo de Fermín del 2026-11-20). Recibe el contrato, el estado de destino del catálogo conest tip 44 (1 PFP, 3 EPF, 5 RFP, 6 COMD, 7 FIR, 8 TER, 9 RES), el usuario y una referencia externa. Escribe con.est y su paso en el historial de procesos de Sigrid (quién y cuándo), para que se vea igual que hecho desde Sigrid; valida que la transición sea válida. Medido en el datamart: en confir, ord vale siempre 0; fir = 0 es firma pendiente y un rol repite firma con los reenvíos. Fuera, sin alta: firma de escalón (rechazo y vuelta al anterior) y alta de proveedor desde un contacto temporal. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.",
       "acceptance": [
         "Spec aprobada por el humano con las transiciones medidas en producción (solo lectura)",
         "Previa por defecto; commit:true con llave propia y autorización expresa",
@@ -410,7 +410,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 20,
+      "priority": 99,
       "branch": "feature/F-022-estado-contrato"
     },
     {
@@ -429,7 +429,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 21,
+      "priority": 3,
       "branch": "feature/F-023-presupuesto-obra"
     },
     {
@@ -448,7 +448,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 18,
+      "priority": 4,
       "branch": "feature/F-024-lanzar-firmas-comparativo"
     },
     {
@@ -511,7 +511,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 2,
+      "priority": 6,
       "branch": "feature/F-027-previa-sql-write"
     },
     {
@@ -528,14 +528,14 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 2,
+      "priority": 7,
       "branch": "feature/F-032-guardia-palabras-pegadas"
     },
     {
       "id": "F-033",
       "title": "Lectura de dominio de la planificación valorada de una obra: cabecera y reparto por partida, mes a mes",
       "description": "Alta del 2026-12-23 por decisión del humano, tras la primera previa de la planificación desde mcp-sigrid (OBRA PRUEBA 5, 2026-12-22). La previa de sigrid/planificacion dice cómo quedará cada partida, pero no cómo estaba; mcp-sigrid propuso (21-12, su opción a) que la previa devolviera también el reparto anterior. El humano lo descarta: la API debe ser lo más agnóstica posible, con la lectura y la escritura separadas. Esta feature añade un endpoint de SOLO LECTURA que, para una obra, una fase y un ámbito (COSTE o VENTA), devuelve la cabecera de la planificación (inicio y número de meses) y el reparto de cada partida mes a mes, en porcentaje acumulado tal como lo guarda Sigrid (obrparpre.planif) y en importe. Solo dato, sin opinión: los acumulados que bajan o que no llegan al 100 % se devuelven tal cual y los detecta quien llama. Sirve para componer el antes y el después de la previa y para la lectura posterior a una grabación; sigrid/planificacion no cambia. La spec decide si devuelve una marca de versión que la escritura pueda exigir (concurrencia) y el nombre de la ruta. Lleva la clave mcp-sigrid y aviso a Fermín. Cruza frontera: azure-apps/sigrid_api.md y mcp_sigrid.md.",
-      "priority": 2,
+      "priority": 30,
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
