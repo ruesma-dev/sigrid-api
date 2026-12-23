@@ -129,12 +129,17 @@ hexagonal. Es el **único** punto de acceso al SQL Server del ERP Sigrid.
 - `docs/` — `ARCHITECTURE.md`, `CONVENTIONS.md`,
   `DEPLOYMENT_TERRAFORM_AND_CODE.md`, `propuestas/`.
 - `docs/referencia/` — documentación de negocio y de sistemas origen que
-  llega de fuera, siempre en Markdown. Ver su `README.md`.
+  llega de fuera, siempre en Markdown. Consúltala cuando la pregunta sea
+  «por qué el código hace esto» y la respuesta no esté en el código. Ver su
+  `README.md`.
 - `CHECKPOINTS.md` — criterios objetivos de estado final; el reviewer los
   recorre antes de cerrar cualquier feature.
-- `BACKLOG.md` — el backlog en Markdown. **Generado** por
-  `harness/backlog.py` desde `harness/features.json`: no lo edites a mano.
-- `harness/ARNES_VERSION.md` — versión del arnés genérico instalada.
+- `BACKLOG.md` — el backlog en Markdown (estado, prioridad, rigor y
+  descripción de cada feature). **Generado** por `harness/backlog.py` desde
+  `harness/features.json` y regenerado por `harness/init.sh`: no lo edites a
+  mano ni respondas al humano «déjame mirar el JSON», está aquí.
+- `harness/ARNES_VERSION.md` — qué versión del arnés genérico lleva este
+  repositorio. Lo escribe el instalador; no lo edites a mano.
 
 ## Documentos que llegan de fuera (PDF y ofimática)
 
@@ -195,7 +200,8 @@ original NO se versiona: al repositorio entra solo el Markdown.
   NO improvisar workarounds. Marcar la feature `blocked`, anotar el motivo
   en `progress/current.md` y parar.
 - Los agentes ejecutan `bash harness/init.sh` tal cual (o
-  `ARNES_SIN_CACHE=1 bash harness/init.sh`, que también está en la
+  `ARNES_SIN_CACHE=1 bash harness/init.sh` o
+  `ARNES_SALIDA=corta bash harness/init.sh`, que también están en la
   allowlist), sin pipes, tail, otras variables ni decoración (la allowlist de
   permisos cubre el comando limpio).
 - Convenciones de código: `docs/CONVENTIONS.md`. Arquitectura:
