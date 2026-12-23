@@ -530,6 +530,26 @@
       "rigor": "critico",
       "priority": 2,
       "branch": "feature/F-032-guardia-palabras-pegadas"
+    },
+    {
+      "id": "F-033",
+      "title": "Lectura de dominio de la planificación valorada de una obra: cabecera y reparto por partida, mes a mes",
+      "description": "Alta del 2026-12-23 por decisión del humano, tras la primera previa de la planificación desde mcp-sigrid (OBRA PRUEBA 5, 2026-12-22). La previa de sigrid/planificacion dice cómo quedará cada partida, pero no cómo estaba; mcp-sigrid propuso (21-12, su opción a) que la previa devolviera también el reparto anterior. El humano lo descarta: la API debe ser lo más agnóstica posible, con la lectura y la escritura separadas. Esta feature añade un endpoint de SOLO LECTURA que, para una obra, una fase y un ámbito (COSTE o VENTA), devuelve la cabecera de la planificación (inicio y número de meses) y el reparto de cada partida mes a mes, en porcentaje acumulado tal como lo guarda Sigrid (obrparpre.planif) y en importe. Solo dato, sin opinión: los acumulados que bajan o que no llegan al 100 % se devuelven tal cual y los detecta quien llama. Sirve para componer el antes y el después de la previa y para la lectura posterior a una grabación; sigrid/planificacion no cambia. La spec decide si devuelve una marca de versión que la escritura pueda exigir (concurrencia) y el nombre de la ruta. Lleva la clave mcp-sigrid y aviso a Fermín. Cruza frontera: azure-apps/sigrid_api.md y mcp_sigrid.md.",
+      "priority": 2,
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "branch": "feature/F-033-lectura-planificacion",
+      "acceptance": [
+        "Spec aprobada por el humano, con la decisión sobre la marca de versión",
+        "El endpoint solo lee: no abre transacción de escritura ni usa la credencial de escritura",
+        "Devuelve cabecera y reparto por partida y mes, en % acumulado y en importe, para COSTE y VENTA de cualquier fase",
+        "Los repartos anómalos se devuelven tal cual, sin corregir ni rechazar",
+        "Ningún test toca la base real",
+        "Clave mcp-sigrid en la función y aviso a Fermín",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
+        "bash harness/init.sh en verde"
+      ]
     }
   ]
 }
