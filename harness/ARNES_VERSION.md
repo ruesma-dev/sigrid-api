@@ -5,9 +5,9 @@ Lo escribe `instalar_arnes.ps1`. **No lo edites a mano.**
 
 | Dato | Valor |
 |---|---|
-| Version del arnes | `1.10.1` |
-| Fecha de la version | 2026-11-12 |
-| Instalado/actualizado el | 2026-11-20 21:59 |
+| Version del arnes | `1.18.0` |
+| Fecha de la version | 2026-12-12 |
+| Instalado/actualizado el | 2026-12-23 11:13 |
 | Modo | actualizar |
 | Origen | `arnes-base` |
 

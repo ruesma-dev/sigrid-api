@@ -18,8 +18,11 @@ Todo solo lectura, lanzado por el humano desde su consola.
 - R-b (si el `HYT00` sale en `execute` o en `fetchmany`): no se ve en la traza; sin determinar. Ambos caminos están cubiertos
   por tests (`test_f013_r7_r8_*`).
 
-## T13 · sin `timeout_seconds`, la respuesta no cambia (MITAD HECHA)
+## T13 · sin `timeout_seconds`, la respuesta no cambia (HECHA)
 
 - Consulta de ejemplo de `sigrid_api.md` §8.1 (`SELECT TOP 5 ide, cod, res FROM dbo.con WHERE tip = ?`, `[44]`): HTTP 200,
   5 filas con las mismas claves (`ok`, `database`, `columns`, `rows`, `row_count`, `truncated`). R15 bien.
-- Falta: la siguiente ejecución nocturna del datamart en verde.
+- **Nocturna del datamart en verde (2026-12-23)**, medida por su sesión, solo en lectura (`_meta` y `log-datamart-seg-dev`): la
+  noche del 2026-12-22 al 23, con F-013 ya desplegada. Job `Succeeded`, 00:00-05:38 UTC; 181 pasos, todos `SUCCESS`; R-FRESCURA
+  en verde. Ningún `sigrid_api_transient_error` (timeout o 5xx) y 0 reintentos en las 5.004 páginas de la ingesta. Su cliente
+  manda `timeout_seconds` 230 (el techo). Petición más lenta a `sql/read`: 3,9 s (p99 1,9 s). La nocturna no notó el techo.

@@ -245,12 +245,14 @@
         "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
         "bash harness/init.sh en verde y reviewer APROBADO contra CHECKPOINTS.md"
       ],
-      "status": "blocked",
+      "status": "done",
       "sdd": true,
       "rigor": "critico",
       "priority": 13,
       "branch": "feature/F-013-sql-read-timeout",
-      "spec_aprobada": "2026-12-16"
+      "spec_aprobada": "2026-12-16",
+      "ok_humano": "2026-12-17",
+      "fecha_cierre": "2026-12-23"
     },
     {
       "id": "F-014",
@@ -265,7 +267,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 14,
+      "priority": 9,
       "branch": "feature/F-014-dry-run-valida-base"
     },
     {
@@ -319,7 +321,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 16,
+      "priority": 8,
       "branch": "feature/F-017-partidas-repetidas"
     },
     {
@@ -392,13 +394,13 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 19,
+      "priority": 5,
       "branch": "feature/F-021-alta-contrato"
     },
     {
       "id": "F-022",
       "title": "Endpoint de dominio para cambiar el estado de un contrato de compra",
-      "description": "Alta del 2026-11-24 (correo de Fermín del 2026-11-20). Recibe el contrato, el estado de destino del catálogo conest tip 44 (1 PFP, 3 EPF, 5 RFP, 6 COMD, 7 FIR, 8 TER, 9 RES), el usuario y una referencia externa. Escribe con.est y su paso en el historial de procesos de Sigrid (quién y cuándo), para que se vea igual que hecho desde Sigrid; valida que la transición sea válida. Medido en el datamart: en confir, ord vale siempre 0; fir = 0 es firma pendiente y un rol repite firma con los reenvíos. Fuera, sin alta: firma de escalón (rechazo y vuelta al anterior) y alta de proveedor desde un contacto temporal. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.",
+      "description": "ABSORBIDA POR F-021 (decisión del humano, 2026-12-16): el cambio de estado del contrato se hace dentro de F-021. Se queda pending y al final de la cola porque CLAUDE.md prohíbe marcar done sin init.sh en verde y APROBADO del reviewer; se cierra junto con F-021. Alta del 2026-11-24 (correo de Fermín del 2026-11-20). Recibe el contrato, el estado de destino del catálogo conest tip 44 (1 PFP, 3 EPF, 5 RFP, 6 COMD, 7 FIR, 8 TER, 9 RES), el usuario y una referencia externa. Escribe con.est y su paso en el historial de procesos de Sigrid (quién y cuándo), para que se vea igual que hecho desde Sigrid; valida que la transición sea válida. Medido en el datamart: en confir, ord vale siempre 0; fir = 0 es firma pendiente y un rol repite firma con los reenvíos. Fuera, sin alta: firma de escalón (rechazo y vuelta al anterior) y alta de proveedor desde un contacto temporal. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.",
       "acceptance": [
         "Spec aprobada por el humano con las transiciones medidas en producción (solo lectura)",
         "Previa por defecto; commit:true con llave propia y autorización expresa",
@@ -410,7 +412,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 20,
+      "priority": 99,
       "branch": "feature/F-022-estado-contrato"
     },
     {
@@ -430,11 +432,11 @@
         "bash harness/init.sh en verde"
       ],
       "status": "in_review",
-      "spec_aprobada": "2026-12-16",
       "sdd": true,
       "rigor": "critico",
-      "priority": 21,
-      "branch": "feature/F-023-presupuesto-obra"
+      "priority": 3,
+      "branch": "feature/F-023-presupuesto-obra",
+      "spec_aprobada": "2026-12-16"
     },
     {
       "id": "F-024",
@@ -452,7 +454,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 18,
+      "priority": 4,
       "branch": "feature/F-024-lanzar-firmas-comparativo"
     },
     {
@@ -515,7 +517,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 2,
+      "priority": 6,
       "branch": "feature/F-027-previa-sql-write"
     },
     {
@@ -532,8 +534,82 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 2,
+      "priority": 7,
       "branch": "feature/F-032-guardia-palabras-pegadas"
+    },
+    {
+      "id": "F-033",
+      "title": "Lectura de dominio de la planificación valorada de una obra: cabecera y reparto por partida, mes a mes",
+      "description": "Alta del 2026-12-23 por decisión del humano, tras la primera previa de la planificación desde mcp-sigrid (OBRA PRUEBA 5, 2026-12-22). La previa de sigrid/planificacion dice cómo quedará cada partida, pero no cómo estaba; mcp-sigrid propuso (21-12, su opción a) que la previa devolviera también el reparto anterior. El humano lo descarta: la API debe ser lo más agnóstica posible, con la lectura y la escritura separadas. Esta feature añade un endpoint de SOLO LECTURA que, para una obra, una fase y un ámbito (COSTE o VENTA), devuelve la cabecera de la planificación (inicio y número de meses) y el reparto de cada partida mes a mes, en porcentaje acumulado tal como lo guarda Sigrid (obrparpre.planif) y en importe. Solo dato, sin opinión: los acumulados que bajan o que no llegan al 100 % se devuelven tal cual y los detecta quien llama. Sirve para componer el antes y el después de la previa y para la lectura posterior a una grabación; sigrid/planificacion no cambia. La spec decide si devuelve una marca de versión que la escritura pueda exigir (concurrencia) y el nombre de la ruta. Lleva la clave mcp-sigrid y aviso a Fermín. Cruza frontera: azure-apps/sigrid_api.md y mcp_sigrid.md.",
+      "priority": 30,
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "branch": "feature/F-033-lectura-planificacion",
+      "acceptance": [
+        "Spec aprobada por el humano, con la decisión sobre la marca de versión",
+        "El endpoint solo lee: no abre transacción de escritura ni usa la credencial de escritura",
+        "Devuelve cabecera y reparto por partida y mes, en % acumulado y en importe, para COSTE y VENTA de cualquier fase",
+        "Los repartos anómalos se devuelven tal cual, sin corregir ni rechazar",
+        "Ningún test toca la base real",
+        "Clave mcp-sigrid en la función y aviso a Fermín",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
+        "bash harness/init.sh en verde"
+      ]
+    },
+    {
+      "id": "F-034",
+      "title": "Las previas de los endpoints de dominio devuelven el nombre del usuario de Sigrid y rechazan los usuarios desactivados",
+      "description": "Alta del 2026-12-23 por decisión del humano, a petición de mcp-sigrid (correo de Fermín del 23-12, punto 4, «sin prisa»). Hoy los endpoints de escritura de dominio comprueban que `usu` existe en dbo.usu, pero no que esté activo, y la previa no devuelve su nombre. mcp-sigrid lo necesita para enseñar a la persona a nombre de quién se grabará. La feature: (1) en la previa y en la grabación de todos los endpoints sigrid/* que reciben `usu`, rechazar el usuario desactivado con un código propio, igual en previa y en commit; (2) devolver en la previa el nombre del usuario. La spec mide en Sigrid qué columna marca la baja de un usuario y recorre los endpoints que reciben `usu`. Fuera: F-035 (proforma). Cruza frontera: azure-apps/sigrid_api.md y aviso a Fermín.",
+      "priority": 10,
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "branch": "feature/F-034-usuario-activo-en-previas",
+      "acceptance": [
+        "Spec aprobada por el humano, con la columna de baja medida en Sigrid",
+        "Todos los endpoints sigrid/* que reciben usu rechazan el usuario desactivado, en previa y en commit, con el mismo código",
+        "La previa devuelve el nombre del usuario",
+        "Ningún test toca la base real",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo y aviso a Fermín",
+        "bash harness/init.sh en verde"
+      ]
+    },
+    {
+      "id": "F-035",
+      "title": "sigrid/proforma comprueba el usuario de Sigrid, como el resto de endpoints de escritura",
+      "description": "Alta del 2026-12-23 por decisión del humano, a petición de mcp-sigrid (correo de Fermín del 23-12, punto 4, «sin prisa»). sigrid/proforma no comprueba hoy el usuario `usu` contra dbo.usu, a diferencia de los demás endpoints de dominio. La feature añade esa comprobación en previa y en commit, con el mismo código de error que el resto (usuario_no_valido) y, si F-034 ya está hecha, también la de usuario desactivado. Cubre la proforma de mes y la de origen. Cruza frontera: azure-apps/sigrid_api.md y aviso a Fermín.",
+      "priority": 11,
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "branch": "feature/F-035-proforma-comprueba-usuario",
+      "acceptance": [
+        "Spec aprobada por el humano",
+        "sigrid/proforma rechaza un usu que no existe, en previa y en commit, de mes y a origen, con usuario_no_valido",
+        "Ningún test toca la base real",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo y aviso a Fermín",
+        "bash harness/init.sh en verde"
+      ]
+    },
+    {
+      "id": "F-036",
+      "title": "Lectura de dominio de los maestros que usa un comparativo: proveedor, producto y forma de pago, con su nombre",
+      "description": "Alta del 2026-12-23 por decisión del humano, a petición de mcp-sigrid (correo de Fermín del 23-12, punto 4, «sin prisa»). mcp-sigrid pidió que la previa de sigrid/comparativo devolviera los nombres que resuelve (proveedor, producto y forma de pago). El humano mantiene el criterio de F-033: la API agnóstica, con la lectura y la escritura separadas, así que la previa no cambia y los nombres salen de una lectura de dominio de SOLO LECTURA que, dada una empresa y una lista de códigos de ente, producto y forma de pago, devuelve su nombre y si están dados de baja. La spec decide si va como endpoint propio o dentro de las lecturas de dominio de F-028. Lleva la clave mcp-sigrid y aviso a Fermín. Cruza frontera: azure-apps/sigrid_api.md y mcp_sigrid.md.",
+      "priority": 31,
+      "status": "pending",
+      "sdd": true,
+      "rigor": "estandar",
+      "branch": "feature/F-036-lectura-maestros-comparativo",
+      "acceptance": [
+        "Spec aprobada por el humano, con la decisión de si va dentro de F-028",
+        "El endpoint solo lee: no abre transacción de escritura ni usa la credencial de escritura",
+        "sigrid/comparativo no cambia",
+        "Ningún test toca la base real",
+        "Clave mcp-sigrid en la función y aviso a Fermín",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
+        "bash harness/init.sh en verde"
+      ]
     },
     {
       "id": "F-029",

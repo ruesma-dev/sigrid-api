@@ -3,19 +3,17 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **30 features**, 12 abiertas y 18 terminadas. Por columna: 1 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 10 en Backlog y 18 en Done.
+Resumen: **34 features**, 15 abiertas y 19 terminadas. Por columna: 1 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 14 en Backlog y 19 en Done.
 
 ## Review
 
 | # | Feature | La tiene | Prioridad | Rigor | Rama |
 |---|---|---|---|---|---|
-| F-023 | Endpoint de dominio para escribir el presupuesto de una obra (COSTE, VENTA y CERTIFICACIÓN fase 0), con su medición y descomposición | reviewer | 21 | critico | `feature/F-023-presupuesto-obra` |
+| F-023 | Endpoint de dominio para escribir el presupuesto de una obra (COSTE, VENTA y CERTIFICACIÓN fase 0), con su medición y descomposición | reviewer | 3 | critico | `feature/F-023-presupuesto-obra` |
 
 ## Blocked
 
-| # | Feature | Prioridad | Rigor | Rama |
-|---|---|---|---|---|
-| F-013 | sql/read aplica timeout_seconds como tope de la consulta, no solo del login | 13 | critico | `feature/F-013-sql-read-timeout` |
+_Ninguna feature bloqueada._
 
 ## In progress
 
@@ -34,20 +32,25 @@ _Nada comprometido._
 | # | Feature | Prioridad | Rigor | Rama |
 |---|---|---|---|---|
 | F-001 | Test de calentamiento: el guardia de escritura rechaza una base no permitida | 1 | estandar | `feature/F-001-calentamiento` |
-| F-027 | Previa de sql/write: ensayo con ROLLBACK que devuelve las filas afectadas por sentencia | 2 | critico | `feature/F-027-previa-sql-write` |
-| F-032 | sql/read: el guardia detecta USE, EXEC y demás palabras vetadas pegadas a un número (1e1USE) | 2 | critico | `feature/F-032-guardia-palabras-pegadas` |
-| F-014 | Los dry-run de dominio validan la base contra ALLOWED_DATABASES | 14 | critico | `feature/F-014-dry-run-valida-base` |
-| F-017 | Partidas con el código repetido en la obra: líneas sin contrato de sigrid/proforma | 16 | critico | `feature/F-017-partidas-repetidas` |
-| F-024 | Endpoint de dominio para lanzar las firmas de un comparativo | 18 | critico | `feature/F-024-lanzar-firmas-comparativo` |
-| F-021 | Endpoint de dominio para dar de alta un contrato de compra desde un comparativo, con su PDF | 19 | critico | `feature/F-021-alta-contrato` |
-| F-022 | Endpoint de dominio para cambiar el estado de un contrato de compra | 20 | critico | `feature/F-022-estado-contrato` |
+| F-024 | Endpoint de dominio para lanzar las firmas de un comparativo | 4 | critico | `feature/F-024-lanzar-firmas-comparativo` |
+| F-021 | Endpoint de dominio para dar de alta un contrato de compra desde un comparativo, con su PDF | 5 | critico | `feature/F-021-alta-contrato` |
+| F-027 | Previa de sql/write: ensayo con ROLLBACK que devuelve las filas afectadas por sentencia | 6 | critico | `feature/F-027-previa-sql-write` |
+| F-032 | sql/read: el guardia detecta USE, EXEC y demás palabras vetadas pegadas a un número (1e1USE) | 7 | critico | `feature/F-032-guardia-palabras-pegadas` |
+| F-017 | Partidas con el código repetido en la obra: líneas sin contrato de sigrid/proforma | 8 | critico | `feature/F-017-partidas-repetidas` |
+| F-014 | Los dry-run de dominio validan la base contra ALLOWED_DATABASES | 9 | critico | `feature/F-014-dry-run-valida-base` |
+| F-034 | Las previas de los endpoints de dominio devuelven el nombre del usuario de Sigrid y rechazan los usuarios desactivados | 10 | critico | `feature/F-034-usuario-activo-en-previas` |
+| F-035 | sigrid/proforma comprueba el usuario de Sigrid, como el resto de endpoints de escritura | 11 | critico | `feature/F-035-proforma-comprueba-usuario` |
 | F-029 | Endpoint de dominio para mover capítulos y partidas del presupuesto de una obra (cambiar padre y posición) | 23 | critico | `feature/F-029-mover-nodos-presupuesto` |
 | F-031 | Endpoint de dominio para escribir la planificación de compras de COSTE fase 0 (líneas dncpro de la necesidad de la obra) | 24 | critico | `feature/F-031-planificacion-compras` |
+| F-033 | Lectura de dominio de la planificación valorada de una obra: cabecera y reparto por partida, mes a mes | 30 | critico | `feature/F-033-lectura-planificacion` |
+| F-036 | Lectura de dominio de los maestros que usa un comparativo: proveedor, producto y forma de pago, con su nombre | 31 | estandar | `feature/F-036-lectura-maestros-comparativo` |
+| F-022 | Endpoint de dominio para cambiar el estado de un contrato de compra | 99 | critico | `feature/F-022-estado-contrato` |
 
 ## Done
 
 | # | Feature | Cierre | OK humano | Prioridad | Rigor |
 |---|---|---|---|---|---|
+| F-013 | sql/read aplica timeout_seconds como tope de la consulta, no solo del login | 2026-12-23 | 2026-12-17 | 13 | critico |
 | F-026 | Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0) | 2026-12-15 | 2026-12-15 | 1 | critico |
 | F-020 | Endpoint de dominio para dar de alta un comparativo con sus ofertas | 2026-11-29 | 2026-11-29 | 17 | critico |
 | F-025 | sigrid/albaran: IVA por línea mandado por la app y líneas que no heredan de la plantilla | 2026-11-28 | 2026-11-28 | 1 | critico |
@@ -75,59 +78,59 @@ estado **pendiente** · prioridad 1 · rigor `estandar` · SDD no · rama `featu
 
 Feature trivial para validar el circuito completo del arnés en este repositorio (rama, acceptance, implementer, reviewer, cierre). Anade un test unitario sobre SqlWriteGuard que fije por escrito la regla que hoy solo vive en configuracion: una peticion de escritura contra una base fuera de ALLOWED_WRITE_DATABASES (p.ej. ruesma_rep) se rechaza.
 
-### F-027 · Previa de sql/write: ensayo con ROLLBACK que devuelve las filas afectadas por sentencia
+### F-023 · Endpoint de dominio para escribir el presupuesto de una obra (COSTE, VENTA y CERTIFICACIÓN fase 0), con su medición y descomposición
 
-estado **pendiente** · prioridad 2 · rigor `critico` · SDD sí · rama `feature/F-027-previa-sql-write`
+estado **en QA / revisión** · spec aprobada el 2026-12-16 · prioridad 3 · rigor `critico` · SDD sí · rama `feature/F-023-presupuesto-obra`
 
-Alta del 2026-12-02 a petición del humano. El humano ha decidido que mcp-sigrid admita de momento SQL libre de lectura y de escritura, por perfiles de Entra aparte (sql_lectura, sql_escritura), siempre con previa y confirmación. Hoy sql/write graba sin ensayo, así que la previa no tiene en qué apoyarse. Esta feature añade a sql/write un modo previa (por defecto o con un campo explícito, a decidir en la spec): ejecuta el lote en UNA transacción, devuelve las filas afectadas por sentencia y hace siempre ROLLBACK; la confirmación es la misma petición con commit. Se mantienen el tope max_affected_rows, el WHERE obligatorio, la lista de bases y que user_rw no tiene DELETE. La spec decide además si sql/write registra quién lanza cada sentencia (la persona que llega desde mcp-sigrid) y si se cambia el comportamiento por defecto de sql/write para los clientes actuales. La spec decide también cómo convive un INSERT libre con la reserva de ide y de código de serie de los endpoints de dominio (applocks SIGRID_IDE_<tabla> y SIGRID_SERIE_<tip>, regla S-ESC-RESERVA-IDE de azure-apps/sigrid_conocimiento): hoy sql/write no los toma y un MAX(ide)+1 libre puede chocar con un alta de la API. Cruza frontera: azure-apps/sigrid_api.md y mcp_sigrid.md.
-
-### F-032 · sql/read: el guardia detecta USE, EXEC y demás palabras vetadas pegadas a un número (1e1USE)
-
-estado **pendiente** · prioridad 2 · rigor `critico` · SDD sí · rama `feature/F-032-guardia-palabras-pegadas`
-
-Alta del 2026-12-17 por decisión del humano (opción a) al cargar la clave de sql_read en mcp-sigrid (condición P2 de su F-012). Medido el 2026-12-17: infrastructure/security/sql_query_guard.py:71 busca cada palabra vetada con \b…\b, así que `1e1USE msdb` o `1e1EXEC(...)` pasan el guardia (entre el dígito y la letra no hay frontera de palabra) y SQL Server los ejecuta como dos tokens. ro_user tiene acceso a master, msdb y tempdb además de ruesma y ruesma_rep (HAS_DBACCESS, sys.databases): con USE pegado se lee msdb. mcp-sigrid ya lo bloquea en su filtro (su D7), pero aceptó por escrito (su D9) que su lista no es completa. Cambio de seguridad explícito en infrastructure/security/: la spec decide la regla (frontera que admita un dígito delante; también WAITFOR, comentarios anidados, WHILE/GOTO/DECLARE que mcp-sigrid ya veta) y mide en los consumidores actuales (datamart, albaranes, proformas, mcp-bbdd) que ninguna consulta legítima cae. Aparte, al administrador de SQL Server se le pide quitar msdb a ro_user (opción c, fuera del repo).
-
-### F-013 · sql/read aplica timeout_seconds como tope de la consulta, no solo del login
-
-estado **bloqueada** · spec aprobada el 2026-12-16 · prioridad 13 · rigor `critico` · SDD sí · rama `feature/F-013-sql-read-timeout`
-
-Alta del 2026-10-18 a petición del humano (hallazgo del reviewer de F-009 T0a-bis, 2026-10-05). infrastructure/repositories/sql_server_repository.py pasa timeout_seconds a pyodbc.connect(timeout=…), que es el tiempo de login; los casos de uso de dominio sí fijan cursor.connection.timeout. Una lectura que el balanceador corta a los 230 s sigue corriendo en el SQL Server de producción (causa verosímil del 1205 y de los 121 s de M14 en F-009 T0b). Afecta a todos los consumidores de sql/read: la spec decide el tope por defecto y el máximo, y cómo responde la API cuando salta (error claro, sin filas a medias).
-
-### F-014 · Los dry-run de dominio validan la base contra ALLOWED_DATABASES
-
-estado **pendiente** · prioridad 14 · rigor `critico` · SDD sí · rama `feature/F-014-dry-run-valida-base`
-
-Alta del 2026-10-18 a petición del humano: residual de F-011 (progress/review_F-011_C3.md). En dry-run, sigrid/contrato-lineas, sigrid/albaran clásico y extendido y sigrid/albaran-directo conectan con request.database sin lista blanca (la de escritura solo se mira con commit). Desde F-011 un nombre fuera del patrón se rechaza en _connect, pero una base que case con él y a la que llegue ro_user (p. ej. master) se sigue leyendo con el SQL fijo de esas previas. Cambio de seguridad pequeño que toca a los consumidores de esos endpoints: avisarles antes del despliegue.
-
-### F-017 · Partidas con el código repetido en la obra: líneas sin contrato de sigrid/proforma
-
-estado **pendiente** · prioridad 16 · rigor `critico` · SDD sí · rama `feature/F-017-partidas-repetidas`
-
-Alta del 2026-10-28 por decisión del humano (V8 de F-007, punto 3). Una línea sin contrato de sigrid/proforma con un código de partida que la obra tiene repetido entre sus imputables da 400 partida_ambigua, y la petición no admite paride. Según el humano «no debería haber». Medido el 2026-10-28 (solo lectura): 4 de las 16 obras con PROF26 — 0677 (40.04.01 y 40.04.02, partidas distintas con compras), 0672 (20.02.05), 0692 (CI.6.1-CI.6.7 en los capítulos CI.6 y CI.06) y 0404 (pruebas, presupuesto cargado 5 veces). Las líneas de contrato no se ven afectadas (llevan el paride del ctrpro). La spec decide entre detectarlo y avisar para que se corrija en Sigrid, admitir paride o una regla de desempate, con Administración.
+Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Alcance decidido por el humano el 2026-12-16: COSTE (3), VENTA (7) y CERTIFICACIÓN (5), solo fase 0; el master y Oficina técnica quedan fuera; mover nodos es F-029; la planificación de compras de COSTE (alta y edición de líneas dncpro) es F-031 (D20 c). Crea capítulos y partidas en obrparpar (árbol común; la partida nueva lleva filas vacías solo en los ámbitos de trabajo 3, 5 y 7 fase 0 con cabecera abierta, nunca en el master ni en fases > 0), edita resumen, unidad y texto de los existentes, y escribe en obrparpre medición (total o desglosada en med, o borrar o dejar el desglose) y precio (en VENTA y CERTIFICACIÓN el de la app, con aviso si no cuadra; en COSTE el calculado desde dncpro si hay líneas). Descomposición de VENTA y CERTIFICACIÓN (obrparpre.des) entera o línea a línea por posición + huella. Al cambiar la medición en COSTE recalcula dncpro.can (solo esa columna). Común: previa por defecto y commit:true con autorización expresa; llave propia cerrada; una transacción sin DELETE con topes de filas y tiempo; reserva de ide bajo applock; idempotencia por contenido (también de las altas de línea); relectura antes del COMMIT. La spec mide en producción (solo lectura), pasó una revisión independiente (v3) y T0 mide el escritorio en OBRA PRUEBA 5. El 2026-12-01 la valorada (planificación temporal por partida) se separó a F-026.
 
 ### F-024 · Endpoint de dominio para lanzar las firmas de un comparativo
 
-estado **pendiente** · prioridad 18 · rigor `critico` · SDD sí · rama `feature/F-024-lanzar-firmas-comparativo`
+estado **pendiente** · prioridad 4 · rigor `critico` · SDD sí · rama `feature/F-024-lanzar-firmas-comparativo`
 
 Alta del 2026-11-26 a petición del humano: Compras lanza las firmas desde su app. Equivale al proceso «Validar comparativo» del escritorio (conpro 1170, programa comp_docs): el comparativo pasa de CURS (1) a VAL (2), o de CURSINST (100) a PROJO (101) en instalaciones, y nace el bloque de firmas en confir (una fila por rol de deffir, con la oferta propuesta y su importe). Medido en F-020 (M87-M90): grabar el estado no basta, un VAL sin bloque de firmas se queda atascado. La spec mide antes en producción (solo lectura) todo lo que escribe ese proceso y pregunta a quien administra Sigrid lo que no se ve leyendo (numeración de idbloque, avisos por correo). UTE fuera de alcance. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide bajo applock; idempotencia; relectura antes del COMMIT.
 
 ### F-021 · Endpoint de dominio para dar de alta un contrato de compra desde un comparativo, con su PDF
 
-estado **pendiente** · prioridad 19 · rigor `critico` · SDD sí · rama `feature/F-021-alta-contrato`
+estado **pendiente** · prioridad 5 · rigor `critico` · SDD sí · rama `feature/F-021-alta-contrato`
 
 Alta del 2026-11-24 (humano y correo de Fermín del 2026-11-20). Recibe el comparativo (o varios: ~4.000 de 19.322 contratos vienen de más de uno), la oferta adjudicada, las líneas que se contratan, las condiciones básicas (forma de pago y retención, si la hay), el PDF del contrato y una referencia externa. Escribe con (tip 44), ctr y ctrpro, el doble enlace con el comparativo (ctr.comide y comlin.ctride; el completo es comlin.ctride: 151 contratos tienen un comide que no está en comlin) y los totales recalculados como contrato-lineas. El PDF va a ruesma_rep SOLO por la vía documental de F-004 (concepto-grafico), nunca por sql/write. Abierto para la spec: si marca la oferta como adjudicada (dco con con.est 6) en la misma transacción. Depende de F-020. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.
 
-### F-022 · Endpoint de dominio para cambiar el estado de un contrato de compra
+### F-027 · Previa de sql/write: ensayo con ROLLBACK que devuelve las filas afectadas por sentencia
 
-estado **pendiente** · prioridad 20 · rigor `critico` · SDD sí · rama `feature/F-022-estado-contrato`
+estado **pendiente** · prioridad 6 · rigor `critico` · SDD sí · rama `feature/F-027-previa-sql-write`
 
-Alta del 2026-11-24 (correo de Fermín del 2026-11-20). Recibe el contrato, el estado de destino del catálogo conest tip 44 (1 PFP, 3 EPF, 5 RFP, 6 COMD, 7 FIR, 8 TER, 9 RES), el usuario y una referencia externa. Escribe con.est y su paso en el historial de procesos de Sigrid (quién y cuándo), para que se vea igual que hecho desde Sigrid; valida que la transición sea válida. Medido en el datamart: en confir, ord vale siempre 0; fir = 0 es firma pendiente y un rol repite firma con los reenvíos. Fuera, sin alta: firma de escalón (rechazo y vuelta al anterior) y alta de proveedor desde un contacto temporal. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.
+Alta del 2026-12-02 a petición del humano. El humano ha decidido que mcp-sigrid admita de momento SQL libre de lectura y de escritura, por perfiles de Entra aparte (sql_lectura, sql_escritura), siempre con previa y confirmación. Hoy sql/write graba sin ensayo, así que la previa no tiene en qué apoyarse. Esta feature añade a sql/write un modo previa (por defecto o con un campo explícito, a decidir en la spec): ejecuta el lote en UNA transacción, devuelve las filas afectadas por sentencia y hace siempre ROLLBACK; la confirmación es la misma petición con commit. Se mantienen el tope max_affected_rows, el WHERE obligatorio, la lista de bases y que user_rw no tiene DELETE. La spec decide además si sql/write registra quién lanza cada sentencia (la persona que llega desde mcp-sigrid) y si se cambia el comportamiento por defecto de sql/write para los clientes actuales. La spec decide también cómo convive un INSERT libre con la reserva de ide y de código de serie de los endpoints de dominio (applocks SIGRID_IDE_<tabla> y SIGRID_SERIE_<tip>, regla S-ESC-RESERVA-IDE de azure-apps/sigrid_conocimiento): hoy sql/write no los toma y un MAX(ide)+1 libre puede chocar con un alta de la API. Cruza frontera: azure-apps/sigrid_api.md y mcp_sigrid.md.
 
-### F-023 · Endpoint de dominio para escribir el presupuesto de una obra (COSTE, VENTA y CERTIFICACIÓN fase 0), con su medición y descomposición
+### F-032 · sql/read: el guardia detecta USE, EXEC y demás palabras vetadas pegadas a un número (1e1USE)
 
-estado **en QA / revisión** · spec aprobada el 2026-12-16 · prioridad 21 · rigor `critico` · SDD sí · rama `feature/F-023-presupuesto-obra`
+estado **pendiente** · prioridad 7 · rigor `critico` · SDD sí · rama `feature/F-032-guardia-palabras-pegadas`
 
-Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Alcance decidido por el humano el 2026-12-16: COSTE (3), VENTA (7) y CERTIFICACIÓN (5), solo fase 0; el master y Oficina técnica quedan fuera; mover nodos es F-029; la planificación de compras de COSTE (alta y edición de líneas dncpro) es F-031 (D20 c). Crea capítulos y partidas en obrparpar (árbol común; la partida nueva lleva filas vacías solo en los ámbitos de trabajo 3, 5 y 7 fase 0 con cabecera abierta, nunca en el master ni en fases > 0), edita resumen, unidad y texto de los existentes, y escribe en obrparpre medición (total o desglosada en med, o borrar o dejar el desglose) y precio (en VENTA y CERTIFICACIÓN el de la app, con aviso si no cuadra; en COSTE el calculado desde dncpro si hay líneas). Descomposición de VENTA y CERTIFICACIÓN (obrparpre.des) entera o línea a línea por posición + huella. Al cambiar la medición en COSTE recalcula dncpro.can (solo esa columna). Común: previa por defecto y commit:true con autorización expresa; llave propia cerrada; una transacción sin DELETE con topes de filas y tiempo; reserva de ide bajo applock; idempotencia por contenido (también de las altas de línea); relectura antes del COMMIT. La spec mide en producción (solo lectura), pasó una revisión independiente (v3) y T0 mide el escritorio en OBRA PRUEBA 5. El 2026-12-01 la valorada (planificación temporal por partida) se separó a F-026.
+Alta del 2026-12-17 por decisión del humano (opción a) al cargar la clave de sql_read en mcp-sigrid (condición P2 de su F-012). Medido el 2026-12-17: infrastructure/security/sql_query_guard.py:71 busca cada palabra vetada con \b…\b, así que `1e1USE msdb` o `1e1EXEC(...)` pasan el guardia (entre el dígito y la letra no hay frontera de palabra) y SQL Server los ejecuta como dos tokens. ro_user tiene acceso a master, msdb y tempdb además de ruesma y ruesma_rep (HAS_DBACCESS, sys.databases): con USE pegado se lee msdb. mcp-sigrid ya lo bloquea en su filtro (su D7), pero aceptó por escrito (su D9) que su lista no es completa. Cambio de seguridad explícito en infrastructure/security/: la spec decide la regla (frontera que admita un dígito delante; también WAITFOR, comentarios anidados, WHILE/GOTO/DECLARE que mcp-sigrid ya veta) y mide en los consumidores actuales (datamart, albaranes, proformas, mcp-bbdd) que ninguna consulta legítima cae. Aparte, al administrador de SQL Server se le pide quitar msdb a ro_user (opción c, fuera del repo).
+
+### F-017 · Partidas con el código repetido en la obra: líneas sin contrato de sigrid/proforma
+
+estado **pendiente** · prioridad 8 · rigor `critico` · SDD sí · rama `feature/F-017-partidas-repetidas`
+
+Alta del 2026-10-28 por decisión del humano (V8 de F-007, punto 3). Una línea sin contrato de sigrid/proforma con un código de partida que la obra tiene repetido entre sus imputables da 400 partida_ambigua, y la petición no admite paride. Según el humano «no debería haber». Medido el 2026-10-28 (solo lectura): 4 de las 16 obras con PROF26 — 0677 (40.04.01 y 40.04.02, partidas distintas con compras), 0672 (20.02.05), 0692 (CI.6.1-CI.6.7 en los capítulos CI.6 y CI.06) y 0404 (pruebas, presupuesto cargado 5 veces). Las líneas de contrato no se ven afectadas (llevan el paride del ctrpro). La spec decide entre detectarlo y avisar para que se corrija en Sigrid, admitir paride o una regla de desempate, con Administración.
+
+### F-014 · Los dry-run de dominio validan la base contra ALLOWED_DATABASES
+
+estado **pendiente** · prioridad 9 · rigor `critico` · SDD sí · rama `feature/F-014-dry-run-valida-base`
+
+Alta del 2026-10-18 a petición del humano: residual de F-011 (progress/review_F-011_C3.md). En dry-run, sigrid/contrato-lineas, sigrid/albaran clásico y extendido y sigrid/albaran-directo conectan con request.database sin lista blanca (la de escritura solo se mira con commit). Desde F-011 un nombre fuera del patrón se rechaza en _connect, pero una base que case con él y a la que llegue ro_user (p. ej. master) se sigue leyendo con el SQL fijo de esas previas. Cambio de seguridad pequeño que toca a los consumidores de esos endpoints: avisarles antes del despliegue.
+
+### F-034 · Las previas de los endpoints de dominio devuelven el nombre del usuario de Sigrid y rechazan los usuarios desactivados
+
+estado **pendiente** · prioridad 10 · rigor `critico` · SDD sí · rama `feature/F-034-usuario-activo-en-previas`
+
+Alta del 2026-12-23 por decisión del humano, a petición de mcp-sigrid (correo de Fermín del 23-12, punto 4, «sin prisa»). Hoy los endpoints de escritura de dominio comprueban que `usu` existe en dbo.usu, pero no que esté activo, y la previa no devuelve su nombre. mcp-sigrid lo necesita para enseñar a la persona a nombre de quién se grabará. La feature: (1) en la previa y en la grabación de todos los endpoints sigrid/* que reciben `usu`, rechazar el usuario desactivado con un código propio, igual en previa y en commit; (2) devolver en la previa el nombre del usuario. La spec mide en Sigrid qué columna marca la baja de un usuario y recorre los endpoints que reciben `usu`. Fuera: F-035 (proforma). Cruza frontera: azure-apps/sigrid_api.md y aviso a Fermín.
+
+### F-035 · sigrid/proforma comprueba el usuario de Sigrid, como el resto de endpoints de escritura
+
+estado **pendiente** · prioridad 11 · rigor `critico` · SDD sí · rama `feature/F-035-proforma-comprueba-usuario`
+
+Alta del 2026-12-23 por decisión del humano, a petición de mcp-sigrid (correo de Fermín del 23-12, punto 4, «sin prisa»). sigrid/proforma no comprueba hoy el usuario `usu` contra dbo.usu, a diferencia de los demás endpoints de dominio. La feature añade esa comprobación en previa y en commit, con el mismo código de error que el resto (usuario_no_valido) y, si F-034 ya está hecha, también la de usuario desactivado. Cubre la proforma de mes y la de origen. Cruza frontera: azure-apps/sigrid_api.md y aviso a Fermín.
 
 ### F-029 · Endpoint de dominio para mover capítulos y partidas del presupuesto de una obra (cambiar padre y posición)
 
@@ -140,6 +143,30 @@ Alta del 2026-12-16 a petición del humano, al decidir D3 de F-023: F-023 edita 
 estado **pendiente** · prioridad 24 · rigor `critico` · SDD sí · rama `feature/F-031-planificacion-compras`
 
 Alta del 2026-12-16 por decisión del humano (D20 (c) de F-023): la descomposición de COSTE es la planificación de compras (dncpro de obr.dncide), salvo Oficina técnica; F-023 la deja fuera y esta feature la escribe: alta, edición y sustitución de líneas (producto, naturaleza, canren, factor, cod2, precio, proveedor), identificadas por dncpro.ide. Parte de lo ya medido en F-023 (PR18-PR19, PR29, revisión independiente: regla de caaide = centro de la obra + sufijo de auxpronat.caagascod; línea comprometida = adjudicada o referenciada desde comlin, dcopro, ctrpro, dcppro, dcapro, dcfpro; quitar líneas solo desde el escritorio, D21 (b)). Necesita su T0 en el escritorio (OBRA PRUEBA 5). Previa por defecto, commit:true con autorización expresa, llave propia, una transacción, idempotencia, relectura antes del COMMIT. Depende de F-023.
+
+### F-033 · Lectura de dominio de la planificación valorada de una obra: cabecera y reparto por partida, mes a mes
+
+estado **pendiente** · prioridad 30 · rigor `critico` · SDD sí · rama `feature/F-033-lectura-planificacion`
+
+Alta del 2026-12-23 por decisión del humano, tras la primera previa de la planificación desde mcp-sigrid (OBRA PRUEBA 5, 2026-12-22). La previa de sigrid/planificacion dice cómo quedará cada partida, pero no cómo estaba; mcp-sigrid propuso (21-12, su opción a) que la previa devolviera también el reparto anterior. El humano lo descarta: la API debe ser lo más agnóstica posible, con la lectura y la escritura separadas. Esta feature añade un endpoint de SOLO LECTURA que, para una obra, una fase y un ámbito (COSTE o VENTA), devuelve la cabecera de la planificación (inicio y número de meses) y el reparto de cada partida mes a mes, en porcentaje acumulado tal como lo guarda Sigrid (obrparpre.planif) y en importe. Solo dato, sin opinión: los acumulados que bajan o que no llegan al 100 % se devuelven tal cual y los detecta quien llama. Sirve para componer el antes y el después de la previa y para la lectura posterior a una grabación; sigrid/planificacion no cambia. La spec decide si devuelve una marca de versión que la escritura pueda exigir (concurrencia) y el nombre de la ruta. Lleva la clave mcp-sigrid y aviso a Fermín. Cruza frontera: azure-apps/sigrid_api.md y mcp_sigrid.md.
+
+### F-036 · Lectura de dominio de los maestros que usa un comparativo: proveedor, producto y forma de pago, con su nombre
+
+estado **pendiente** · prioridad 31 · rigor `estandar` · SDD sí · rama `feature/F-036-lectura-maestros-comparativo`
+
+Alta del 2026-12-23 por decisión del humano, a petición de mcp-sigrid (correo de Fermín del 23-12, punto 4, «sin prisa»). mcp-sigrid pidió que la previa de sigrid/comparativo devolviera los nombres que resuelve (proveedor, producto y forma de pago). El humano mantiene el criterio de F-033: la API agnóstica, con la lectura y la escritura separadas, así que la previa no cambia y los nombres salen de una lectura de dominio de SOLO LECTURA que, dada una empresa y una lista de códigos de ente, producto y forma de pago, devuelve su nombre y si están dados de baja. La spec decide si va como endpoint propio o dentro de las lecturas de dominio de F-028. Lleva la clave mcp-sigrid y aviso a Fermín. Cruza frontera: azure-apps/sigrid_api.md y mcp_sigrid.md.
+
+### F-022 · Endpoint de dominio para cambiar el estado de un contrato de compra
+
+estado **pendiente** · prioridad 99 · rigor `critico` · SDD sí · rama `feature/F-022-estado-contrato`
+
+ABSORBIDA POR F-021 (decisión del humano, 2026-12-16): el cambio de estado del contrato se hace dentro de F-021. Se queda pending y al final de la cola porque CLAUDE.md prohíbe marcar done sin init.sh en verde y APROBADO del reviewer; se cierra junto con F-021. Alta del 2026-11-24 (correo de Fermín del 2026-11-20). Recibe el contrato, el estado de destino del catálogo conest tip 44 (1 PFP, 3 EPF, 5 RFP, 6 COMD, 7 FIR, 8 TER, 9 RES), el usuario y una referencia externa. Escribe con.est y su paso en el historial de procesos de Sigrid (quién y cuándo), para que se vea igual que hecho desde Sigrid; valida que la transición sea válida. Medido en el datamart: en confir, ord vale siempre 0; fir = 0 es firma pendiente y un rol repite firma con los reenvíos. Fuera, sin alta: firma de escalón (rechazo y vuelta al anterior) y alta de proveedor desde un contacto temporal. Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI.
+
+### F-013 · sql/read aplica timeout_seconds como tope de la consulta, no solo del login
+
+estado **terminada** · cerrada el 2026-12-23 · spec aprobada el 2026-12-16 · OK del humano el 2026-12-17 · prioridad 13 · rigor `critico` · SDD sí · rama `feature/F-013-sql-read-timeout`
+
+Alta del 2026-10-18 a petición del humano (hallazgo del reviewer de F-009 T0a-bis, 2026-10-05). infrastructure/repositories/sql_server_repository.py pasa timeout_seconds a pyodbc.connect(timeout=…), que es el tiempo de login; los casos de uso de dominio sí fijan cursor.connection.timeout. Una lectura que el balanceador corta a los 230 s sigue corriendo en el SQL Server de producción (causa verosímil del 1205 y de los 121 s de M14 en F-009 T0b). Afecta a todos los consumidores de sql/read: la spec decide el tope por defecto y el máximo, y cómo responde la API cuando salta (error claro, sin filas a medias).
 
 ### F-026 · Endpoint de dominio para escribir la planificación valorada de una obra (reparto mensual por partida, fase 0)
 
