@@ -65,7 +65,8 @@ de evidencias (`547a8cd`). Rama `feature/F-020-alta-comparativo`, mergeada a `de
 - **Subida y desplegada por el humano el 2026-11-29** (`dev` `633c38a`). En Azure, `SIGRID_COMPARATIVO_PREFIJOS_REFERENCIA=["CMP-"]`
   (OK del humano); la llave `SIGRID_COMPARATIVO_WRITE_ENABLED` no existe (cerrada). **T18 hecha y correcta** (previas A-E en
   `progress/verificacion_F-020.md`).
-- **Falta T19:** la grabación de prueba, **autorizada por el humano el 2026-11-29** para la obra 0404 con el cuerpo de
+- **2026-12-23, decisión del humano:** «las pruebas de comparativo las haremos en la obra pruebas»: T19 se hará en **OBRA PRUEBA 5 (`180501`)**, no en la 0404; la autorización y el cuerpo de la 0404 quedan sin efecto. Ese día se abre `SIGRID_COMPARATIVO_WRITE_ENABLED`. Desde hoy `SIGRID_COMPARATIVO_PREFIJOS_REFERENCIA=["CMP-","MCS-"]` para las previas de mcp-sigrid.
+- ~~Falta T19: la grabación de prueba, autorizada por el humano el 2026-11-29 para la obra 0404~~ (sustituida, ver arriba) con el cuerpo de
   `verificacion_F-020.md` §3 (previa ya hecha, `0404.0_0013`). Sin grabar: el guion la pide fuera de horas de oficina. Después,
   revisión y anulación en el escritorio (humano) y marcar T19 en `tasks.md`.
 - **Recomendado sin hacer** (no bloqueaba): los enteros de la petición (`ente`, `necesidad`…) no tienen techo y no se sabe si un
