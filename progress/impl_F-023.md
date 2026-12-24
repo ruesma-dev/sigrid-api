@@ -105,6 +105,9 @@ de §8, §8.14 nueva, §10, y en `sigrid_conocimiento/presupuesto.yaml` las regl
 
 ## Salida de `init.sh`
 
+**Última, completa (HEAD `b3d3352`, con `.env`): ENTORNO LISTO**, 8199 passed, 104 skipped en 5224 s, `PUERTA COBERTURA`
+99,8 % (1439/1442), `PUERTA TAMAÑO` en verde. Primera ejecución, la del 2026-12-17:
+
 `bash harness/init.sh` (2026-12-17, tras `a0e3cda`): **una sola comprobación en rojo, `[KO] Falta .env`**: el `.env` aún no
 está en el worktree (lo copia el humano; el encargo dice no crearlo). Todo lo demás en verde:
 
@@ -132,18 +135,18 @@ no es idempotente en la suite (ya lo documenta `test_f006_route`). Corregido ley
 
 | Evidencia | Valor medido |
 |---|---|
-| Tests ejecutados (suite entera, `init.sh`) | **7576 passed, 47 skipped**, 0 fallos |
+| Tests ejecutados (suite entera, `init.sh` completo en `b3d3352`) | **8199 passed, 104 skipped**, 0 fallos; ENTORNO LISTO |
 | Tests de F-023 (los 14 ficheros nuevos) | **320 passed** en 56,45 s |
-| Cobertura de las líneas cambiadas | **99,4 %** (1435/1444; umbral 90 % del nivel `critico`). Módulos nuevos: compras y modelos 100 %, statements, textos y caso de uso 99 % |
-| Tiempo de la suite | 3386,40 s en `init.sh` (máquina compartida con otras dos campañas; la línea base de F-026 era 159 s) |
-| Mutantes generados y supervivientes | Campaña de `99616ef` (`progress/mutacion_F-023.md`): 983 generados, 285 evaluados, 223 muertos, **62 supervivientes**, 0 timeouts. T20: 39 huecos con test, 1 código muerto quitado, **22 equivalentes medidos** pendientes de aceptación (`progress/mutacion_F-023_supervivientes.md`) |
+| Cobertura de las líneas cambiadas | **99,8 %** (1439/1442; umbral 90 % del nivel `critico`; `PUERTA COBERTURA` de `b3d3352`). Módulos nuevos: compras y modelos 100 %, statements, textos y caso de uso 99 % |
+| Tiempo de la suite | **5224 s** en `init.sh` de `b3d3352` (máquina compartida con otras campañas; la línea base de la campaña, 100,6 s) |
+| Mutantes generados y supervivientes | Campaña de `99616ef` (`progress/mutacion_F-023.md`): 983 generados, 285 evaluados, 223 muertos, **62 supervivientes**, 0 timeouts. T20: 39 huecos con test, 1 código muerto quitado, **22 equivalentes medidos, aceptados por el humano el 2026-12-24** («ok a todo»); análisis en cada sección de `progress/mutacion_F-023.md` (detalle en `progress/mutacion_F-023_supervivientes.md`) |
 | Capa e2e | N/A (`CAPA E2E: N/A`, sin `harness/servicios.json`) |
 
 **Campaña de mutación (T20).** El primer intento (2026-12-17) se paró por la carga de la máquina. La pasada de campaña la lanzó el líder sobre `99616ef` con `--workers 1 --con-seleccion --timeout 3600` (19.289 s). Análisis de los 62 supervivientes, midiendo (mutante aplicado, canarios en la suite entera y diferencial en memoria), en `progress/mutacion_F-023_supervivientes.md`; tests nuevos en `tests/test_f023_mutacion.py`.
 
 ## Correcciones tras revisión 1
 
-`progress/review_F-023.md`, «Antes de la campaña», puntos 1-5. **Solo tests**; ningún cambio de producción. Un commit por
+`progress/review_F-023.md`, «Antes de la campaña», puntos 1-5. **Solo tests** en esta pasada (la producción cambió después: ver abajo). Un commit por
 punto (`ccf6da2`, `ac5c48a`, `bc00d7d`, `0fb52cd`, `c0eda0b`). El punto 6 lo decide el líder. Por orden del líder **no** se
 ejecutaron `init.sh`, la suite entera ni la campaña: solo los 14 ficheros de F-023, **330 passed** en 29,61 s. La cobertura de
 los módulos nuevos con esos tests es del 99 % (1409 sentencias; solo falta `_ahora_utc`, que los tests sustituyen por un reloj).
@@ -168,8 +171,14 @@ una **copia del scratchpad** (`git archive HEAD` más los tests nuevos), nunca e
 | 5 | `r37_commit_que_solo_edita_nodos` (cubre `use_case.py:584`) | `if not esperadas:` → `if esperadas:` | 1 failed (`r37_relectura_que_no_coincide_revierte`) |
 
 **Mutante equivalente, medido:** `use_case.py:584`, `return` → `pass`, sale **27 passed**. Sin filas esperadas, los bucles
-que siguen recorren listas vacías y no lanzan ninguna sentencia: el `return` solo ahorra trabajo. No lo quito porque el
-encargo es solo de tests; queda para que el líder decida (quitarlo o aceptarlo como equivalente en la campaña).
+que siguen recorren listas vacías y no lanzan ninguna sentencia: el `return` solo ahorra trabajo. En esta pasada no lo
+quité (encargo solo de tests); **después sí**, por la regla del proyecto (el código muerto medido se quita, no se acepta).
+
+**Cambios de producción posteriores a la revisión 1** (los dos quitan código muerto medido; ninguno cambia el comportamiento):
+- `840ad7e`: quita la guarda `if not esperadas: return` de `_releer_filas` (`use_case.py:584`): `_unicos([])` y
+  `_trozos([])` dan `[]`, así que sin ella no sale ninguna sentencia. Lo fija `r37_commit_que_solo_edita_nodos`.
+- `62bd06f`: quita los defectos `Decimal(0)` de `PlanFila.can_antes` y `pre_antes` (superviviente 15): canario en la
+  suite entera, 0 usos en producción; los dos constructores pasan los dos campos.
 
 **Cambio en el doble (punto 2).** `Repositorio.run_in_write_transaction` y `con_transaccion` tienen ahora la firma
 keyword-only del repositorio real (`database`, `timeout_seconds`, `applock_resources`, `applock_timeout_ms`, `max_retries`,
