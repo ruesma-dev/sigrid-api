@@ -1,4 +1,4 @@
-# F-023 · Presupuesto de una obra: estructura, edición, medición, precio y descomposición (v5, pendiente de aprobación)
+# F-023 · Presupuesto de una obra: estructura, edición, medición, precio y descomposición (v5, aprobada por el humano el 2026-12-16)
 
 Rigor **critico**. Cifras: [`explore_F-023.md`](../../progress/explore_F-023.md) (PR1-PR29) y la revisión independiente
 (`progress/revision_fable_F-023.md`, «Fh*n*» = su hallazgo *n*); formatos: [`formatos.md`](formatos.md); decisiones: `design.md`
