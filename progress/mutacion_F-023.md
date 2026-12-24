@@ -70,10 +70,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `for linea, f in zip(lineas, factores, strict=False) if f is not None), Decimal(0))`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** DIF 50.000 casos de `precio_compras`, 0 dif.; canario `l`: 37 llamadas, largos siempre iguales (`factores` sale de `lineas`). **Por qué:** las dos secuencias del `zip` tienen siempre el mismo largo (una sale de la otra, o del `SELECT` de 9 columnas). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 2. `application/use_cases/presupuesto_compras.py:65` [booleano]
 
@@ -81,10 +80,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `@dataclass(frozen=False)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_lo_leido_y_lo_resuelto_no_se_retoca` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 3. `application/use_cases/presupuesto_statements.py:226` [booleano]
 
@@ -92,10 +90,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `def arbol(self, obride: int, *, desde: int, pagina: int, bloqueo: bool = True) -> tuple[str, list[Any]]:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_le4_sin_bloqueo_por_defecto` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 4. `application/use_cases/presupuesto_statements.py:338` [booleano]
 
@@ -103,10 +100,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `@dataclass(frozen=False)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_lo_leido_y_lo_resuelto_no_se_retoca` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 5. `application/use_cases/presupuesto_statements.py:364` [booleano]
 
@@ -114,10 +110,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `@dataclass(frozen=False)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_lo_leido_y_lo_resuelto_no_se_retoca` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 6. `application/use_cases/presupuesto_statements.py:381` [veracidad]
 
@@ -125,10 +120,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `return not self.ide`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** canario: 85.430 lecturas de `ide`, 0 a 0; control negativo: `Resuelto(ide=0).nuevo` dispara el canario. **Por qué:** solo difieren si un nodo de `obrparpar` tiene `ide` 0; la petición no puede traerlo (`gt=0`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. **Lectura en Sigrid** (líder, `consultar_sigrid`, 2026-12-24 09:24, solo lectura): `SELECT COUNT(*) FROM dbo.obrparpar WHERE ide = 0` → **0 nodos con `ide` 0**; `MIN(ide)` → **1**. Cerrado con dato. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 7. `application/use_cases/presupuesto_statements.py:384` [booleano]
 
@@ -136,10 +130,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `@dataclass(frozen=False)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_lo_leido_y_lo_resuelto_no_se_retoca` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 8. `application/use_cases/presupuesto_statements.py:428` [veracidad]
 
@@ -147,10 +140,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if not existente:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** canario: 174, 0 falsos (`Nodo` sin `__bool__`/`__len__`). **Por qué:** el valor es siempre un objeto sin `__bool__` ni `__len__` (dataclass o tupla de dos), así que `is None` y la veracidad coinciden. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 9. `application/use_cases/presupuesto_statements.py:437` [veracidad]
 
@@ -158,10 +150,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if not padre:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** canario: 28.360, 0 falsos (tupla de 2). **Por qué:** el valor es siempre un objeto sin `__bool__` ni `__len__` (dataclass o tupla de dos), así que `is None` y la veracidad coinciden. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 10. `application/use_cases/presupuesto_statements.py:471` [veracidad]
 
@@ -169,10 +160,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if entrada.padre_codigo:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** canario: 327, 0 `''`; DIF `resolver` sobre 2.006 peticiones validas, 0 dif.; el modelo rechaza las 15.141 `padre_codigo ''` del corpus. **Por qué:** el único valor que los separa (`''` con `min_length=1`, `0` con `gt=0`, `tipo` fuera de `TIPOS_DE_LINEA`) lo rechaza el modelo de la petición antes de llegar aquí. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 11. `application/use_cases/presupuesto_statements.py:515` [veracidad]
 
@@ -180,10 +170,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if not resuelto:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** canario: 28.534, 0 falsos (`Resuelto` dataclass). **Por qué:** el valor es siempre un objeto sin `__bool__` ni `__len__` (dataclass o tupla de dos), así que `is None` y la veracidad coinciden. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 12. `application/use_cases/presupuesto_statements.py:590` [veracidad]
 
@@ -191,10 +180,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `assert resuelto`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** canario: 14.156, 0 falsos. **Por qué:** el valor es siempre un objeto sin `__bool__` ni `__len__` (dataclass o tupla de dos), así que `is None` y la veracidad coinciden. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 13. `application/use_cases/presupuesto_statements.py:639` [booleano]
 
@@ -202,10 +190,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `@dataclass(frozen=False)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_lo_leido_y_lo_resuelto_no_se_retoca` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 14. `application/use_cases/presupuesto_statements.py:662` [veracidad]
 
@@ -213,10 +200,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if entrada.unidad and not _igual(existente.unimed, entrada.unidad):`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_unidad_vacia_borra_la_unidad` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 15. `application/use_cases/presupuesto_statements.py:719` [entero]
 
@@ -224,10 +210,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `can_antes: Decimal = Decimal(1)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** canario en la fábrica del valor por defecto durante la suite entera: 0 usos en 5.457 tests (control: el defecto de `pre_antes` sí dispara, 5 veces, solo desde `test_f023_topes`). Los dos constructores de producción pasan los dos campos. **Código muerto:** los defectos `Decimal(0)` de `PlanFila.can_antes` y `pre_antes` no los usa la producción. Decisión: **quitados** en `62bd06f` (el mutante ya no existe; la reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) juzga los 61 restantes). Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 16. `application/use_cases/presupuesto_statements.py:735` [logico]
 
@@ -235,10 +220,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `return (self.nueva or self.cambia_can and self.cambia_pre or self.cambia_des or self.borrar_med`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `2 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_cambia_con_solo_un_cambio` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 17. `application/use_cases/presupuesto_statements.py:779` [veracidad]
 
@@ -246,10 +230,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if entrada.medicion:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_medicion_cero_es_una_medicion` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 18. `application/use_cases/presupuesto_statements.py:799` [not]
 
@@ -257,10 +240,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if plan.cambia_pre and plan.nueva:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_campo_precio_solo_en_la_fila_existente` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 19. `application/use_cases/presupuesto_statements.py:819` [veracidad]
 
@@ -268,10 +250,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `pedido = None if not precio else a_decimal(precio)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_precio_cero_es_un_precio` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 20. `application/use_cases/presupuesto_statements.py:834` [veracidad]
 
@@ -279,10 +260,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `plan.pre = suma if suma else Decimal(0)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** DIF punta a punta (`_precio` con `des` real): 200.000 casos, 75.861 con suma 0, 0 con `-0`, 0 dif.; `pre` sale por `float()` y `==`; canario: 48, 0 falsos en la suite. **Por qué:** cambia `Decimal('0.00')` por `Decimal(0)`: mismo valor y mismo `float()`; el único caso distinto (`-0`) no lo produce `precio_des`. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 21. `application/use_cases/presupuesto_statements.py:886` [veracidad]
 
@@ -290,10 +270,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if plan.cambia_des and (entrada.descomposicion or entrada.cambios_descomposicion is not None):`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_descomposicion_vacia_vacia_el_des` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 22. `application/use_cases/presupuesto_statements.py:1038` [veracidad]
 
@@ -301,10 +280,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if r and r.ide is not None and r.tip == TIP_PARTIDA and r.entrada.tiene_fila]`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** canario: 14.204, 0 falsos. **Por qué:** el valor es siempre un objeto sin `__bool__` ni `__len__` (dataclass o tupla de dos), así que `is None` y la veracidad coinciden. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 23. `application/use_cases/presupuesto_statements.py:1043` [veracidad]
 
@@ -312,10 +290,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `return [r.ide for r in resolucion.resueltos if r is not None and r.ide and cambios_de_nodo(r)]`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** canario: 14.122, 0 a 0 (ide de `obrparpar`; 0 es la raiz). **Por qué:** solo difieren si un nodo de `obrparpar` tiene `ide` 0; la petición no puede traerlo (`gt=0`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. **Lectura en Sigrid** (líder, `consultar_sigrid`, 2026-12-24 09:24, solo lectura): `SELECT COUNT(*) FROM dbo.obrparpar WHERE ide = 0` → **0 nodos con `ide` 0**; `MIN(ide)` → **1**. Cerrado con dato. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 24. `application/use_cases/presupuesto_statements.py:1050` [veracidad]
 
@@ -323,10 +300,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if linea.naturaleza))`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_naturaleza_vacia_tambien_se_busca` (H1) (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 25. `application/use_cases/presupuesto_statements.py:1070` [veracidad]
 
@@ -334,10 +310,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if resultado.plan:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** canario: 14.201, 0 falsos (`PlanFila`). **Por qué:** el valor es siempre un objeto sin `__bool__` ni `__len__` (dataclass o tupla de dos), así que `is None` y la veracidad coinciden. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 26. `application/use_cases/presupuesto_textos.py:40` [entero]
 
@@ -345,10 +320,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `MINIMO_CAMPOS_LEGIBLE = 18`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_un_registro_de_17_campos_es_legible` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 27. `application/use_cases/presupuesto_textos.py:67` [entero]
 
@@ -356,10 +330,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `return valor.quantize(Decimal(2).scaleb(-decimales), rounding=ROUND_HALF_UP)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** DIF 300.000 casos de `redondear` (filos de 5, ceros con signo, 0-8 decimales), 0 dif.: `quantize` solo usa el exponente. **Por qué:** `quantize` solo usa el exponente de su argumento, y `Decimal(1).scaleb(-d)` y `Decimal(2).scaleb(-d)` tienen el mismo. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 28. `application/use_cases/presupuesto_textos.py:101` [veracidad]
 
@@ -367,10 +340,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `return (a, b) if x and a and b is not None else None`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_factor_cero_es_un_factor` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 29. `application/use_cases/presupuesto_textos.py:123` [entero]
 
@@ -378,10 +350,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `return len(elementos) - 1 - (elementos[-2] == "")`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_campos_mira_el_ultimo_elemento` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 30. `application/use_cases/presupuesto_textos.py:242` [entero]
 
@@ -389,10 +360,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `rendimiento = a_decimal(linea.rendimiento or 1)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_linea_nueva_con_rendimiento_cero` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 31. `application/use_cases/presupuesto_textos.py:244` [veracidad]
 
@@ -400,10 +370,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `tipo = "" if not linea.tipo else str(linea.tipo)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** canario: 226, 0 a 0; el modelo rechaza `tipo` 0 (3.156 en el corpus, 0 pasan). **Por qué:** el único valor que los separa (`''` con `min_length=1`, `0` con `gt=0`, `tipo` fuera de `TIPOS_DE_LINEA`) lo rechaza el modelo de la petición antes de llegar aquí. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 32. `application/use_cases/presupuesto_textos.py:250` [veracidad]
 
@@ -411,10 +380,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if linea.naturaleza:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_linea_nueva_con_naturaleza_vacia` (H1) (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 33. `application/use_cases/presupuesto_textos.py:290` [veracidad]
 
@@ -422,10 +390,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if linea.texto:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_cambios_a_cero_o_vacio[texto]` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 34. `application/use_cases/presupuesto_textos.py:294` [veracidad]
 
@@ -433,10 +400,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if linea.precio and not actual.es_porcentaje:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_cambios_a_cero_o_vacio[precio]` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 35. `application/use_cases/presupuesto_textos.py:301` [veracidad]
 
@@ -444,10 +410,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `rendimiento = a_decimal(linea.rendimiento) if linea.rendimiento else (fr[1] if fr else None)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_cambios_a_cero_o_vacio[rendimiento]` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 36. `application/use_cases/presupuesto_textos.py:325` [veracidad]
 
@@ -455,10 +420,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if not linea.linea:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** canario: 40, 0 a 0; el modelo rechaza `linea` 0 (`gt=0`; 4.749 en el corpus, 0 pasan). **Por qué:** el único valor que los separa (`''` con `min_length=1`, `0` con `gt=0`, `tipo` fuera de `TIPOS_DE_LINEA`) lo rechaza el modelo de la petición antes de llegar aquí. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 37. `application/use_cases/presupuesto_textos.py:344` [minmax]
 
@@ -466,10 +430,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `for indice in range(max(cambiadas) + 1, len(resultado)):`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_base_del_porcentaje_entre_dos_cambios` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 38. `application/use_cases/presupuesto_textos.py:346` [logico]
 
@@ -477,10 +440,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if resultado[indice].es_porcentaje or all(r.importe(decp) is not None for r in anteriores):`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_tras_un_cambio_solo_se_rebasan_los_porcentajes` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 39. `application/use_cases/presupuesto_textos.py:348` [veracidad]
 
@@ -488,10 +450,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `altas = [linea for linea in cambios if not linea.linea]`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** canario: 40, 0 a 0; idem. **Por qué:** el único valor que los separa (`''` con `min_length=1`, `0` con `gt=0`, `tipo` fuera de `TIPOS_DE_LINEA`) lo rechaza el modelo de la petición antes de llegar aquí. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 40. `application/use_cases/update_presupuesto_use_case.py:65` [entero]
 
@@ -499,10 +460,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `PAGINA_ARBOL = 5001`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_pagina_del_arbol_de_5000` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 41. `application/use_cases/update_presupuesto_use_case.py:146` [veracidad]
 
@@ -510,10 +470,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if nuevo and nuevo.padre_indice is not None:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** canario: 12.084, 0 falsos (`NodoNuevo`). **Por qué:** el valor es siempre un objeto sin `__bool__` ni `__len__` (dataclass o tupla de dos), así que `is None` y la veracidad coinciden. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 42. `application/use_cases/update_presupuesto_use_case.py:159` [veracidad]
 
@@ -521,10 +480,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `"precio_calculado": None if not fila or fila.precio_calculado is None else float(fila.precio_calculado),`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** canario: 12.084, 0 falsos (`PlanFila`). **Por qué:** el valor es siempre un objeto sin `__bool__` ni `__len__` (dataclass o tupla de dos), así que `is None` y la veracidad coinciden. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 43. `application/use_cases/update_presupuesto_use_case.py:228` [aritmetico]
 
@@ -532,10 +490,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `traza["duracion_ms"] = round((self._reloj() + arranque) * 1000, 1)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_duraciones_con_reloj_parado` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 44. `application/use_cases/update_presupuesto_use_case.py:331` [entero]
 
@@ -543,10 +500,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `traza["duracion_trabajo_ms"] = round((self._reloj() - arranque_trabajo) * 1000, 2)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_trabajo_en_decimas_y_sentencias_contadas` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 45. `application/use_cases/update_presupuesto_use_case.py:359` [aritmetico]
 
@@ -554,10 +510,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `traza["duracion_transaccion_ms"] = round((self._reloj() + inicio) * 1000, 1)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_duraciones_con_reloj_parado` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 46. `application/use_cases/update_presupuesto_use_case.py:588` [booleano]
 
@@ -565,10 +520,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `releidas[int(f[0])] = dict(zip(columnas, f, strict=False))`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** canario `l`: 107 filas releidas, largo siempre 9 = columnas del SELECT. **Por qué:** las dos secuencias del `zip` tienen siempre el mismo largo (una sale de la otra, o del `SELECT` de 9 columnas). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 47. `application/use_cases/update_presupuesto_use_case.py:635` [entero]
 
@@ -576,10 +530,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `self.sentencias += 2`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_trabajo_en_decimas_y_sentencias_contadas` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 48. `domain/models/presupuesto_models.py:135` [booleano]
 
@@ -587,10 +540,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `rendimiento: float | None = Field(default=None, strict=False)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_numeros_de_la_linea_estrictos[rendimiento]` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 49. `domain/models/presupuesto_models.py:136` [booleano]
 
@@ -598,10 +550,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `factor: float | None = Field(default=None, gt=0, strict=False)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_numeros_de_la_linea_estrictos[factor]` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 50. `domain/models/presupuesto_models.py:140` [booleano]
 
@@ -609,10 +560,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `tipo: int | None = Field(default=None, strict=False)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `2 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_numeros_de_la_linea_estrictos[tipo]` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 51. `domain/models/presupuesto_models.py:182` [veracidad]
 
@@ -620,10 +570,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if not self.linea and self.rendimiento is None:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** DIF modelo 40.000 peticiones (2.006 validas), 0 dif.; canario 1.923, 0 a 0. **Por qué:** el único valor que los separa (`''` con `min_length=1`, `0` con `gt=0`, `tipo` fuera de `TIPOS_DE_LINEA`) lo rechaza el modelo de la petición antes de llegar aquí. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 52. `domain/models/presupuesto_models.py:188` [veracidad]
 
@@ -631,10 +580,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `return not self.linea`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** idem DIF, 0 dif.; canario 823, 0 a 0. **Por qué:** el único valor que los separa (`''` con `min_length=1`, `0` con `gt=0`, `tipo` fuera de `TIPOS_DE_LINEA`) lo rechaza el modelo de la petición antes de llegar aquí. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 53. `domain/models/presupuesto_models.py:199` [entero]
 
@@ -642,10 +590,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `ide: int | None = Field(default=None, gt=1, strict=True)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_un_nodo_con_ide_1_vale` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 54. `domain/models/presupuesto_models.py:202` [booleano]
 
@@ -653,10 +600,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `padre_ide: int | None = Field(default=None, gt=0, strict=False)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_padre_ide_estricto` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 55. `domain/models/presupuesto_models.py:203` [entero]
 
@@ -664,10 +610,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `padre_codigo: str | None = Field(default=None, min_length=1, max_length=25)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_padre_codigo_y_ref_de_24_como_mucho[padre_codigo]` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 56. `domain/models/presupuesto_models.py:204` [entero]
 
@@ -675,10 +620,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `padre_ref: str | None = Field(default=None, min_length=1, max_length=25)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_padre_codigo_y_ref_de_24_como_mucho[padre_ref]` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 57. `domain/models/presupuesto_models.py:242` [veracidad]
 
@@ -686,10 +630,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if self.ide is not None and (self.tipo is not None or any(p for p in padres)):`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** DIF modelo, 0 dif. (`padre_ide` 0 y `''` caen en el campo); canario 792, 0 falsos. **Por qué:** el único valor que los separa (`''` con `min_length=1`, `0` con `gt=0`, `tipo` fuera de `TIPOS_DE_LINEA`) lo rechaza el modelo de la petición antes de llegar aquí. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 58. `domain/models/presupuesto_models.py:252` [veracidad]
 
@@ -697,10 +640,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if self.descomposicion is not None and self.cambios_descomposicion:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_descomposicion_y_cambios_vacios_no_van_juntos` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 59. `domain/models/presupuesto_models.py:265` [entero]
 
@@ -708,10 +650,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `database: str = Field(..., min_length=1, max_length=129)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_largos_de_la_cabecera[database]` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 60. `domain/models/presupuesto_models.py:266` [entero]
 
@@ -719,10 +660,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `usu: str = Field(..., min_length=1, max_length=25)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_largos_de_la_cabecera[usu]` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 61. `domain/models/presupuesto_models.py:269` [entero]
 
@@ -730,10 +670,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `cod_obra: str = Field(..., min_length=2, max_length=24)`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_obra_de_un_caracter` (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 62. `domain/models/presupuesto_models.py:303` [veracidad]
 
@@ -741,10 +680,9 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `refs = [nodo.ref for nodo in self.nodos if nodo.ref]`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> **Medido:** DIF modelo, 0 dif. (`ref ''` rechazada, 9.856 en el corpus); canario 24.281, 0 `''`. **Por qué:** el único valor que los separa (`''` con `min_length=1`, `0` con `gt=0`, `tipo` fuera de `TIPOS_DE_LINEA`) lo rechaza el modelo de la petición antes de llegar aquí. La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo revalida como superviviente con la suite entera. Decisión: **equivalente**, **aceptado por el humano el 2026-12-24 («ok a todo»)**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ## No muertos: código de salida
 
