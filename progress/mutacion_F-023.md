@@ -302,7 +302,7 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 
 #### Análisis (implementer)
 
-> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_naturaleza_vacia_tambien_se_busca` (H1) (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_naturaleza_vacia_tambien_se_busca` (H1) (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. **H1 → F-037** (pendiente): el modelo admite hoy `naturaleza: ""`; este test fija el comportamiento de hoy y se reescribirá en F-037 si el modelo pasa a rechazarla. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 25. `application/use_cases/presupuesto_statements.py:1070` [veracidad]
 
@@ -382,7 +382,7 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 
 #### Análisis (implementer)
 
-> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_linea_nueva_con_naturaleza_vacia` (H1) (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
+> **Reproducido a mano:** `mut.py` aplica este superviviente en disco y `pytest tests/test_f023_mutacion.py` da `1 failed`, con este test como único caído; sin mutar, `36 passed`; árbol limpio después. **Hueco real del test, no del código.** Test: `test_f023_t20_linea_nueva_con_naturaleza_vacia` (H1) (`tests/test_f023_mutacion.py`, `06bf98e`). La reevaluación con el arnés en HEAD `62bd06f` (`progress/mutacion_F-023_medicion/reevaluacion.log`) lo da muerto. Decisión: **muerto con test nuevo**. **H1 → F-037** (pendiente): el modelo admite hoy `naturaleza: ""`; este test fija el comportamiento de hoy y se reescribirá en F-037 si el modelo pasa a rechazarla. Detalle de la medición: `progress/mutacion_F-023_supervivientes.md` (T20) y `progress/mutacion_F-023_medicion/`.
 
 ### 33. `application/use_cases/presupuesto_textos.py:290` [veracidad]
 
