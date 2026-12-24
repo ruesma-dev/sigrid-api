@@ -1,137 +1,116 @@
-Revisión completa (pasada 1, principal) de `dev` (merge-base `ea710e5`) a `b19b181`, rama `feature/F-023-presupuesto-obra`
+Revisión de evidencias desde b19b181 (pasada 2, incremental hasta 841d153), rama `feature/F-023-presupuesto-obra`
 
 # F-023 · Revisión del reviewer (`critico`)
 
-**Veredicto: APROBADO CONDICIONADO.** El código de producción no tiene defectos bloqueantes. Las condiciones son
-cuatro: los cambios de tests de «Antes de la campaña», la campaña de mutación, `init.sh` en verde con `.env` y T0 antes de
-cualquier `commit:true`. Si falla una, el veredicto pasa a CAMBIOS REQUERIDOS sin otra revisión.
+**Veredicto: CAMBIOS REQUERIDOS.** No hay que tocar ni código ni tests: son tres arreglos de papeleo en `progress/`. Todo
+lo demás está verificado y en `[x]`, así que la pasada 3 solo mirará el delta de `progress/`.
 
-**Nivel de rigor:** `critico`, declarado en `features.json`, sin `rigor.local.json`. Exige fase RED, cobertura ≥ 90 %,
-mutación exigida (uno por línea, 60 % de los candidatos acotado a [100, 300], 0 supervivientes sin aceptación del humano)
-y MANUAL con su comando. La capa e2e es informativa: N/A, porque no hay `harness/servicios.json`.
+**Pasada 1 (`0f238a4`, a `b19b181`):** APROBADO CONDICIONADO, con cuatro condiciones: `init.sh` con `.env`, los cambios
+de «Antes de la campaña» más la campaña, T0 antes de `commit:true` y `azure-apps`. El texto está en git (`0f238a4`) y la
+tabla M1-M10, en [`review_F-023_detalle.md`](review_F-023_detalle.md).
 
-**Cómo se revisó (por la máquina cargada).** No se ejecutaron `init.sh`, la suite entera ni la campaña. Sí: los 14
-ficheros nuevos de F-023 (**320 passed en 13,48 s**); ruta y ajustes de las demás features más
-`test_documentos_del_arnes.py` (19 ficheros, porque F-023 toca `function_app.py` y `settings.py`: **445 passed**); la
-cobertura de los 5 módulos nuevos con los tests de F-023; y 10 mutantes a mano sobre una copia (`git archive`) en el
-scratchpad. `git status` sigue limpio.
+**Nivel de rigor:** `critico`, declarado en `features.json`, y sin `rigor.local.json`. Exige fase RED, cobertura ≥ 90 %,
+mutación (uno por línea, 60 % acotado a [100, 300], 0 supervivientes sin la aceptación escrita del humano) y la verificación
+MANUAL de T0, T22 y T23. La capa e2e es informativa: N/A, porque no hay `harness/servicios.json`.
 
-## Foco: seguridad e integridad de Sigrid
+**Qué se ejecutó (con la máquina cargada, por orden del líder):** no se lanzaron `init.sh` completo, la suite entera ni la
+campaña. Sí se ejecutó:
 
-| Comprobación | Resultado |
-|---|---|
-| Interruptor cerrado por defecto | [x] `SIGRID_PRESUPUESTO_WRITE_ENABLED` vale `False` en `config/settings.py:224` y `"false"` en la muestra. Se comprueba en la ruta después de validar y antes del caso de uso (`function_app.py`, `_exigir_escritura_de_presupuesto`), y otra vez en `_exigir_llaves`, antes de leer: llave propia, `SIGRID_DOMAIN_WRITE_ENABLED`, credenciales y `ALLOWED_WRITE_DATABASES` (si está vacía, no abre). Lo cubren los tests `r4_*` y `r40_*`. El mutante M2 (llaves movidas detrás de la lectura de `usu`) sale MUERTO |
-| `commit` false por defecto | [x] `Field(default=False, strict=True)`. Sin `commit`, el doble falla si se abre la transacción (`r3`) |
-| SQL parametrizado | [x] Todo son constantes con `?`. `{marcas}` y `{valores}` solo se rellenan con `?`, y las columnas son constantes. Cada sentencia pasa `DatabaseReferenceGuard` (`r33_todas_las_sentencias_pasan_el_guardia`). No hay ningún valor concatenado |
-| Ningún `DELETE` | [x] No hay `DELETE` en el código. «Borrar el desglose» es un `UPDATE` (`EE_BORRAR_MED`: `med = NULL, haymed = 0`, con filtro `obride`/`amb`/`fas`), no un borrado físico. El doble rechaza cualquier SQL con `DELETE`, y `r35_*` lo verifica en las constantes |
-| `infrastructure/security/` | [x] No se toca: el diff no tiene ficheros ahí. Solo **importa** `DatabaseReferenceGuard`, como F-020 y F-026 |
-| Applocks y relectura | [x] El repositorio toma `SIGRID_PRESUP_<obr>` y `SIGRID_PLANIF_<obr>` (excluye F-026). Los applocks `IDE_obrparpar`, `IDE_obrparpre` e `IDE_log` se toman justo antes de su `MAX`, y el `log` va el último. Se relee con `UPDLOCK, HOLDLOCK` y se rehace el plan; la relectura campo a campo antes del COMMIT revierte con `filas_afectadas_inesperadas`. M1 (applock después del MAX) sale MUERTO; **M3 sobrevive** (ver abajo) |
-| Solo ámbito de trabajo y fase 0 | [x] El modelo solo admite `ambito` 3, 5 o 7 y `fase` 0. Los `UPDATE` de `obrparpre` filtran `obride`, `amb` (el pedido) y `fas` (`FASE`=0). El `INSERT` lleva `fas` literal `0` y `amb` del conjunto {pedido} ∪ vacías ⊂ {3, 5, 7} con cabecera abierta: nunca 8, 9 ni 11. No escribe en `planif`, `obrfasamb` ni `obramb`. En `dncpro` solo cambia `can` (`WHERE dncide`). Los nodos existentes solo cambian `res`, `unimed` y `tex` |
+- `ARNES_SALIDA=corta ARNES_SALTAR_SUITES=1 bash harness/init.sh` → **ENTORNO LISTO**;
+- `tests/test_f023_*.py` → **438 passed, 1 skipped**;
+- `test_backlog_md.py` y `test_documentos_del_arnes.py` → **83 passed**;
+- el recálculo de la campaña, 4 supervivientes aplicados con `mut.py` y M3 en una copia (detalle en
+  [`review_F-023_pasada2.md`](review_F-023_pasada2.md)).
+
+`git status` quedó limpio.
+
+## Condiciones de la pasada 1
+
+| # | Condición | Estado |
+|---|---|---|
+| 1 | `init.sh` en verde con `.env` | `[x]` según el implementer, en `b3d3352`: ENTORNO LISTO, 8199 passed, 104 skipped, cobertura 99,8 % (1439/1442) y tamaño en verde. Desde entonces solo cambian `progress/`, `features.json` y `BACKLOG.md`. Mi portero ligero da verde y los tests de F-023 pasan. El `ARNES_SIN_CACHE=1` completo no lo he podido ver yo (restricción del líder): queda para T24 antes de `done` |
+| 2 | Tests de «Antes de la campaña», campaña y pasada de evidencias | `[x]` Puntos 1-5 en `ccf6da2`, `ac5c48a`, `bc00d7d`, `0fb52cd` y `c0eda0b`; el 6 lo resolvió el líder con `--con-seleccion`. Campaña de `99616ef` y análisis T20. **M3 ya sale muerto**: lo caza `r27_r33_ejemplo_b_confirmado` |
+| 3 | T0 antes de cualquier `commit:true` | **PENDIENTE (manual, del humano)**, como dejó escrito la pasada 1: no bloquea el APROBADO. T0 sigue `[ ]` en `tasks.md`. Hasta hacerlo: despliegue con `SIGRID_PRESUPUESTO_WRITE_ENABLED` cerrada y solo previas (T22). Si T0 contradice R11-R28, se PARA y se rehace la spec |
+| 4 | `azure-apps` (C3 quater) | **PENDIENTE (líder)**: el encargo de esta pasada no la nombraba. `azure-apps/sigrid_api.md` no tiene `sigrid/presupuesto` (último commit `7bbcf75`). Hay que aplicar `progress/azure-apps_F-023.md` en un commit aparte, con `pull --rebase` antes y el SHA anotado en `impl`, **antes de `done`** |
+
+## Delta b19b181..HEAD (fuera de `progress/` y del merge de `dev`)
+
+- **Producción, solo dos cambios, los dos de quitar código:**
+  - `840ad7e`: la guarda muerta de `_releer_filas`;
+  - `62bd06f`: los defectos `Decimal(0)` de `PlanFila.can_antes` y `pre_antes`.
+
+  Ninguno cambia el comportamiento. RM6 está verificado en el origen del dato (ver el detalle). `infrastructure/security/`
+  no se toca.
+- **Tests:** `tests/test_f023_mutacion.py` (36 casos), los 5 commits de la revisión 1 y el doble con la firma
+  keyword-only. Cumplen las convenciones (ruta en la primera línea, sin `print` y `ruff` limpio). Por muestreo, son de
+  verdad: con `mut.py` en el árbol (restaurado después), los supervivientes **43, 26, 53 y 16** tumban exactamente el test
+  previsto, y sin mutar dan `36 passed`.
+- **El merge de `dev` (`99616ef`)** trae el arnés 1.18.0, F-013 y el backlog. No toca los ficheros de F-023.
 
 ## Checkpoints
 
-**C1.** El primer punto queda **PENDIENTE (condición 1)**: no ejecuté `init.sh` por orden del líder. Según el implementer,
-su único KO es `Falta .env` (7576 passed, 47 skipped). Segundo punto `[x]`: los 7 ficheros base existen.
+- **C1** `[x]` con la salvedad de la condición 1.
+- **C2** `[x]`:
+  - F-023 es la única activa (`in_review`);
+  - F-037 está bien dada de alta (`pending`, `sdd` false, 6 `acceptance`, H1 descrito) y `BACKLOG.md` está al día
+    (`backlog.py --comprobar` sale 0);
+  - `PUERTA TAMAÑO` en verde.
+  - *Observación:* a la rama le falta `c66210e` de `dev`, que solo toca `progress/current.md`. Hay que mergearlo antes de
+    integrar.
+- **C3**, **C3 bis** (N/A, no se toca `docs/referencia/`) y **C3 ter:** `[x]`, sin cambios desde la pasada 1.
+- **C3 quater:** **PENDIENTE**, condición 4.
+- **C4** `[x]`. La trazabilidad R1-R40 sigue como en la pasada 1, y los 39 huecos tienen test con nombre
+  `test_f023_t20_*`.
+- **C4 ter:** N/A, porque no existe `harness/rutas_sensibles.json`.
+- **C5:** `[x]` salvo T0 y T21-T24, que siguen `[ ]` como corresponde. Árbol sin temporales.
 
-**C2.** `[x]`. Solo F-023 está activa en esta rama (F-013 `blocked`). La rama es la de la feature y está al día con `dev`.
-`current.md` trae solo la sección de F-023. Ninguna `done` nueva.
-*Observación:* F-021 avanza en otro worktree. La regla de «una activa» la arbitra el líder.
+### C4 bis (mutación)
 
-**C3.** `[x]`:
+- `[x]` **Nivel y regla:** 474 candidatos, 285 evaluados. Lo recalculé de forma independiente: el alcance (2598 líneas),
+  los mutantes (983) y la **muestra entera** coinciden con el JSON.
+- `[x]` **RM1-RM7:** todas comprobadas (una fila por regla en el detalle). El SHA medido es `99616ef`. Lo único que ha
+  cambiado después dentro del alcance es `62bd06f`, que quita la línea del superviviente 15: no hace falta repetir la
+  campaña. La reevaluación del arnés en `62bd06f` da 39 muertos y 22 supervivientes, que son exactamente los equivalentes.
+- `[x]` **RM5:** reproduje yo el equivalente **20**.
+- `[x]` **Supervivientes sin aceptación:** 0. Hay 39 con test, 1 de código muerto quitado y 22 equivalentes. Los 22 tienen
+  la aceptación del humano escrita y fechada el 2026-12-24 («ok a todo», en `progress/mutacion_F-023_supervivientes.md`,
+  commit `841d153`). El dato de `ide` 0 lo leyó el líder en Sigrid (0 nodos, mínimo 1) y consta con hora. La frase
+  coincide con lo que el humano escribió al coordinador.
+- `[ ]` **«Cada superviviente tiene su sección de análisis completada (ninguna en `PENDIENTE`)».**
+  `progress/mutacion_F-023.md` conserva las **62** cabeceras `#### Análisis (PENDIENTE del implementer)`. El análisis
+  existe, pero en un fichero aparte. Eso incumple el punto al pie de la letra. Además, `harness.mutacion.analisis_escritos`
+  no lo repondría en una campaña posterior. F-020, F-025 y F-026 lo escribieron dentro del informe.
+- `[ ]` **Evidencias de `impl`:** los números son viejos. Ver el cambio 2.
+- `[x]` **Workers:** 1, declarado.
+- `[x]` **Sin veredicto (base rota):** 0.
+- **Capa e2e:** N/A, por `CAPA E2E: N/A`.
 
-- **Hexagonal:** el dominio solo importa `pydantic`. Que `application` importe el guardia es el patrón ya existente.
-- **Primera línea con ruta:** en todos los `.py` nuevos.
-- **Limpieza:** sin `print`, sin TODO y sin secretos; la única clave es `"clave-de-prueba"`, en un doble. Sin dependencias
-  nuevas.
-- **Base `ruesma`:** sí. `ruesma_rep` no se toca.
-- **`con`/extensión:** N/A. No escribe `con` ni extensiones; lee `con` 42 por `JOIN obr`.
-- **«Nada se recalcula solo»:** sí. Campo 4 de `des`, `dncpro.can`, precio de COSTE y avisos `importe_planificado_cambia` y
-  `proporcionales_por_recalcular`.
-- **Estados:** N/A. No hay estados `conest`; `act` y `est` de `obrfasamb` se comparan como F-026.
-- **Truncado:** se comprueba en cada lectura (`ValueError`).
+## Cambios requeridos (solo `progress/`, sin tocar código ni tests)
 
-**C3 bis:** N/A, el diff no toca `docs/referencia/`.
+1. **`progress/mutacion_F-023.md`: completar las 62 secciones dentro del propio informe, sin regenerar la campaña.**
+   - En cada `### N.`, cambiar `#### Análisis (PENDIENTE del implementer)` por `#### Análisis`.
+   - Sustituir las dos líneas `> … PENDIENTE` por la clase, el test o la evidencia y el commit de la fila N de la tabla de
+     `progress/mutacion_F-023_supervivientes.md`.
+   - En los 22 equivalentes, añadir «aceptado por el humano el 2026-12-24».
+   - En el 15, poner «código muerto, quitado en `62bd06f`».
+   - En el 24 y el 32, enlazar a F-037.
+   - Comprobación: `grep -c PENDIENTE progress/mutacion_F-023.md` tiene que dar 0. Se puede hacer con un script.
+2. **`progress/impl_F-023.md`, «Evidencias» (línea 135 y siguientes).**
+   - Los tests de `init.sh` pasan a 8199 passed y 104 skipped, en `b3d3352`.
+   - La cobertura pasa a 99,8 % (1439/1442).
+   - El tiempo de la suite pasa a 5224 s.
+   - En la fila de mutación, «22 equivalentes **aceptados por el humano el 2026-12-24**», en vez de «pendientes de
+     aceptación».
+3. **`progress/impl_F-023.md`, líneas 145-146 y 170-172.** El informe dice «ningún cambio de producción» y «No lo quito»,
+   pero después `840ad7e` quitó esa guarda y `62bd06f` quitó los defectos de `PlanFila`. Hay que anotar los dos commits de
+   producción posteriores a la revisión 1, con su motivo. El informe tiene que seguir dentro de las 220 líneas.
 
-**C3 ter:** `[x]`. Las decisiones del humano llevan fecha (2026-12-16) en la tabla §11 del design, y lo recomendado va
-separado de lo decidido.
+## Observaciones (no bloquean)
 
-**C3 quater:** **PENDIENTE (condición 4)**. La spec dice «sí» a la frontera. El texto en `progress/azure-apps_F-023.md`
-coincide con §10: ruta, 4 App Settings, `obrparpar`, `obrparpre`, `dncpro.can` y `log`. Aún no hay commit en `azure-apps`
-(lo aplica el líder): falta su SHA en `impl` y comprobar que toca solo `sigrid_api.md` y `presupuesto.yaml`.
-
-**C4.**
-
-- `[x]` **Trazabilidad:** R1-R40 tienen `test_f023_rN_*` y todos pasan.
-  - R16 (desglose nuevo) está suspendido por D5b (a), con test de rechazo `test_f023_r5_d5b_el_contrato_no_admite_medicion_desglose`.
-    Mal numerado: es R16, no R5.
-  - R41 (documentos): `ARCHITECTURE.md` y `CLAUDE.md` están hechos; `azure-apps` va con la condición 4.
-- `[x]` **Sin red ni BBDD:** sin red, sin BBDD y con el entorno aislado en `test_f023_settings`.
-- `[x]` **MANUAL listadas:** T0, T22 y T23, con sus comandos en `specs/F-023-presupuesto-obra/verificacion_manual.md` (sin
-  secretos). `current.md` debería enlazar ese fichero (cambio menor).
-- `[x]` **Dobles contra el original:** el arnés no trae comprobador automático, así que lo crucé a mano.
-  - Lo que llama producción existe en el original con los mismos nombres: `execute_read_query`,
-    `run_in_write_transaction(database, timeout_seconds, applock_resources, applock_timeout_ms, max_retries, work)`,
-    `cursor.execute(sql, *params)`, `fetchall`, `connection.timeout`, y los 8 ajustes de `Ajustes`, que existen en
-    `Settings`.
-  - Riesgo, no defecto: el doble acepta `**kwargs` y aceptaría un nombre mal escrito. Es el mismo patrón de F-020 y F-026.
-
-**C4 bis:**
-
-- `[x]` **Nivel:** `critico`.
-- `[x]` **Fase RED:** el informe pega la traza real de T1 a T17, comando y primer error; en T16 y T17 el fallo es de
-  comportamiento.
-- `[x]` **Cobertura, provisional:** `init.sh` del implementer da 99,4 % (1435/1444). Mi medición independiente, solo con
-  los tests de F-023, da 99 % sobre los módulos nuevos (1409 sentencias, 6 sin cubrir), coherente con esa cifra. La línea
-  final de `init.sh` es la condición 1.
-- `[x]` **Evidencias:** están los cuatro números y la fila e2e. La mutación consta «sin medir», con el motivo.
-- **Pendiente para la pasada de evidencias:** mutación (totales, recálculo, RM1-RM6, supervivientes, workers) y RM7 (ya
-  adelantado abajo).
-- **Capa e2e:** N/A.
-
-**C4 ter:** N/A, no existe `harness/rutas_sensibles.json`.
-
-**C5.** **PENDIENTE (condición 3).**
-
-- **Tareas:** T0, T20, T21, T22, T23 y T24 siguen `[ ]`; T1-T19 tienen `[x]` y un commit cada una. T8 va dentro del
-  commit de T10, declarado (D5b).
-- **Árbol:** sin temporales.
-- **`features.json`:** `in_review`, coherente.
-
-Detalle (requisito → test, tabla de mutantes M1-M10 con su texto exacto, observaciones y propuestas de
-automejora): [`progress/review_F-023_detalle.md`](review_F-023_detalle.md).
-
-## Antes de la campaña (obligatorio: condición 2)
-
-Son cambios **solo de tests**. Cada uno cierra un superviviente previsible.
-
-1. **RM7 / M3.** En `test_f023_r27_r33_ejemplo_b_confirmado` (`tests/test_f023_transaccion.py:117`), exigir
-   `repo.escritas()[-1] == "tx_insert_log"` y el orden de los pasos 2-7 del design §8. Hoy solo lo comprueba el ejemplo A,
-   que no tiene `dncpro`.
-2. **M4, M5, M9, M10 (parámetros de la transacción).** El doble ignora `timeout_seconds`, `database` y
-   `applock_timeout_ms`, en el repositorio y en `EE_APPLOCK` (`f023_dobles.py:205`, `:375`). Hay que afirmarlos contra
-   `ajustes_de_escritura()` en un test de `r32`. Mejor aún: que `con_transaccion` tenga la firma keyword-only del real.
-3. **M6.** Afirmar `cursor.connection.timeout == default_write_timeout_seconds` tras confirmar.
-4. **M7.** Probar el filo del reloj, `limite` exacto (120,0): con `>`, a 120,0 todavía no se agota.
-5. **M8 y las ramas sin cubrir:**
-   - cambiar `tipo` de una línea existente (`presupuesto_textos.py:293`) y rama `303->306`, que es rendimiento ausente y
-     línea sin rendimiento;
-   - `update_presupuesto_use_case.py:529`: un `commit` que mezcle fila existente actualizada y fila nueva;
-   - `:584`: un `commit` que solo edita nodos, sin filas;
-   - `:356`: excepción genérica relanzada;
-   - `presupuesto_statements.py:1004`: guarda de `construir_log`. Es una línea defensiva: matarla con test, no quitarla
-     (RM6).
-6. **Elementos solo de import** (constantes SQL, `frozen=True`, decoradores). El primer mutante se cortó por esto. Antes
-   de lanzar, el líder decide si la campaña excluye esas líneas o las juzga con la suite de F-023. Si no, el coste
-   (2.190 s de base por mutante) hace la muestra de 100 a 300 inviable con la máquina cargada.
-
-## Condiciones del APROBADO
-
-1. `ARNES_SIN_CACHE=1 bash harness/init.sh` en verde con `.env`, ejecutado tras los cambios de tests.
-2. Los cambios de «Antes de la campaña», con commit en la rama. Después, la campaña de mutación (T20) y la **pasada de
-   evidencias** del reviewer: totales, RM1-RM6, supervivientes y RM7 (repetir M1-M3).
-3. **T0 en el escritorio antes de cualquier `commit:true` (T23).** T6 y T9 se implementaron con lo medido en producción,
-   antes de T0, contra el orden de `tasks.md` («T6 (tras T0)»). Si T0 contradice R11-R28, se PARA y se rehace la spec,
-   como dice T0. Hasta entonces, despliegue con la llave cerrada y solo previas (T22).
-4. El líder aplica `progress/azure-apps_F-023.md` en un commit aparte de `azure-apps` (`pull --rebase` antes) y anota el
-   SHA en `impl` (C3 quater). Al desplegar, la clave de función `mcp-sigrid` va en esta ruta, con el aviso a Fermín
-   (decisión del 2026-12-17).
+- **O1.** F-037 está declarada con rigor `estandar`, pero cambia el contrato público de un endpoint que escribe en
+  producción. Según `rigor.json`, eso es `critico`. Lo decide el humano.
+- **O2.** Hay dos tests nuevos con `pytest.raises(ValidationError)` que no miran `loc` (están en el detalle).
+- **O3.** Antes de `done`: `ARNES_SIN_CACHE=1 bash harness/init.sh` completo (T24), `azure-apps` (condición 4) y el
+  merge de `c66210e`. Al desplegar, la clave `mcp-sigrid` va en esta ruta y hay que avisar a Fermín.
+- **Automejora** propuesta en el detalle: que C4 bis exija el análisis dentro del informe generado, y que `init.sh` avise
+  de los `PENDIENTE`.
