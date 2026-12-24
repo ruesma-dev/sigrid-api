@@ -20,9 +20,12 @@ alcance = alcance_de_feature("F-023", base="dev", rama="feature/F-023-presupuest
 excluidos = calcular_exclusion(".", alcance.ficheros(), False).excluidos
 centinela = Centinela(raiz=".", feature="F-023", modo="serie"); centinela.abrir()
 t0 = time.time()
-informe = ejecutar_campania(alcance, EjecutorPytest(raiz=".", excluidos=excluidos), timeout_s=3600, raiz=".",
-                            mutantes=mutantes, eco=lambda s: print(s, flush=True), centinela=centinela,
-                            timeout_fijado=True, workers=1, seleccion=True)
+try:
+    informe = ejecutar_campania(alcance, EjecutorPytest(raiz=".", excluidos=excluidos), timeout_s=3600, raiz=".",
+                                mutantes=mutantes, eco=lambda s: print(s, flush=True), centinela=centinela,
+                                timeout_fijado=True, workers=1, seleccion=True)
+finally:
+    centinela.cerrar()  # sin esto queda `.arnes_cache/mutacion_en_curso.json` y init.sh avisa de una campaña viva
 quien = {m: n for n, m in zip(numeros, mutantes)}
 print("MUERTOS", informe.muertos, "de", len(informe.mutantes_evaluados))
 for nombre in ("supervivientes", "timeouts", "base_rota"):
