@@ -1,3 +1,5 @@
+Aplicado en azure-apps 1877cd0 el 2026-12-24
+
 # F-023 · Texto listo para `azure-apps` (lo aplica el líder al integrar)
 
 El implementer **no ha tocado** `C:\Users\pgris\PycharmProjects\azure-apps` (clon compartido, regla del encargo).
