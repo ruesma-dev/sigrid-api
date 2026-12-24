@@ -22,7 +22,10 @@ master, D6b, D7b, D16 (a), D20 (c), D24 (a)). T1-T19 hechas con commit por tarea
   código muerto** quitado (defectos de `PlanFila`, `62bd06f`), **22 equivalentes** medidos (canario en la suite +
   diferencial) que **acepta o rechaza el humano**, 0 sin clasificar. Hallazgo H1: `naturaleza: ""` la admite el contrato.
   Pendiente de dato: `ide` 0 en `obrparpar` (lectura propuesta para T22).
-- **Pendiente:** T0 (escritorio, manual), aceptación de los 22 equivalentes (humano), T21 reviewer, T22-T23 (humano).
+- **2026-12-24, humano («ok a todo»):** acepta los **22 equivalentes**. Lectura en Sigrid (líder, `consultar_sigrid`, 09:24):
+  `obrparpar` tiene **0** nodos con `ide` 0 y el mínimo es 1, así que el 6 y el 23 quedan cerrados con dato. H1 pasa a
+  **F-037** (pendiente): rechazar `naturaleza: ""` en el modelo, después de integrar F-023.
+- **Pendiente:** T0 (escritorio, manual), T21 reviewer, T22-T23 (humano).
 ## mcp-sigrid desplegado (2026-12-17) y F-032 dada de alta
 
 - `ca-mcp-sigrid-dev` en `rg-mcp-sigrid-dev` con la imagen `r20261217-1306`, Easy Auth y la clave de función `mcp-sigrid`

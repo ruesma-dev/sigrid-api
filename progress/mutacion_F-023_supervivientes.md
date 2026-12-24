@@ -143,3 +143,12 @@ Número = orden en `progress/mutacion_F-023.json`. «DIF» = diferencial en memo
 | 60 | `presupuesto_models:266` | `…th=1, max_length=24)` → `…th=1, max_length=25)` | hueco | `test_f023_t20_largos_de_la_cabecera[usu]` | 06bf98e |
 | 61 | `presupuesto_models:269` | `…d(..., min_length=1, max_` → `…d(..., min_length=2, max_` | hueco | `test_f023_t20_obra_de_un_caracter` | 06bf98e |
 | 62 | `presupuesto_models:303` | `….nodos if nodo.ref is not None]` → `….nodos if nodo.ref]` | equivalente (propuesto) | DIF modelo, 0 dif. (`ref ''` rechazada, 9.856 en el corpus); canario 24.281, 0 `''` | — |
+
+## Decisión del humano (2026-12-24)
+
+- **«ok a todo»**: el humano **acepta los 22 equivalentes** de arriba.
+- **Lectura en Sigrid** (líder, `consultar_sigrid`, 2026-12-24 09:24, solo lectura):
+  `SELECT COUNT(*) FROM dbo.obrparpar WHERE ide = 0` → **0**; `MIN(ide)` → **1**. Los equivalentes 6 y 23 quedan
+  cerrados con dato.
+- **H1** se registra como **F-037** (pendiente): rechazar `naturaleza: ""` en el modelo de la petición, después de
+  integrar F-023. Los tests de los supervivientes 24 y 32 se reescribirán entonces.

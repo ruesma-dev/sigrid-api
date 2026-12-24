@@ -644,6 +644,24 @@
       "rigor": "critico",
       "priority": 24,
       "branch": "feature/F-031-planificacion-compras"
+    },
+    {
+      "id": "F-037",
+      "title": "sigrid/presupuesto rechaza en la petición una línea de descompuesto con naturaleza vacía",
+      "description": "Alta del 2026-12-24 por decisión del humano, a raíz del hallazgo H1 del análisis de supervivientes de F-023 (progress/mutacion_F-023_supervivientes.md). LineaDesIn.naturaleza no tiene min_length, a diferencia de codigo: con naturaleza \"\" la API busca cod IN ('') en auxpronat y, si no existe, falla con naturaleza_no_encontrada después de leer. Se propone rechazarla en el modelo de la petición (min_length=1), como el resto de códigos. Es un cambio de contrato de sigrid/presupuesto: los tests de F-023 test_f023_t20_naturaleza_vacia_tambien_se_busca y test_f023_t20_linea_nueva_con_naturaleza_vacia fijan el comportamiento actual y se reescriben. Requiere F-023 integrada. Cruza frontera: azure-apps/sigrid_api.md y aviso a Fermín (mcp-sigrid).",
+      "priority": 32,
+      "status": "pending",
+      "sdd": false,
+      "rigor": "estandar",
+      "branch": "feature/F-037-naturaleza-vacia-presupuesto",
+      "acceptance": [
+        "F-023 integrada en dev antes de empezar",
+        "Una línea de descompuesto con naturaleza \"\" se rechaza en la validación de la petición, sin leer Sigrid",
+        "Los dos tests de F-023 que fijan el comportamiento actual se reescriben al nuevo",
+        "Ningún test toca la base real",
+        "azure-apps/sigrid_api.md actualizado y aviso a Fermín",
+        "bash harness/init.sh en verde"
+      ]
     }
   ]
 }

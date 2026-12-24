@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **34 features**, 15 abiertas y 19 terminadas. Por columna: 1 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 14 en Backlog y 19 en Done.
+Resumen: **35 features**, 16 abiertas y 19 terminadas. Por columna: 1 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 15 en Backlog y 19 en Done.
 
 ## Review
 
@@ -44,6 +44,7 @@ _Nada comprometido._
 | F-031 | Endpoint de dominio para escribir la planificación de compras de COSTE fase 0 (líneas dncpro de la necesidad de la obra) | 24 | critico | `feature/F-031-planificacion-compras` |
 | F-033 | Lectura de dominio de la planificación valorada de una obra: cabecera y reparto por partida, mes a mes | 30 | critico | `feature/F-033-lectura-planificacion` |
 | F-036 | Lectura de dominio de los maestros que usa un comparativo: proveedor, producto y forma de pago, con su nombre | 31 | estandar | `feature/F-036-lectura-maestros-comparativo` |
+| F-037 | sigrid/presupuesto rechaza en la petición una línea de descompuesto con naturaleza vacía | 32 | estandar | `feature/F-037-naturaleza-vacia-presupuesto` |
 | F-022 | Endpoint de dominio para cambiar el estado de un contrato de compra | 99 | critico | `feature/F-022-estado-contrato` |
 
 ## Done
@@ -155,6 +156,12 @@ Alta del 2026-12-23 por decisión del humano, tras la primera previa de la plani
 estado **pendiente** · prioridad 31 · rigor `estandar` · SDD sí · rama `feature/F-036-lectura-maestros-comparativo`
 
 Alta del 2026-12-23 por decisión del humano, a petición de mcp-sigrid (correo de Fermín del 23-12, punto 4, «sin prisa»). mcp-sigrid pidió que la previa de sigrid/comparativo devolviera los nombres que resuelve (proveedor, producto y forma de pago). El humano mantiene el criterio de F-033: la API agnóstica, con la lectura y la escritura separadas, así que la previa no cambia y los nombres salen de una lectura de dominio de SOLO LECTURA que, dada una empresa y una lista de códigos de ente, producto y forma de pago, devuelve su nombre y si están dados de baja. La spec decide si va como endpoint propio o dentro de las lecturas de dominio de F-028. Lleva la clave mcp-sigrid y aviso a Fermín. Cruza frontera: azure-apps/sigrid_api.md y mcp_sigrid.md.
+
+### F-037 · sigrid/presupuesto rechaza en la petición una línea de descompuesto con naturaleza vacía
+
+estado **pendiente** · prioridad 32 · rigor `estandar` · SDD no · rama `feature/F-037-naturaleza-vacia-presupuesto`
+
+Alta del 2026-12-24 por decisión del humano, a raíz del hallazgo H1 del análisis de supervivientes de F-023 (progress/mutacion_F-023_supervivientes.md). LineaDesIn.naturaleza no tiene min_length, a diferencia de codigo: con naturaleza "" la API busca cod IN ('') en auxpronat y, si no existe, falla con naturaleza_no_encontrada después de leer. Se propone rechazarla en el modelo de la petición (min_length=1), como el resto de códigos. Es un cambio de contrato de sigrid/presupuesto: los tests de F-023 test_f023_t20_naturaleza_vacia_tambien_se_busca y test_f023_t20_linea_nueva_con_naturaleza_vacia fijan el comportamiento actual y se reescriben. Requiere F-023 integrada. Cruza frontera: azure-apps/sigrid_api.md y aviso a Fermín (mcp-sigrid).
 
 ### F-022 · Endpoint de dominio para cambiar el estado de un contrato de compra
 
