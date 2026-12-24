@@ -17,7 +17,12 @@ master, D6b, D7b, D16 (a), D20 (c), D24 (a)). T1-T19 hechas con commit por tarea
   claves nuevas van en `local.settings.sample.json`. `presupuesto_statements` importa también `tiene_reparto` de F-026
   (el diseño solo citaba `decimal_de_sigrid`). Relectura con dos sentencias nuevas (`EE_RELEER_NODOS`, `EE_RELEER_COMPRAS`).
 - **`azure-apps` sin tocar** por orden del líder: texto listo en `progress/azure-apps_F-023.md`.
-- **Pendiente:** T0 (escritorio, manual), T20 campaña de mutación (pasada de campaña), T21 reviewer, T22-T23 (humano).
+- **T20 (2026-12-24, implementer):** campaña de `99616ef` (62 supervivientes) analizada midiendo en
+  `progress/mutacion_F-023_supervivientes.md`: **39 huecos** cerrados con `tests/test_f023_mutacion.py` (`06bf98e`), **1
+  código muerto** quitado (defectos de `PlanFila`, `62bd06f`), **22 equivalentes** medidos (canario en la suite +
+  diferencial) que **acepta o rechaza el humano**, 0 sin clasificar. Hallazgo H1: `naturaleza: ""` la admite el contrato.
+  Pendiente de dato: `ide` 0 en `obrparpar` (lectura propuesta para T22).
+- **Pendiente:** T0 (escritorio, manual), aceptación de los 22 equivalentes (humano), T21 reviewer, T22-T23 (humano).
 ## mcp-sigrid desplegado (2026-12-17) y F-032 dada de alta
 
 - `ca-mcp-sigrid-dev` en `rg-mcp-sigrid-dev` con la imagen `r20261217-1306`, Easy Auth y la clave de función `mcp-sigrid`

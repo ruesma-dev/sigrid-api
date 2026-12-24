@@ -136,20 +136,10 @@ no es idempotente en la suite (ya lo documenta `test_f006_route`). Corregido ley
 | Tests de F-023 (los 14 ficheros nuevos) | **320 passed** en 56,45 s |
 | Cobertura de las líneas cambiadas | **99,4 %** (1435/1444; umbral 90 % del nivel `critico`). Módulos nuevos: compras y modelos 100 %, statements, textos y caso de uso 99 % |
 | Tiempo de la suite | 3386,40 s en `init.sh` (máquina compartida con otras dos campañas; la línea base de F-026 era 159 s) |
-| Mutantes generados y supervivientes | **Sin medir: campaña interrumpida** (ver abajo). No hay `progress/mutacion_F-023.md` |
+| Mutantes generados y supervivientes | Campaña de `99616ef` (`progress/mutacion_F-023.md`): 983 generados, 285 evaluados, 223 muertos, **62 supervivientes**, 0 timeouts. T20: 39 huecos con test, 1 código muerto quitado, **22 equivalentes medidos** pendientes de aceptación (`progress/mutacion_F-023_supervivientes.md`) |
 | Capa e2e | N/A (`CAPA E2E: N/A`, sin `harness/servicios.json`) |
 
-**Campaña de mutación (T20): lanzada y parada, árbol restaurado.** Comando del líder:
-`python -m harness.mutacion --feature F-023 --rama feature/F-023-presupuesto-obra --workers 1 --con-seleccion --timeout 3600`,
-a las 19:01. Medido: 7 ficheros, 2.600 líneas en alcance; mapa línea → tests `7623 tests, 3498.9 s`; línea base `en verde
-(2190.0 s)`. El primer mutante (`presupuesto_compras.py:26`, `frozen=True` → `False`, línea que solo se ejecuta al importar)
-se juzgaba con la **suite entera** (`pytest -x`, sin selección posible) y seguía a los 15 min. Con el muestreo del nivel
-(hasta 300 mutantes) y muchas líneas de import (constantes SQL, decoradores, dataclasses), la estimación con esta carga es de
-decenas de horas, con el árbol del worktree mutado todo ese tiempo. Paré la campaña (solo mis procesos), restauré con
-`python -m harness.mutacion --restaurar` (`Restaurado: …/presupuesto_compras.py`; `git status` limpio salvo este informe).
-Según `implementer.md`, la campaña va en la **pasada de campaña**, tras el APPROVED del reviewer: propongo lanzarla entonces
-con la máquina libre, y analizar cada superviviente midiendo (aplicarlo y ejecutar), con atención a los redondeos de
-`presupuesto_textos` y `presupuesto_compras`.
+**Campaña de mutación (T20).** El primer intento (2026-12-17) se paró por la carga de la máquina. La pasada de campaña la lanzó el líder sobre `99616ef` con `--workers 1 --con-seleccion --timeout 3600` (19.289 s). Análisis de los 62 supervivientes, midiendo (mutante aplicado, canarios en la suite entera y diferencial en memoria), en `progress/mutacion_F-023_supervivientes.md`; tests nuevos en `tests/test_f023_mutacion.py`.
 
 ## Correcciones tras revisión 1
 
