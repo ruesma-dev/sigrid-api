@@ -25,7 +25,10 @@ master, D6b, D7b, D16 (a), D20 (c), D24 (a)). T1-T19 hechas con commit por tarea
 - **2026-12-24, humano («ok a todo»):** acepta los **22 equivalentes**. Lectura en Sigrid (líder, `consultar_sigrid`, 09:24):
   `obrparpar` tiene **0** nodos con `ide` 0 y el mínimo es 1, así que el 6 y el 23 quedan cerrados con dato. H1 pasa a
   **F-037** (pendiente): rechazar `naturaleza: ""` en el modelo, después de integrar F-023.
-- **Pendiente:** T0 (escritorio, manual), T21 reviewer, T22-T23 (humano).
+- **2026-12-24, cierre técnico:** T21 APROBADO (pasadas 2 y 3, y `review_F-023_azure.md` para `azure-apps` 1877cd0 y edb0a5c).
+  T24: `ARNES_SIN_CACHE=1 bash harness/init.sh` a `613f9d2` ENTORNO LISTO, 8199 passed, 104 skipped en 4265 s, cobertura
+  99,8 % (1439/1442), tamaño en verde. F-023 pasa a `human_review` (PARADA 2).
+- **Pendiente:** OK del humano para integrar en dev; T0 (escritorio, manual), T22-T23 (humano), clave `mcp-sigrid` y aviso a Fermín al desplegar.
 ## mcp-sigrid desplegado (2026-12-17) y F-032 dada de alta
 
 - `ca-mcp-sigrid-dev` en `rg-mcp-sigrid-dev` con la imagen `r20261217-1306`, Easy Auth y la clave de función `mcp-sigrid`

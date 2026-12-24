@@ -9,7 +9,7 @@ Resumen: **35 features**, 16 abiertas y 19 terminadas. Por columna: 1 en Review,
 
 | # | Feature | La tiene | Prioridad | Rigor | Rama |
 |---|---|---|---|---|---|
-| F-023 | Endpoint de dominio para escribir el presupuesto de una obra (COSTE, VENTA y CERTIFICACIÓN fase 0), con su medición y descomposición | reviewer | 3 | critico | `feature/F-023-presupuesto-obra` |
+| F-023 | Endpoint de dominio para escribir el presupuesto de una obra (COSTE, VENTA y CERTIFICACIÓN fase 0), con su medición y descomposición | humano | 3 | critico | `feature/F-023-presupuesto-obra` |
 
 ## Blocked
 
@@ -81,7 +81,7 @@ Feature trivial para validar el circuito completo del arnés en este repositorio
 
 ### F-023 · Endpoint de dominio para escribir el presupuesto de una obra (COSTE, VENTA y CERTIFICACIÓN fase 0), con su medición y descomposición
 
-estado **en QA / revisión** · spec aprobada el 2026-12-16 · prioridad 3 · rigor `critico` · SDD sí · rama `feature/F-023-presupuesto-obra`
+estado **en revisión humana** · spec aprobada el 2026-12-16 · prioridad 3 · rigor `critico` · SDD sí · rama `feature/F-023-presupuesto-obra`
 
 Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Alcance decidido por el humano el 2026-12-16: COSTE (3), VENTA (7) y CERTIFICACIÓN (5), solo fase 0; el master y Oficina técnica quedan fuera; mover nodos es F-029; la planificación de compras de COSTE (alta y edición de líneas dncpro) es F-031 (D20 c). Crea capítulos y partidas en obrparpar (árbol común; la partida nueva lleva filas vacías solo en los ámbitos de trabajo 3, 5 y 7 fase 0 con cabecera abierta, nunca en el master ni en fases > 0), edita resumen, unidad y texto de los existentes, y escribe en obrparpre medición (total o desglosada en med, o borrar o dejar el desglose) y precio (en VENTA y CERTIFICACIÓN el de la app, con aviso si no cuadra; en COSTE el calculado desde dncpro si hay líneas). Descomposición de VENTA y CERTIFICACIÓN (obrparpre.des) entera o línea a línea por posición + huella. Al cambiar la medición en COSTE recalcula dncpro.can (solo esa columna). Común: previa por defecto y commit:true con autorización expresa; llave propia cerrada; una transacción sin DELETE con topes de filas y tiempo; reserva de ide bajo applock; idempotencia por contenido (también de las altas de línea); relectura antes del COMMIT. La spec mide en producción (solo lectura), pasó una revisión independiente (v3) y T0 mide el escritorio en OBRA PRUEBA 5. El 2026-12-01 la valorada (planificación temporal por partida) se separó a F-026.
 
