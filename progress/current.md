@@ -7,6 +7,28 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
+## F-023 · implementada en su rama (2026-12-17, implementer), pendiente de revisión
+
+Rama `feature/F-023-presupuesto-obra` (worktree `sigrid-api-F-023`). Spec v5 aprobada por el humano el 2026-12-16 (D4b sin
+master, D6b, D7b, D16 (a), D20 (c), D24 (a)). T1-T19 hechas con commit por tarea; informe en `progress/impl_F-023.md`.
+
+- **Desviaciones (justificadas en el informe):** D5b (a) aplicada porque T0 (manual) no está hecho: el contrato no lleva
+  `medicion_desglose`; `desglose_existente` solo `borrar`/`dejar` (T8 reducida). `.env.example` no existe en el repo: las
+  claves nuevas van en `local.settings.sample.json`. `presupuesto_statements` importa también `tiene_reparto` de F-026
+  (el diseño solo citaba `decimal_de_sigrid`). Relectura con dos sentencias nuevas (`EE_RELEER_NODOS`, `EE_RELEER_COMPRAS`).
+- **`azure-apps` sin tocar** por orden del líder: texto listo en `progress/azure-apps_F-023.md`.
+- **T20 (2026-12-24, implementer):** campaña de `99616ef` (62 supervivientes) analizada midiendo en
+  `progress/mutacion_F-023_supervivientes.md`: **39 huecos** cerrados con `tests/test_f023_mutacion.py` (`06bf98e`), **1
+  código muerto** quitado (defectos de `PlanFila`, `62bd06f`), **22 equivalentes** medidos (canario en la suite +
+  diferencial) que **acepta o rechaza el humano**, 0 sin clasificar. Hallazgo H1: `naturaleza: ""` la admite el contrato.
+  Pendiente de dato: `ide` 0 en `obrparpar` (lectura propuesta para T22).
+- **2026-12-24, humano («ok a todo»):** acepta los **22 equivalentes**. Lectura en Sigrid (líder, `consultar_sigrid`, 09:24):
+  `obrparpar` tiene **0** nodos con `ide` 0 y el mínimo es 1, así que el 6 y el 23 quedan cerrados con dato. H1 pasa a
+  **F-037** (pendiente): rechazar `naturaleza: ""` en el modelo, después de integrar F-023.
+- **2026-12-24, cierre técnico:** T21 APROBADO (pasadas 2 y 3, y `review_F-023_azure.md` para `azure-apps` 1877cd0 y edb0a5c).
+  T24: `ARNES_SIN_CACHE=1 bash harness/init.sh` a `613f9d2` ENTORNO LISTO, 8199 passed, 104 skipped en 4265 s, cobertura
+  99,8 % (1439/1442), tamaño en verde. F-023 pasa a `human_review` (PARADA 2).
+- **Pendiente:** OK del humano para integrar en dev; T0 (escritorio, manual), T22-T23 (humano), clave `mcp-sigrid` y aviso a Fermín al desplegar.
 ## mcp-sigrid desplegado (2026-12-17) y F-032 dada de alta
 
 - `ca-mcp-sigrid-dev` en `rg-mcp-sigrid-dev` con la imagen `r20261217-1306`, Easy Auth y la clave de función `mcp-sigrid`

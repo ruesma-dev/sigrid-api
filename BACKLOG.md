@@ -3,11 +3,13 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **32 features**, 13 abiertas y 19 terminadas. Por columna: 0 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 13 en Backlog y 19 en Done.
+Resumen: **35 features**, 16 abiertas y 19 terminadas. Por columna: 1 en Review, 0 en Blocked, 0 en In progress, 0 en Spec aprobada, 0 en To do, 15 en Backlog y 19 en Done.
 
 ## Review
 
-_Nada esperando revisión._
+| # | Feature | La tiene | Prioridad | Rigor | Rama |
+|---|---|---|---|---|---|
+| F-023 | Endpoint de dominio para escribir el presupuesto de una obra (COSTE, VENTA y CERTIFICACIÓN fase 0), con su medición y descomposición | humano | 3 | critico | `feature/F-023-presupuesto-obra` |
 
 ## Blocked
 
@@ -30,7 +32,6 @@ _Nada comprometido._
 | # | Feature | Prioridad | Rigor | Rama |
 |---|---|---|---|---|
 | F-001 | Test de calentamiento: el guardia de escritura rechaza una base no permitida | 1 | estandar | `feature/F-001-calentamiento` |
-| F-023 | Endpoint de dominio para escribir el presupuesto de una obra: presupuesto y master no cerrado | 3 | critico | `feature/F-023-presupuesto-obra` |
 | F-024 | Endpoint de dominio para lanzar las firmas de un comparativo | 4 | critico | `feature/F-024-lanzar-firmas-comparativo` |
 | F-021 | Endpoint de dominio para dar de alta un contrato de compra desde un comparativo, con su PDF | 5 | critico | `feature/F-021-alta-contrato` |
 | F-027 | Previa de sql/write: ensayo con ROLLBACK que devuelve las filas afectadas por sentencia | 6 | critico | `feature/F-027-previa-sql-write` |
@@ -39,8 +40,11 @@ _Nada comprometido._
 | F-014 | Los dry-run de dominio validan la base contra ALLOWED_DATABASES | 9 | critico | `feature/F-014-dry-run-valida-base` |
 | F-034 | Las previas de los endpoints de dominio devuelven el nombre del usuario de Sigrid y rechazan los usuarios desactivados | 10 | critico | `feature/F-034-usuario-activo-en-previas` |
 | F-035 | sigrid/proforma comprueba el usuario de Sigrid, como el resto de endpoints de escritura | 11 | critico | `feature/F-035-proforma-comprueba-usuario` |
+| F-029 | Endpoint de dominio para mover capítulos y partidas del presupuesto de una obra (cambiar padre y posición) | 23 | critico | `feature/F-029-mover-nodos-presupuesto` |
+| F-031 | Endpoint de dominio para escribir la planificación de compras de COSTE fase 0 (líneas dncpro de la necesidad de la obra) | 24 | critico | `feature/F-031-planificacion-compras` |
 | F-033 | Lectura de dominio de la planificación valorada de una obra: cabecera y reparto por partida, mes a mes | 30 | critico | `feature/F-033-lectura-planificacion` |
 | F-036 | Lectura de dominio de los maestros que usa un comparativo: proveedor, producto y forma de pago, con su nombre | 31 | estandar | `feature/F-036-lectura-maestros-comparativo` |
+| F-037 | sigrid/presupuesto rechaza en la petición una línea de descompuesto con naturaleza vacía | 32 | estandar | `feature/F-037-naturaleza-vacia-presupuesto` |
 | F-022 | Endpoint de dominio para cambiar el estado de un contrato de compra | 99 | critico | `feature/F-022-estado-contrato` |
 
 ## Done
@@ -75,11 +79,11 @@ estado **pendiente** · prioridad 1 · rigor `estandar` · SDD no · rama `featu
 
 Feature trivial para validar el circuito completo del arnés en este repositorio (rama, acceptance, implementer, reviewer, cierre). Anade un test unitario sobre SqlWriteGuard que fije por escrito la regla que hoy solo vive en configuracion: una peticion de escritura contra una base fuera de ALLOWED_WRITE_DATABASES (p.ej. ruesma_rep) se rechaza.
 
-### F-023 · Endpoint de dominio para escribir el presupuesto de una obra: presupuesto y master no cerrado
+### F-023 · Endpoint de dominio para escribir el presupuesto de una obra (COSTE, VENTA y CERTIFICACIÓN fase 0), con su medición y descomposición
 
-estado **pendiente** · prioridad 3 · rigor `critico` · SDD sí · rama `feature/F-023-presupuesto-obra`
+estado **en revisión humana** · spec aprobada el 2026-12-16 · prioridad 3 · rigor `critico` · SDD sí · rama `feature/F-023-presupuesto-obra`
 
-Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Escribe en un ámbito y fase de una obra (auxobramb): el presupuesto (coste o venta) y el master con la versión NO cerrada (rechaza fases o versiones cerradas). Crea también estructura: capítulos y partidas en obrparpar (árbol común a todos los ámbitos) y sus filas de obrparpre con medición y precio, más la descomposición si la hay. Precedente: la conversión a mano de descompuestos en partidas de la obra 0728 por sql/write (2026-11-24). Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI. El 2026-12-01 la valorada (planificación temporal por partida) se separó a F-026.
+Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Alcance decidido por el humano el 2026-12-16: COSTE (3), VENTA (7) y CERTIFICACIÓN (5), solo fase 0; el master y Oficina técnica quedan fuera; mover nodos es F-029; la planificación de compras de COSTE (alta y edición de líneas dncpro) es F-031 (D20 c). Crea capítulos y partidas en obrparpar (árbol común; la partida nueva lleva filas vacías solo en los ámbitos de trabajo 3, 5 y 7 fase 0 con cabecera abierta, nunca en el master ni en fases > 0), edita resumen, unidad y texto de los existentes, y escribe en obrparpre medición (total o desglosada en med, o borrar o dejar el desglose) y precio (en VENTA y CERTIFICACIÓN el de la app, con aviso si no cuadra; en COSTE el calculado desde dncpro si hay líneas). Descomposición de VENTA y CERTIFICACIÓN (obrparpre.des) entera o línea a línea por posición + huella. Al cambiar la medición en COSTE recalcula dncpro.can (solo esa columna). Común: previa por defecto y commit:true con autorización expresa; llave propia cerrada; una transacción sin DELETE con topes de filas y tiempo; reserva de ide bajo applock; idempotencia por contenido (también de las altas de línea); relectura antes del COMMIT. La spec mide en producción (solo lectura), pasó una revisión independiente (v3) y T0 mide el escritorio en OBRA PRUEBA 5. El 2026-12-01 la valorada (planificación temporal por partida) se separó a F-026.
 
 ### F-024 · Endpoint de dominio para lanzar las firmas de un comparativo
 
@@ -129,6 +133,18 @@ estado **pendiente** · prioridad 11 · rigor `critico` · SDD sí · rama `feat
 
 Alta del 2026-12-23 por decisión del humano, a petición de mcp-sigrid (correo de Fermín del 23-12, punto 4, «sin prisa»). sigrid/proforma no comprueba hoy el usuario `usu` contra dbo.usu, a diferencia de los demás endpoints de dominio. La feature añade esa comprobación en previa y en commit, con el mismo código de error que el resto (usuario_no_valido) y, si F-034 ya está hecha, también la de usuario desactivado. Cubre la proforma de mes y la de origen. Cruza frontera: azure-apps/sigrid_api.md y aviso a Fermín.
 
+### F-029 · Endpoint de dominio para mover capítulos y partidas del presupuesto de una obra (cambiar padre y posición)
+
+estado **pendiente** · prioridad 23 · rigor `critico` · SDD sí · rama `feature/F-029-mover-nodos-presupuesto`
+
+Alta del 2026-12-16 a petición del humano, al decidir D3 de F-023: F-023 edita resumen, unidad y texto de un nodo existente, pero mover un capítulo o partida (padre, pos) en el árbol común obrparpar se registra como feature aparte. El árbol es común a todos los ámbitos y su ruta decide la categoría CD/CI/CP del datamart: la spec mide qué hace el escritorio al mover y qué lecturas se ven afectadas. Común: previa por defecto y commit:true con autorización expresa; llave propia cerrada; una transacción; idempotencia; relectura antes del COMMIT. Depende de F-023.
+
+### F-031 · Endpoint de dominio para escribir la planificación de compras de COSTE fase 0 (líneas dncpro de la necesidad de la obra)
+
+estado **pendiente** · prioridad 24 · rigor `critico` · SDD sí · rama `feature/F-031-planificacion-compras`
+
+Alta del 2026-12-16 por decisión del humano (D20 (c) de F-023): la descomposición de COSTE es la planificación de compras (dncpro de obr.dncide), salvo Oficina técnica; F-023 la deja fuera y esta feature la escribe: alta, edición y sustitución de líneas (producto, naturaleza, canren, factor, cod2, precio, proveedor), identificadas por dncpro.ide. Parte de lo ya medido en F-023 (PR18-PR19, PR29, revisión independiente: regla de caaide = centro de la obra + sufijo de auxpronat.caagascod; línea comprometida = adjudicada o referenciada desde comlin, dcopro, ctrpro, dcppro, dcapro, dcfpro; quitar líneas solo desde el escritorio, D21 (b)). Necesita su T0 en el escritorio (OBRA PRUEBA 5). Previa por defecto, commit:true con autorización expresa, llave propia, una transacción, idempotencia, relectura antes del COMMIT. Depende de F-023.
+
 ### F-033 · Lectura de dominio de la planificación valorada de una obra: cabecera y reparto por partida, mes a mes
 
 estado **pendiente** · prioridad 30 · rigor `critico` · SDD sí · rama `feature/F-033-lectura-planificacion`
@@ -140,6 +156,12 @@ Alta del 2026-12-23 por decisión del humano, tras la primera previa de la plani
 estado **pendiente** · prioridad 31 · rigor `estandar` · SDD sí · rama `feature/F-036-lectura-maestros-comparativo`
 
 Alta del 2026-12-23 por decisión del humano, a petición de mcp-sigrid (correo de Fermín del 23-12, punto 4, «sin prisa»). mcp-sigrid pidió que la previa de sigrid/comparativo devolviera los nombres que resuelve (proveedor, producto y forma de pago). El humano mantiene el criterio de F-033: la API agnóstica, con la lectura y la escritura separadas, así que la previa no cambia y los nombres salen de una lectura de dominio de SOLO LECTURA que, dada una empresa y una lista de códigos de ente, producto y forma de pago, devuelve su nombre y si están dados de baja. La spec decide si va como endpoint propio o dentro de las lecturas de dominio de F-028. Lleva la clave mcp-sigrid y aviso a Fermín. Cruza frontera: azure-apps/sigrid_api.md y mcp_sigrid.md.
+
+### F-037 · sigrid/presupuesto rechaza en la petición una línea de descompuesto con naturaleza vacía
+
+estado **pendiente** · prioridad 32 · rigor `estandar` · SDD no · rama `feature/F-037-naturaleza-vacia-presupuesto`
+
+Alta del 2026-12-24 por decisión del humano, a raíz del hallazgo H1 del análisis de supervivientes de F-023 (progress/mutacion_F-023_supervivientes.md). LineaDesIn.naturaleza no tiene min_length, a diferencia de codigo: con naturaleza "" la API busca cod IN ('') en auxpronat y, si no existe, falla con naturaleza_no_encontrada después de leer. Se propone rechazarla en el modelo de la petición (min_length=1), como el resto de códigos. Es un cambio de contrato de sigrid/presupuesto: los tests de F-023 test_f023_t20_naturaleza_vacia_tambien_se_busca y test_f023_t20_linea_nueva_con_naturaleza_vacia fijan el comportamiento actual y se reescriben. Requiere F-023 integrada. Cruza frontera: azure-apps/sigrid_api.md y aviso a Fermín (mcp-sigrid).
 
 ### F-022 · Endpoint de dominio para cambiar el estado de un contrato de compra
 

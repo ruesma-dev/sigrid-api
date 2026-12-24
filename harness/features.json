@@ -417,22 +417,26 @@
     },
     {
       "id": "F-023",
-      "title": "Endpoint de dominio para escribir el presupuesto de una obra: presupuesto y master no cerrado",
-      "description": "Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Escribe en un ámbito y fase de una obra (auxobramb): el presupuesto (coste o venta) y el master con la versión NO cerrada (rechaza fases o versiones cerradas). Crea también estructura: capítulos y partidas en obrparpar (árbol común a todos los ámbitos) y sus filas de obrparpre con medición y precio, más la descomposición si la hay. Precedente: la conversión a mano de descompuestos en partidas de la obra 0728 por sql/write (2026-11-24). Común: previa por defecto y commit:true con autorización expresa; llave propia de activación cerrada; una transacción; reserva de ide (y cod de serie) bajo applock; idempotencia por referencia_externa; relectura antes del COMMIT. La spec mide antes en producción (solo lectura) qué filas escribe Sigrid al hacerlo desde la UI. El 2026-12-01 la valorada (planificación temporal por partida) se separó a F-026.",
+      "title": "Endpoint de dominio para escribir el presupuesto de una obra (COSTE, VENTA y CERTIFICACIÓN fase 0), con su medición y descomposición",
+      "description": "Alta del 2026-11-24 a petición del humano. Llamantes: Claude y varias apps. Alcance decidido por el humano el 2026-12-16: COSTE (3), VENTA (7) y CERTIFICACIÓN (5), solo fase 0; el master y Oficina técnica quedan fuera; mover nodos es F-029; la planificación de compras de COSTE (alta y edición de líneas dncpro) es F-031 (D20 c). Crea capítulos y partidas en obrparpar (árbol común; la partida nueva lleva filas vacías solo en los ámbitos de trabajo 3, 5 y 7 fase 0 con cabecera abierta, nunca en el master ni en fases > 0), edita resumen, unidad y texto de los existentes, y escribe en obrparpre medición (total o desglosada en med, o borrar o dejar el desglose) y precio (en VENTA y CERTIFICACIÓN el de la app, con aviso si no cuadra; en COSTE el calculado desde dncpro si hay líneas). Descomposición de VENTA y CERTIFICACIÓN (obrparpre.des) entera o línea a línea por posición + huella. Al cambiar la medición en COSTE recalcula dncpro.can (solo esa columna). Común: previa por defecto y commit:true con autorización expresa; llave propia cerrada; una transacción sin DELETE con topes de filas y tiempo; reserva de ide bajo applock; idempotencia por contenido (también de las altas de línea); relectura antes del COMMIT. La spec mide en producción (solo lectura), pasó una revisión independiente (v3) y T0 mide el escritorio en OBRA PRUEBA 5. El 2026-12-01 la valorada (planificación temporal por partida) se separó a F-026.",
       "acceptance": [
         "Spec aprobada por el humano con el modelo de filas medido en producción (solo lectura)",
         "Previa por defecto; commit:true con llave propia y autorización expresa",
-        "Fase o versión de master cerrada rechazada con código",
-        "Estructura e importes en UNA transacción",
-        "Reintentar la misma referencia_externa no duplica capítulos ni partidas",
+        "Fase 0 cerrada, inactiva o sin cabecera rechazada con código; ámbitos fuera de 3, 5 y 7 rechazados",
+        "Estructura e importes en UNA transacción, con tope de filas y de tiempo",
+        "Reintentar la misma petición no duplica capítulos, partidas ni líneas (sin_cambios)",
+        "Editar un nodo existente avisa de que el árbol es común a todos los ámbitos",
+        "Medición desglosada: con detalle, borrar o dejar; nunca se pisa sin que la app lo elija",
+        "Ninguna fila en el master ni en fases > 0; de dncpro solo se recalcula can",
         "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
         "bash harness/init.sh en verde"
       ],
-      "status": "pending",
+      "status": "human_review",
       "sdd": true,
       "rigor": "critico",
       "priority": 3,
-      "branch": "feature/F-023-presupuesto-obra"
+      "branch": "feature/F-023-presupuesto-obra",
+      "spec_aprobada": "2026-12-16"
     },
     {
       "id": "F-024",
@@ -604,6 +608,58 @@
         "Ningún test toca la base real",
         "Clave mcp-sigrid en la función y aviso a Fermín",
         "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
+        "bash harness/init.sh en verde"
+      ]
+    },
+    {
+      "id": "F-029",
+      "title": "Endpoint de dominio para mover capítulos y partidas del presupuesto de una obra (cambiar padre y posición)",
+      "description": "Alta del 2026-12-16 a petición del humano, al decidir D3 de F-023: F-023 edita resumen, unidad y texto de un nodo existente, pero mover un capítulo o partida (padre, pos) en el árbol común obrparpar se registra como feature aparte. El árbol es común a todos los ámbitos y su ruta decide la categoría CD/CI/CP del datamart: la spec mide qué hace el escritorio al mover y qué lecturas se ven afectadas. Común: previa por defecto y commit:true con autorización expresa; llave propia cerrada; una transacción; idempotencia; relectura antes del COMMIT. Depende de F-023.",
+      "acceptance": [
+        "Spec aprobada por el humano con el movimiento medido en el escritorio (OBRA PRUEBA 5)",
+        "Previa por defecto; commit:true con llave propia y autorización expresa",
+        "Un movimiento que rompe el árbol (ciclo, padre de otra obra) rechazado con código",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
+        "bash harness/init.sh en verde"
+      ],
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "priority": 23,
+      "branch": "feature/F-029-mover-nodos-presupuesto"
+    },
+    {
+      "id": "F-031",
+      "title": "Endpoint de dominio para escribir la planificación de compras de COSTE fase 0 (líneas dncpro de la necesidad de la obra)",
+      "description": "Alta del 2026-12-16 por decisión del humano (D20 (c) de F-023): la descomposición de COSTE es la planificación de compras (dncpro de obr.dncide), salvo Oficina técnica; F-023 la deja fuera y esta feature la escribe: alta, edición y sustitución de líneas (producto, naturaleza, canren, factor, cod2, precio, proveedor), identificadas por dncpro.ide. Parte de lo ya medido en F-023 (PR18-PR19, PR29, revisión independiente: regla de caaide = centro de la obra + sufijo de auxpronat.caagascod; línea comprometida = adjudicada o referenciada desde comlin, dcopro, ctrpro, dcppro, dcapro, dcfpro; quitar líneas solo desde el escritorio, D21 (b)). Necesita su T0 en el escritorio (OBRA PRUEBA 5). Previa por defecto, commit:true con autorización expresa, llave propia, una transacción, idempotencia, relectura antes del COMMIT. Depende de F-023.",
+      "acceptance": [
+        "Spec aprobada por el humano con el alta de líneas medida en el escritorio (OBRA PRUEBA 5)",
+        "Las líneas comprometidas no cambian producto, naturaleza ni (adjudicadas) precio; ninguna se quita por la API",
+        "Previa por defecto; commit:true con llave propia y autorización expresa",
+        "azure-apps/sigrid_api.md actualizado en el mismo trabajo",
+        "bash harness/init.sh en verde"
+      ],
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "priority": 24,
+      "branch": "feature/F-031-planificacion-compras"
+    },
+    {
+      "id": "F-037",
+      "title": "sigrid/presupuesto rechaza en la petición una línea de descompuesto con naturaleza vacía",
+      "description": "Alta del 2026-12-24 por decisión del humano, a raíz del hallazgo H1 del análisis de supervivientes de F-023 (progress/mutacion_F-023_supervivientes.md). LineaDesIn.naturaleza no tiene min_length, a diferencia de codigo: con naturaleza \"\" la API busca cod IN ('') en auxpronat y, si no existe, falla con naturaleza_no_encontrada después de leer. Se propone rechazarla en el modelo de la petición (min_length=1), como el resto de códigos. Es un cambio de contrato de sigrid/presupuesto: los tests de F-023 test_f023_t20_naturaleza_vacia_tambien_se_busca y test_f023_t20_linea_nueva_con_naturaleza_vacia fijan el comportamiento actual y se reescriben. Requiere F-023 integrada. Cruza frontera: azure-apps/sigrid_api.md y aviso a Fermín (mcp-sigrid).",
+      "priority": 32,
+      "status": "pending",
+      "sdd": false,
+      "rigor": "estandar",
+      "branch": "feature/F-037-naturaleza-vacia-presupuesto",
+      "acceptance": [
+        "F-023 integrada en dev antes de empezar",
+        "Una línea de descompuesto con naturaleza \"\" se rechaza en la validación de la petición, sin leer Sigrid",
+        "Los dos tests de F-023 que fijan el comportamiento actual se reescriben al nuevo",
+        "Ningún test toca la base real",
+        "azure-apps/sigrid_api.md actualizado y aviso a Fermín",
         "bash harness/init.sh en verde"
       ]
     }

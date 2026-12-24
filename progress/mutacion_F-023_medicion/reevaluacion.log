@@ -1,0 +1,69 @@
+[base] mapa de `.`: midiendo qué test ejecuta cada línea (5 fichero(s), suite entera bajo coverage)
+[base] mapa de `.`: 5457 tests, 404.1 s
+[base] .: en verde (87.2 s)
+[1/61] muerto        application/use_cases/presupuesto_compras.py:65 [booleano] @dataclass(frozen=True) -> @dataclass(frozen=False)
+[2/61] muerto        application/use_cases/presupuesto_statements.py:226 [booleano] def arbol(self, obride: int, *, desde: int, pagina: int, bloqueo: bool = False) -> tuple[str, list[Any]]: -> def arbol(self, obride: int, *, desde: int, pagina: int, bloqueo: bool = True) -> tuple[str, list[Any]]:
+[3/61] muerto        application/use_cases/presupuesto_statements.py:338 [booleano] @dataclass(frozen=True) -> @dataclass(frozen=False)
+[4/61] muerto        application/use_cases/presupuesto_statements.py:364 [booleano] @dataclass(frozen=True) -> @dataclass(frozen=False)
+[5/61] muerto        application/use_cases/presupuesto_statements.py:384 [booleano] @dataclass(frozen=True) -> @dataclass(frozen=False)
+[6/61] muerto        application/use_cases/presupuesto_statements.py:639 [booleano] @dataclass(frozen=True) -> @dataclass(frozen=False)
+[7/61] muerto        application/use_cases/presupuesto_statements.py:662 [veracidad] if entrada.unidad is not None and not _igual(existente.unimed, entrada.unidad): -> if entrada.unidad and not _igual(existente.unimed, entrada.unidad):
+[8/61] muerto        application/use_cases/presupuesto_statements.py:735 [logico] return (self.nueva or self.cambia_can or self.cambia_pre or self.cambia_des or self.borrar_med -> return (self.nueva or self.cambia_can and self.cambia_pre or self.cambia_des or self.borrar_med
+[9/61] muerto        application/use_cases/presupuesto_statements.py:779 [veracidad] if entrada.medicion is not None: -> if entrada.medicion:
+[10/61] muerto        application/use_cases/presupuesto_statements.py:799 [not] if plan.cambia_pre and not plan.nueva: -> if plan.cambia_pre and plan.nueva:
+[11/61] muerto        application/use_cases/presupuesto_statements.py:819 [veracidad] pedido = None if precio is None else a_decimal(precio) -> pedido = None if not precio else a_decimal(precio)
+[12/61] muerto        application/use_cases/presupuesto_statements.py:886 [veracidad] if plan.cambia_des and (entrada.descomposicion is not None or entrada.cambios_descomposicion is not None): -> if plan.cambia_des and (entrada.descomposicion or entrada.cambios_descomposicion is not None):
+[13/61] muerto        application/use_cases/presupuesto_statements.py:1050 [veracidad] if linea.naturaleza is not None)) -> if linea.naturaleza))
+[14/61] muerto        application/use_cases/presupuesto_textos.py:40 [entero] MINIMO_CAMPOS_LEGIBLE = 17 -> MINIMO_CAMPOS_LEGIBLE = 18
+[15/61] muerto        application/use_cases/presupuesto_textos.py:101 [veracidad] return (a, b) if x and a is not None and b is not None else None -> return (a, b) if x and a and b is not None else None
+[16/61] muerto        application/use_cases/presupuesto_textos.py:123 [entero] return len(elementos) - 1 - (elementos[-1] == "") -> return len(elementos) - 1 - (elementos[-2] == "")
+[17/61] muerto        application/use_cases/presupuesto_textos.py:242 [entero] rendimiento = a_decimal(linea.rendimiento or 0) -> rendimiento = a_decimal(linea.rendimiento or 1)
+[18/61] muerto        application/use_cases/presupuesto_textos.py:250 [veracidad] if linea.naturaleza is not None: -> if linea.naturaleza:
+[19/61] muerto        application/use_cases/presupuesto_textos.py:290 [veracidad] if linea.texto is not None: -> if linea.texto:
+[20/61] muerto        application/use_cases/presupuesto_textos.py:294 [veracidad] if linea.precio is not None and not actual.es_porcentaje: -> if linea.precio and not actual.es_porcentaje:
+[21/61] muerto        application/use_cases/presupuesto_textos.py:301 [veracidad] rendimiento = a_decimal(linea.rendimiento) if linea.rendimiento is not None else (fr[1] if fr else None) -> rendimiento = a_decimal(linea.rendimiento) if linea.rendimiento else (fr[1] if fr else None)
+[22/61] muerto        application/use_cases/presupuesto_textos.py:344 [minmax] for indice in range(min(cambiadas) + 1, len(resultado)): -> for indice in range(max(cambiadas) + 1, len(resultado)):
+[23/61] muerto        application/use_cases/presupuesto_textos.py:346 [logico] if resultado[indice].es_porcentaje and all(r.importe(decp) is not None for r in anteriores): -> if resultado[indice].es_porcentaje or all(r.importe(decp) is not None for r in anteriores):
+[24/61] muerto        application/use_cases/update_presupuesto_use_case.py:65 [entero] PAGINA_ARBOL = 5000 -> PAGINA_ARBOL = 5001
+[25/61] muerto        application/use_cases/update_presupuesto_use_case.py:228 [aritmetico] traza["duracion_ms"] = round((self._reloj() - arranque) * 1000, 1) -> traza["duracion_ms"] = round((self._reloj() + arranque) * 1000, 1)
+[26/61] muerto        application/use_cases/update_presupuesto_use_case.py:331 [entero] traza["duracion_trabajo_ms"] = round((self._reloj() - arranque_trabajo) * 1000, 1) -> traza["duracion_trabajo_ms"] = round((self._reloj() - arranque_trabajo) * 1000, 2)
+[27/61] muerto        application/use_cases/update_presupuesto_use_case.py:359 [aritmetico] traza["duracion_transaccion_ms"] = round((self._reloj() - inicio) * 1000, 1) -> traza["duracion_transaccion_ms"] = round((self._reloj() + inicio) * 1000, 1)
+[28/61] muerto        application/use_cases/update_presupuesto_use_case.py:635 [entero] self.sentencias += 1 -> self.sentencias += 2
+[29/61] muerto        domain/models/presupuesto_models.py:135 [booleano] rendimiento: float | None = Field(default=None, strict=True) -> rendimiento: float | None = Field(default=None, strict=False)
+[30/61] muerto        domain/models/presupuesto_models.py:136 [booleano] factor: float | None = Field(default=None, gt=0, strict=True) -> factor: float | None = Field(default=None, gt=0, strict=False)
+[31/61] muerto        domain/models/presupuesto_models.py:140 [booleano] tipo: int | None = Field(default=None, strict=True) -> tipo: int | None = Field(default=None, strict=False)
+[32/61] muerto        domain/models/presupuesto_models.py:199 [entero] ide: int | None = Field(default=None, gt=0, strict=True) -> ide: int | None = Field(default=None, gt=1, strict=True)
+[33/61] muerto        domain/models/presupuesto_models.py:202 [booleano] padre_ide: int | None = Field(default=None, gt=0, strict=True) -> padre_ide: int | None = Field(default=None, gt=0, strict=False)
+[34/61] muerto        domain/models/presupuesto_models.py:203 [entero] padre_codigo: str | None = Field(default=None, min_length=1, max_length=24) -> padre_codigo: str | None = Field(default=None, min_length=1, max_length=25)
+[35/61] muerto        domain/models/presupuesto_models.py:204 [entero] padre_ref: str | None = Field(default=None, min_length=1, max_length=24) -> padre_ref: str | None = Field(default=None, min_length=1, max_length=25)
+[36/61] muerto        domain/models/presupuesto_models.py:252 [veracidad] if self.descomposicion is not None and self.cambios_descomposicion is not None: -> if self.descomposicion is not None and self.cambios_descomposicion:
+[37/61] muerto        domain/models/presupuesto_models.py:265 [entero] database: str = Field(..., min_length=1, max_length=128) -> database: str = Field(..., min_length=1, max_length=129)
+[38/61] muerto        domain/models/presupuesto_models.py:266 [entero] usu: str = Field(..., min_length=1, max_length=24) -> usu: str = Field(..., min_length=1, max_length=25)
+[39/61] muerto        domain/models/presupuesto_models.py:269 [entero] cod_obra: str = Field(..., min_length=1, max_length=24) -> cod_obra: str = Field(..., min_length=2, max_length=24)
+[40/61] superviviente application/use_cases/presupuesto_compras.py:62 [booleano] for linea, f in zip(lineas, factores, strict=True) if f is not None), Decimal(0)) -> for linea, f in zip(lineas, factores, strict=False) if f is not None), Decimal(0)) (código 0)
+[41/61] superviviente application/use_cases/presupuesto_statements.py:381 [veracidad] return self.ide is None -> return not self.ide (código 0)
+[42/61] superviviente application/use_cases/presupuesto_statements.py:428 [veracidad] if existente is None: -> if not existente: (código 0)
+[43/61] superviviente application/use_cases/presupuesto_statements.py:437 [veracidad] if padre is None: -> if not padre: (código 0)
+[44/61] superviviente application/use_cases/presupuesto_statements.py:471 [veracidad] if entrada.padre_codigo is not None: -> if entrada.padre_codigo: (código 0)
+[45/61] superviviente application/use_cases/presupuesto_statements.py:515 [veracidad] if resuelto is None: -> if not resuelto: (código 0)
+[46/61] superviviente application/use_cases/presupuesto_statements.py:590 [veracidad] assert resuelto is not None -> assert resuelto (código 0)
+[47/61] superviviente application/use_cases/presupuesto_statements.py:834 [veracidad] plan.pre = suma if suma is not None else Decimal(0) -> plan.pre = suma if suma else Decimal(0) (código 0)
+[48/61] superviviente application/use_cases/presupuesto_statements.py:1038 [veracidad] if r is not None and r.ide is not None and r.tip == TIP_PARTIDA and r.entrada.tiene_fila] -> if r and r.ide is not None and r.tip == TIP_PARTIDA and r.entrada.tiene_fila] (código 0)
+[49/61] superviviente application/use_cases/presupuesto_statements.py:1043 [veracidad] return [r.ide for r in resolucion.resueltos if r is not None and r.ide is not None and cambios_de_nodo(r)] -> return [r.ide for r in resolucion.resueltos if r is not None and r.ide and cambios_de_nodo(r)] (código 0)
+[50/61] superviviente application/use_cases/presupuesto_statements.py:1070 [veracidad] if resultado.plan is not None: -> if resultado.plan: (código 0)
+[51/61] superviviente application/use_cases/presupuesto_textos.py:67 [entero] return valor.quantize(Decimal(1).scaleb(-decimales), rounding=ROUND_HALF_UP) -> return valor.quantize(Decimal(2).scaleb(-decimales), rounding=ROUND_HALF_UP) (código 0)
+[52/61] superviviente application/use_cases/presupuesto_textos.py:244 [veracidad] tipo = "" if linea.tipo is None else str(linea.tipo) -> tipo = "" if not linea.tipo else str(linea.tipo) (código 0)
+[53/61] superviviente application/use_cases/presupuesto_textos.py:325 [veracidad] if linea.linea is None: -> if not linea.linea: (código 0)
+[54/61] superviviente application/use_cases/presupuesto_textos.py:348 [veracidad] altas = [linea for linea in cambios if linea.linea is None] -> altas = [linea for linea in cambios if not linea.linea] (código 0)
+[55/61] superviviente application/use_cases/update_presupuesto_use_case.py:146 [veracidad] if nuevo is not None and nuevo.padre_indice is not None: -> if nuevo and nuevo.padre_indice is not None: (código 0)
+[56/61] superviviente application/use_cases/update_presupuesto_use_case.py:159 [veracidad] "precio_calculado": None if fila is None or fila.precio_calculado is None else float(fila.precio_calculado), -> "precio_calculado": None if not fila or fila.precio_calculado is None else float(fila.precio_calculado), (código 0)
+[57/61] superviviente application/use_cases/update_presupuesto_use_case.py:588 [booleano] releidas[int(f[0])] = dict(zip(columnas, f, strict=True)) -> releidas[int(f[0])] = dict(zip(columnas, f, strict=False)) (código 0)
+[58/61] superviviente domain/models/presupuesto_models.py:182 [veracidad] if self.linea is None and self.rendimiento is None: -> if not self.linea and self.rendimiento is None: (código 0)
+[59/61] superviviente domain/models/presupuesto_models.py:188 [veracidad] return self.linea is None -> return not self.linea (código 0)
+[60/61] superviviente domain/models/presupuesto_models.py:242 [veracidad] if self.ide is not None and (self.tipo is not None or any(p is not None for p in padres)): -> if self.ide is not None and (self.tipo is not None or any(p for p in padres)): (código 0)
+[61/61] superviviente domain/models/presupuesto_models.py:303 [veracidad] refs = [nodo.ref for nodo in self.nodos if nodo.ref is not None] -> refs = [nodo.ref for nodo in self.nodos if nodo.ref] (código 0)
+MUERTOS 39 de 61
+SUPERVIVIENTES 22 [1, 6, 8, 9, 10, 11, 12, 20, 22, 23, 25, 27, 31, 36, 39, 41, 42, 46, 51, 52, 57, 62]
+TIMEOUTS 0 []
+BASE_ROTA 0 []
+TIEMPO 5414 s
