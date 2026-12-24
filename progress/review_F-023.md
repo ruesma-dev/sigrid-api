@@ -112,6 +112,7 @@ casillas de la revisión, no solo del `done`. Este APROBADO no las da por vistas
   C3 quater pide que **el reviewer** compruebe ese commit (qué toca y que coincide con la «Frontera» de la spec). Lo dejo
   pedido como una comprobación corta, en una pasada mínima o en la revisión del líder antes de la PARADA 2, dicho así en el
   resumen. Si el `pull --rebase` da conflicto: `blocked`.
+  **Hecho el 2026-12-24: azure-apps 1877cd0 revisado, APPROVED → `progress/review_F-023_azure.md` (A1-A5, no bloquean).**
 - **Antes de cualquier `commit:true` (no bloquea el APROBADO):** T0 manual en el escritorio. Hasta entonces, se despliega con
   `SIGRID_PRESUPUESTO_WRITE_ENABLED` cerrada y solo previas (T22). Si T0 contradice R11-R28, se PARA y se rehace la spec.
 
