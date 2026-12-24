@@ -25,6 +25,12 @@ Redondeos que pide T20: `presupuesto_textos.redondear` (27) es equivalente (300.
 mira el exponente de `Decimal(2).scaleb(-d)`, igual que el de `Decimal(1).scaleb(-d)`); el de `presupuesto_compras` (1) es
 el `strict` del `zip`, equivalente (50.000 casos). No sobrevivió ningún otro mutante de redondeo.
 
+**`bash harness/init.sh` al cerrar (HEAD `b3d3352`): ENTORNO LISTO**, 8199 passed, 104 skipped en 5.224 s (máquina con
+otras campañas), PUERTA COBERTURA 99,8 % (1439/1442), PUERTA TAMAÑO en verde. El primer intento salió rojo por dos cosas
+ajenas al código: `test_f019_plugin::…sin_coverage_no_hace_nada` agotó su `timeout` de 240 s por la carga, y mi
+`reevaluar.py` había dejado abierto el centinela (`.arnes_cache/mutacion_en_curso.json`, ningún mutante aplicado), que
+retiré con `python -m harness.mutacion --restaurar`; el script ya lo cierra (`b3d3352`).
+
 ## Cómo se midió
 
 - **RED de los huecos.** `mut.py N` aplica el superviviente N en disco con `harness.mutacion.aplicar_mutante` (regenerado
