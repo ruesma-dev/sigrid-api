@@ -7,7 +7,12 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-023 · implementada en su rama (2026-12-17, implementer), pendiente de revisión
+## F-023 · integrada en dev (`3af24b2`) y desplegada el 2026-12-24 con la llave CERRADA; `human_review`
+
+- **2026-12-24, despliegue y primera grabación** (detalle en `progress/verificacion_F-023.md`): clave `mcp-sigrid` puesta;
+  previa doble y grabación autorizada en OBRA PRUEBA 5 (capítulo `99` `ide` 435610 y partida `99.01` `ide` 435611, VENTA
+  10 × 12,5), llave abierta solo para eso y cerrada; reintento `sin_cambios`; relectura correcta. Sin T0 por decisión del
+  humano. Pendiente: aviso a Fermín, T0, resto de T22-T23, cierre por el humano.
 
 Rama `feature/F-023-presupuesto-obra` (worktree `sigrid-api-F-023`). Spec v5 aprobada por el humano el 2026-12-16 (D4b sin
 master, D6b, D7b, D16 (a), D20 (c), D24 (a)). T1-T19 hechas con commit por tarea; informe en `progress/impl_F-023.md`.
