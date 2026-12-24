@@ -29,7 +29,7 @@ def nuevo(indice: int, tip: int) -> NodoNuevo:
 
 def fila(indice: int, *, nueva: bool, can: str = "1", compras: dict[int, Decimal] | None = None) -> PlanFila:
     return PlanFila(indice=indice, paride=None if nueva else 13, ide=None if nueva else 900, nueva=nueva,
-                    can=Decimal(can), pre=Decimal(0), des=None, haydes=0, can_antes=Decimal(1),
+                    can=Decimal(can), pre=Decimal(0), des=None, haydes=0, can_antes=Decimal(1), pre_antes=Decimal(0),
                     cambia_can=can != "1", compras=compras or {})
 
 

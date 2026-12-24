@@ -716,8 +716,8 @@ class PlanFila:
     pre: Decimal
     des: str | None
     haydes: int
-    can_antes: Decimal = Decimal(0)
-    pre_antes: Decimal = Decimal(0)
+    can_antes: Decimal
+    pre_antes: Decimal
     cambia_can: bool = False
     cambia_pre: bool = False
     cambia_des: bool = False
