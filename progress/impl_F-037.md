@@ -122,3 +122,8 @@ también, sería otra decisión de contrato.
 `ARNES_SALIDA=corta ARNES_SALTAR_SUITES=1 bash harness/init.sh` → **ENTORNO LISTO**. Activa: `['F-023']`; ruff, 115 avisos
 de deuda previa; suite y PUERTA COBERTURA saltadas (portero ligero, «NO vale para cerrar»); PUERTA TAMAÑO OK (impl
 118/220); PUERTA CARRIL N/A; CAPA E2E N/A; rama correcta. El que F-037 siga en `todo` no hizo fallar ninguna puerta.
+
+## `init.sh` completo (líder, 2026-12-25)
+
+`ARNES_SIN_CACHE=1 bash harness/init.sh` a `4d567e0`: ENTORNO LISTO, 8209 passed, 104 skipped en 3360 s. PUERTA COBERTURA
+100 % (1/1 línea cambiada), PUERTA TAMAÑO en verde. Sin campaña de mutación (informativa en `estandar`; no lanzada).
