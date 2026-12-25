@@ -13,6 +13,7 @@ desde aquí.
 - Propuesta explicada y lanzada por el humano el 2026-12-25. `sdd: false`.
 - Se queda en `todo` mientras F-023 siga en `human_review`: el arnés admite una sola feature activa.
 - Aviso a Fermín en espera: el humano ha pedido no enviar nada aún.
+- 2026-12-25, implementer: T1 (tests RED) `7ded33c`, T2 (modelo + dos tests de F-023 reescritos) `dc54e3c`, `azure-apps` `80db2df` sin push. Informe en `progress/impl_F-037.md`. Falta el `init.sh` completo (lo lanza el líder) y la revisión.
 
 ## F-023 · integrada en dev (`3af24b2`) y desplegada el 2026-12-24 con la llave CERRADA; `human_review`
 
