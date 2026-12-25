@@ -135,7 +135,7 @@ class LineaDesIn(_Estricto):
     rendimiento: float | None = Field(default=None, strict=True)
     factor: float | None = Field(default=None, gt=0, strict=True)
     codigo_alternativo: str | None = Field(default=None, max_length=24)
-    naturaleza: str | None = Field(default=None, max_length=24)
+    naturaleza: str | None = Field(default=None, min_length=1, max_length=24)
     texto: str | None = Field(default=None, max_length=4000)
     tipo: int | None = Field(default=None, strict=True)
 

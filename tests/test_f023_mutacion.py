@@ -210,10 +210,14 @@ def test_f023_t20_descomposicion_vacia_vacia_el_des() -> None:
     assert plan.des is None and plan.cambia_des and "descomposicion" in plan.campos
 
 
-def test_f023_t20_naturaleza_vacia_tambien_se_busca() -> None:
-    """Statements :1050: `''` no es ausencia de naturaleza (ver el hallazgo H1 de T20)."""
-    nodo = NodoIn.model_validate({"ide": 13, "descomposicion": [{"rendimiento": 1, "naturaleza": ""}]})
-    assert naturalezas_pedidas([nodo]) == [""]
+def test_f023_t20_naturaleza_vacia_no_llega_a_buscarse() -> None:
+    """Statements :1050, reescrito por F-037 (hallazgo H1 de T20): `''` ya no pasa el
+    modelo, asi que LE7 solo ve naturalezas de verdad; la linea sin ella no busca nada."""
+    with pytest.raises(ValidationError):
+        NodoIn.model_validate({"ide": 13, "descomposicion": [{"rendimiento": 1, "naturaleza": ""}]})
+    nodo = NodoIn.model_validate({"ide": 13, "descomposicion": [{"rendimiento": 1, "naturaleza": "M"},
+                                                                 {"rendimiento": 1}]})
+    assert naturalezas_pedidas([nodo]) == ["M"]
 
 
 # --------------------------------------------------------------------------- #
@@ -244,10 +248,14 @@ def test_f023_t20_linea_nueva_con_rendimiento_cero() -> None:
     assert (nuevo.campo(14), nuevo.campo(4)) == ("0", "0")
 
 
-def test_f023_t20_linea_nueva_con_naturaleza_vacia() -> None:
-    """Textos :250: la naturaleza `''`, si la base la tiene, se escribe."""
-    nuevo = linea_nueva(linea(codigo="X", rendimiento=1.0, naturaleza=""), [], {"": ("N", "Nat")}, D(1), 3, 2)
-    assert (nuevo.campo(11), nuevo.campo(17)) == ("N", "Nat")
+def test_f023_t20_linea_nueva_sin_naturaleza_vacia() -> None:
+    """Textos :250, reescrito por F-037 (hallazgo H1 de T20): `''` ya no llega a la
+    linea nueva; una naturaleza se escribe con lo que da la base y sin ella no hay nada."""
+    with pytest.raises(ValidationError):
+        linea(codigo="X", rendimiento=1.0, naturaleza="")
+    con = linea_nueva(linea(codigo="X", rendimiento=1.0, naturaleza="M"), [], {"m": ("N", "Nat")}, D(1), 3, 2)
+    sin = linea_nueva(linea(codigo="X", rendimiento=1.0), [], {}, D(1), 3, 2)
+    assert (con.campo(11), con.campo(17), sin.campo(11), sin.campo(17)) == ("N", "Nat", "", "")
 
 
 @pytest.mark.parametrize(("cambio", "campo", "esperado"), [
