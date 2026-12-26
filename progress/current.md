@@ -7,43 +7,21 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
-## F-037 · comprometida el 2026-12-25 (`todo`), rigor estándar por decisión del humano
+## F-037 · integrada en dev (`5bd4b6e`) y desplegada el 2026-12-26; `human_review`
 
-- Rama `feature/F-037-naturaleza-vacia-presupuesto`, en el worktree `sigrid-api-F-023` (F-023 ya integrada en dev).
-- Propuesta explicada y lanzada por el humano el 2026-12-25. `sdd: false`.
-- Se queda en `todo` mientras F-023 siga en `human_review`: el arnés admite una sola feature activa.
-- **2026-12-25:** implementada y APROBADA (`progress/review_F-037.md`); `init.sh` completo en verde a `4d567e0` (8209 passed).
-  Pendiente: OK del humano para integrar y desplegar, cierre previo de F-023 y aviso a Fermín.
-- Aviso a Fermín en espera: el humano ha pedido no enviar nada aún.
-- 2026-12-25, implementer: T1 (tests RED) `7ded33c`, T2 (modelo + dos tests de F-023 reescritos) `dc54e3c`, `azure-apps` `80db2df` sin push. Informe en `progress/impl_F-037.md`. Falta el `init.sh` completo (lo lanza el líder) y la revisión.
+- `sigrid/presupuesto` rechaza `naturaleza: ""` con 400 sin leer Sigrid. Rigor estándar por decisión del humano. Informes:
+  `progress/impl_F-037.md` y `progress/review_F-037.md` (APROBADO). `init.sh` completo en verde a `4d567e0` (8209 passed).
+- Comprobado en la instancia desplegada (sin `commit`, OBRA PRUEBA 5, partida 435611): `""` en `descomposicion` y en
+  `cambios_descomposicion` da 400 `string_too_short`; con `null`, 200 `previsto`. Llave del presupuesto en `false`.
+- `azure-apps/sigrid_api.md` §8.14 al día. **Falta para cerrar:** el aviso a Fermín, retenido por el humano («No envíes nada aún»).
+- Próxima campaña sobre F-023: los mutantes 24 y 32 pasan a ser equivalentes.
 
-## F-023 · integrada en dev (`3af24b2`) y desplegada el 2026-12-24 con la llave CERRADA; `human_review`
+## F-023 · cerrada el 2026-12-26 con pruebas manuales aplazadas
 
-- **2026-12-24, despliegue y primera grabación** (detalle en `progress/verificacion_F-023.md`): clave `mcp-sigrid` puesta;
-  previa doble y grabación autorizada en OBRA PRUEBA 5 (capítulo `99` `ide` 435610 y partida `99.01` `ide` 435611, VENTA
-  10 × 12,5), llave abierta solo para eso y cerrada; reintento `sin_cambios`; relectura correcta. Sin T0 por decisión del
-  humano. Pendiente: aviso a Fermín, T0, resto de T22-T23, cierre por el humano.
+Resumen en `progress/history.md`. Aplazado, sin hacer: que el humano vea en el escritorio el capítulo `99` de OBRA PRUEBA 5; T0;
+el resto de T22 y T23 (cuerpos B-F, 7, 8, previa grande, master y tamaño para D24). La llave sigue cerrada: cada grabación
+necesita autorización expresa. Aviso a Fermín del endpoint: retenido, puede ir junto con el de F-037.
 
-Rama `feature/F-023-presupuesto-obra` (worktree `sigrid-api-F-023`). Spec v5 aprobada por el humano el 2026-12-16 (D4b sin
-master, D6b, D7b, D16 (a), D20 (c), D24 (a)). T1-T19 hechas con commit por tarea; informe en `progress/impl_F-023.md`.
-
-- **Desviaciones (justificadas en el informe):** D5b (a) aplicada porque T0 (manual) no está hecho: el contrato no lleva
-  `medicion_desglose`; `desglose_existente` solo `borrar`/`dejar` (T8 reducida). `.env.example` no existe en el repo: las
-  claves nuevas van en `local.settings.sample.json`. `presupuesto_statements` importa también `tiene_reparto` de F-026
-  (el diseño solo citaba `decimal_de_sigrid`). Relectura con dos sentencias nuevas (`EE_RELEER_NODOS`, `EE_RELEER_COMPRAS`).
-- **`azure-apps` sin tocar** por orden del líder: texto listo en `progress/azure-apps_F-023.md`.
-- **T20 (2026-12-24, implementer):** campaña de `99616ef` (62 supervivientes) analizada midiendo en
-  `progress/mutacion_F-023_supervivientes.md`: **39 huecos** cerrados con `tests/test_f023_mutacion.py` (`06bf98e`), **1
-  código muerto** quitado (defectos de `PlanFila`, `62bd06f`), **22 equivalentes** medidos (canario en la suite +
-  diferencial) que **acepta o rechaza el humano**, 0 sin clasificar. Hallazgo H1: `naturaleza: ""` la admite el contrato.
-  Pendiente de dato: `ide` 0 en `obrparpar` (lectura propuesta para T22).
-- **2026-12-24, humano («ok a todo»):** acepta los **22 equivalentes**. Lectura en Sigrid (líder, `consultar_sigrid`, 09:24):
-  `obrparpar` tiene **0** nodos con `ide` 0 y el mínimo es 1, así que el 6 y el 23 quedan cerrados con dato. H1 pasa a
-  **F-037** (pendiente): rechazar `naturaleza: ""` en el modelo, después de integrar F-023.
-- **2026-12-24, cierre técnico:** T21 APROBADO (pasadas 2 y 3, y `review_F-023_azure.md` para `azure-apps` 1877cd0 y edb0a5c).
-  T24: `ARNES_SIN_CACHE=1 bash harness/init.sh` a `613f9d2` ENTORNO LISTO, 8199 passed, 104 skipped en 4265 s, cobertura
-  99,8 % (1439/1442), tamaño en verde. F-023 pasa a `human_review` (PARADA 2).
-- **Pendiente:** OK del humano para integrar en dev; T0 (escritorio, manual), T22-T23 (humano), clave `mcp-sigrid` y aviso a Fermín al desplegar.
 ## mcp-sigrid desplegado (2026-12-17) y F-032 dada de alta
 
 - `ca-mcp-sigrid-dev` en `rg-mcp-sigrid-dev` con la imagen `r20261217-1306`, Easy Auth y la clave de función `mcp-sigrid`

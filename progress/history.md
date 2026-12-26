@@ -610,3 +610,17 @@ Rama `feature/F-013-sql-read-timeout`. Spec aprobada el 2026-12-16 (techo 230 s)
   (`progress/verificacion_F-013.md`).
 - Aviso del 504 a mcp-sigrid enviado a Fermín el 2026-12-17.
 
+---
+
+## F-023 · `POST /api/sigrid/presupuesto`: presupuesto de la fase 0 de una obra
+
+**Cerrada el 2026-12-26.** Rigor `critico`, spec v5. El líder preguntó si la cerraba avisando de que las pruebas manuales
+pendientes quedarían aplazadas, y el humano contestó «Ok».
+
+- **Qué hace:** crea y edita capítulos y partidas de la fase 0 y sus filas de COSTE, CERTIFICACIÓN y VENTA, con medición y
+  descomposición; previa por defecto y llave propia (`SIGRID_PRESUPUESTO_WRITE_ENABLED`, cerrada).
+- **Verificado:** `init.sh` completo a `613f9d2` (8199 passed, cobertura 99,8 %), reviewer APROBADO en la pasada 3, campaña de
+  285 mutantes con 62 supervivientes: 39 cerrados con tests, 1 código muerto quitado y 22 equivalentes aceptados por el humano.
+- **Desplegada el 2026-12-24.** Una grabación autorizada en OBRA PRUEBA 5 (capítulo 435610, partida 435611), releída por la API.
+- **Aplazado, sin hacer:** T0, el resto de T22 y T23, y la comprobación en el escritorio. Ver `progress/verificacion_F-023.md`.
+- **Consecuencia:** F-037 (naturaleza vacía) sale del hallazgo H1 de su análisis de mutación.
