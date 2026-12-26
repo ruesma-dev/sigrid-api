@@ -7,6 +7,16 @@ Limpiado el 2026-11-23: las secciones de features cerradas están en `history.md
 abajo), el parte `RS26.09/0439` (F-006) y el adjunto `202609060933388219.prueba` (F-004). Nadie los anula ni los borra
 desde aquí.
 
+## F-037 · comprometida el 2026-12-25 (`todo`), rigor estándar por decisión del humano
+
+- Rama `feature/F-037-naturaleza-vacia-presupuesto`, en el worktree `sigrid-api-F-023` (F-023 ya integrada en dev).
+- Propuesta explicada y lanzada por el humano el 2026-12-25. `sdd: false`.
+- Se queda en `todo` mientras F-023 siga en `human_review`: el arnés admite una sola feature activa.
+- **2026-12-25:** implementada y APROBADA (`progress/review_F-037.md`); `init.sh` completo en verde a `4d567e0` (8209 passed).
+  Pendiente: OK del humano para integrar y desplegar, cierre previo de F-023 y aviso a Fermín.
+- Aviso a Fermín en espera: el humano ha pedido no enviar nada aún.
+- 2026-12-25, implementer: T1 (tests RED) `7ded33c`, T2 (modelo + dos tests de F-023 reescritos) `dc54e3c`, `azure-apps` `80db2df` sin push. Informe en `progress/impl_F-037.md`. Falta el `init.sh` completo (lo lanza el líder) y la revisión.
+
 ## F-023 · integrada en dev (`3af24b2`) y desplegada el 2026-12-24 con la llave CERRADA; `human_review`
 
 - **2026-12-24, despliegue y primera grabación** (detalle en `progress/verificacion_F-023.md`): clave `mcp-sigrid` puesta;
